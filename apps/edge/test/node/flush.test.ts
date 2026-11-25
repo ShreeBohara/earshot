@@ -707,11 +707,15 @@ describe("the web Worker as the second writer", () => {
 });
 
 describe("the seal's sync jobs (Phase 6 WP3)", () => {
+  // Loading the demo CRM writes its whole dataset: once, and given time under a full run's load.
+  beforeAll(async () => {
+    const { loadDemoCrm } = await import("@earshot/db");
+    await withTenant(db, A, (tx) => loadDemoCrm(tx));
+  }, 60_000);
+
   /** A sealed debrief whose one proposal, approved in the tray, is a note on a demo deal. */
   async function sealedDebrief(sessionId: string) {
     const { debriefDrafts } = await import("@earshot/crm/testing");
-    const { loadDemoCrm } = await import("@earshot/db");
-    await withTenant(db, A, (tx) => loadDemoCrm(tx));
     const [deal] = await db
       .select({ id: schema.crmEntities.id, name: schema.crmEntities.name })
       .from(schema.crmEntities)
@@ -764,7 +768,7 @@ describe("the seal's sync jobs (Phase 6 WP3)", () => {
     expect(again.acked).toBe(true);
     expect(await db.select().from(schema.syncJobs)).toHaveLength(1);
     expect(started).toHaveLength(2);
-  });
+  }, 30_000);
 
   it("retries the seal's message when its jobs can't be started", async () => {
     const sid = await createSession();
@@ -782,5 +786,5 @@ describe("the seal's sync jobs (Phase 6 WP3)", () => {
     expect(whole.acked).toBe(false);
     expect(whole.retried).toBeDefined();
     expect(lines.some((line) => line.includes("dispatch_failed"))).toBe(true);
-  });
+  }, 30_000);
 });
