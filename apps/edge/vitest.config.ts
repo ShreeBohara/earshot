@@ -30,6 +30,15 @@ export default defineConfig({
         },
       },
       {
+        // The sync outbox (Phase 6 WP3): the real SyncWorkflow and ConnectionDO, run by the
+        // Workflows engine and inspected with the plugin's introspection, over the outbox's world
+        // in memory and MemoryCrm (no Postgres or CRM reaches workerd's tests). The entry swaps
+        // those in; the Workflow's binding is wrangler.jsonc's.
+        extends: true,
+        plugins: [cloudflareTest({ main: "./test/sync/worker.ts", wrangler })],
+        test: { name: "sync", include: ["test/sync/**/*.test.ts"] },
+      },
+      {
         // The flush consumer against Postgres compiled to WebAssembly, with every migration: the
         // same flushBatch code path the Worker runs, minus workerd.
         extends: true,
