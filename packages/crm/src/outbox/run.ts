@@ -449,6 +449,11 @@ export async function recordJob(
       );
       if (!appended.ok) throw new Error(`the result was refused: ${appended.reason}`);
     }
+    // The mirror rows the writes touched: the demo store wrote the demo CRM's as it went; a
+    // connection's go through the store WP7 fills.
+    if (job.connectionId !== null && sync?.state !== "synced") {
+      await store.mirrorSynced(job.connectionId, payload.records, now);
+    }
     await store.updateJob(
       job.id,
       { state: "synced", records: payload.records, finishedAt: now },

@@ -205,6 +205,12 @@ export interface SyncStore {
   /** Writes live values into the mirror, with history (`source: "sync"`), for a conflict. */
   writeMirror(values: readonly MirrorLiveValue[], at: Date): Promise<void>;
   /**
+   * Records in the mirror what a sync wrote to a CRM other than the demo CRM: the records it made
+   * or changed, with history and arrivals (`source: "sync"`). WP7 fills it; until then it writes
+   * nothing. The demo CRM's store writes the demo CRM's own rows as it writes them.
+   */
+  mirrorSynced(connectionId: string, records: readonly SyncedRecord[], at: Date): Promise<void>;
+  /**
    * Approvals the sweep makes jobs for (§4.5): in a sealed session, still their proposal's latest
    * review, eligible more than 2 minutes ago but within a day, with no job, whose record is in a
    * CRM the workspace has, and not loaded as part of a sample session. Their sessions and

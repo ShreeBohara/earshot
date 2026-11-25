@@ -10,7 +10,7 @@
 // call, never inside a transaction, so its schedules interleave jobs only where Postgres could.
 // The audit chain is hashed as `audit_entry_canonical` defines it (form 1, a JSON array), so an
 // export of it verifies with `verifyAuditExport` as Postgres's does.
-import type { CrmProvider, ProposalReviewedV3 } from "@earshot/core";
+import type { CrmProvider, ProposalReviewedV3, SyncedRecord } from "@earshot/core";
 import {
   checkReview,
   type EventDraft,
@@ -99,6 +99,8 @@ interface WorkspaceState {
   audit: MemoryAuditEntry[];
   checkpoints: MemoryCheckpoint[];
   history: MemoryMirrorChange[];
+  /** What syncs wrote to connections' CRMs, as the mirror's store (WP7) would record it. */
+  synced: { connectionId: string; record: SyncedRecord; at: string }[];
 }
 
 export interface MemorySyncOptions {
@@ -210,6 +212,7 @@ export class MemorySyncWorld {
       audit: [],
       checkpoints: [],
       history: [],
+      synced: [],
     });
   }
 
@@ -340,6 +343,13 @@ export class MemorySyncWorld {
   /** A workspace's mirror history. */
   history(workspaceId: string): readonly MemoryMirrorChange[] {
     return this.#state(workspaceId).history;
+  }
+
+  /** What syncs handed the mirror's store for a workspace's connections (WP7 fills the real one). */
+  mirrored(
+    workspaceId: string,
+  ): readonly { readonly connectionId: string; readonly record: SyncedRecord }[] {
+    return this.#state(workspaceId).synced;
   }
 
   /**
@@ -634,6 +644,12 @@ export class MemorySyncWorld {
             at: at.toISOString(),
             source: "sync",
           });
+        }
+      },
+      async mirrorSynced(connectionId, records, at) {
+        writer();
+        for (const record of records) {
+          state.synced.push({ connectionId, record, at: at.toISOString() });
         }
       },
       async missedApprovals(now) {
