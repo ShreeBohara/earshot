@@ -83,6 +83,9 @@ function fakePostgres(sessions: string[]) {
     async storedIds(_tenant, sessionId, fromSeq) {
       return (await store.read(sessionId, fromSeq)).map((event) => event.id);
     },
+    async pendingJobs() {
+      return [];
+    },
   };
   return { store, flushStore };
 }
