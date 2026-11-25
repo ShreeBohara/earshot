@@ -3,7 +3,8 @@
 // simulator, and the development runner all run this code:
 //
 // 1. `load`: the job, its session and user, and when it may run. Ids and `not_before` only.
-// 2. The window: `sleepUntil("window", not_before)`, the end of the undo window. No step.
+// 2. The window: `sleepUntil("window", not_before)`, the end of the undo window, when it was still
+//    open at the load. No step.
 // 3. `claim`, under the session's lock: if the job's review is still its proposal's latest,
 //    approving or editing, in a sealed session, on a proposal nothing superseded, with the
 //    connection active (or the demo CRM), append `proposal.sync_started` and set the job
@@ -57,6 +58,11 @@ export interface LoadedJob {
   readonly provider: SyncJob["provider"];
   readonly connectionId: string | null;
   readonly notBefore: string;
+  /**
+   * Whether the window was still open when the job loaded, so the run sleeps until it ends. Kept
+   * in the step's result, so a replay decides the same way whatever the clock says then.
+   */
+  readonly waits: boolean;
 }
 
 /** What `claim` decided. */
@@ -89,7 +95,7 @@ export async function runSyncJob(
 ): Promise<SyncRunResult> {
   const loaded = await step.do("load", DB_STEP, () => loadJob(params, io));
   if ("stop" in loaded) return { outcome: "skipped", reason: loaded.stop };
-  await step.sleepUntil("window", new Date(loaded.notBefore));
+  if (loaded.waits) await step.sleepUntil("window", new Date(loaded.notBefore));
   const claim = await step.do("claim", CLAIM_STEP, () => claimJob(params, loaded, io));
   if (claim.outcome !== "claimed") return { outcome: claim.outcome, reason: claim.reason };
 
@@ -171,6 +177,7 @@ export async function loadJob(
       provider: job.provider,
       connectionId: job.connectionId,
       notBefore: job.notBefore,
+      waits: Date.parse(job.notBefore) > io.now().getTime(),
     };
   });
 }

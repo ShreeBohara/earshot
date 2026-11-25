@@ -110,9 +110,11 @@ export function isNonRetryable(error: unknown): boolean {
 export function faultOf(error: unknown): StepFault | null {
   const message = error instanceof Error ? error.message : typeof error === "string" ? error : "";
   const at = message.indexOf(FAULT_PREFIX);
-  if (at < 0) return null;
+  const end = message.lastIndexOf("}");
+  if (at < 0 || end < at) return null;
   try {
-    const fault = JSON.parse(message.slice(at + FAULT_PREFIX.length)) as StepFault;
+    // A runner may wrap the message (Workflows: `Step threw a NonRetryableError with message "…"`).
+    const fault = JSON.parse(message.slice(at + FAULT_PREFIX.length, end + 1)) as StepFault;
     return isFault(fault) ? fault : null;
   } catch {
     return null;
