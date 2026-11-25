@@ -43,6 +43,14 @@ describe("redact", () => {
     expect(redact("the word secret", ["secret"])).toBe("the word secret");
   });
 
+  it("stays fast on a long run of spaces after an Authorization key (CodeQL, on #72)", () => {
+    const hostile = `authorization:${" ".repeat(100_000)}`;
+    const started = performance.now();
+    expect(redact(hostile)).toBe(hostile);
+    expect(redact(`Authorization:   Bearer abcdefghijkl`)).toBe(`Authorization:   ${REDACTED}`);
+    expect(performance.now() - started).toBeLessThan(500);
+  });
+
   it("leaves ordinary words, ids, markers, and the preview's mask alone", () => {
     for (const text of [
       "HubSpot refused a value",

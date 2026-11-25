@@ -136,6 +136,53 @@ describe("the demo API", () => {
   });
 });
 
+describe("one email, written twice at once (a review fix: Codex's on #72)", () => {
+  const OTHER_MARKER = "es_bbbbbbbbbbbbbbbbbbbb";
+  const send = (
+    fetch: (request: Request) => Promise<Response>,
+    path: string,
+    method: string,
+    properties: unknown,
+  ) =>
+    fetch(
+      new Request(`demo:${path}`, {
+        method,
+        body: JSON.stringify({ properties }),
+        headers: { "content-type": "application/json" },
+      }),
+    );
+
+  it("makes one contact and answers the other create with duplicate", async () => {
+    const store = new MemoryDemoStore();
+    const fetch = demoFetch(store);
+    const person = { name: "Dana Lee", email: "dana@acme.example" };
+    const [first, second] = await Promise.all([
+      send(fetch, `/contacts?writeId=${MARKER}`, "PUT", person),
+      send(fetch, `/contacts?writeId=${OTHER_MARKER}`, "PUT", {
+        ...person,
+        email: "DANA@acme.example",
+      }),
+    ]);
+    expect([first.status, second.status].sort()).toEqual([201, 409]);
+    const holders = [MARKER, OTHER_MARKER].map((writeId) =>
+      store.recordsWithWriteId("contact", writeId),
+    );
+    expect(holders.flat()).toHaveLength(1);
+  });
+
+  it("lets one of two contacts take an email, and answers the other update with duplicate", async () => {
+    const store = new MemoryDemoStore();
+    const fetch = demoFetch(store);
+    const one = store.seed("contact", "Dana Lee", {});
+    const two = store.seed("contact", "Dana Li", {});
+    const [first, second] = await Promise.all([
+      send(fetch, `/contacts/${one.id}`, "PATCH", { email: "dana@acme.example" }),
+      send(fetch, `/contacts/${two.id}`, "PATCH", { email: "dana@acme.example" }),
+    ]);
+    expect([first.status, second.status].sort()).toEqual([200, 409]);
+  });
+});
+
 describe("the demo CRM's schema and mapping", () => {
   it("reads a stage by its label or by the id its rows hold", () => {
     expect(readStage("contract sent", DEMO_MAPPING.stages)).toMatchObject({

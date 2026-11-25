@@ -32,9 +32,13 @@ const SHAPES: readonly RegExp[] = [
   ...CRM_TOKEN_SHAPES,
 ];
 
-/** An `Authorization` header's value, as text or JSON: `Authorization: Bearer x`, `"authorization":"x"`. */
+/**
+ * An `Authorization` header's value, as text or JSON: `Authorization: Bearer x`, `"authorization":"x"`.
+ * The value starts with a character that isn't a space, so the spaces before it belong to `\s*`
+ * alone and a long run of them can't backtrack polynomially (CodeQL's js/polynomial-redos, on #72).
+ */
 const AUTHORIZATION =
-  /((?:["']?)(?:proxy-)?authorization(?:["']?)\s*[:=]\s*)(["']?)([^"'\r\n,}]+)\2/gi;
+  /((?:["']?)(?:proxy-)?authorization(?:["']?)\s*[:=]\s*)(["']?)([^\s"',}][^"'\r\n,}]*)\2/gi;
 /** A scheme and its credential: `Bearer x`, `Basic x`, `Token x`. The preview's `•••` isn't one. */
 const SCHEME_CREDENTIAL = /\b(Bearer|Basic|Token)(\s+)[A-Za-z0-9._~+/=-]{8,}/gi;
 /** A credential in a URL's query: `?hapikey=x`, `&access_token=x`. */

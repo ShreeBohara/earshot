@@ -202,6 +202,16 @@ export function createDemoStore<
       return row ? toDemoRecord(row) : null;
     },
 
+    async withEmail(email, work) {
+      const workspaceId = await workspace();
+      // Writers of one email take turns until each one's transaction ends, so the email's check
+      // and its write can't interleave with another's (a review fix: Codex's on #72).
+      await tx.execute(
+        sql`select pg_advisory_xact_lock(hashtextextended(${`earshot:demo-email:${workspaceId}:${email.toLowerCase()}`}, 0))`,
+      );
+      return work();
+    },
+
     async upsertRecord({ kind, name, properties, writeId }) {
       const workspaceId = await workspace();
       // Two writers with one marker take turns here, so the second finds what the first made.

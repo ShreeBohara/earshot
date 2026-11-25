@@ -34,9 +34,19 @@ export function placeholderId(index: number): string {
   return `(write-${index})`;
 }
 
+/**
+ * The text without its trailing slashes. A scan rather than `/\/+$/`, which can backtrack
+ * polynomially on a long run of slashes (CodeQL's js/polynomial-redos, on #72).
+ */
+function withoutTrailingSlashes(text: string): string {
+  let end = text.length;
+  while (end > 0 && text.charCodeAt(end - 1) === 0x2f) end -= 1;
+  return text.slice(0, end);
+}
+
 /** A request's full URL: the API base, without a trailing slash, then the path. */
 export function urlOf(spec: Pick<RequestSpec, "path">, ctx: RenderContext): string {
-  return `${ctx.connection.apiBase.replace(/\/+$/, "")}${spec.path}`;
+  return `${withoutTrailingSlashes(ctx.connection.apiBase)}${spec.path}`;
 }
 
 /** Header names in lower case, so a preview and a request compare whatever their spelling. */

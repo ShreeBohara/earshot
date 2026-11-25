@@ -47,6 +47,15 @@ describe("the preview and the request", () => {
     expect(urlOf({ path: "/x" }, { connection: { ...CTX.connection, apiBase: "demo:" } })).toBe(
       "demo:/x",
     );
+    const slashes = { connection: { ...CTX.connection, apiBase: "https://crm.example.test///" } };
+    expect(urlOf({ path: "/x" }, slashes)).toBe("https://crm.example.test/x");
+  });
+
+  it("stays fast on a base that's a long run of slashes (CodeQL, on #72)", () => {
+    const started = performance.now();
+    const base = { connection: { ...CTX.connection, apiBase: `https:${"/".repeat(100_000)}x` } };
+    expect(urlOf({ path: "/y" }, base)).toBe(`https:${"/".repeat(100_000)}x/y`);
+    expect(performance.now() - started).toBeLessThan(500);
   });
 
   it("previews the request with the credential as Bearer •••, and lower-case headers", () => {

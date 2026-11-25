@@ -82,6 +82,27 @@ export class MemoryDemoStore implements DemoStore {
     return null;
   }
 
+  /** The tail of each email's queue of writers, by the email in lower case. */
+  readonly #emailTurns = new Map<string, Promise<void>>();
+
+  async withEmail<T>(email: string, work: () => Promise<T>): Promise<T> {
+    const key = email.toLowerCase();
+    const before = this.#emailTurns.get(key) ?? Promise.resolve();
+    let done!: () => void;
+    const mine = new Promise<void>((resolve) => {
+      done = resolve;
+    });
+    const tail = before.then(() => mine);
+    this.#emailTurns.set(key, tail);
+    await before;
+    try {
+      return await work();
+    } finally {
+      done();
+      if (this.#emailTurns.get(key) === tail) this.#emailTurns.delete(key);
+    }
+  }
+
   async upsertRecord(record: {
     readonly kind: DemoRecordKind;
     readonly name: string;

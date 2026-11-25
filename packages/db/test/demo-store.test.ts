@@ -430,6 +430,20 @@ describe("createDemoStore", () => {
       db.transaction((tx) => createDemoStore(tx).record("company", "co_001")),
     ).rejects.toThrow(/createDemoStore must run in a transaction from withTenant/);
   });
+
+  it("holds an email's advisory lock while the work runs, so one email's writes take turns (a review fix)", async () => {
+    const held = await withTenant(db, A, (tx) =>
+      createDemoStore(tx).withEmail("Dana.Lee@acme.example", async () => {
+        const {
+          rows: [row],
+        } = await tx.execute<{ locks: number }>(
+          sql`select count(*)::int as locks from pg_locks where locktype = 'advisory' and pid = pg_backend_pid() and granted`,
+        );
+        return Number(row?.locks ?? 0);
+      }),
+    );
+    expect(held).toBeGreaterThan(0);
+  });
 });
 
 describe("the demo adapter's stages", () => {

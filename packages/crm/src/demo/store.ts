@@ -56,6 +56,13 @@ export interface DemoStore {
   /** A demo contact holding this email, whatever its case; null when none does. */
   contactByEmail(email: string): Promise<DemoRecord | null>;
   /**
+   * Runs `work` while no other writer of this email, whatever its case, runs: so a contact's email
+   * is checked (`contactByEmail`) and written in one turn, and two writes of one email at once can't
+   * both find it free. Over Postgres, a transaction-scoped advisory lock held until the caller's
+   * transaction ends; in memory, a queue per email.
+   */
+  withEmail<T>(email: string, work: () => Promise<T>): Promise<T>;
+  /**
    * Makes a demo record (`demo:added:…`) whose properties hold `writeId`, with its arrival in the
    * history (its name, from none); or, when a record of the kind already holds that `writeId`,
    * finds it and changes nothing (`created: false`). One or the other, never both, even when two

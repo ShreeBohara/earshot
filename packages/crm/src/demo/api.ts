@@ -264,17 +264,24 @@ export function demoFetch(
         if (properties === null) return fail(400, "invalid_value", { property: "properties" });
         const bad = refused(properties, RECORD_PROPERTIES[recordKind]);
         if (bad !== null) return fail(400, "invalid_value", { property: bad });
-        if (recordKind === "contact" && typeof properties.email === "string") {
-          const holder = await store.contactByEmail(properties.email);
-          if (holder !== null && holder.id !== record.id) {
-            return fail(409, "duplicate", {
-              property: "email",
-              existing: { object: "contact", id: holder.id },
-            });
+        const update = async (): Promise<Response> => {
+          if (recordKind === "contact" && typeof properties.email === "string") {
+            const holder = await store.contactByEmail(properties.email);
+            if (holder !== null && holder.id !== record.id) {
+              return fail(409, "duplicate", {
+                property: "email",
+                existing: { object: "contact", id: holder.id },
+              });
+            }
           }
-        }
-        const updated = await store.updateRecord(recordKind, record.id, properties);
-        return updated === null ? fail(404, "not_found") : json(200, recordJson(updated));
+          const updated = await store.updateRecord(recordKind, record.id, properties);
+          return updated === null ? fail(404, "not_found") : json(200, recordJson(updated));
+        };
+        // The email's check and the write take turns with any other write of that email, so two
+        // at once can't both find it free (a review fix: Codex's on #72).
+        return recordKind === "contact" && typeof properties.email === "string"
+          ? store.withEmail(properties.email, update)
+          : update();
       }
       if (writeId === null || !MARKER.test(writeId)) {
         return fail(400, "invalid_value", { property: "writeId" });
@@ -296,22 +303,32 @@ export function demoFetch(
       if (already !== null) return json(200, recordJson(already));
       const company = recordKind === "company" ? undefined : await companyOf(store, body);
       if (company === null) return fail(400, "invalid_value", { property: "associations" });
-      if (recordKind === "contact" && typeof rest.email === "string") {
-        const holder = await store.contactByEmail(rest.email);
-        if (holder !== null && holder.properties.writeId !== writeId) {
-          return fail(409, "duplicate", {
-            property: "email",
-            existing: { object: "contact", id: holder.id },
-          });
+      const create = async (): Promise<Response> => {
+        if (recordKind === "contact" && typeof rest.email === "string") {
+          const holder = await store.contactByEmail(rest.email);
+          if (holder !== null && holder.properties.writeId !== writeId) {
+            return fail(409, "duplicate", {
+              property: "email",
+              existing: { object: "contact", id: holder.id },
+            });
+          }
         }
-      }
-      const { record, created } = await store.upsertRecord({
-        kind: recordKind,
-        name: String(recordName).replace(/\s+/g, " ").trim(),
-        properties: { ...rest, ...(company === undefined ? {} : { companyId: company }), writeId },
-        writeId,
-      });
-      return json(created ? 201 : 200, recordJson(record));
+        const { record, created } = await store.upsertRecord({
+          kind: recordKind,
+          name: String(recordName).replace(/\s+/g, " ").trim(),
+          properties: {
+            ...rest,
+            ...(company === undefined ? {} : { companyId: company }),
+            writeId,
+          },
+          writeId,
+        });
+        return json(created ? 201 : 200, recordJson(record));
+      };
+      // As for an update: a contact's email is checked and written in one turn.
+      return recordKind === "contact" && typeof rest.email === "string"
+        ? store.withEmail(rest.email, create)
+        : create();
     }
 
     const activityKind = ACTIVITY_PATHS[path];
