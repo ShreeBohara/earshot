@@ -2,6 +2,7 @@ import "server-only";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import type { Logger } from "../log";
 import type { SealSessions } from "../reviews/repair";
+import type { DispatchSync } from "../sync/start";
 import type { PurgeSessions } from "./server";
 
 /** The part of the edge Worker's RPC surface the web app calls (apps/edge/src/index.ts). */
@@ -10,6 +11,7 @@ interface EdgeRpc {
     sessionIds: string[],
   ): Promise<{ ok: true; purged: number } | { ok: false; reason: string }>;
   sealSessions: SealSessions;
+  dispatchSync: DispatchSync;
 }
 
 /** The edge Worker takes at most this many ids per `purgeSessions` call. */
@@ -58,4 +60,14 @@ export function sealSessionsViaEdge(_log: Logger): SealSessions {
     }
     return edge.sealSessions(sessionIds);
   };
+}
+
+/**
+ * The edge Worker's `dispatchSync` through the `EDGE` service binding (Phase 6 WP3), or undefined
+ * when the binding is missing, as under `next dev` without the edge Worker running.
+ */
+export function dispatchSyncViaEdge(): DispatchSync | undefined {
+  const edge = getCloudflareContext().env.EDGE as unknown as Partial<EdgeRpc> | undefined;
+  if (typeof edge?.dispatchSync !== "function") return undefined;
+  return (jobs) => (edge as EdgeRpc).dispatchSync(jobs);
 }
