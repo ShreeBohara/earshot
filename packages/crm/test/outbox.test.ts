@@ -283,6 +283,8 @@ describe("a job's run", () => {
         "proposal.synced",
       ]);
       expect(exported.workspaces[0]?.tables.audit_checkpoints).toHaveLength(2);
+      // What the writes made or changed goes to the mirror's store (WP7's), once.
+      expect(env.world.mirrored(WORKSPACE).map(({ record }) => record)).toEqual(job?.records);
     },
   );
 
