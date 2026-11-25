@@ -10,7 +10,9 @@
 // workers.dev origin, and EDGE_PUBLIC_URL, the same environment's edge Worker's, where browsers
 // open session sockets; the edge Worker gets WEB_ORIGIN, the web Worker's origin, the only one
 // allowed to open them. Each environment also gets its own flush queues (earshot-flush-pr-N and
-// earshot-flush-pr-N-dlq), which the preview workflow creates before deploying. Version preview URLs aren't an option: Cloudflare doesn't generate them
+// earshot-flush-pr-N-dlq), which the preview workflow creates before deploying, and its own sync
+// Workflow (earshot-sync-pr-N; docs/adr/0040), which wrangler creates as it deploys and
+// preview-cleanup.yml deletes with the PR. Version preview URLs aren't an option: Cloudflare doesn't generate them
 // for Workers that define Durable Objects (docs/adr/0017).
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -22,6 +24,12 @@ export type Target = { kind: "production" } | { kind: "pr"; number: number };
 type ServiceBinding = { binding: string; service: string };
 
 type QueueProducer = { binding: string; queue: string };
+type WorkflowBinding = {
+  binding: string;
+  name: string;
+  class_name: string;
+  [key: string]: unknown;
+};
 type QueueConsumer = { queue: string; dead_letter_queue?: string; [key: string]: unknown };
 
 export type WranglerConfig = {
@@ -29,6 +37,7 @@ export type WranglerConfig = {
   vars?: Record<string, string>;
   services?: ServiceBinding[];
   queues?: { producers?: QueueProducer[]; consumers?: QueueConsumer[] };
+  workflows?: WorkflowBinding[];
   [key: string]: unknown;
 };
 
@@ -98,6 +107,30 @@ function renderQueues(template: WranglerConfig, target: Target): WranglerConfig[
   return { ...template.queues, producers, consumers };
 }
 
+/**
+ * The sync Workflow's name for a target (docs/adr/0040): Workflows are named per account, so each
+ * preview gets its own, and a PR's instances never run in production's.
+ */
+export function workflowNames(target: Target): { sync: string } {
+  const sync = target.kind === "pr" ? `earshot-sync-pr-${target.number}` : "earshot-sync";
+  if (sync.length > MAX_WORKER_NAME || !/^[a-z0-9-]+$/.test(sync)) {
+    throw new Error(`invalid Workflow name "${sync}"`);
+  }
+  return { sync };
+}
+
+/** The template's Workflows, renamed for the target. Throws if the template lacks the sync one. */
+function renderWorkflows(template: WranglerConfig, target: Target): WorkflowBinding[] {
+  const names = workflowNames(target);
+  const workflows = (template.workflows ?? []).map((workflow) =>
+    workflow.binding === "SYNC" ? { ...workflow, name: names.sync } : workflow,
+  );
+  if (!workflows.some((workflow) => workflow.binding === "SYNC")) {
+    throw new Error("edge template is missing the SYNC Workflow");
+  }
+  return workflows;
+}
+
 export function renderEdge(
   template: WranglerConfig,
   target: Target,
@@ -105,7 +138,12 @@ export function renderEdge(
   options: { workersSubdomain?: string | undefined } = {},
 ): WranglerConfig {
   const rendered = withVars(
-    { ...template, name: workerNames(target).edge, queues: renderQueues(template, target) },
+    {
+      ...template,
+      name: workerNames(target).edge,
+      queues: renderQueues(template, target),
+      workflows: renderWorkflows(template, target),
+    },
     target,
     sha,
   );
