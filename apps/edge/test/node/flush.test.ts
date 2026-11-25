@@ -705,3 +705,82 @@ describe("the web Worker as the second writer", () => {
     expect(ckpts.map((row) => row.request)).toEqual(["flush", "review"]);
   });
 });
+
+describe("the seal's sync jobs (Phase 6 WP3)", () => {
+  /** A sealed debrief whose one proposal, approved in the tray, is a note on a demo deal. */
+  async function sealedDebrief(sessionId: string) {
+    const { debriefDrafts } = await import("@earshot/crm/testing");
+    const { loadDemoCrm } = await import("@earshot/db");
+    await withTenant(db, A, (tx) => loadDemoCrm(tx));
+    const [deal] = await db
+      .select({ id: schema.crmEntities.id, name: schema.crmEntities.name })
+      .from(schema.crmEntities)
+      .where(eq(schema.crmEntities.externalId, "demo:deal_001"));
+    if (!deal) throw new Error("no demo deal");
+    const drafts = debriefDrafts(
+      {
+        sessionId,
+        userId: A.userId,
+        startedAt: new Date(TS),
+        proposals: [
+          {
+            proposalId: uuid(),
+            reviewId: uuid(),
+            type: "note",
+            fields: { body: "Security review first." },
+            target: { entityId: deal.id, kind: "deal", name: deal.name },
+          },
+        ],
+      },
+      uuid,
+    );
+    return drafts.map((draft, seq) => ({ ...draft, seq }) as FlushEvent);
+  }
+
+  it("makes the jobs its approvals owe with the seal, and starts every pending one, again on a redelivery", async () => {
+    const sid = await createSession();
+    const events = await sealedDebrief(sid);
+    const started: unknown[][] = [];
+    const base = deps(fakeDo(events).rpc);
+    const withDispatch: FlushDeps = {
+      ...base,
+      dispatch: async (jobs) => {
+        started.push([...jobs]);
+      },
+    };
+    const before = delivery(message(sid, events.slice(0, -1)));
+    await flushBatch({ messages: [before] }, withDispatch);
+    expect(started).toEqual([]);
+    const seal = delivery(message(sid, events.slice(-1)));
+    await flushBatch({ messages: [seal] }, withDispatch);
+    expect(seal.acked).toBe(true);
+    const jobs = await db.select().from(schema.syncJobs);
+    expect(jobs).toHaveLength(1);
+    expect(started).toEqual([[{ jobId: jobs[0]?.id, workspaceId: A.workspaceId, attempt: 1 }]]);
+    // The seal's message again: nothing stored twice, the job started again (an instance can't
+    // start twice).
+    const again = delivery(message(sid, events.slice(-1)));
+    await flushBatch({ messages: [again] }, withDispatch);
+    expect(again.acked).toBe(true);
+    expect(await db.select().from(schema.syncJobs)).toHaveLength(1);
+    expect(started).toHaveLength(2);
+  });
+
+  it("retries the seal's message when its jobs can't be started", async () => {
+    const sid = await createSession();
+    const events = await sealedDebrief(sid);
+    const lines: string[] = [];
+    const base = deps(fakeDo(events).rpc, [], lines);
+    const failing: FlushDeps = {
+      ...base,
+      dispatch: async () => {
+        throw new Error("the Workflow binding didn't answer");
+      },
+    };
+    const whole = delivery(message(sid, events));
+    await flushBatch({ messages: [whole] }, failing);
+    expect(whole.acked).toBe(false);
+    expect(whole.retried).toBeDefined();
+    expect(lines.some((line) => line.includes("dispatch_failed"))).toBe(true);
+  });
+});
