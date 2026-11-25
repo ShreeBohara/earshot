@@ -10,6 +10,7 @@ import {
   type WranglerConfig,
   webOrigin,
   workerNames,
+  workflowNames,
 } from "./render-wrangler";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -75,8 +76,16 @@ describe("per-PR configs", () => {
     });
   });
 
+  it("give the edge Worker this PR's own sync Workflow", () => {
+    expect(edge.workflows).toEqual([
+      { binding: "SYNC", name: "earshot-sync-pr-12", class_name: "SyncWorkflow" },
+    ]);
+    expect(workflowNames(target)).toEqual({ sync: "earshot-sync-pr-12" });
+  });
+
   it("keep everything else from the templates", () => {
     expect(edge.durable_objects).toEqual(edgeTemplate.durable_objects);
+    expect(edge.triggers).toEqual(edgeTemplate.triggers);
     expect(web.assets).toEqual(webTemplate.assets);
     expect(web.compatibility_date).toBe(webTemplate.compatibility_date);
   });
@@ -86,10 +95,16 @@ describe("production configs", () => {
   const target = parseTarget("production");
   const web = renderWeb(webTemplate, target, "abc1234");
 
-  it("keep the template's queue names", () => {
+  it("keep the template's queue and Workflow names", () => {
     const edge = renderEdge(edgeTemplate, target, "abc1234");
     expect(edge.queues).toEqual(edgeTemplate.queues);
     expect(queueNames(target)).toEqual({ flush: "earshot-flush", deadLetter: "earshot-flush-dlq" });
+    expect(edge.workflows).toEqual(edgeTemplate.workflows);
+    expect(workflowNames(target)).toEqual({ sync: "earshot-sync" });
+  });
+
+  it("refuse a template without the sync Workflow", () => {
+    expect(() => renderEdge({ ...edgeTemplate, workflows: [] }, target, "abc1234")).toThrow(/SYNC/);
   });
 
   it("use the base names", () => {
