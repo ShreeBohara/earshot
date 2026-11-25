@@ -1,7 +1,8 @@
 // Fails the build if test-only code reached the production bundle (dist/index.js, from
 // `wrangler deploy --dry-run`): `@earshot/agent`'s cassettes or `@earshot/evals` (its scripts,
-// scenarios, and cassettes), which only src/e2e.ts and the tests import, or PGlite, which only
-// the Node tests use.
+// scenarios, and cassettes), which only src/e2e.ts and the tests import, PGlite, which only the
+// Node tests use, or `@earshot/crm`'s `testing` and `conformance` subpaths (MemoryCrm, the engine
+// simulator, the outbox's world in memory, and the suite), which only the tests use.
 import { readFileSync } from "node:fs";
 
 const bundle = readFileSync(new URL("../dist/index.js", import.meta.url), "utf8");
@@ -15,6 +16,12 @@ const forbidden = [
   // @earshot/evals: a script's title, and the e2e scenario route's path.
   "Acme Dynamics wants two more plants",
   "/v1/e2e/scenario",
+  // @earshot/crm/testing: MemoryCrm's API, the engine simulator, and the outbox's world in memory.
+  "https://memory-crm.test",
+  "the engine is stuck: no task can run",
+  "the memory world has no CRM for connections",
+  // @earshot/crm/conformance: the suite's own words.
+  "lost responses",
 ];
 const found = forbidden.filter((marker) => bundle.includes(marker));
 if (found.length > 0) {

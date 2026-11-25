@@ -8,9 +8,22 @@
   "compatibility_date": "2026-11-10",
   "compatibility_flags": ["nodejs_compat"],
   "durable_objects": {
-    "bindings": [{ "name": "SESSION", "class_name": "SessionDO" }]
+    "bindings": [
+      { "name": "SESSION", "class_name": "SessionDO" },
+      // One per CRM connection: its rate limits, credential, and health (docs/adr/0040).
+      { "name": "CONNECTION", "class_name": "ConnectionDO" }
+    ]
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["SessionDO"] }],
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["SessionDO"] },
+    { "tag": "v2", "new_sqlite_classes": ["ConnectionDO"] }
+  ],
+  // The sync outbox (docs/adr/0040): one instance per job attempt, sync-<jobId>-<attempt>.
+  // render-wrangler.ts names it per target (earshot-sync-pr-N for previews), and
+  // preview-cleanup.yml deletes a closed PR's.
+  "workflows": [{ "binding": "SYNC", "name": "earshot-sync", "class_name": "SyncWorkflow" }],
+  // The sync sweep, every minute: jobs whose own start missed (src/sync/cron.ts).
+  "triggers": { "crons": ["* * * * *"] },
   // The flush to Postgres (docs/adr/0024). This Worker produces and consumes; render-wrangler.ts
   // names the queues per target (earshot-flush-pr-N for previews), and the preview workflow
   // creates them before deploying.
