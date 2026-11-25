@@ -112,6 +112,10 @@ describe("faults across the step boundary", () => {
     });
     expect(error.retryable).toBe(false);
     expect(faultOf(new Error("a timeout"))).toBeNull();
+    // As Workflows wrap a NonRetryableError's message.
+    expect(
+      faultOf(new Error(`Step threw a NonRetryableError with message "${error.message}"`)),
+    ).toEqual(faultOf(rebuilt));
   });
 
   it("keeps a code or a field only when it's shaped like one", () => {
