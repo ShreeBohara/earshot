@@ -16,6 +16,7 @@
 // commit. Audit rows are written after `rebuildProjections`, the transaction's last and slowest
 // step but one, so the audit lock is held only for the inserts and the checkpoint's signature.
 
+import type { SyncParams } from "@earshot/crm/outbox";
 import {
   checkReviews,
   checkSnooze,
@@ -63,6 +64,8 @@ import {
 } from "./event-store";
 import { rebuildProjections } from "./projections";
 import { sessions } from "./schema";
+import { insertReviewSyncJobs, insertSealSyncJobs } from "./sync-store";
+import { currentTenant } from "./tenant";
 
 type Tx<
   TQueryResult extends PgQueryResultHKT,
@@ -199,6 +202,12 @@ export type SessionReviewOutcome =
       readonly lastSeq: number;
       /** The checkpoint signing this request's audit rows; null when it appended no review. */
       readonly checkpoint: AuditCheckpoint | null;
+      /**
+       * The sync jobs this request's approvals and edits made (Phase 6 WP3), for the edge Worker
+       * to start once the transaction commits: one per approval of a record in a CRM the
+       * workspace has.
+       */
+      readonly jobs: readonly SyncParams[];
     }
   | {
       readonly ok: false;
@@ -241,7 +250,9 @@ export interface SessionReviewOptions {
  *    rules, as the client sent them (`from: "client"`).
  * 4. Appends them after the log's last seq: reviews, then snoozes, in request order.
  * 5. Rebuilds the projections.
- * 6. Writes an audit row per review it appended and one checkpoint (`request: "review"`), last.
+ * 6. Makes a sync job for each approval or edit it appended (Phase 6 WP3), answered in `jobs` for
+ *    the route to start after the commit.
+ * 7. Writes an audit row per review it appended and one checkpoint (`request: "review"`), last.
  *
  * A proposal may appear once per request, across reviews and snoozes.
  */
@@ -343,7 +354,7 @@ export async function writeSessionReviews<
   }
 
   if (newReviews.length === 0 && newSnoozes.length === 0) {
-    return { ok: true, reviews, snoozes, lastSeq, checkpoint: null };
+    return { ok: true, reviews, snoozes, lastSeq, checkpoint: null, jobs: [] };
   }
   if (newReviews.length > 0 && !options.signer) return { ok: false, reason: "audit_unavailable" };
 
@@ -374,6 +385,20 @@ export async function writeSessionReviews<
     if (event) snoozes[item.index] = { id: item.payload.snoozeId, seq: event.seq, recorded: "now" };
   }
   await rebuildProjections(tx, sessionId);
+  // Each approval or edit a job syncs, in the transaction that made it eligible (Phase 6 spec
+  // decision 2): the session is sealed, so it may sync once its window ends.
+  const approvals = newReviews
+    .filter((item) => item.payload.decision === "approved" || item.payload.decision === "edited")
+    .map((item) => item.payload.reviewId);
+  const jobs =
+    approvals.length === 0
+      ? []
+      : await insertReviewSyncJobs(
+          tx,
+          (await currentTenant(tx, "writeSessionReviews")).workspaceId,
+          sessionId,
+          approvals,
+        );
   const audit = await recordReviewAudit(tx, options.signer, appended, "review", options.now);
   return {
     ok: true,
@@ -381,6 +406,7 @@ export async function writeSessionReviews<
     snoozes,
     lastSeq: appended.at(-1)?.seq ?? lastSeq,
     checkpoint: audit?.checkpoint ?? null,
+    jobs,
   };
 }
 
@@ -437,7 +463,8 @@ function roundUsd(usd: number): number {
  * `SessionDO` answered `gone`: it holds nothing, so it will never write again, and Postgres's copy
  * is all there is. Under the session's lock: if the log never ended, `session.ended` first, at the
  * last event's time, with the usage it recorded as its cost; then `session.sealed { by: "web" }`;
- * then the projections. A log that's already sealed, or empty, is left alone.
+ * then the projections, and the sync jobs its approvals owe (Phase 6 WP3), which the sweep starts.
+ * A log that's already sealed, or empty, is left alone.
  */
 export async function sealSessionLog<
   TQueryResult extends PgQueryResultHKT,
@@ -487,6 +514,9 @@ export async function sealSessionLog<
   });
   await appendEvents(tx, sessionId, lastSeq, drafts);
   await rebuildProjections(tx, sessionId);
+  // The seal makes its approvals eligible to sync (Phase 6 WP3): their jobs, in its transaction.
+  // Nothing starts them here; the sweep does, a couple of minutes past their windows.
+  await insertSealSyncJobs(tx, (await currentTenant(tx, "sealSessionLog")).workspaceId, sessionId);
   return "sealed";
 }
 
