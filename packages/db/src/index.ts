@@ -118,6 +118,31 @@ export {
 } from "./reviews";
 export * as schema from "./schema";
 export {
+  insertSyncJobs,
+  mirrorRows,
+  missedApprovals,
+  pendingSyncJobs,
+  readSyncJob,
+  updateSyncJob,
+  workspaceCrm,
+} from "./sync-jobs";
+export {
+  appendSyncEvents,
+  type SyncLogOptions,
+} from "./sync-log";
+export {
+  type ConnectionSource,
+  insertReviewSyncJobs,
+  insertSealSyncJobs,
+  noConnections,
+  type PostgresStoreOptions,
+  type PostgresSyncOptions,
+  postgresSyncIO,
+  postgresSyncStore,
+  SYNC_READER,
+} from "./sync-store";
+export { MAX_SWEEP_CANDIDATES, syncSweepCandidates } from "./sync-sweep";
+export {
   currentTenant,
   resolveWorkspace,
   TENANT_ROLE,
