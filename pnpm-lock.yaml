@@ -327,6 +327,9 @@ importers:
       '@earshot/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@earshot/crm':
+        specifier: workspace:*
+        version: link:../../packages/crm
       '@earshot/db':
         specifier: workspace:*
         version: link:../../packages/db
@@ -391,6 +394,9 @@ importers:
       '@earshot/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@earshot/crm':
+        specifier: workspace:*
+        version: link:../../packages/crm
       '@earshot/db':
         specifier: workspace:*
         version: link:../../packages/db
@@ -581,6 +587,9 @@ importers:
       '@earshot/events':
         specifier: workspace:*
         version: link:../events
+      '@earshot/keys':
+        specifier: workspace:*
+        version: link:../keys
       '@earshot/understanding':
         specifier: workspace:*
         version: link:../understanding

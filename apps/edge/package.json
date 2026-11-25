@@ -16,6 +16,7 @@
   "dependencies": {
     "@earshot/agent": "workspace:*",
     "@earshot/core": "workspace:*",
+    "@earshot/crm": "workspace:*",
     "@earshot/db": "workspace:*",
     "@earshot/events": "workspace:*",
     "@earshot/keys": "workspace:*",
