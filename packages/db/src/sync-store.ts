@@ -129,6 +129,9 @@ export function postgresSyncStore<
         ]);
       }
     },
+    // WP7 (the mirror) upserts a connection's records here, with history and arrivals; until
+    // then no connection can sync, so nothing reaches it.
+    mirrorSynced: async () => {},
     missedApprovals: (now) => missedApprovals(tx, now),
   };
 }
