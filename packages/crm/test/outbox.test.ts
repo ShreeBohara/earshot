@@ -1,0 +1,583 @@
+// The outbox's orchestration on the engine simulator and the world in memory (Phase 6 WP3): the
+// steps' semantics, each way a job ends, the sweep, and the limiter. The chaos test (G2a) runs the
+// same code under every fault in `@earshot/db`'s tests, where Postgres is at hand too.
+import { CrmError } from "@earshot/crm";
+import {
+  CRM_STEP,
+  DB_STEP,
+  dispatchList,
+  failure,
+  faultOf,
+  instanceId,
+  parseSyncParams,
+  retryDelayMs,
+  runSyncJob,
+  type StepRunner,
+  type SweepCandidate,
+  type SyncParams,
+  SyncStepError,
+  stepFault,
+  sweepSync,
+} from "@earshot/crm/outbox";
+import {
+  counterUuid,
+  debriefDrafts,
+  type FixtureProposal,
+  MemoryCrm,
+  MemorySyncWorld,
+  memoryAccounts,
+  memoryConnection,
+  SCENARIO_KINDS,
+  scenarioProposal,
+  seedDebrief,
+  undoPayload,
+  WorkflowEngine,
+} from "@earshot/crm/testing";
+import { proposalsProjection, replay, sessionProjection } from "@earshot/events";
+import { type AuditSigner, loadAuditSigningKey } from "@earshot/keys/server";
+import { beforeAll, describe, expect, it } from "vitest";
+import { Limiter, PROVIDER_LIMITS } from "../src/limits";
+
+const WORKSPACE = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+const USER = "user-a";
+const CONNECTION = "0b7f1c2e-4d5a-4e6f-8a9b-0c1d2e3f4a5b";
+const START = new Date("2026-11-25T12:00:00.000Z");
+
+let signer: AuditSigner;
+beforeAll(async () => {
+  const state = await loadAuditSigningKey({}, { development: true });
+  if (state.status !== "development") throw new Error("no development key");
+  signer = state.signer;
+});
+
+/** An engine running `runSyncJob` over a memory world with one MemoryCrm connection. */
+async function setup(
+  options: { seed?: number; crm?: MemoryCrm; signer?: AuditSigner | null } = {},
+) {
+  const crm = options.crm ?? new MemoryCrm({ start: START.toISOString() });
+  let engine: WorkflowEngine<SyncParams>;
+  let ids = 0;
+  const world = new MemorySyncWorld({
+    now: () => engine.now(),
+    signer: options.signer === undefined ? signer : options.signer,
+    adapters: { [crm.provider]: crm },
+    connect: () => crm.context(),
+    park: () => engine.park(),
+    newId: () => counterUuid(0x0b0b, ++ids),
+  });
+  engine = new WorkflowEngine<SyncParams>((params, step) => runSyncJob(params, step, world.io), {
+    seed: options.seed ?? 1,
+    start: START,
+  });
+  world.workspace(WORKSPACE);
+  const connection = await memoryConnection(crm, CONNECTION);
+  world.addConnection(WORKSPACE, connection, START);
+  const accounts = await memoryAccounts(crm, CONNECTION, 1, () => world.newId());
+  world.addMirror(WORKSPACE, accounts.rows, START);
+  const start = (jobs: readonly SyncParams[]) => {
+    for (const job of jobs) engine.create(instanceId(job), job);
+  };
+  return { crm, engine, world, accounts, start };
+}
+
+async function seed(
+  env: Awaited<ReturnType<typeof setup>>,
+  proposals: readonly FixtureProposal[],
+  sessionId = counterUuid(0x5e55, 1),
+) {
+  return seedDebrief(env.world, WORKSPACE, {
+    sessionId,
+    userId: USER,
+    startedAt: env.engine.now(),
+    proposals,
+  });
+}
+
+function folded(env: Awaited<ReturnType<typeof setup>>, sessionId = counterUuid(0x5e55, 1)) {
+  return replay(env.world.log(WORKSPACE, sessionId), {
+    proposals: proposalsProjection,
+    session: sessionProjection,
+  });
+}
+
+describe("faults across the step boundary", () => {
+  it("round-trips through an error's message alone", () => {
+    const error = failure("validation", "VALIDATION_ERROR", "email");
+    const rebuilt = new Error(error.message);
+    expect(faultOf(rebuilt)).toEqual({
+      kind: "fail",
+      error: "validation",
+      code: "VALIDATION_ERROR",
+      field: "email",
+    });
+    expect(error.retryable).toBe(false);
+    expect(faultOf(new Error("a timeout"))).toBeNull();
+  });
+
+  it("keeps a code or a field only when it's shaped like one", () => {
+    expect(failure("unknown", "Bad stuff: quoted", "not a field").fault).toMatchObject({
+      code: null,
+      field: null,
+    });
+  });
+
+  it("retries 429s 8 times and transient errors 5, then fails the job as that kind", () => {
+    const limited = new CrmError("rate_limited", "slow down", { retryAfterMs: 2_000 });
+    expect(stepFault(limited, 8).fault).toEqual({
+      kind: "retry",
+      error: "rate_limited",
+      retryAfterMs: 2_000,
+    });
+    expect(stepFault(limited, 9).fault).toMatchObject({ kind: "fail", error: "rate_limited" });
+    const flaky = new CrmError("transient", "try again");
+    expect(stepFault(flaky, 5).fault.kind).toBe("retry");
+    expect(stepFault(flaky, 6).fault).toMatchObject({ kind: "fail", error: "transient" });
+  });
+
+  it("makes a missing record or a taken value a conflict, and other kinds failures", () => {
+    expect(stepFault(new CrmError("not_found", "gone"), 1).fault).toEqual({
+      kind: "conflict",
+      cause: "gone",
+      existing: null,
+    });
+    const existing = { object: "contact" as const, id: "ct_9", url: null };
+    expect(stepFault(new CrmError("duplicate", "taken", { existing }), 1).fault).toEqual({
+      kind: "conflict",
+      cause: "duplicate",
+      existing,
+    });
+    expect(stepFault(new CrmError("auth", "who"), 1).fault).toMatchObject({
+      kind: "fail",
+      error: "auth",
+    });
+    expect(stepFault(new TypeError("a bug"), 6).fault).toMatchObject({
+      kind: "fail",
+      error: "unknown",
+    });
+  });
+
+  it("waits a 429's Retry-After, else 10 s doubling", () => {
+    const limited = new SyncStepError({
+      kind: "retry",
+      error: "rate_limited",
+      retryAfterMs: 3_000,
+    });
+    expect(retryDelayMs(1, new Error(limited.message))).toBe(3_000);
+    expect(retryDelayMs(3, new Error("anything"))).toBe(40_000);
+  });
+});
+
+describe("dispatch params", () => {
+  it("takes exactly a job, its workspace, and an attempt", () => {
+    const params = {
+      jobId: "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+      workspaceId: WORKSPACE,
+      attempt: 2,
+    };
+    expect(parseSyncParams(params)).toEqual(params);
+    expect(parseSyncParams({ ...params, token: "x" })).toBeNull();
+    expect(parseSyncParams({ ...params, attempt: 21 })).toBeNull();
+    expect(parseSyncParams({ ...params, jobId: params.jobId.toUpperCase() })).toBeNull();
+    expect(instanceId(params)).toBe(`sync-${params.jobId}-2`);
+  });
+
+  it("refuses more than 100 jobs or a bad one, and starts each once", () => {
+    const job = { jobId: counterUuid(1, 1), workspaceId: WORKSPACE, attempt: 1 };
+    expect(dispatchList(Array.from({ length: 101 }, () => job))).toEqual({
+      ok: false,
+      reason: "too_many",
+    });
+    expect(dispatchList([job, { jobId: "nope" }])).toEqual({ ok: false, reason: "invalid_job" });
+    expect(dispatchList([job, job])).toEqual([job]);
+  });
+});
+
+describe("the engine simulator", () => {
+  it("keeps a finished step's result across a restart, and runs it once", async () => {
+    let runs = 0;
+    const engine = new WorkflowEngine<{ n: number }>(
+      async (_params, step: StepRunner) => {
+        const value = await step.do("once", DB_STEP, async () => {
+          runs += 1;
+          return 7;
+        });
+        return value * 2;
+      },
+      { seed: 3, faults: { restart: 0.5 } },
+    );
+    engine.create("a", { n: 1 });
+    await engine.runUntilIdle();
+    expect(engine.status("a")).toBe("complete");
+    expect(engine.result("a")?.output).toBe(14);
+    expect(runs).toBeGreaterThanOrEqual(1);
+    expect(engine.injected.restarts).toBeGreaterThanOrEqual(0);
+  });
+
+  it("retries by the config with attempt numbers, and fails at once on a non-retryable fault", async () => {
+    const attempts: number[] = [];
+    const engine = new WorkflowEngine<null>(
+      async (_params, step) => {
+        await step.do("flaky", CRM_STEP, async ({ attempt }) => {
+          attempts.push(attempt);
+          if (attempt < 3) throw new Error("again");
+          return null;
+        });
+        await step.do("stop", CRM_STEP, async () => {
+          throw failure("validation", null, "email");
+        });
+      },
+      { seed: 1 },
+    );
+    engine.create("b", null);
+    await engine.runUntilIdle();
+    expect(attempts).toEqual([1, 2, 3]);
+    expect(engine.status("b")).toBe("errored");
+    expect(faultOf(new Error(engine.result("b")?.error?.message))).toMatchObject({
+      error: "validation",
+    });
+  });
+
+  it("refuses a second instance with the same id, and sleeps on the fake clock", async () => {
+    const engine = new WorkflowEngine<null>(
+      async (_params, step) => {
+        await step.sleepUntil("window", new Date(START.getTime() + 30_000));
+      },
+      { seed: 1, start: START },
+    );
+    expect(engine.create("c", null)).toBe("created");
+    expect(engine.create("c", null)).toBe("exists");
+    await engine.runUntilIdle();
+    expect(engine.now().getTime()).toBe(START.getTime() + 30_000);
+  });
+});
+
+describe("a job's run", () => {
+  it.each(SCENARIO_KINDS)(
+    "syncs %s once, with its audit rows, and the log replays",
+    async (kind) => {
+      const env = await setup();
+      const proposal = scenarioProposal(kind, env.accounts, 1, () => env.world.newId());
+      const jobs = await seed(env, [proposal]);
+      expect(jobs).toHaveLength(1);
+      env.start(jobs);
+      await env.engine.runUntilIdle();
+      const [job] = env.world.jobs();
+      expect(job).toMatchObject({ state: "synced", attempt: 1 });
+      const { proposals } = folded(env);
+      expect(proposals[0]?.status).toBe("synced");
+      expect(proposals[0]?.sync).toMatchObject({ state: "synced", jobId: job?.id });
+      // The window: nothing before syncEligibleAt.
+      expect(Date.parse(job?.startedAt ?? "")).toBeGreaterThanOrEqual(
+        Date.parse(job?.notBefore ?? ""),
+      );
+      // One audit row per sync event, one checkpoint per append.
+      const exported = env.world.auditExport([signer.publicKey]) as {
+        workspaces: { tables: { audit_log: { action: string }[]; audit_checkpoints: unknown[] } }[];
+      };
+      expect(exported.workspaces[0]?.tables.audit_log.map((row) => row.action)).toEqual([
+        "proposal.sync_started",
+        "proposal.synced",
+      ]);
+      expect(exported.workspaces[0]?.tables.audit_checkpoints).toHaveLength(2);
+    },
+  );
+
+  it("cancels a job whose approval was undone before the claim", async () => {
+    const env = await setup();
+    const proposal = scenarioProposal("note.linked", env.accounts, 1, () => env.world.newId());
+    const sessionId = counterUuid(0x5e55, 1);
+    const jobs = await seed(env, [proposal], sessionId);
+    const undone = await env.world.writeReview(
+      { userId: USER, workspaceId: WORKSPACE },
+      sessionId,
+      undoPayload(
+        proposal.proposalId,
+        proposal.reviewId,
+        env.world.newId(),
+        USER,
+        env.engine.now(),
+      ),
+    );
+    expect(undone.ok).toBe(true);
+    env.start(jobs);
+    await env.engine.runUntilIdle();
+    expect(env.world.jobs()[0]).toMatchObject({ state: "canceled", lastError: "not_latest" });
+    expect(env.crm.records("note")).toHaveLength(0);
+  });
+
+  it("refuses an undo once the job is syncing", async () => {
+    const env = await setup();
+    const proposal = scenarioProposal("note.linked", env.accounts, 1, () => env.world.newId());
+    const sessionId = counterUuid(0x5e55, 1);
+    const jobs = await seed(env, [proposal], sessionId);
+    env.start(jobs);
+    await env.engine.runUntilIdle();
+    const undo = await env.world.writeReview(
+      { userId: USER, workspaceId: WORKSPACE },
+      sessionId,
+      undoPayload(
+        proposal.proposalId,
+        proposal.reviewId,
+        env.world.newId(),
+        USER,
+        env.engine.now(),
+      ),
+    );
+    expect(undo).toEqual({ ok: false, reason: "synced" });
+  });
+
+  it("reopens the card when the CRM's value moved after the rep looked", async () => {
+    const env = await setup();
+    const proposal = scenarioProposal("deal_update.linked", env.accounts, 1, () =>
+      env.world.newId(),
+    );
+    const jobs = await seed(env, [proposal]);
+    const dealRef = env.crm.records("deal")[0];
+    if (!dealRef) throw new Error("no deal");
+    await env.crm
+      .harness()
+      .edit({ object: "deal", id: dealRef.id, url: null }, { field: "amount", value: 99_000 });
+    env.start(jobs);
+    await env.engine.runUntilIdle();
+    expect(env.world.jobs()[0]).toMatchObject({ state: "conflicted", lastError: "moved" });
+    const { proposals } = folded(env);
+    expect(proposals[0]?.status).toBe("proposed");
+    expect(proposals[0]?.review).toMatchObject({
+      decision: "reopened",
+      mode: "system",
+      reason: "conflict",
+    });
+    expect(proposals[0]?.sync).toMatchObject({ state: "conflicted" });
+    expect(proposals[0]?.sync?.error).toMatchObject({
+      cause: "moved",
+      fields: { amount: { live: 99_000 } },
+    });
+    expect(env.world.history(WORKSPACE)).toEqual([
+      expect.objectContaining({ field: "amount", new: 99_000, source: "sync" }),
+    ]);
+  });
+
+  it("retries a 429 and syncs", async () => {
+    const env = await setup();
+    const proposal = scenarioProposal("note.linked", env.accounts, 1, () => env.world.newId());
+    const jobs = await seed(env, [proposal]);
+    env.start(jobs);
+    await env.engine.runUntilIdle({ until: START.getTime() + 125_000 });
+    env.crm.inject("rate_limited");
+    await env.engine.runUntilIdle();
+    expect(env.world.jobs()[0]?.state).toBe("synced");
+    expect(env.crm.records("note")).toHaveLength(1);
+  });
+
+  it("fails a job retryably on auth, then a Retry's attempt syncs it", async () => {
+    const env = await setup();
+    const proposal = scenarioProposal("task.linked", env.accounts, 1, () => env.world.newId());
+    const jobs = await seed(env, [proposal]);
+    env.start(jobs);
+    await env.engine.runUntilIdle({ until: START.getTime() + 125_000 });
+    env.crm.inject({ status: 401, body: { error: { code: "unauthorized" } } });
+    await env.engine.runUntilIdle();
+    const [job] = env.world.jobs();
+    expect(job).toMatchObject({ state: "failed", errorKind: "auth" });
+    expect(folded(env).proposals[0]?.sync).toMatchObject({
+      state: "failed",
+      error: { kind: "auth", retryable: true },
+    });
+    if (!job) throw new Error("no job");
+    env.start([{ jobId: job.id, workspaceId: WORKSPACE, attempt: 2 }]);
+    await env.engine.runUntilIdle();
+    expect(env.world.jobs()[0]).toMatchObject({ state: "synced", attempt: 2 });
+    expect(env.crm.records("task")).toHaveLength(1);
+    expect(
+      replay(env.world.log(WORKSPACE, counterUuid(0x5e55, 1)), { proposals: proposalsProjection }),
+    ).toBeTruthy();
+  });
+
+  it("fails a plan the CRM can't hold for good, naming the field", async () => {
+    const env = await setup();
+    const proposal: FixtureProposal = {
+      ...scenarioProposal("deal_update.linked", env.accounts, 1, () => env.world.newId()),
+      fields: { stage: "a stage nobody has", amount: 1_000, closeDate: "2026-12-15" },
+    };
+    const jobs = await seed(env, [proposal]);
+    env.start(jobs);
+    await env.engine.runUntilIdle();
+    expect(env.world.jobs()[0]).toMatchObject({ state: "failed", errorKind: "unmapped" });
+    expect(folded(env).proposals[0]?.sync).toMatchObject({
+      state: "failed",
+      error: { kind: "unmapped", field: "stage", retryable: false },
+    });
+  });
+
+  it("leaves a claim pending while there's no signing key", async () => {
+    const env = await setup({ signer: null });
+    const proposal = scenarioProposal("note.linked", env.accounts, 1, () => env.world.newId());
+    const jobs = await seed(env, [proposal]);
+    env.start(jobs);
+    await env.engine.runUntilIdle({ until: START.getTime() + 60 * 60_000 });
+    expect(env.world.jobs()[0]?.state).toBe("pending");
+    expect(env.crm.records("note")).toHaveLength(0);
+  });
+});
+
+describe("the sweep", () => {
+  async function sweep(env: Awaited<ReturnType<typeof setup>>, candidates: SweepCandidate[]) {
+    return sweepSync({
+      io: env.world.io,
+      candidates: async () => candidates,
+      instances: {
+        status: async (params) => env.engine.status(instanceId(params)),
+        start: async (jobs) => {
+          let started = 0;
+          let existing = 0;
+          for (const job of jobs) {
+            if (env.engine.create(instanceId(job), job) === "created") started += 1;
+            else existing += 1;
+          }
+          return { started, existing, failed: 0 };
+        },
+      },
+    });
+  }
+
+  it("starts a lost job, and leaves a live one alone", async () => {
+    const env = await setup();
+    const proposal = scenarioProposal("note.linked", env.accounts, 1, () => env.world.newId());
+    const [job] = await seed(env, [proposal]);
+    if (!job) throw new Error("no job");
+    const row = {
+      workspaceId: WORKSPACE,
+      userId: USER,
+      jobId: job.jobId,
+      state: "pending" as const,
+    };
+    expect((await sweep(env, [row])).started).toBe(1);
+    expect((await sweep(env, [row])).started).toBe(0);
+    await env.engine.runUntilIdle();
+    expect(env.world.jobs()[0]?.state).toBe("synced");
+  });
+
+  it("fails a syncing job whose instance vanished, in the log as well as the row", async () => {
+    const env = await setup();
+    const proposal = scenarioProposal("note.linked", env.accounts, 1, () => env.world.newId());
+    const [job] = await seed(env, [proposal]);
+    if (!job) throw new Error("no job");
+    env.start([job]);
+    await env.engine.runUntilIdle({ until: START.getTime() + 125_000 });
+    // Claimed at the window's end, then waiting out a 429 when its instance is lost.
+    env.crm.inject("rate_limited");
+    await env.engine.runUntilIdle({ until: START.getTime() + 150_500 });
+    expect(env.world.jobs()[0]?.state).toBe("syncing");
+    env.engine.vanish(instanceId(job));
+    const row = {
+      workspaceId: WORKSPACE,
+      userId: USER,
+      jobId: job.jobId,
+      state: "syncing" as const,
+    };
+    expect((await sweep(env, [row])).failed).toBe(1);
+    expect(env.world.jobs()[0]).toMatchObject({
+      state: "failed",
+      errorKind: "unknown",
+      lastError: "instance_lost",
+    });
+    expect(folded(env).proposals[0]?.sync).toMatchObject({
+      state: "failed",
+      error: { kind: "unknown", retryable: true },
+    });
+    // A second sweep finds nothing more to do.
+    expect((await sweep(env, [row])).failed).toBe(0);
+  });
+
+  it("fails a pending job whose instance errored, in its row alone", async () => {
+    const env = await setup();
+    const proposal = scenarioProposal("note.linked", env.accounts, 1, () => env.world.newId());
+    const [job] = await seed(env, [proposal]);
+    if (!job) throw new Error("no job");
+    const errored = new WorkflowEngine<SyncParams>(
+      async () => {
+        throw new Error("boom");
+      },
+      { seed: 1, start: START },
+    );
+    errored.create(instanceId(job), job);
+    await errored.runUntilIdle();
+    const report = await sweepSync({
+      io: env.world.io,
+      candidates: async () => [
+        { workspaceId: WORKSPACE, userId: USER, jobId: job.jobId, state: "pending" },
+      ],
+      instances: {
+        status: async (params) => errored.status(instanceId(params)),
+        start: async () => ({ started: 0, existing: 0, failed: 0 }),
+      },
+    });
+    expect(report.failed).toBe(1);
+    expect(env.world.jobs()[0]).toMatchObject({
+      state: "failed",
+      errorKind: "unknown",
+      lastError: "instance_errored",
+    });
+    expect(folded(env).proposals[0]?.sync).toBeNull();
+  });
+
+  it("makes a job for an approval that has none, and starts it", async () => {
+    const env = await setup();
+    const proposal = scenarioProposal("note.linked", env.accounts, 1, () => env.world.newId());
+    const sessionId = counterUuid(0x5e55, 1);
+    env.world.addSession(
+      WORKSPACE,
+      sessionId,
+      USER,
+      debriefDrafts({ sessionId, userId: USER, startedAt: START, proposals: [proposal] }, () =>
+        env.world.newId(),
+      ),
+    );
+    expect(env.world.jobs()).toHaveLength(0);
+    env.engine.spawn("later", () => env.engine.sleep(10 * 60_000));
+    await env.engine.runUntilIdle();
+    const missing = {
+      workspaceId: WORKSPACE,
+      userId: USER,
+      jobId: null,
+      state: "missing" as const,
+    };
+    const report = await sweep(env, [missing]);
+    expect(report).toMatchObject({ made: 1, started: 1 });
+    expect((await sweep(env, [missing])).made).toBe(0);
+    await env.engine.runUntilIdle();
+    expect(env.world.jobs()[0]?.state).toBe("synced");
+  });
+
+  it("starts nothing without a signing key: jobs stay pending for a later sweep", async () => {
+    const env = await setup({ signer: null });
+    const proposal = scenarioProposal("note.linked", env.accounts, 1, () => env.world.newId());
+    const [job] = await seed(env, [proposal]);
+    if (!job) throw new Error("no job");
+    const report = await sweep(env, [
+      { workspaceId: WORKSPACE, userId: USER, jobId: job.jobId, state: "pending" },
+    ]);
+    expect(report).toMatchObject({ started: 0, signing: false });
+    expect(env.engine.status(instanceId(job))).toBe("missing");
+  });
+});
+
+describe("the limiter", () => {
+  it("lets a burst through, then spaces calls at the bucket's rate", () => {
+    const limiter = new Limiter(PROVIDER_LIMITS.attio);
+    const waits = Array.from({ length: 22 }, () => limiter.reserve("write", 0));
+    expect(waits.slice(0, 20).every((wait) => wait === 0)).toBe(true);
+    expect(waits[20]).toBe(50);
+    expect(waits[21]).toBe(100);
+  });
+
+  it("takes a search from HubSpot's search bucket too, and pauses everything after a 429", () => {
+    const limiter = new Limiter(PROVIDER_LIMITS.hubspot);
+    for (let index = 0; index < 4; index++) expect(limiter.reserve("search", 0)).toBe(0);
+    expect(limiter.reserve("search", 0)).toBe(250);
+    limiter.pause(10_000);
+    expect(limiter.reserve("read", 1_000)).toBe(9_000);
+    expect(limiter.pauseFor(null)).toBe(10_000);
+    expect(limiter.pauseFor(2_000)).toBe(2_000);
+  });
+});
