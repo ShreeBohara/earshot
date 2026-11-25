@@ -41,6 +41,7 @@ export {
   syncDestination,
   syncJobItems,
 } from "./jobs";
+export { type LocalStepOptions, LocalSyncRunner, localSteps } from "./local";
 export {
   checkSyncAppend,
   conflictedPayload,
