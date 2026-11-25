@@ -18,6 +18,7 @@
     "@better-auth/passkey": "catalog:",
     "@earshot/agent": "workspace:*",
     "@earshot/core": "workspace:*",
+    "@earshot/crm": "workspace:*",
     "@earshot/db": "workspace:*",
     "@earshot/demo-crm": "workspace:*",
     "@earshot/events": "workspace:*",
