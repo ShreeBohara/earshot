@@ -40,6 +40,9 @@ import EdgeWorker from "./index";
 import { queueSink } from "./queue";
 import { SessionRuntime } from "./session-do";
 
+// The sync outbox's classes (Phase 6 WP3), as production's: wrangler.jsonc binds them by name.
+export { ConnectionDO, SyncWorkflow } from "./index";
+
 /** The demo session's turns, every provider's: each request has its own recorded answer. */
 export function demoCassette(provider: LlmProvider): Cassette {
   const file = CASSETTES[provider];
