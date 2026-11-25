@@ -1,6 +1,7 @@
 import { type ReviewInput, uuidv7 } from "@earshot/core";
 import {
   appendEvents,
+  loadDemoCrm,
   rebuildProjections,
   schema,
   type TenantContext,
@@ -188,6 +189,64 @@ async function eventsOf(sessionId: string) {
     .where(eq(sessionEvents.sessionId, sessionId))
     .orderBy(asc(sessionEvents.seq));
 }
+
+describe("sync jobs from the review route (Phase 6 WP3)", () => {
+  it("makes a job for each approval after the seal, and starts it once the request answered", async () => {
+    const viewer = await signIn("ana@acme.example");
+    await withTenant(db, tenantOf(viewer), (tx) => loadDemoCrm(tx));
+    const [deal] = await db
+      .select({ id: schema.crmEntities.id })
+      .from(schema.crmEntities)
+      .where(eq(schema.crmEntities.externalId, "demo:deal_001"));
+    if (!deal) throw new Error("no demo deal");
+    const linked = { entityId: deal.id, candidates: [{ entityId: deal.id, p: 0.91 }] };
+    const sessionId = await sessionWithLog(viewer, [
+      draft(1, started()),
+      draft(2, utterance(1)),
+      draft(3, proposalV2(1, linked)),
+      draft(4, proposalV2(2, linked, { riskFlags: [] })),
+      draft(5, ended()),
+      draft(6, sealed()),
+    ]);
+    const started_: unknown[][] = [];
+    deps.startSync = (jobs) => {
+      started_.push([...jobs]);
+    };
+    const approve = review(1);
+    const reject = review(2, {
+      decision: "rejected",
+      seen: { tier: "none", fields: {}, target: null, relinked: null, clip: "none" },
+    });
+    const first = await answer(post(sessionId, { reviews: [approve, reject] }));
+    expect(first.status).toBe(200);
+    const jobs = await db.select().from(schema.syncJobs);
+    expect(jobs).toEqual([
+      expect.objectContaining({
+        reviewId: approve.reviewId,
+        provider: "demo",
+        state: "pending",
+        attempt: 1,
+      }),
+    ]);
+    expect(started_).toEqual([
+      [{ jobId: jobs[0]?.id, workspaceId: viewer.workspaceId, attempt: 1 }],
+    ]);
+    // A resend writes nothing, and starts nothing again.
+    expect((await answer(post(sessionId, { reviews: [approve] }))).status).toBe(200);
+    expect(await db.select().from(schema.syncJobs)).toHaveLength(1);
+    expect(started_).toHaveLength(1);
+  });
+
+  it("makes no job for an approval of a record in no CRM the workspace has", async () => {
+    const viewer = await signIn("ana@acme.example");
+    const sessionId = await sessionWithLog(viewer, debrief());
+    deps.startSync = () => {
+      throw new Error("nothing to start");
+    };
+    expect((await answer(post(sessionId, { reviews: [review(1)] }))).status).toBe(200);
+    expect(await db.select().from(schema.syncJobs)).toHaveLength(0);
+  });
+});
 
 describe("POST /api/sessions/:id/reviews", () => {
   it("answers 401 to a signed-out request", async () => {

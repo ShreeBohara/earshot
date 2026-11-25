@@ -5,6 +5,7 @@ import { MODE } from "../auth/config";
 import { sealSessionsViaEdge } from "../auth/edge";
 import { withViewerTenant } from "../auth/viewer";
 import { getDb } from "../db";
+import { startSyncAfterResponse } from "../sync/deps";
 import type { CorrectionRouteDeps } from "./corrections";
 import type { SealRepairDeps } from "./repair";
 import type { ReviewRouteDeps } from "./routes";
@@ -17,6 +18,7 @@ export function reviewRouteDeps(): ReviewRouteDeps {
     log,
     now: () => new Date(),
     mode: MODE,
+    startSync: startSyncAfterResponse(),
   };
 }
 
