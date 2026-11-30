@@ -41,6 +41,10 @@ The `inspect_sandbox` result means a write attempt may have reached the provider
 
 ### Full HubSpot product G1
 
+**Observed result.** HubSpot G1 passed on November 30, 2026 at 15:45 UTC on `0ce9706a1f8a`. A local Earshot stack used a fake microphone and scripted speech and model responses for one turn. Earshot’s mirror contained the intended company from a real Free developer test account. The sealed inbox showed one pending note. The preview showed the expected HubSpot account, company and note content in one POST. One approval produced one outbox job, and **Reviewed** showed **Synced**. Reloading HubSpot’s Notes view independently confirmed one native note with the approved text and marker. Its association picker showed only the intended company. The company started with zero activity. Hosted Earshot and real AI provider verification remain pending.
+
+**Observed setup.** **Settings → CRM** verified the workspace Service Key by reading account identity and schema. The selected scopes were `crm.objects.companies.read`, `crm.objects.contacts.read`, `crm.objects.contacts.write`, `crm.objects.deals.read`, `crm.objects.owners.read`, `crm.schemas.companies.read`, `crm.schemas.contacts.read`, `crm.schemas.deals.read` and `oauth`. This records the successful configuration. Minimum scopes are unestablished.
+
 Run this separately from the adapter CLI when the HubSpot connection and an owner-approved capture setup are available.
 
 1. In **Settings → CRM**, select **HubSpot** and use **Verify and connect** with the approved disposable sandbox credential. Confirm the verified connection is the intended sandbox account and its new synthetic company has synced into Earshot.
@@ -51,4 +55,4 @@ Run this separately from the adapter CLI when the HubSpot connection and an owne
 
 Record the exact revision, destination match, note and association counts, and observed sync status without IDs or CRM data.
 
-The **owner's Attio check** requires the dedicated real workspace and its intended beta configuration. Record the supported note and association outcome and any plan or permission limits you observe. A live kit pass covers only the note path on that exact credential and workspace. The release review still needs conformance, fault coverage, and the product and hosted gates in [ADR-0047](adr/0047-beta-sync-release-gates.md).
+The **owner's Attio check** requires the dedicated real workspace and its intended beta configuration. Record the supported note and association outcome and any plan or permission limits you observe. A live kit pass covers only the note path on that exact credential and workspace. See the [beta release gates](adr/0047-beta-sync-release-gates.md) for the full acceptance criteria.
