@@ -107,7 +107,7 @@ export class ConnectionRuntime extends DurableObject<Env> {
     await this.ctx.storage.put("health", { ...(await this.#health()), ...change });
   }
 
-  async #limits(provider: ConnectionProvider): Promise<Limiter> {
+  async #limits(provider: ConnectionProvider, pausedUntil: string | null): Promise<Limiter> {
     const perMinute = (await this.ctx.storage.get<number>("perMinute")) ?? null;
     const key = `${provider}:${perMinute ?? ""}`;
     if (this.#limiter === null || this.#limiterFor !== key) {
@@ -115,7 +115,9 @@ export class ConnectionRuntime extends DurableObject<Env> {
         provider === "twenty" && perMinute !== null
           ? twentyLimits(perMinute)
           : PROVIDER_LIMITS[provider];
-      this.#limiter = new Limiter(spec);
+      const limiter = new Limiter(spec);
+      if (pausedUntil) limiter.pause(Date.parse(pausedUntil));
+      this.#limiter = limiter;
       this.#limiterFor = key;
     }
     return this.#limiter;
@@ -123,10 +125,10 @@ export class ConnectionRuntime extends DurableObject<Env> {
 
   /** One call to the CRM, limited, authorized, and watched: see the top of this file. */
   async fetchCrm(request: Request, call: ConnectionCall): Promise<Response> {
-    if ((await this.#health()).needsReauth) return refusal("needs_reauth");
-    const limiter = await this.#limits(call.provider);
-    const wait = limiter.reserve(call.kind, this.#now());
-    if (wait > 0) await this.#sleep(wait);
+    const health = await this.#health();
+    if (health.needsReauth) return refusal("needs_reauth");
+    const limiter = await this.#limits(call.provider, health.pausedUntil);
+    await limiter.waitForTurn(call.kind, this.#now, this.#sleep);
     const credential = await this.#deps.credentials.authorize({
       id: call.connectionId,
       provider: call.provider,
@@ -159,7 +161,7 @@ export class ConnectionRuntime extends DurableObject<Env> {
       await this.#setHealth({
         lastErrorAt: at,
         lastErrorKind: "rate_limited",
-        pausedUntil: new Date(this.#now() + pause).toISOString(),
+        pausedUntil: new Date(limiter.pausedUntil).toISOString(),
       });
       createLogger().warn("crm rate limited", { provider: call.provider, pauseMs: pause });
     } else if (response.status === 401) {

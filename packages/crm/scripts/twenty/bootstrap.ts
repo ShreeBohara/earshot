@@ -57,10 +57,17 @@ export async function bootstrapTwenty(base: string, request = fetch): Promise<st
         headers,
         redirect: "error",
         // Activation creates the workspace schema and takes longer on a cold database.
-        signal: AbortSignal.timeout(operation === "activateWorkspace" ? 60_000 : 15_000),
+        signal: AbortSignal.timeout(
+          operation === "signUpInNewWorkspace" || operation === "activateWorkspace"
+            ? 120_000
+            : 15_000,
+        ),
         body: JSON.stringify({ query, variables }),
       });
-    } catch {
+    } catch (error) {
+      if (error instanceof Error && error.name === "TimeoutError") {
+        throw new Error(`Twenty bootstrap timed out during ${operation}`);
+      }
       throw new Error(`Twenty bootstrap could not reach the local server for ${operation}`);
     }
     if (!response.ok) {

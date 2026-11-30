@@ -37,7 +37,7 @@ import {
 import { checkCorrection, proposalsProjection, replay, sessionProjection } from "@earshot/events";
 import { type AuditSigner, loadAuditSigningKey } from "@earshot/keys/server";
 import { beforeAll, describe, expect, it, vi } from "vitest";
-import { Limiter, PROVIDER_LIMITS } from "../src/limits";
+import { Limiter, PROVIDER_LIMITS, twentyLimits } from "../src/limits";
 
 const WORKSPACE = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const USER = "user-a";
@@ -735,6 +735,25 @@ describe("the sweep", () => {
 });
 
 describe("the limiter", () => {
+  it("observes backoff extensions while a token reservation sleeps", async () => {
+    const limiter = new Limiter(twentyLimits(1));
+    let clock = 0;
+    const waits: number[] = [];
+    expect(limiter.reserve("read", clock)).toBe(0);
+    await limiter.waitForTurn(
+      "read",
+      () => clock,
+      async (delay) => {
+        waits.push(delay);
+        if (waits.length === 1) limiter.pause(120_000);
+        if (waits.length === 2) limiter.pause(145_000);
+        clock += delay;
+      },
+    );
+    expect(waits).toEqual([60_000, 60_000, 25_000]);
+    expect(clock).toBe(145_000);
+  });
+
   it("lets a burst through, then spaces calls at the bucket's rate", () => {
     const limiter = new Limiter(PROVIDER_LIMITS.attio);
     const waits = Array.from({ length: 22 }, () => limiter.reserve("write", 0));
