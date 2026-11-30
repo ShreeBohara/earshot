@@ -74,7 +74,7 @@ Phase 6 makes approved changes land in real CRMs exactly once. It adds:
 | 4 | Twenty adapter, a Twenty fake, and a `crm` CI job with Twenty in Docker | Disposable Docker suite, real review-to-write and 200-job chaos checks. The `crm` CI job publishes the observed counts. | [#76](https://github.com/ShreeBohara/earshot/pull/76) |
 | 5 | Connections: Settings → CRM, the CRM keyring, automatic field mapping, migration 0022 | Twenty connect, verify, list and disconnect through Settings → CRM. The web and edge runners bind the encrypted credential to its workspace, connection, account and origin. | `codex/p6-crm-settings`
 | 6 | HubSpot adapter (the `2026-09` date-based API, Service Keys, a user-level OAuth app) | Offline adapter verified against the dated API contract. User-facing Service Key and OAuth connection flow and the owner-run HubSpot G1 are pending. | |
-| 7 | The mirror: backfill, polling, history, migration 0023 | Not started | |
+| 7 | The mirror: backfill, polling, history, migration 0023 | Verified connections backfill immediately and poll every five minutes. The inbox reads changes against the value when the rep spoke. | `codex/p6-mirror-polling` |
 | 8 | Attio adapter | Native notes/tasks and record upserts verified on an offline HTTP fake. Requires a writable unique marker per created record type. Workspace credentials and live verification remain separate. | `codex/p6-attio-adapter` |
 | 9 | Inbox and capture tray | Sync status, safe retry and reopen, three-way conflicts and an exact write preview. Previewed approval checks its receipt in the review transaction. | `codex/p6-inbox-sync` |
 | 10 | Live kit for HubSpot and Attio (recorded cassettes, a `crm-live` workflow) | Not started | |
@@ -99,6 +99,8 @@ The pinned Twenty v2.63.0 Docker run passes 48 applicable conformance cases. Fou
 Settings → CRM supports multiple Twenty destinations. Owners confirm recent sign-in before connecting or disconnecting. Tests cover a fresh login returning to CRM, five-minute expiry, credential removal, a real review through the local runner, and signed audit checkpoints. Chromium exercised the settings interaction in two themes and at a narrow width. Hosted use requires `EARSHOT_CRM_MASTER_KEY` and the exact `EARSHOT_TWENTY_ORIGINS` on both Workers. [CRM connection configuration](docs/adr/0043-crm-connections.md)
 
 The HubSpot adapter requires a writable unique `earshot_write_id` property for a record type it will create. An activity carries an exact marker and its parent association. A missed lookup following a lost acknowledgement leaves that job unresolved until a positive read. Live API behavior and permissions still need a test account. [HubSpot API decisions](docs/adr/0044-hubspot-adapter.md)
+
+The mirror commits each bounded page and cursor together. The local inbox regression shows Manager at speech time and Director after a provider edit. A resumed poll reads the next change without losing the original comparison. [Mirror decisions and supported changes](docs/adr/0045-crm-mirror.md)
 
 ### Inherited branches
 

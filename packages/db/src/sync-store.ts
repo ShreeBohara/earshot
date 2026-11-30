@@ -22,6 +22,7 @@ import { storedConnection } from "./crm-connections";
 import { asFieldValue, recordCrmChanges } from "./crm-history";
 import { createDemoStore } from "./demo-store";
 import { lockSession, readEvents } from "./event-store";
+import { wakeMirror } from "./mirror/poll";
 import { crmEntities, proposals, sessions } from "./schema";
 import {
   insertSyncJobs,
@@ -116,7 +117,8 @@ export function postgresSyncStore<
           .select({ properties: crmEntities.properties })
           .from(crmEntities)
           .where(and(eq(crmEntities.id, entityId), isNotNull(crmEntities.connectionId)))
-          .limit(1);
+          .limit(1)
+          .for("update");
         if (!row) continue;
         const old = asFieldValue(row.properties[field]);
         if (old === value) continue;
@@ -131,9 +133,12 @@ export function postgresSyncStore<
         ]);
       }
     },
-    // WP7 (the mirror) upserts a connection's records here, with history and arrivals; until
-    // then no connection can sync, so nothing reaches it.
-    mirrorSynced: async () => {},
+    mirrorSynced: (id, records, at) =>
+      records.some(
+        (r) => r.ref.object === "company" || r.ref.object === "contact" || r.ref.object === "deal",
+      )
+        ? wakeMirror(tx, workspaceId, id, at)
+        : Promise.resolve(),
     missedApprovals: (now) => missedApprovals(tx, now),
   };
 }

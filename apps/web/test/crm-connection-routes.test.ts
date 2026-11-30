@@ -109,6 +109,7 @@ it("connects, verifies, reads, revokes and verifies both signed audit entries th
     scope.cookie = first.cookie;
     const a = await loadViewer({ auth, db, headers: withCookie(first.cookie) });
     if (!a) throw Error("missing test owner");
+    now = a.session.createdAt.getTime();
     const tenant = { workspaceId: a.workspaceId, userId: a.user.id };
     expect(await (await GET(request("GET"), {})).json()).toMatchObject({
       ready: true,
