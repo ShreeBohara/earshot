@@ -1,4 +1,13 @@
 import { expect, test } from "@playwright/test";
+import attioNote from "../../../../packages/crm/test/golden/attio/note.linked.json" with {
+  type: "json",
+};
+import hubspotNote from "../../../../packages/crm/test/golden/hubspot/note.linked.json" with {
+  type: "json",
+};
+import twentyNote from "../../../../packages/crm/test/golden/twenty/note.linked.json" with {
+  type: "json",
+};
 import { seriousViolations, settled } from "../support/axe";
 import { CARDS, card, hydrated, openInboxWithSamples } from "./support";
 
@@ -17,6 +26,9 @@ test("the preview, approved demo job, and delivered record share one write", asy
   const before = await response.json();
   expect(before.provider).toBe("demo");
   expect(before.requests.length).toBeGreaterThan(0);
+  const demoHeading = `Demo CRM · ${before.requests.length} ${before.requests.length === 1 ? "request" : "requests"}`;
+  await expect(proposal.getByText(demoHeading, { exact: true })).toBeVisible();
+  await expect(proposal.getByText(before.requests[0].url, { exact: false })).toBeVisible();
   await expect(proposal.getByText(/confirm the same decision/)).toBeVisible();
   for (const colorScheme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
@@ -46,6 +58,8 @@ test("the preview, approved demo job, and delivered record share one write", asy
   const next = page.waitForResponse((r) => r.url().endsWith("/sync/preview"));
   await row.getByRole("button", { name: "Preview the write" }).click();
   expect(await (await next).json()).toEqual(before);
+  await expect(row.getByText(demoHeading, { exact: true })).toBeVisible();
+  await expect(row.getByText(before.requests[0].url, { exact: false })).toBeVisible();
   await expect(row.getByText("Synced", { exact: true })).toBeVisible({ timeout: 65_000 });
   await expect(row.getByRole("button", { name: /Undo|Reopen|Retry/ })).toHaveCount(0);
   await row.getByRole("button", { name: "Close preview" }).click();
@@ -57,6 +71,54 @@ test("the preview, approved demo job, and delivered record share one write", asy
   await page.reload();
   await expect(row.getByText("Synced", { exact: true })).toBeVisible();
 });
+
+// The route suites exercise real provider plans and accepted receipts. Here the same card
+// renders each public preview response, before review and from the job in Reviewed.
+for (const [provider, label, { requests }] of [
+  ["hubspot", "HubSpot", hubspotNote],
+  ["attio", "Attio", attioNote],
+  ["twenty", "Twenty", twentyNote],
+] as const) {
+  test(`names ${label} and its destination in keyboard draft and Reviewed previews`, async ({
+    page,
+  }, info) => {
+    await openInboxWithSamples(page);
+    const proposal = card(page, CARDS.acmeNote);
+    const id = await proposal.getAttribute("data-proposal-id");
+    const kinds: string[] = [];
+    await page.route("**/api/sessions/*/sync/preview", async (route) => {
+      const input = route.request().postDataJSON();
+      kinds.push(input.jobId ? "job" : "draft");
+      await route.fulfill({
+        json: {
+          provider,
+          hash: "a".repeat(64),
+          requests,
+        },
+      });
+    });
+    const heading = `${label} · ${requests.length} ${requests.length === 1 ? "request" : "requests"}`;
+    await proposal.getByRole("button", { name: "Preview the write" }).press("Enter");
+    await expect(proposal.getByText(heading, { exact: true })).toBeVisible();
+    for (const r of requests)
+      await expect(proposal.getByText(`${r.method} ${r.url}`, { exact: true })).toBeVisible();
+    await proposal.screenshot({ path: info.outputPath(`${provider}-draft-preview.png`) });
+    await proposal.getByRole("button", { name: "Close preview" }).press("Enter");
+    // The fixture covers rendering. Close it before recording an ordinary sample approval.
+    await proposal.getByRole("button", { name: "Accept", exact: true }).press("Enter");
+    const row = page
+      .getByRole("region", { name: "Reviewed" })
+      .locator(`li[data-proposal-id="${id}"]`);
+    await row.getByRole("button", { name: "Preview the write" }).press("Enter");
+    await expect(row.getByText(heading, { exact: true })).toBeVisible();
+    for (const r of requests)
+      await expect(row.getByText(`${r.method} ${r.url}`, { exact: true })).toBeVisible();
+    await row.screenshot({ path: info.outputPath(`${provider}-reviewed-preview.png`) });
+    await row.getByRole("button", { name: "Close preview" }).press("Enter");
+    await expect(row.getByText(heading, { exact: true })).toHaveCount(0);
+    expect(kinds).toEqual(["draft", "job"]);
+  });
+}
 
 test("uncertain and partial outcomes keep the original job, then link to its confirmed record", async ({
   page,

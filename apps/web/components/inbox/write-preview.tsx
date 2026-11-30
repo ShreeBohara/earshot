@@ -1,10 +1,12 @@
 "use client";
-import type { ReviewInput } from "@earshot/core";
+import type { CrmProvider, ReviewInput } from "@earshot/core";
 import type { RequestPreview } from "@earshot/crm";
 import { Button } from "@earshot/ui/components/button";
 import { useRef, useState } from "react";
 
-type Preview = { hash: string; provider: string; requests: RequestPreview[] };
+import { CRM_PROVIDER_NAMES } from "@/lib/crm-provider-names";
+
+type Preview = { hash: string; provider: CrmProvider; requests: RequestPreview[] };
 export async function fetchPreview(
   sessionId: string,
   body: { jobId: string } | { reviews: ReviewInput[] },
@@ -17,7 +19,9 @@ export async function fetchPreview(
       cache: "no-store",
       credentials: "same-origin",
     });
-    return answer.ok ? ((await answer.json()) as Preview) : null;
+    if (!answer.ok) return null;
+    const preview = (await answer.json()) as Preview;
+    return Object.hasOwn(CRM_PROVIDER_NAMES, preview.provider) ? preview : null;
   } catch {
     return null;
   }
@@ -27,7 +31,7 @@ export function Requests({ preview }: { preview: Preview }) {
   return (
     <div className="grid min-w-0 gap-2 text-sm">
       <p>
-        {preview.provider === "demo" ? "Demo CRM" : "Twenty"} · {preview.requests.length}{" "}
+        {CRM_PROVIDER_NAMES[preview.provider]} · {preview.requests.length}{" "}
         {preview.requests.length === 1 ? "request" : "requests"}
       </p>
       <ol className="grid min-w-0 gap-2">

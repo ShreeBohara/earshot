@@ -3,6 +3,7 @@ import { Button } from "@earshot/ui/components/button";
 import { inputClassName } from "@earshot/ui/components/input";
 import { Label } from "@earshot/ui/components/label";
 import { useId, useRef, useState } from "react";
+import { CRM_PROVIDER_NAMES } from "@/lib/crm-provider-names";
 import { ConnectForm } from "./connect-form";
 import {
   type ConnectionSettings,
@@ -28,7 +29,7 @@ export function ProviderForm({
     [error, setError] = useState("");
   const key = useRef<HTMLInputElement>(null),
     field = useId();
-  const name = { twenty: "Twenty", attio: "Attio", hubspot: "HubSpot" }[provider];
+  const name = CRM_PROVIDER_NAMES[provider];
   const label = { twenty: "API key", attio: "Workspace token", hubspot: "Service Key" }[provider];
   return (
     <div className="grid gap-4">
@@ -46,9 +47,11 @@ export function ProviderForm({
               if (key.current) key.current.value = "";
             }}
           >
-            {available?.twenty !== false && <option value="twenty">Twenty</option>}
-            <option value="hubspot">HubSpot</option>
-            <option value="attio">Attio</option>
+            {available?.twenty !== false && (
+              <option value="twenty">{CRM_PROVIDER_NAMES.twenty}</option>
+            )}
+            <option value="hubspot">{CRM_PROVIDER_NAMES.hubspot}</option>
+            <option value="attio">{CRM_PROVIDER_NAMES.attio}</option>
           </select>
         </div>
       )}
