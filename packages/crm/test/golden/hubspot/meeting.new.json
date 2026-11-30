@@ -1,0 +1,136 @@
+{
+  "result": {
+    "ok": true,
+    "plan": {
+      "v": 1,
+      "checks": [],
+      "writes": [
+        {
+          "index": 0,
+          "op": "create",
+          "object": "deal",
+          "marker": "es_lgltrurbxnztwbkyhts3",
+          "ref": null,
+          "properties": {
+            "earshot_write_id": "es_lgltrurbxnztwbkyhts3",
+            "dealname": "the Acme expansion",
+            "pipeline": "default",
+            "dealstage": "appointmentscheduled"
+          },
+          "associate": []
+        },
+        {
+          "index": 1,
+          "op": "associate",
+          "object": "deal",
+          "marker": "es_xd7arheicwbbcfmma4rp",
+          "ref": {
+            "write": 0
+          },
+          "properties": {},
+          "associate": [
+            {
+              "to": {
+                "object": "company",
+                "id": "1001",
+                "url": null
+              },
+              "type": 341
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "op": "create",
+          "object": "meeting",
+          "marker": "es_5hfzh6dp26b7eiptgx4m",
+          "ref": null,
+          "properties": {
+            "hs_timestamp": "2026-12-03T20:30:00.000Z",
+            "hs_meeting_start_time": "2026-12-03T20:30:00.000Z",
+            "hs_meeting_title": "Security review",
+            "hs_meeting_body": "Attendees: Dana and their CISO\n\nvia Earshot · ref es_5hfzh6dp26b7eiptgx4m",
+            "hubspot_owner_id": "71"
+          },
+          "associate": [
+            {
+              "to": {
+                "write": 0
+              },
+              "type": 212
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "requests": [
+    {
+      "method": "POST",
+      "url": "https://api.hubapi.com/crm/objects/2026-09/deals/batch/upsert",
+      "headers": {
+        "content-type": "application/json",
+        "authorization": "Bearer •••"
+      },
+      "body": {
+        "inputs": [
+          {
+            "idProperty": "earshot_write_id",
+            "id": "es_lgltrurbxnztwbkyhts3",
+            "properties": {
+              "earshot_write_id": "es_lgltrurbxnztwbkyhts3",
+              "dealname": "the Acme expansion",
+              "pipeline": "default",
+              "dealstage": "appointmentscheduled"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "method": "PUT",
+      "url": "https://api.hubapi.com/crm/objects/2026-09/deals/(write-0)/associations/companies/1001",
+      "headers": {
+        "content-type": "application/json",
+        "authorization": "Bearer •••"
+      },
+      "body": [
+        {
+          "associationCategory": "HUBSPOT_DEFINED",
+          "associationTypeId": 341
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "url": "https://api.hubapi.com/crm/objects/2026-09/meetings",
+      "headers": {
+        "content-type": "application/json",
+        "authorization": "Bearer •••"
+      },
+      "body": {
+        "properties": {
+          "hs_timestamp": "2026-12-03T20:30:00.000Z",
+          "hs_meeting_start_time": "2026-12-03T20:30:00.000Z",
+          "hs_meeting_title": "Security review",
+          "hs_meeting_body": "Attendees: Dana and their CISO\n\nvia Earshot · ref es_5hfzh6dp26b7eiptgx4m",
+          "hubspot_owner_id": "71"
+        },
+        "associations": [
+          {
+            "to": {
+              "id": "(write-0)"
+            },
+            "types": [
+              {
+                "associationCategory": "HUBSPOT_DEFINED",
+                "associationTypeId": 212
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "checks": []
+}

@@ -1,0 +1,68 @@
+{
+  "result": {
+    "ok": true,
+    "plan": {
+      "v": 1,
+      "checks": [],
+      "writes": [
+        {
+          "index": 0,
+          "op": "create",
+          "object": "meeting",
+          "marker": "es_eufenergogqgsra7f42x",
+          "ref": null,
+          "properties": {
+            "hs_timestamp": "2026-12-03T20:30:00.000Z",
+            "hs_meeting_start_time": "2026-12-03T20:30:00.000Z",
+            "hs_meeting_title": "Security review",
+            "hs_meeting_body": "Attendees: Dana and their CISO\n\nvia Earshot · ref es_eufenergogqgsra7f42x",
+            "hubspot_owner_id": "71"
+          },
+          "associate": [
+            {
+              "to": {
+                "object": "company",
+                "id": "1001",
+                "url": null
+              },
+              "type": 188
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "requests": [
+    {
+      "method": "POST",
+      "url": "https://api.hubapi.com/crm/objects/2026-09/meetings",
+      "headers": {
+        "content-type": "application/json",
+        "authorization": "Bearer •••"
+      },
+      "body": {
+        "properties": {
+          "hs_timestamp": "2026-12-03T20:30:00.000Z",
+          "hs_meeting_start_time": "2026-12-03T20:30:00.000Z",
+          "hs_meeting_title": "Security review",
+          "hs_meeting_body": "Attendees: Dana and their CISO\n\nvia Earshot · ref es_eufenergogqgsra7f42x",
+          "hubspot_owner_id": "71"
+        },
+        "associations": [
+          {
+            "to": {
+              "id": "1001"
+            },
+            "types": [
+              {
+                "associationCategory": "HUBSPOT_DEFINED",
+                "associationTypeId": 188
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "checks": []
+}
