@@ -1,0 +1,219 @@
+# Status and plan
+
+This file says where Earshot stands and what comes next. Any agent or person picking up the work starts here.
+
+**Last updated 2026-11-30, with `main` at 3740b55.** This file can lag behind the repo, and when they disagree, the repo wins. Check `git log origin/main`, `gh pr list`, and the branches before you rely on it.
+
+## What Earshot is
+
+Earshot is an open-source, bring-your-own-key sales-debrief app.
+- A rep talks for a minute after a call, and Earshot turns that into proposed CRM changes, each quoting the rep's words as evidence.
+- The rep reviews every change before anything reaches the CRM. Verified CRM write-back is the product.
+
+The core loop is capture, understand, verify, sync, remember. [AGENTS.md](AGENTS.md) maps the code, and [ROADMAP.md](ROADMAP.md) has the ten phases.
+
+The stack:
+- pnpm and Turborepo;
+- Next.js 16 on Cloudflare Workers through OpenNext;
+- a Hono edge Worker with one Durable Object per session;
+- Postgres with row-level security (Neon in production, PGlite in development);
+- Better Auth;
+- a Python lab for evals and research.
+
+## How to pick this up
+
+1. **Read** this file, then [AGENTS.md](AGENTS.md) (the map, commands, gates, and conventions), then your phase in [ROADMAP.md](ROADMAP.md) and the ADRs it names in [docs/adr](docs/adr/README.md).
+2. **Check the live state:** what's merged, which PRs are open, and which branches hold work in progress (below).
+3. **Think before you build.** This file says what the project intends, not how to do it.
+   - Before a phase or a sizeable piece of work, check the day's tools, versions, prices, and limits.
+   - Look for a better way: a newer library, a service, an open-source repo, or a simpler design.
+   - Then decide what's best for the project, and record the decision and its reasons in an ADR.
+   - When the code, a measurement, or better information disagrees with a plan, change the plan.
+4. **Keep the rules that don't change:**
+   - The user's AI keys stay with the user (bring your own key; ADR-0009).
+   - Development costs $0: mocks, recorded cassettes, PGlite, and the demo CRM.
+   - Anything that calls a paid provider or costs money needs the owner's approval first.
+   - Hosting stays at about $20 a month at most.
+   - No personal data goes into commits, fixtures, or docs. The repo is public.
+5. **Ship small:**
+   - one work package per PR, with its tests;
+   - Conventional Commit titles, squash-merged.
+   - `main` needs the `checks`, `ui`, and `semantic-pr` jobs green and every review thread resolved.
+   - Codex reviews each PR, and CodeQL's alerts also block merging.
+6. **Keep this file current:** update it in the same PR as the change it reports. Keep it short, and link to PRs, ADRs, and the roadmap rather than copying them.
+
+## Where it stands
+
+| Phase | State |
+|---|---|
+| 1. Reset and foundations | Built |
+| 2. Event-sourced core, auth, and data | Built |
+| 3. Voice engine v2 and the capture experience | Built; the speech-to-speech engine was cut |
+| 4. Understanding: proposals, entity linking, two witnesses | Built |
+| 5. The trust layer: review inbox and approval policies | Built (#52 to #70); some checks wait on the owner (below) |
+| 6. Real CRM sync | **In progress**: WP1 merged, WP2 to WP4 paused mid-flight (below) |
+| 7 to 10 | Not started |
+
+Nothing is deployed yet. Each phase's status note in [ROADMAP.md](ROADMAP.md) says what shipped, what was cut or moved, and what's still to run.
+
+### Phase 6, in progress
+
+Phase 6 makes approved changes land in real CRMs exactly once. It adds:
+- an adapter SDK with a conformance suite;
+- an idempotent outbox on Cloudflare Workflows;
+- Twenty, HubSpot, and Attio adapters;
+- a CRM mirror for entity linking.
+
+[ROADMAP.md](ROADMAP.md) has its gate.
+
+| WP | What | State | Branch / PR |
+|---|---|---|---|
+| 1 | Sync contracts: the four sync events, `proposal.reviewed` v3, `session.started` v2, `@earshot/crm`'s types, migration 0019 | Merged | #71 |
+| 2 | Adapter SDK: plans and their dry run, the error taxonomy, a reference CRM, the conformance suite, the demo CRM as an adapter, migration 0020 | In review: CI green, every thread resolved, ready to merge | `feat/p6-sdk`, #72 |
+| 3 | The outbox: sync jobs, `SyncWorkflow`, `ConnectionDO`, the sweep (migration 0021), a development runner, the chaos test | Built and reviewed, no PR yet | `feat/p6-outbox` |
+| 4 | Twenty adapter, a Twenty fake, and a `crm` CI job with Twenty in Docker | In progress: one work-in-progress commit, not yet linted or tested. Twenty's bootstrap and idempotency were worked out against a local Twenty | `feat/p6-twenty` |
+| 5 | Connections: Settings → CRM, the CRM keyring, automatic field mapping, migration 0022 | Not started (brief written) | |
+| 6 | HubSpot adapter (the `2026-09` date-based API, Service Keys, a user-level OAuth app) | Not started | |
+| 7 | The mirror: backfill, polling, history, migration 0023 | Not started | |
+| 8 | Attio adapter | Not started | |
+| 9 | Inbox and tray: sync states, Retry, conflicts, "Preview the write" | Not started | |
+| 10 | Live kit for HubSpot and Attio (recorded cassettes, a `crm-live` workflow) | Not started | |
+| 11–14 | Cuttable: search past 250 records, webhooks, a mapping page with "Sync now", embeddings (cut first) | Not started | |
+| 15 | Docs: ADRs 0040–0046, threat model v1.4, and the gate | Not started | |
+| 16 | Live runs in a HubSpot test account and an Attio workspace | The owner's | |
+
+**Done when, for each remaining package:**
+- **WP4:** the conformance suite passes against a real Twenty, and so do G1 (debrief, review, approve lands in Twenty) and G2 (200 jobs through a fault proxy, zero duplicates), in the `crm` job.
+- **WP5:** connect, verify, and disconnect are tested on fakes. Credentials are sealed under `EARSHOT_CRM_MASTER_KEY` on both Workers, and connecting or disconnecting needs a 5-minute step-up.
+- **WP6 and WP8:** each adapter passes the suite on its fake. The writes are idempotent: upsert by a unique property or marker, and find activities by their "via Earshot · ref es_…" line.
+- **WP7:** a change made in the CRM reaches a 3-way card in the inbox, by polling every 5 minutes after a backfill.
+- **WP9:** waiting, syncing, synced (with a link), and "didn't sync" (with Retry and Reopen) show on cards. A conflict shows the 3-way card again. The end-to-end test passes, with axe in light and dark.
+- **WP10:** its dry mode runs against the fakes.
+- **WP15:** the ADRs are accepted, and the gate runs:
+  - G1: the full path lands in Twenty in CI, and in a HubSpot test account by the owner;
+  - G2: zero duplicates under injected failures;
+  - G3: all three adapters pass the conformance suite.
+
+### Paused work
+
+All work stopped on 2026-11-30 for this handoff. No agent is running. Every branch with work is pushed, and nothing unfinished is merged.
+
+- **The stack:** `main` (3740b55) ← `feat/p6-sdk` (7c29ee6, #72, WP2) ← `feat/p6-outbox` (20f63c8, WP3) ← `feat/p6-twenty` (c642808, WP4, work in progress). Each branch is cut from the one before, and all three are pushed.
+- **Restacking:** PRs are squash-merged, so restack with `--onto`. After #72 merges, run `git rebase --onto origin/main 7c29ee6 feat/p6-outbox`. After WP3 merges, run `git rebase --onto origin/main 20f63c8 feat/p6-twenty`.
+- **Migrations taken:** 0019 (WP1), 0020 (WP2), 0021 (WP3); 0022 to 0024 are reserved for WP5, WP7, and WP11. CI refuses edits to a merged migration. If a package is cut, the next one takes its number.
+- **The Twenty images** (`twentycrm/twenty:v2.63.0`, `postgres:16`, `redis:7.4`) are pulled on the owner's machine. WP4's compose file is `packages/crm/docker/twenty/compose.yml`.
+- **Nothing syncs outside development** until a deploy sets `EARSHOT_AUDIT_SIGNING_KEY`. Phase 6 adds `EARSHOT_CRM_MASTER_KEY`, and HubSpot's client id and secret for the hosted app.
+
+**Decisions made during the build, not yet in an ADR.** WP15 writes them up.
+- **Sync events and jobs:**
+  - Every sync event names its proposal (`proposalId`).
+  - A record link (`ExternalRef.url`) must be http or https.
+  - A job's `last_error` holds a code, never a CRM's message.
+- **The demo adapter** talks to a small `demo:` API served from a `DemoStore`, whose `withEmail` serializes a contact email's check and write.
+- **Errors and stages:**
+  - 408 maps to `transient`, 410 to `not_found`, and `invalid_grant` to `auth` at any status.
+  - A stage's "clear winner" means no other stage within 0.1 similarity.
+- **Redaction:** `redact` masks Authorization values with a scan, not a regex.
+- **The orchestration:** one orchestration runs over a `StepRunner` and a `SyncIO`, with three runners:
+  - `SyncWorkflow`, on the edge Worker;
+  - `WorkflowEngine`, a deterministic simulator for the tests and the chaos test;
+  - an in-process runner for zero-setup `next dev`, where PGlite lives inside the web process.
+- **Dispatch:** `dispatchSync` takes `{ jobId, workspaceId, attempt }`, since the edge Worker can't read jobs across workspaces.
+- **Reading jobs:** a job's `load` reads as a non-member role (`SYNC_READER`), which row-level security keeps read-only.
+- **The sweep:** its `SECURITY DEFINER` function, `sync_sweep_candidates`, returns only ids and states across workspaces, never values. Threat model v1.4 must say so.
+- **The window** is decided at `load`, because Workflows' `sleepUntil` throws for a time already past.
+- **No signing key:** a claim without an audit signing key retries for about 17 hours, then fails retryably.
+- **Twenty v2.63.0, run locally** (worked out for WP4):
+  - Its bootstrap works headless through `/metadata`, as six calls in order: `signUp`, `signUpInNewWorkspace`, `getAuthTokensFromLoginToken`, `activateWorkspace`, `getRoles` (for the Admin role), then `createApiKey` and `generateApiKeyToken` together.
+  - A create takes a client-chosen `id`, but only UUID versions 1 to 5. The adapter therefore puts the marker's bits in a version-4 layout (`twentyRecordId`), and `client_id` is the default idempotency mode.
+  - A duplicate is a 400, not a 409. That covers the same id again, a taken email (case-insensitive), and a repeated note-target pair.
+  - A bad key gets a 401 and a missing one a 403. A 429 carries `Retry-After: 1`.
+
+## Next
+
+1. Merge #72 (re-run its CI first if it has gone stale).
+2. Rebase WP3 onto `main`, run the gates, push, and open its PR. Merge it after CI and Codex.
+3. Finish WP4 from its work-in-progress commit on `feat/p6-twenty`, whose message lists what's done and what isn't. What remains: the gates, the conformance suite on the Twenty fake in both idempotency modes, `bootstrap.ts` with tests on recorded responses, the fault proxy, the live tests against Twenty in Docker, and the `crm` CI job.
+4. Start WP5, then WP6 to WP10 and WP15, with the cuttable WP11 to WP14 as time allows.
+5. Before the screens WP5 and WP9 add, read [the UI bar](#the-ui-bar).
+
+## Later
+
+The phases after 6, in short. [ROADMAP.md](ROADMAP.md) has each one's scope and gate.
+
+| Phase | Goal | Done when |
+|---|---|---|
+| 7. Memory, commitments, and briefs | Past calls make the next one better | Cited answers are at least 95% faithful on a question set; briefs render in under 3 s; nudges fire on a fake clock |
+| 8. Research: the benchmark and the two-witnesses study | Turn Earshot's claims into published, reproducible results | The benchmark is public; at least four experiments are reported with intervals; spend is at most $30 |
+| 9. Everywhere: MCP, mobile, local mode, imports | Earshot works from a phone, from an AI assistant, and offline | The MCP server works in Claude and ChatGPT; the mobile app records 5 minutes with the screen locked; local mode has published accuracy |
+| 10. Production hardening and launch | It runs like a product, and a stranger can self-host it in 15 minutes | Self-hosting from the README takes under 15 minutes; two weeks of daily use keep the targets green |
+
+**Releases:**
+- v2.0-beta comes after Phase 6: real CRM sync with review, invite-only.
+- v2.0 comes after Phase 10.
+
+**If time runs short:** the core is Phases 1 to 6 plus the benchmark half of Phase 8. Then add Phase 7, then 10, then 9.
+
+## Waiting on the owner
+
+These need the owner's people, devices, accounts, money, or judgment. Agents report them and don't decide them.
+
+- **Phase 5's pilot** (gates G1b and G2b): five people, about five hours. First, fill the pre-registration's three blanks: the commit SHA, the set's SHA-256, and the Phase 8 reporting and ethics decision.
+- **Screen-reader passes** (gate G3b): VoiceOver on a Mac and an iPhone, and NVDA on Windows.
+- **The review-time target:** the scripted reviewer's estimated median is 6.49 s per card against a 4.0 s target. CI holds it at its own baseline for now. The options are shorter cards, a different target, or a hard 4.0 s.
+- **The loud-card ceiling:** loud cards are 15.8% (119 of 751) against a 15% budget. CI gates them at an interim 18%.
+- **Live checks, each needing approval:**
+  - Phase 5's recap live check, under $0.01;
+  - Phase 4's live smoke-eval baseline, about $0.09 with the prompt cache;
+  - Phase 4's second-witness live check, under $0.01;
+  - Phase 4's confusion mining on real speech-to-text, under $0.50;
+  - Phase 3's provider spike and latency gate, about $1.
+- **Deploys:** the Cloudflare, Neon, and Chromatic accounts and their secrets, plus an audit signing key on both Workers. Until then nothing is deployed, and a deployment would refuse reviews.
+- **Phase 6's live checks:** a free HubSpot test account and a registered app, and a free Attio workspace. Twenty runs in Docker and needs no account.
+
+## The UI bar
+
+The UI matters as much as the backend. Earshot should feel clean, fast, and modern. UI quality is part of every work package's done-when, not a polish pass at the end.
+
+**Principles:**
+- The transcript is evidence, not decoration.
+- Calm by default, and loud only for what needs a decision.
+- Keyboard-first on desktop, thumb-first on mobile.
+- Fast and accessible everywhere.
+
+**A bar you can measure:**
+- interactions under 200 ms at the 75th percentile (INP);
+- the main screens' largest paint under 2.5 s on a mid-range phone, with no layout shift;
+- WCAG 2.2 AA, with axe clean in light and dark, 24 px targets, and focus always visible;
+- motion of 150 to 250 ms, with a reduced-motion version of everything;
+- light and dark themes both first-class.
+
+**Built so far:**
+- OKLCH color tokens generated from three inputs, with contrast checks (`packages/tokens`);
+- Base UI components with Storybook stories and axe tests (`packages/ui`);
+- Geist, Geist Mono, and Instrument Serif;
+- the WebGL orb, with a still version for reduced motion;
+- review cards that take a record choice on 1 to 3;
+- View Transitions in the capture tray;
+- axe in every inbox state in CI.
+
+**Not built yet:**
+- performance budgets in CI (Lighthouse, INP, and bundle size), planned for Phase 10;
+- visual regression tests (publishing Storybook waited on Chromatic);
+- a ⌘K command palette;
+- evidence threads (hover a field, and a line draws to the words it came from);
+- the session scrubber;
+- the Today screen and account pages, which belong to Phase 7.
+
+**Worth weighing,** for the agent to decide:
+- move the performance budgets forward to before v2.0-beta, and measure before polishing;
+- give the screens Phase 6 adds (CRM connections, field mapping, the sync status on each card) the same care as the inbox;
+- run a short audit against the principles above before each release.
+
+## Where else to look
+
+- [AGENTS.md](AGENTS.md): the code map, commands, gates, and conventions.
+- [ROADMAP.md](ROADMAP.md): the ten phases, their gates, and each phase's status.
+- [docs/adr](docs/adr/README.md): every architectural decision, and why.
+- [docs/architecture.md](docs/architecture.md) and [docs/threat-model.md](docs/threat-model.md).
+- The owner keeps the detailed phase specs, the original plan, and a fuller Phase 6 handoff (each build agent's brief, PR drafts, and Twenty's bootstrap scripts) outside the repo. ROADMAP.md and this file are their public summary.
