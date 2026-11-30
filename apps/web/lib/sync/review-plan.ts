@@ -10,7 +10,7 @@ import {
   type SyncStore,
   syncJobItems,
 } from "@earshot/crm/outbox";
-import { twentyAdapter } from "@earshot/crm/twenty";
+import { externalAdapters } from "@earshot/crm/providers";
 import { postgresSyncStore, storedConnection } from "@earshot/db";
 import { checkReview } from "@earshot/events";
 import { toHex } from "@earshot/keys/server";
@@ -24,8 +24,7 @@ export const storeForReview = (tx: TenantTx, workspaceId: string) =>
   postgresSyncStore(tx, workspaceId, { connections: storedConnection });
 
 export async function renderJob(store: SyncStore, job: SyncJob, sessionId: string, userId: string) {
-  const adapter =
-    job.provider === "demo" ? demoAdapter : job.provider === "twenty" ? twentyAdapter() : null;
+  const adapter = job.provider === "demo" ? demoAdapter : externalAdapters[job.provider];
   if (!adapter || job.state === "canceled") return null;
   const plan = await planJob(store, job, sessionId, userId, adapter);
   if (

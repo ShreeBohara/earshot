@@ -96,7 +96,7 @@ test("connect, verify, cancel and revoke by keyboard in both themes", async ({ p
   await axe(page, "verification pending");
   finishVerification?.();
   await expect(page.getByRole("heading", { name: workspace.accountName })).toBeVisible();
-  const provider = page.getByRole("heading", { name: "Twenty", exact: true });
+  const provider = page.getByRole("heading", { name: "CRM connections", exact: true });
   await expect(provider).toBeFocused();
   expect(await page.locator("body").textContent()).not.toContain(canary);
   expect(await page.evaluate(() => JSON.stringify([localStorage, sessionStorage]))).not.toContain(
@@ -141,9 +141,9 @@ test("explains refusals and sends an expired session back through sign-in", asyn
     });
   });
   await page.goto("/settings/crm");
-  await expect(page.getByRole("region", { name: "Twenty" }).getByRole("alert")).toContainText(
-    "couldn’t load",
-  );
+  await expect(
+    page.getByRole("region", { name: "CRM connections" }).getByRole("alert"),
+  ).toContainText("couldn’t load");
   failRead = false;
   await page.getByRole("button", { name: "Try again" }).click();
   await page.getByLabel("Workspace URL").fill(workspace.apiBase);
@@ -152,7 +152,7 @@ test("explains refusals and sends an expired session back through sign-in", asyn
   await key.press("Enter");
   await expect(key).toBeFocused();
   await expect(key).toHaveValue("");
-  await expect(key).toHaveAccessibleDescription(/Twenty rejected the API key/);
+  await expect(key).toHaveAccessibleDescription(/CRM rejected the credential/);
   await expect(page.locator("body")).not.toContainText("synthetic-secret-from-upstream");
   await axe(page, "refused key");
   refusal = "step_up_required";
@@ -221,9 +221,9 @@ test("explains read-only states and permits disconnect when the keyring is unava
     route.fulfill({ status: 503, json: { error: "not_ready" } }),
   );
   await page.getByRole("button", { name: "Confirm disconnect" }).click();
-  await expect(page.getByRole("region", { name: "Twenty" }).getByRole("alert")).toContainText(
-    /server is not configured/,
-  );
+  await expect(
+    page.getByRole("region", { name: "CRM connections" }).getByRole("alert"),
+  ).toContainText(/server is not configured/);
   await expect(page.getByRole("heading", { name: workspace.accountName })).toBeVisible();
 });
 
@@ -253,4 +253,54 @@ test("a second workspace preserves the first and explains how new records find a
   await expect(page.getByRole("heading", { name: second.accountName })).toBeVisible();
   await expect(page.getByRole("button", { name: "Disconnect", exact: true })).toHaveCount(2);
   await expect(page.getByRole("form", { name: "Connect Twenty" })).toHaveCount(0);
+});
+
+test("verifies the fixed HubSpot origin, explains personal access, and offers Attio workspace credentials", async ({
+  page,
+}, info) => {
+  const hub: ConnectionSummary = {
+    ...workspace,
+    provider: "hubspot",
+    accountId: "42",
+    apiBase: "https://api.hubapi.com",
+    authType: "service_key",
+    revision: 1,
+  };
+  const state = settings({ providers: { twenty: true, hubspot: true, attio: true, oauth: true } });
+  await signInAsNewUser(page);
+  await page.route(collection, async (route) => {
+    if (route.request().method() === "GET") return route.fulfill({ json: state });
+    expect(route.request().postDataJSON()).toEqual({
+      provider: "hubspot",
+      apiBase: hub.apiBase,
+      apiKey: "fixture-key",
+    });
+    state.connections = [hub];
+    return route.fulfill({ status: 201, json: { connection: hub } });
+  });
+  await page.goto("/settings/crm");
+  await page.getByRole("combobox", { name: "CRM", exact: true }).selectOption("attio");
+  await expect(page.getByLabel("Attio Workspace token")).toHaveAttribute("type", "password");
+  await page.screenshot({ path: info.outputPath("crm-attio-workspace-token.png"), fullPage: true });
+  await page.getByRole("combobox", { name: "CRM", exact: true }).selectOption("hubspot");
+  await page.getByLabel("HubSpot Service Key").fill("fixture-key");
+  await page.getByRole("button", { name: "Verify and connect" }).click();
+  const toggle = page.getByRole("button", { name: "Switch to personal HubSpot access" });
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await expect(page.getByText(/only the Earshot owner who authorizes HubSpot/)).toBeVisible();
+  await expect(
+    page.getByText(/Restore shared delivery here with a verified Service Key/),
+  ).toBeVisible();
+  await page.screenshot({
+    path: info.outputPath("crm-hubspot-personal-confirmation.png"),
+    fullPage: true,
+  });
+  await axe(page, "HubSpot switch");
+  state.connections = [{ ...hub, authType: "oauth_user", revision: 2 }];
+  await page.reload();
+  await page.getByRole("button", { name: "Restore shared delivery" }).click();
+  await expect(page.getByRole("button", { name: "Verify and replace" })).toBeVisible();
+  await expect(page.getByLabel("HubSpot Service Key")).toBeVisible();
 });

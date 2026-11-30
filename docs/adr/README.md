@@ -53,3 +53,4 @@ Earshot records architectural decisions as short MADR files, one per decision. S
 | [0046](0046-sync-review-surfaces.md) | Review previews, sync state, retry and conflict recovery | Accepted |
 | [0047](0047-beta-sync-release-gates.md) | Prove reviewed writes in Twenty and preserve the device-only AI-key boundary before hosted beta | Accepted (2026-11-29) |
 | [0049](0049-attio-adapter.md) | Attio unique record upserts, native activities and bounded polling | Offline verified |
+| [0051](0051-provider-connections.md) | HubSpot Service Keys, owner-bound personal OAuth, and Attio workspace tokens | Implemented and verified with synthetic provider HTTP |

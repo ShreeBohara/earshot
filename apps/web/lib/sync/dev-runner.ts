@@ -1,13 +1,13 @@
 // The development runner (Phase 6 WP3; docs/adr/0040): under zero-setup `next dev`, Postgres is
 // PGlite inside this process, which the edge Worker's Workflows can't reach, so the web app runs
 // each job itself, in process, after the commit that made it: the same orchestration
-// (`runSyncJob`), on the same Postgres world (`postgresSyncIO`), with the demo or an allowlisted Twenty adapter, real
+// (`runSyncJob`), on the same Postgres world (`postgresSyncIO`), with the verified provider adapter, real
 // timers for the window, and a small retry budget. Only under `next dev` with no DATABASE_URL:
 // production builds never reach this module (lib/sync/deps.ts imports it behind
 // `process.env.NODE_ENV === "development"`). WP9's end-to-end tests rely on it.
 import { demoAdapter } from "@earshot/crm/demo";
 import { type LocalStepOptions, LocalSyncRunner, type SyncParams } from "@earshot/crm/outbox";
-import { twentyAdapter } from "@earshot/crm/twenty";
+import { externalAdapters } from "@earshot/crm/providers";
 import { postgresSyncIO } from "@earshot/db";
 import type { AuditSigner, CrmEnvironment } from "@earshot/keys/server";
 import { localConnections } from "../crm-connections/local";
@@ -35,7 +35,7 @@ function runnerFor(options: DevRunnerOptions): LocalSyncRunner {
   if (existing && existing.db === options.db) return existing.runner;
   const io = postgresSyncIO({
     db: () => options.db,
-    adapters: { demo: demoAdapter, twenty: twentyAdapter() },
+    adapters: { demo: demoAdapter, ...externalAdapters },
     connect: localConnections(options),
     signer: options.signer,
   });

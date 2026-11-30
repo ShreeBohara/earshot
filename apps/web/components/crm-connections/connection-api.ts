@@ -2,7 +2,10 @@ const URL = "/api/crm/connections";
 
 export type ConnectionSummary = {
   id: string;
-  provider: "twenty";
+  provider: "twenty" | "hubspot" | "attio";
+  authType?: string;
+  canAuthorizePersonal?: boolean;
+  revision?: number;
   apiBase: string;
   accountName: string;
   accountId: string;
@@ -14,6 +17,7 @@ export type ConnectionSettings = {
   connections: ConnectionSummary[];
   canManage: boolean;
   ready: boolean;
+  providers?: { twenty: boolean; hubspot: boolean; attio: boolean; oauth: boolean };
   steppedUp: boolean;
   stepUpEndsAt: string;
 };
@@ -28,15 +32,16 @@ export async function readConnections(signal?: AbortSignal): Promise<ConnectionS
 const REFUSALS = {
   forbidden: "Only a workspace owner can manage CRM connections.",
   step_up_required: "Sign in again to change this connection.",
+  missing_permissions: "Use a workspace credential with access to CRM records, notes and tasks.",
   invalid_request: "Check the workspace URL and enter the API key again.",
   origin_not_allowed:
     "This Twenty workspace URL is not allowed on this Earshot server. Ask your administrator to allow it.",
-  invalid_credential: "Twenty rejected the API key. Enter a valid key for this workspace.",
+  invalid_credential: "The CRM rejected the credential. Enter a valid workspace credential.",
   already_connected: "A connection already exists. Check the current workspace below.",
   not_found: "This connection has already been removed.",
   not_ready: "The server is not configured to make this change. Ask your administrator.",
   provider_unavailable:
-    "Earshot couldn’t verify the workspace with Twenty. Check the URL and try again.",
+    "Earshot couldn’t verify the CRM workspace. Check the connection details and try again.",
 } as const;
 
 export type Refusal = { ok: false; code: string; message: string };
@@ -57,22 +62,38 @@ async function refusal(response: Response): Promise<Refusal> {
 export async function connect(
   apiBase: string,
   apiKey: string,
-): Promise<{ ok: true; connection: ConnectionSummary } | Refusal> {
-  const response = await fetch(URL, {
-    method: "POST",
+  provider: ConnectionSummary["provider"] = "twenty",
+  existing?: ConnectionSummary,
+): Promise<{ ok: true; providerRevoked?: boolean; connection: ConnectionSummary } | Refusal> {
+  const response = await fetch(existing ? `${URL}/${encodeURIComponent(existing.id)}` : URL, {
+    method: existing ? "PUT" : "POST",
     mode: "same-origin",
     redirect: "error",
     credentials: "same-origin",
     cache: "no-store",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ provider: "twenty", apiBase, apiKey }),
+    body: JSON.stringify({
+      provider,
+      apiBase,
+      apiKey,
+      ...(existing ? { revision: existing.revision } : {}),
+    }),
   });
   if (!response.ok) return refusal(response);
-  const { connection } = (await response.json()) as { connection: ConnectionSummary };
-  return { ok: true, connection };
+  const { connection, providerRevoked } = (await response.json()) as {
+    connection: ConnectionSummary;
+    providerRevoked?: boolean;
+  };
+  return {
+    ok: true,
+    connection,
+    ...(typeof providerRevoked === "boolean" ? { providerRevoked } : {}),
+  };
 }
 
-export async function disconnect(id: string): Promise<{ ok: true } | Refusal> {
+export async function disconnect(
+  id: string,
+): Promise<{ ok: true; providerRevoked?: boolean } | Refusal> {
   const response = await fetch(`${URL}/${encodeURIComponent(id)}`, {
     method: "DELETE",
     mode: "same-origin",
@@ -80,5 +101,27 @@ export async function disconnect(id: string): Promise<{ ok: true } | Refusal> {
     credentials: "same-origin",
     cache: "no-store",
   });
-  return response.ok ? { ok: true } : refusal(response);
+  if (!response.ok) return refusal(response);
+  const { providerRevoked } = (await response.json()) as { providerRevoked?: boolean };
+  return { ok: true, ...(typeof providerRevoked === "boolean" ? { providerRevoked } : {}) };
+}
+
+export async function switchToUser(
+  connection: ConnectionSummary,
+): Promise<Refusal | { ok: true; location: string }> {
+  const response = await fetch("/api/crm/hubspot/authorize", {
+    method: "POST",
+    mode: "same-origin",
+    credentials: "same-origin",
+    cache: "no-store",
+    redirect: "error",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ connectionId: connection.id, revision: connection.revision }),
+  });
+  if (!response.ok) return refusal(response);
+  const { authorizationUrl } = (await response.json()) as { authorizationUrl: string };
+  const u = new globalThis.URL(authorizationUrl);
+  if (u.origin !== "https://app.hubspot.com" || u.pathname !== "/oauth/authorize")
+    throw Error("Invalid authorization destination");
+  return { ok: true, location: u.href };
 }
