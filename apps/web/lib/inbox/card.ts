@@ -82,6 +82,7 @@ export interface Chooser {
  * "Discovery when you spoke · Proposal in the CRM now (changed 2 h ago) · you said Negotiation".
  */
 export interface ThreeWayRow {
+  readonly atApproval?: boolean;
   /** The CRM's value when the rep spoke. */
   readonly base: string;
   /** The CRM's value now. */
@@ -342,10 +343,15 @@ export function cardModel(
   const flagged = tierOf(proposal);
   const review = reviewTimeMark(proposal, entities);
   // Loud at review time too (WP12), though no flag says so: its reasons stay the flags'.
-  const tier: Tier = review && flagged.tier !== "loud" ? { ...flagged, tier: "loud" } : flagged;
+  const conflict =
+    proposal.sync?.state === "conflicted" && proposal.review?.undoes === proposal.sync.reviewId
+      ? proposal.sync.error
+      : null;
+  const tier: Tier =
+    (review || conflict) && flagged.tier !== "loud" ? { ...flagged, tier: "loud" } : flagged;
   const flagLine = firstPersonLine(proposal, flagged, ctx);
   const threeWay = review?.kind === "crm_changed" ? review.fields : [];
-  const firstPerson: CardLine | null =
+  let firstPerson: CardLine | null =
     review?.kind === "relink"
       ? { ...relinkLine(nameOf(review.entityId)), reason: null, field: "target" }
       : flagLine
@@ -357,6 +363,25 @@ export function cardModel(
               field: threeWay[0]?.field ?? null,
             }
           : null;
+  if (conflict) {
+    const lead =
+      conflict.cause === "moved"
+        ? "Sync stopped because a value changed after approval."
+        : conflict.cause === "gone"
+          ? "The record was removed from the CRM before the write."
+          : "The CRM found a matching record before the write.";
+    const detail =
+      conflict.cause === "moved"
+        ? "Keep yours or the CRM’s?"
+        : "Check the record before deciding again.";
+    firstPerson = {
+      lead,
+      detail,
+      text: `${lead} ${detail}`,
+      reason: null,
+      field: threeWay[0]?.field ?? "target",
+    };
+  }
   const { target } = proposal;
 
   // Each note on its field, or on the card for the record and the whole proposal.
@@ -394,11 +419,12 @@ export function cardModel(
       const current = shownValue(name, change.current);
       const ago = now === undefined ? null : agoWords(new Date(change.changedAt), new Date(now));
       threeWayRow = {
+        ...(change.atApproval ? { atApproval: true } : {}),
         base,
         current,
         proposed: value,
         ago,
-        text: `${base} when you spoke · ${current} in the CRM now${ago ? ` (changed ${ago})` : ""} · you said ${value}`,
+        text: `${base} ${change.atApproval ? "when you approved" : "when you spoke"} · ${current} in the CRM now${ago ? ` (changed ${ago})` : ""} · you said ${value}`,
       };
     }
     return {

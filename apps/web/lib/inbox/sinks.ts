@@ -31,6 +31,7 @@ import type { InboxProposal, InboxReview } from "./types";
 export interface ReviewRequest {
   readonly reviews: readonly ReviewInput[];
   readonly snoozes: readonly SnoozeInput[];
+  readonly preview?: { reviewId: string; hash: string };
 }
 
 /**
@@ -94,7 +95,7 @@ export function routeSink(fetcher: typeof fetch = fetch): ReviewSink {
         response = await fetcher(`/api/sessions/${encodeURIComponent(sessionId)}/reviews`, {
           method: "POST",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify({ reviews: request.reviews, snoozes: request.snoozes }),
+          body: JSON.stringify(request),
           credentials: "same-origin",
           cache: "no-store",
         });
@@ -152,7 +153,9 @@ const DELIVERY_REFUSALS: Readonly<Record<string, SinkRefusal>> = {
 export function socketSink(writer: ReviewWriter): ReviewSink {
   return {
     async send(sessionId, request) {
+      // A preview receipt exists only for a sealed session: the web transaction checks it.
       if (sessionId !== writer.sessionId) return { ok: false, reason: "gone" };
+      if (request.preview) return routeSink().send(sessionId, request);
       const deliveries: ReviewDelivery[] = [];
       if (request.reviews.length > 0)
         deliveries.push(...(await writer.sendReview(request.reviews)));
@@ -251,6 +254,7 @@ function proposalsOf(request: ReviewRequest): Set<string> {
 /** A request without the items for `dropped` cards. */
 function without(request: ReviewRequest, dropped: ReadonlySet<string>): ReviewRequest {
   return {
+    ...(request.preview ? { preview: request.preview } : {}),
     reviews: request.reviews.filter((review) => !dropped.has(review.proposalId)),
     snoozes: request.snoozes.filter((snooze) => !dropped.has(snooze.proposalId)),
   };
@@ -340,7 +344,9 @@ export class OptimisticReviews {
       const local = next.get(proposal.proposalId);
       if (!local || this.pending(proposal.proposalId)) continue;
       const caughtUp =
-        local.status === proposal.status &&
+        (local.status === proposal.status ||
+          proposal.status === "synced" ||
+          proposal.status === "failed") &&
         (local.review?.reviewId ?? null) === (proposal.review?.reviewId ?? null) &&
         local.snoozedUntil === proposal.snoozedUntil;
       const reversed =

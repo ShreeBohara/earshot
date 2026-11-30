@@ -13,10 +13,12 @@ import {
   nameFinder,
   SECTION_TITLES,
 } from "@/lib/inbox/copy";
+import { safeToReopen } from "@/lib/inbox/delivery";
 import type { FinishingGroup, SessionItem } from "@/lib/inbox/groups";
 import type { InputEventLike } from "@/lib/inbox/input";
 import { capitalize, utcWords, whenWords } from "@/lib/inbox/time";
 import type { InboxEntity } from "@/lib/inbox/types";
+import { SyncStatus } from "./sync-status";
 
 const noSubscription = () => () => {};
 
@@ -130,6 +132,7 @@ export function ReviewedSection({
   undoWindowMs,
   onReopen,
   onUndoBatch,
+  syncRefresh,
   headingLevel = 2,
 }: {
   items: readonly SessionItem[];
@@ -137,6 +140,7 @@ export function ReviewedSection({
   undoWindowMs: number;
   onReopen: (proposalId: string, event: InputEventLike) => void;
   onUndoBatch: (batchId: string, event: InputEventLike) => void;
+  syncRefresh?: (sessionId: string) => Promise<void>;
   /** 2 in the inbox, 3 in the capture screen's tray. */
   headingLevel?: 2 | 3;
 }) {
@@ -175,14 +179,25 @@ export function ReviewedSection({
                   <span className="font-medium">{BATCH_COPY.decided}</span>
                   <span className="text-muted-foreground">: {words}</span>
                 </p>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  aria-label={`${label}: ${BATCH_COPY.decided.toLowerCase()}, ${count} ${count === 1 ? "proposal" : "proposals"}`}
-                  onClick={(event) => onUndoBatch(row.batchId, event)}
-                >
-                  {label}
-                </Button>
+                {row.items.every((item) => safeToReopen(item.proposal)) && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    aria-label={`${label}: ${BATCH_COPY.decided.toLowerCase()}, ${count} ${count === 1 ? "proposal" : "proposals"}`}
+                    onClick={(event) => onUndoBatch(row.batchId, event)}
+                  >
+                    {label}
+                  </Button>
+                )}
+                {syncRefresh &&
+                  row.items.map((item) => (
+                    <div key={item.proposal.proposalId} className="grid basis-full gap-1">
+                      <p className="text-xs">
+                        {cardWords(item.proposal, nameOf, item.proposal.review?.target)}
+                      </p>
+                      <SyncStatus item={item} onRefresh={() => syncRefresh(item.sessionId)} />
+                    </div>
+                  ))}
               </li>
             );
           }
@@ -190,7 +205,7 @@ export function ReviewedSection({
           const { proposal } = item;
           const what = cardWords(proposal, nameOf, proposal.review?.target);
           const decision = decisionWords(proposal);
-          const canReopen = proposal.review !== null;
+          const canReopen = proposal.review !== null && safeToReopen(proposal);
           const label = undoDeadline(item, undoWindowMs) > now ? "Undo" : "Reopen";
           // "Approved by your policy: notes" holds its own colon, so the card follows a dot.
           const byPolicy = proposal.review?.mode === "policy";
@@ -199,6 +214,7 @@ export function ReviewedSection({
               key={proposal.proposalId}
               className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-2.5"
               data-slot="reviewed"
+              tabIndex={-1}
               data-proposal-id={proposal.proposalId}
               data-review-mode={proposal.review?.mode}
             >
@@ -219,6 +235,13 @@ export function ReviewedSection({
                   {label}
                 </Button>
               ) : null}
+              {syncRefresh && (
+                <SyncStatus
+                  key={proposal.review?.reviewId}
+                  item={item}
+                  onRefresh={() => syncRefresh(item.sessionId)}
+                />
+              )}
             </li>
           );
         })}
