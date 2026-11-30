@@ -201,7 +201,10 @@ jobs:
   # Deploys main to the production Workers once Cloudflare and Neon are configured.
   deploy-production:
     needs: [checks, ui, crm]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.CLOUDFLARE_ACCOUNT_ID != ''
+    if: >-
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/main' &&
+      vars.EARSHOT_DEPLOY_PRODUCTION == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     environment: production
@@ -220,19 +223,49 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Build the web Worker (next build, then the OpenNext bundle)
+        run: pnpm turbo run build:worker --filter=@earshot/web
+      - name: Validate and stage both production Worker configurations
+        env:
+          CF_WORKERS_SUBDOMAIN: ${{ vars.CF_WORKERS_SUBDOMAIN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          DATABASE_URL_DEV_DIRECT: ${{ secrets.DATABASE_URL_DEV_DIRECT }}
+          DATABASE_URL_PRODUCTION_DIRECT: ${{ secrets.DATABASE_URL_PRODUCTION_DIRECT }}
+          DATABASE_URL_PRODUCTION: ${{ secrets.DATABASE_URL_PRODUCTION }}
+          EARSHOT_SESSION_TICKET_SECRET: ${{ secrets.EARSHOT_SESSION_TICKET_SECRET }}
+          EARSHOT_AUDIT_SIGNING_KEY: ${{ secrets.EARSHOT_AUDIT_SIGNING_KEY }}
+          EARSHOT_AUDIT_RETIRED_KEYS: ${{ secrets.EARSHOT_AUDIT_RETIRED_KEYS }}
+          EARSHOT_CRM_MASTER_KEY: ${{ secrets.EARSHOT_CRM_MASTER_KEY }}
+          EARSHOT_TWENTY_ORIGINS: ${{ secrets.EARSHOT_TWENTY_ORIGINS }}
+          HUBSPOT_USER_CLIENT_ID: ${{ vars.HUBSPOT_USER_CLIENT_ID }}
+          HUBSPOT_USER_CLIENT_SECRET: ${{ secrets.HUBSPOT_USER_CLIENT_SECRET }}
+          BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          EMAIL_FROM: ${{ vars.EMAIL_FROM }}
+          GITHUB_CLIENT_ID: ${{ vars.AUTH_GITHUB_CLIENT_ID }}
+          GITHUB_CLIENT_SECRET: ${{ secrets.AUTH_GITHUB_CLIENT_SECRET }}
+          GOOGLE_CLIENT_ID: ${{ vars.AUTH_GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.AUTH_GOOGLE_CLIENT_SECRET }}
+        run: |
+          pnpm --filter @earshot/scripts exec node --import tsx deploy-config.ts \
+            --target production --sha "$GITHUB_SHA" --directory "$RUNNER_TEMP/earshot-deploy"
       - name: Migrate dev (the seed-only parent of previews) and production
         env:
           DEV_URL: ${{ secrets.DATABASE_URL_DEV_DIRECT }}
           PROD_URL: ${{ secrets.DATABASE_URL_PRODUCTION_DIRECT }}
         run: |
-          DATABASE_URL_DIRECT="$DEV_URL" pnpm --filter @earshot/db db:migrate
-          DATABASE_URL_DIRECT="$DEV_URL" pnpm --filter @earshot/db db:stamp dev
-          DATABASE_URL_DIRECT="$PROD_URL" pnpm --filter @earshot/db db:migrate
-          DATABASE_URL_DIRECT="$PROD_URL" pnpm --filter @earshot/db db:stamp production
-      - name: Render production wrangler configs (BETTER_AUTH_URL and EDGE_PUBLIC_URL are production's origins)
-        env:
-          SUBDOMAIN: ${{ vars.CF_WORKERS_SUBDOMAIN }}
-        run: pnpm --filter @earshot/scripts exec tsx render-wrangler.ts --target production --sha "$GITHUB_SHA" --workers-subdomain "$SUBDOMAIN"
+          migrate() {
+            if ! (
+              export DATABASE_URL_DIRECT="$1"
+              pnpm --filter @earshot/db db:migrate &&
+                pnpm --filter @earshot/db db:stamp "$2"
+            ) >/dev/null 2>&1; then
+              echo "Database migration or stamp failed for $2."
+              return 1
+            fi
+          }
+          migrate "$DEV_URL" dev
+          migrate "$PROD_URL" production
       # The flush queues must exist before the edge Worker that binds them deploys (docs/adr/0024).
       - name: Create the flush queues if they're missing
         env:
@@ -242,60 +275,41 @@ jobs:
           for queue in earshot-flush earshot-flush-dlq; do
             pnpm exec wrangler queues info "$queue" > /dev/null 2>&1 || pnpm exec wrangler queues create "$queue"
           done
-      # The session socket fails closed without EARSHOT_SESSION_TICKET_SECRET, and the flush
-      # consumer skips Postgres without DATABASE_URL. Empty values are dropped rather than uploaded.
       - name: Deploy the edge Worker with its secrets
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          DB_URL: ${{ secrets.DATABASE_URL_PRODUCTION }}
-          TICKET_SECRET: ${{ secrets.EARSHOT_SESSION_TICKET_SECRET }}
         working-directory: apps/edge
         run: |
-          umask 077
-          jq -n --arg u "$DB_URL" --arg t "$TICKET_SECRET" \
-            '{DATABASE_URL: $u, EARSHOT_SESSION_TICKET_SECRET: $t} | with_entries(select(.value != ""))' \
-            > "$RUNNER_TEMP/edge.secrets.json"
-          pnpm exec wrangler deploy --config wrangler.production.jsonc --secrets-file "$RUNNER_TEMP/edge.secrets.json"
-          rm -f "$RUNNER_TEMP/edge.secrets.json"
-      - name: Build the web Worker (next build, then the OpenNext bundle)
-        run: pnpm turbo run build:worker --filter=@earshot/web
-      # Auth fails closed without BETTER_AUTH_SECRET, and the session routes without
-      # EARSHOT_SESSION_TICKET_SECRET; email and OAuth sign-in stay off without their pairs, and
-      # the key vault without EARSHOT_VAULT_MASTER_KEY. Empty values are dropped rather than
-      # uploaded.
+          if ! pnpm exec wrangler deploy --config wrangler.production.jsonc \
+            --secrets-file "$RUNNER_TEMP/earshot-deploy/edge.json" >/dev/null 2>&1; then
+            echo "Edge Worker deployment failed."
+            exit 1
+          fi
       - name: Deploy the web Worker with its secrets
         working-directory: apps/web
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          DB_URL: ${{ secrets.DATABASE_URL_PRODUCTION }}
-          AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
-          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
-          EMAIL_FROM: ${{ vars.EMAIL_FROM }}
-          GH_CLIENT_ID: ${{ vars.AUTH_GITHUB_CLIENT_ID }}
-          GH_CLIENT_SECRET: ${{ secrets.AUTH_GITHUB_CLIENT_SECRET }}
-          GOOGLE_CLIENT_ID: ${{ vars.AUTH_GOOGLE_CLIENT_ID }}
-          GOOGLE_CLIENT_SECRET: ${{ secrets.AUTH_GOOGLE_CLIENT_SECRET }}
-          VAULT_MASTER_KEY: ${{ secrets.EARSHOT_VAULT_MASTER_KEY }}
-          TICKET_SECRET: ${{ secrets.EARSHOT_SESSION_TICKET_SECRET }}
         run: |
-          umask 077
-          jq -n --arg u "$DB_URL" --arg s "$AUTH_SECRET" --arg r "$RESEND_API_KEY" --arg f "$EMAIL_FROM" \
-            --arg gi "$GH_CLIENT_ID" --arg gs "$GH_CLIENT_SECRET" \
-            --arg oi "$GOOGLE_CLIENT_ID" --arg os "$GOOGLE_CLIENT_SECRET" --arg v "$VAULT_MASTER_KEY" \
-            --arg t "$TICKET_SECRET" \
-            '{DATABASE_URL: $u, BETTER_AUTH_SECRET: $s, RESEND_API_KEY: $r, EMAIL_FROM: $f,
-              GITHUB_CLIENT_ID: $gi, GITHUB_CLIENT_SECRET: $gs, GOOGLE_CLIENT_ID: $oi, GOOGLE_CLIENT_SECRET: $os,
-              EARSHOT_VAULT_MASTER_KEY: $v, EARSHOT_SESSION_TICKET_SECRET: $t}
-             | with_entries(select(.value != ""))' \
-            > "$RUNNER_TEMP/web.secrets.json"
-          pnpm exec opennextjs-cloudflare deploy --config wrangler.production.jsonc -- --secrets-file "$RUNNER_TEMP/web.secrets.json"
-          rm -f "$RUNNER_TEMP/web.secrets.json"
+          if ! pnpm exec opennextjs-cloudflare deploy --config wrangler.production.jsonc -- \
+            --secrets-file "$RUNNER_TEMP/earshot-deploy/web.json" >/dev/null 2>&1; then
+            echo "Web Worker deployment failed."
+            exit 1
+          fi
+      - name: Delete staged deployment secrets
+        if: always()
+        run: rm -rf "${RUNNER_TEMP:?}/earshot-deploy"
       - name: Smoke test production
+        shell: bash
         working-directory: apps/web
         env:
           BASE_URL: https://earshot-web.${{ vars.CF_WORKERS_SUBDOMAIN }}.workers.dev
           EXPECT_BRANCH: production
+          EXPECT_DEPLOY_ENV: production
           EXPECT_SHA: ${{ github.sha }}
         run: |
           pnpm exec playwright install --with-deps chromium
           pnpm exec playwright test --project=smoke
+          curl --fail --silent --show-error --max-time 15 "$BASE_URL/api/health" | jq --exit-status \
+            --arg sha "$EXPECT_SHA" --arg env "$EXPECT_DEPLOY_ENV" \
+            '.audit.signingKey == "configured" and .edge.version == $sha and .edge.env == $env' >/dev/null
+          echo "Web audit signer and edge deployment identity verified."
