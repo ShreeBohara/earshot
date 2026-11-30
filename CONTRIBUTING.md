@@ -42,7 +42,6 @@ To use real services, copy `apps/web/.dev.vars.example` to `apps/web/.dev.vars` 
 | `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` | No GitHub button. The callback URL is `<BETTER_AUTH_URL>/api/auth/callback/github`. |
 | `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` | No Google button. The callback URL is `<BETTER_AUTH_URL>/api/auth/callback/google`. |
 | `RESEND_API_KEY` and `EMAIL_FROM` | Links print to the terminal in development. Built bundles refuse to send. |
-| `EARSHOT_VAULT_MASTER_KEY` | The server vault is off: Settings → Keys offers only on-device storage. Set it (32 random bytes, base64; `.dev.vars.example` shows how to generate one) to try storing keys on the server. |
 | `EARSHOT_SESSION_TICKET_SECRET` | Session tickets are signed with a development-only secret, which the edge Worker's `wrangler dev` also falls back to. Required outside `next dev`, at least 32 bytes, and the same on both Workers ([ADR-0023](docs/adr/0023-minted-credentials-and-session-tickets.md)). |
 | `EDGE_PUBLIC_URL` | The browser opens session sockets on `EDGE_DEV_URL` (`http://localhost:8787`). Required outside `next dev`: the edge Worker's origin, https unless it's localhost. |
 | `EARSHOT_AUDIT_SIGNING_KEY` | Reviews, policy changes, and exports are signed with a committed development-only key ([ADR-0033](docs/adr/0033-tamper-evident-approvals.md)). Outside `next dev` the development key is refused, and without a key of its own a deployment fails closed: no reviews, no policies. Make one with `pnpm --filter @earshot/keys audit-key:new`, which prints it and writes no file, and set the same value on both Workers. |
@@ -61,13 +60,13 @@ Under `next dev`, a whole debrief can run with no keys and no provider calls. Yo
 
 Fake mode runs the second witness (ADR-0029) only when the page asks: set `globalThis.__earshotFakeWitness = { turns: ["what the witness hears", null] }` before the page loads (one entry per press; `null` for the line as said), as `e2e/capture/second-witness.spec.ts` does to script a mishearing. Without it, the witness is off and each turn's `witness` message says so. Nothing goes to Groq in fake mode.
 
-Fake mode sends `start` with the scenario's entities, call time, and time zone instead of your CRM's, because each cassette is keyed by the whole LLM request. The scenario comes from the e2e Worker's `GET /v1/e2e/scenario`. That route also proves the e2e Worker is the one listening: if it doesn't answer, the screen refuses to start, since the production edge Worker would send the turn to a real provider. Production builds compile fake mode out, and `build:worker`'s bundle check fails if the fake adapter or the scenario route reach a bundle.
+Fake mode sends `start` with the scenario's entities, call time, and time zone instead of your CRM's, because each cassette is keyed by the whole LLM request. The scenario comes from the e2e Worker's `GET /v1/e2e/scenario`. The screen checks that the e2e Worker is serving the fixture before starting offline capture. Production builds compile fake mode out, and `build:worker`'s bundle check fails if the fake adapter or the scenario route reach a bundle.
 
 ### The review inbox and the pilot, locally
 
 Sign in, and onboarding offers the demo CRM. Then Settings → Data's **Load sample debriefs** loads the review pilot's set, `pilot.v1`: ten sealed debriefs with 40 proposals, 8 of them seeded wrong accounts ([ADR-0039](docs/adr/0039-review-time-evaluation.md)). Open `/inbox` to review them. Under `next dev` the page also offers **Load the test debriefs (development)**, two debriefs with seven cards, one in every tier, which the inbox's end-to-end tests use, and **Load a finishing debrief (development)**, which shows the "Finishing" state until the repair path seals it 10 minutes on.
 
-Debriefs you record yourself under `pnpm dev` don't reach the inbox: zero-setup mode has no flush to Postgres, so they're never sealed there. Review them in the capture screen's tray while the debrief is live, over the socket.
+With zero-setup `pnpm dev`, the edge Worker flushes ended debriefs to the web app’s PGlite store. Review a live debrief in the capture tray, then open `/inbox` after the seal reaches the store. [Local session delivery](docs/adr/0050-local-session-flush-and-twenty-browser.md)
 
 The pilot page needs no sign-in: `/pilot?p=1` to `?p=5` for a participant's order, or `?p=ci` for CI's. It keeps progress in the tab only, and offers a results file at the end. To run the pilot itself, follow `docs/pilot/protocol.md`; the analysis is pre-registered in `docs/pilot/pre-registration.md`:
 
@@ -153,7 +152,7 @@ What to regenerate, and in what order, when you change:
 | Storybook (`@earshot/ui`, plus the web app's stories) | `pnpm --filter @earshot/ui storybook` |
 | Migrate your branch | `pnpm --filter @earshot/db db:migrate` |
 | Run the Worker build locally | `pnpm --filter @earshot/web preview` |
-| Deploy by hand | `pnpm --filter @earshot/edge exec wrangler deploy`, then `pnpm --filter @earshot/web deploy` |
+| Prepare an authorized deployment | Follow the [beta hosting guide](docs/beta-hosting.md) for environment approval, staging, deployment and acceptance. |
 | Regenerate the theme | `pnpm --filter @earshot/tokens theme --base 85,0.01 --accent 0.30,0.03,265 --contrast 50` |
 | Python checks | `pnpm turbo run lint typecheck test --filter=@earshot/lab` |
 
@@ -180,21 +179,9 @@ The session socket protocol and session tickets in `packages/core` are TypeScrip
 
 ## Per-PR previews
 
-Every pull request from a branch in this repository gets its own preview stack: two Workers, `earshot-web-pr-N` and `earshot-edge-pr-N`, and a Neon database branch `preview/pr-N` forked from the seed-only `dev` branch. A Playwright smoke test runs against it, and a comment on the PR lists the URLs. When the PR closes, the Workers and the database branch are deleted. A daily janitor and branch expiry catch anything left over. See [ADR-0017](docs/adr/0017-per-pr-environments.md).
+The owner can authorize a preview for a same-repository PR through the protected preview environment and the `EARSHOT_DEPLOY_PREVIEWS` repository variable. An approved run stages a seed-only database branch, two Workers, queues and a sync Workflow for that PR. Closing the PR schedules cleanup. The janitor and database branch expiry cover resources left behind. [Preview architecture](docs/adr/0017-per-pr-environments.md)
 
-**Deploy secrets.** Previews and production read their secrets from the GitHub environments `preview` and `production`. The web Worker receives these, through a secrets file at deploy time, whenever they're set:
-
-| Secret | What it does |
-|---|---|
-| `BETTER_AUTH_SECRET` | Required: auth fails closed without it. |
-| `RESEND_API_KEY` | With the `EMAIL_FROM` variable, sends magic links. |
-| `AUTH_GITHUB_CLIENT_SECRET`, `AUTH_GOOGLE_CLIENT_SECRET` | Production only, with the `AUTH_GITHUB_CLIENT_ID` and `AUTH_GOOGLE_CLIENT_ID` variables: OAuth sign-in. |
-| `EARSHOT_VAULT_MASTER_KEY` | Optional: turns on the server vault for AI keys. In `production`, production's key; in `preview`, the `dev` branch's key, because preview databases fork from `dev` with its sealed rows. Never change it outside [the rotation runbook](docs/vault-key-rotation.md). |
-| `EARSHOT_SESSION_TICKET_SECRET` | Required for sessions: the session and ticket routes fail closed without it. At least 32 random bytes (`openssl rand -base64 32`), one per environment. The edge Worker verifies tickets with the same value, so it gets this secret too once its socket route lands (Phase 3 WP6). |
-
-`render-wrangler.ts` also gives each web Worker `EDGE_PUBLIC_URL`, its own environment's edge Worker origin, where browsers open session sockets.
-
-`EARSHOT_AUDIT_SIGNING_KEY` isn't passed by either deploy step yet. Until it is, and the same key is set on both Workers, a deployment refuses reviews (503 `audit_unavailable`) and applies no approval policy ([ADR-0033](docs/adr/0033-tamper-evident-approvals.md)); `/api/health` reports the key's state as `audit.signingKey`, never the key.
+Production uses a separate environment and opt-in. Both Workers need their environment’s audit signer, session-ticket secret, CRM encryption key and allowed Twenty origins. The deployment preflight checks their inputs before provisioning. The web Worker also receives the configured authentication and email settings. Users supply AI credentials on their devices. The hosting guide lists the complete bindings, owner approvals and post-deploy verification. [Beta hosting guide](docs/beta-hosting.md)
 
 **Pull requests from forks don't get a preview.** The preview and deploy steps need secrets, such as Cloudflare and Neon credentials, and GitHub withholds secrets from fork PRs so that untrusted code can never read them. Workflows deliberately use `pull_request`, never `pull_request_target`. Fork PRs still run CI, which doesn't need secrets, and the Chromatic step is skipped when its token is absent.
 

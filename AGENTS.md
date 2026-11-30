@@ -29,6 +29,8 @@ Run `pnpm --filter @earshot/crm test:twenty` for the Twenty conformance, approva
 
 Settings → CRM and `/api/crm/connections` verify and store provider connections. The edge connection object and the local development runner recheck the active account and origin before sending a credential. See [ADR-0043](docs/adr/0043-crm-connections.md).
 
+The inbox’s write preview and delivery states live in `apps/web/lib/sync` and `apps/web/components/inbox`. Polling and its cursor live in `packages/db/src/mirror`. The provider adapters live in `packages/crm/src/{twenty,hubspot,attio}`. The owner kit’s offline command is `pnpm --filter @earshot/crm crm:gate --dry`. The full Twenty command includes Chromium capture through approval and independently reads the resulting company association. For release work, start with the [gate evidence](STATUS.md#phase-6-gate-evidence), [sandbox kit](docs/crm-live.md) and [hosting guide](docs/beta-hosting.md).
+
 ## Commands
 
 - `pnpm install`, then `pnpm dev`
@@ -45,6 +47,7 @@ Settings → CRM and `/api/crm/connections` verify and store provider connection
 ## Conventions
 
 - PR titles are Conventional Commits; PRs are squash-merged.
+- Use your GitHub no-reply email for both the author and committer of public commits. Before pushing, check both addresses locally with `git log --format="%ae %ce" origin/main..HEAD`.
 - TypeScript is strict ESM. No enums, namespaces, or parameter properties (`erasableSyntaxOnly`).
 - Internal packages export TypeScript source (`"exports": { ".": "./src/index.ts" }`) and have no build step.
 - Node 26 (`.nvmrc`), pnpm 12 (`packageManager`), uv for Python.
