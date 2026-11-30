@@ -31,7 +31,11 @@ export function isSnoozed(proposal: InboxProposal, now: number): boolean {
 /** A proposal someone decided: accepted, edited, or rejected. */
 export function isDecided(proposal: InboxProposal): boolean {
   return (
-    proposal.status === "approved" || proposal.status === "edited" || proposal.status === "rejected"
+    proposal.status === "approved" ||
+    proposal.status === "edited" ||
+    proposal.status === "rejected" ||
+    proposal.status === "synced" ||
+    proposal.status === "failed"
   );
 }
 
