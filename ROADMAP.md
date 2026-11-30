@@ -2,7 +2,7 @@
 
 Earshot v2 is a rebuild in ten phases. Each phase ships something that can be demoed and ends with a pass/fail gate. Targets such as latency and error rates are goals, not results.
 
-**Current status.** Phases 1–5 are built. Phase 6 passed the local and CI release gates and the live HubSpot sandbox check. The invite-only beta awaits the Attio live check, hosted verification and the owner’s release decision. The five-person review pilot and screen-reader checks also remain with the owner. [Release evidence and owner decisions](STATUS.md)
+**Current status.** Phases 1–5 are built. Phase 6 passed the local and CI release gates and the live HubSpot sandbox check. The invite-only beta awaits the deferred Attio live check, hosted verification and the owner’s release decision. Phase 7’s 14-question offline timeline fixture and scorer are complete. The five-person review pilot and screen-reader checks also remain with the owner. [Release evidence and owner decisions](STATUS.md)
 
 The core loop is **capture, understand, verify, sync, remember**. The design principles behind it are in the README, and the decisions are in [docs/adr](docs/adr/README.md).
 
@@ -135,11 +135,13 @@ The core loop is **capture, understand, verify, sync, remember**. The design pri
 - A chaos test with injected failures creates zero duplicates.
 - All three adapters pass the conformance suite.
 
-**Release status.** The $0 gates passed. Chromium exercised capture through the approved write and its company association on a real Twenty instance in Docker. CI also counts the stored records from 200 fault-injected jobs. HubSpot and Attio pass offline conformance and recovery tests. An ambiguous native write waits for positive readback. A dedicated field-mapping page, manual sync, larger-context search, webhooks and embeddings were deferred. In a free HubSpot developer test account, one approved note synced to the intended company and its only association was confirmed in HubSpot. The Attio check, hosted acceptance and the owner’s invite-only release decision come next. [Gate evidence and owner procedures](STATUS.md#phase-6-gate-evidence)
+**Release status.** The $0 gates passed. Chromium exercised capture through the approved write and its company association on a real Twenty instance in Docker. CI also counts the stored records from 200 fault-injected jobs. HubSpot and Attio pass offline conformance and recovery tests. An ambiguous native write waits for positive readback. A dedicated field-mapping page, manual sync, larger-context search, webhooks and embeddings were deferred. In a free HubSpot developer test account, one approved note synced to the intended company and its only association was confirmed in HubSpot. The owner deferred the authorized Attio check until work-email verification. Hosted acceptance and the owner’s invite-only release decision also remain pending. [Gate evidence and owner procedures](STATUS.md#phase-6-gate-evidence)
 
 ## Phase 7: Memory, commitments, and briefs (weeks 17-19)
 
 **Goal.** Past calls make the next one better.
+
+**Offline seed complete.** The synthetic 14-question timeline fixture and candidate scorer were built before beta acceptance. These checks establish evaluator behavior. After beta acceptance, build the account-timeline answer path and score its independently generated answers before expanding the question set. [Fixture and scorer](docs/adr/0053-memory-eval-seed.md)
 
 **What ships**
 - Account timelines and facts stored with the dates they held, with hybrid search and cited answers.

@@ -2,7 +2,7 @@
 
 This file says where Earshot stands and what comes next. Any agent or person picking up the work starts here.
 
-**Offline release evidence verified on main at `9c01df107`. Phase 6 passed its $0 gates. HubSpot G1 passed against a real developer test account. The authorized Attio live check awaits work-email verification. Hosted verification and the beta decision remain with the owner.** This file can lag behind the repo, and when they disagree, the repo wins. Check `git log origin/main`, `gh pr list`, and the branches before you rely on it.
+**Offline release evidence verified on main at `9c01df107`. Phase 6 passed its $0 gates. HubSpot G1 passed against a real developer test account. The owner deferred the authorized Attio live check until work-email verification. Hosted verification and the beta decision remain with the owner.** This file can lag behind the repo, and when they disagree, the repo wins. Check `git log origin/main`, `gh pr list`, and the branches before you rely on it.
 
 ## What Earshot is
 
@@ -51,8 +51,9 @@ The stack:
 | 3. Voice engine v2 and the capture experience | Built; the speech-to-speech engine was cut |
 | 4. Understanding: proposals, entity linking, two witnesses | Built |
 | 5. The trust layer: review inbox and approval policies | Built (#52 to #70); some checks wait on the owner (below) |
-| 6. Real CRM sync | The $0 gates and live HubSpot G1 passed. The authorized Attio live check awaits workspace access. Hosted verification and the beta decision remain pending. |
-| 7 to 10 | Not started |
+| 6. Real CRM sync | The $0 gates and live HubSpot G1 passed. The authorized Attio live check is deferred until the owner verifies workspace access. Hosted verification and the beta decision remain pending. |
+| 7. Memory, commitments, and briefs | The 14-question offline timeline fixture and scorer are complete. Product work follows beta acceptance. |
+| 8 to 10 | Not started |
 
 Hosted Earshot verification remains pending. Each phase's status note in [ROADMAP.md](ROADMAP.md) says what shipped, what was cut or moved, and what's still to run.
 
@@ -81,15 +82,15 @@ The UI checks cover keyboard focus, light and dark themes, narrow viewports, red
 | 4. Integrate setup, mirroring and review. | Connection changes require recent sign-in. Incremental polling preserves the value at speech time. Cards show the proposed request, delivery, conflicts and recovery. [Settings](https://github.com/ShreeBohara/earshot/pull/77) · [Mirror](https://github.com/ShreeBohara/earshot/pull/79) · [Review](https://github.com/ShreeBohara/earshot/pull/78) |
 | 5. Add native HubSpot and Attio adapters and owner verification. | Verified unique attributes support record upserts. Native notes and tasks use marker and parent readback. Personal HubSpot authorization is scoped to the authorizing owner's reviewed creates and activities on an already verified portal. Shared polling resumes when a workspace Service Key is restored. The owner kit exercises all three adapters offline. [HubSpot](docs/adr/0044-hubspot-adapter.md) · [Attio](docs/adr/0049-attio-adapter.md) · [Provider connections](docs/adr/0051-provider-connections.md) |
 | 6. Enforce device-only AI credentials before hosted capture. | The handoff still sent user keys to Workers for validation, minting, extraction and recap. Browser adapters now make those requests. Earshot independently verifies evidence and prices the device-reported usage. Legacy vault entries can be removed. [Device credential boundary](docs/adr/0048-device-provider-calls.md) |
-| 7. Review the release evidence. | The local, CI and live HubSpot gate results are above. The owner authorized the Attio run. Workspace access awaits work-email verification. Hosted verification still needs owner authorization. The release decision follows the remaining CRM, hosted capture and signed-checkpoint evidence. [Release decision](docs/adr/0047-beta-sync-release-gates.md) · [Threat model](docs/threat-model.md) |
+| 7. Review the release evidence. | The local, CI and live HubSpot gate results are above. The owner authorized the Attio run. The owner will handle work-email verification later. Hosted verification still needs owner authorization. The release decision follows the remaining CRM, hosted capture and signed-checkpoint evidence. [Release decision](docs/adr/0047-beta-sync-release-gates.md) · [Threat model](docs/threat-model.md) |
 
 The original SDK, outbox and Twenty branch tips at handoff were `7c29ee6`, `20f63c8` and `c642808`. They remain historical recovery points. Migrations 0019–0024 shipped with the sync contracts, SDK, outbox, connections, mirror and provider authorization. Search beyond the 250-record capture context, webhooks, the mapping UI with manual sync and embeddings were deferred from beta. The adapters derive a default mapping from verified provider schema. [Plan review](https://github.com/ShreeBohara/earshot/pull/74)
 
 The earlier gates continue to run offline. The Phase 4 linking baseline records 313 decisions in 360 mentions and two wrong accounts among those decisions. The Phase 5 scripted reviewer estimates a 6.485 s median. The human pilot and timing budget decisions remain with the owner. [Baselines](packages/evals/baselines/) · [Pilot protocol](docs/pilot/pre-registration.md)
 
-## Later
+## Phase 7 and later
 
-After beta acceptance, Phase 7 starts with a synthetic account timeline. Reconstruct what was known on two dates and require every answer to cite the underlying session evidence. That fixture becomes the first part of the roughly 200-question faithfulness gate. Brief latency and nudge timing follow. [Phase 7 scope and gates](ROADMAP.md#phase-7-memory-commitments-and-briefs-weeks-17-19)
+The offline fixture tests what a rep could know at a given date and checks candidate answers against local transcript evidence. Manual review checked all 14 expected outcomes and their evidence, and the CLI correctly handled deliberately invalid citations and a valid alternative. After beta acceptance, build the first account-timeline answer path. Score independently generated answers against the fixture before expanding to the full question set. [Fixture and scorer](docs/adr/0053-memory-eval-seed.md) · [Phase 7 scope and gates](ROADMAP.md#phase-7-memory-commitments-and-briefs-weeks-17-19)
 
 | Phase | Goal | Done when |
 |---|---|---|
@@ -119,7 +120,7 @@ These need the owner's people, devices, accounts, money, or judgment. Agents rep
   - Phase 4's confusion mining on real speech-to-text, under $0.50;
   - Phase 3's provider spike and latency gate, about $1.
 - **Hosted verification:** authorize Cloudflare and Neon configuration, a working tester sign-in and the shared audit signer on both Workers. On the deployed stack, check capture with real AI credentials, approved CRM delivery and exported signed checkpoints from both Workers. Publishing Storybook separately requires the owner’s Chromatic credentials. [Hosting guide](docs/beta-hosting.md)
-- **Phase 6’s remaining live checks:** verify a work email before setting up the isolated Free workspace in Attio. The owner approved a temporary credential and one synthetic company note with independent association readback. The native write and readback are pending. Optional personal HubSpot OAuth needs a registered user-level app and its own verification. The owner decides whether to open the invite-only beta after reviewing the live and hosted evidence. [Owner runbook](docs/crm-live.md)
+- **Phase 6’s remaining live checks:** the owner will verify a work email later to set up the isolated Free workspace in Attio. The owner approved a temporary credential and one synthetic company note with independent association readback. The native write and readback are pending. Optional personal HubSpot OAuth needs a registered user-level app and its own verification. The owner decides whether to open the invite-only beta after reviewing the live and hosted evidence. [Owner runbook](docs/crm-live.md)
 
 ## The UI bar
 

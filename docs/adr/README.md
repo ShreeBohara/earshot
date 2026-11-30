@@ -57,3 +57,4 @@ Earshot records architectural decisions as short MADR files, one per decision. S
 | [0050](0050-local-session-flush-and-twenty-browser.md) | Deliver local capture sessions to PGlite and verify the full Twenty path in Chromium | Accepted |
 | [0051](0051-provider-connections.md) | HubSpot Service Keys, owner-bound personal OAuth, and Attio workspace tokens | Implemented and verified with synthetic provider HTTP |
 | [0052](0052-beta-deployment-readiness.md) | Validate both Workers before enabling a beta deployment | Accepted |
+| [0053](0053-memory-eval-seed.md) | Seed and score the offline Phase 7 account-timeline eval before beta acceptance | Implemented and validated offline |

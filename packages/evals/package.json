@@ -26,6 +26,7 @@
     "debriefs:gen": "tsx scripts/gen-debriefs.ts",
     "eval:budget": "tsx scripts/eval-live-budget.ts",
     "eval:linking": "tsx scripts/eval-linking.ts",
+    "eval:memory": "tsx scripts/eval-memory.ts",
     "eval:recap": "tsx scripts/eval-recap.ts",
     "eval:report": "tsx scripts/eval-report.ts",
     "eval:smoke": "tsx scripts/eval-smoke.ts",
