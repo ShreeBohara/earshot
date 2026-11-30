@@ -1,3 +1,5 @@
+import type { CrmSchema } from "@earshot/crm";
+import type { SyncConnection } from "@earshot/crm/outbox";
 import { sql } from "drizzle-orm";
 import {
   check,
@@ -9,6 +11,7 @@ import {
   text,
   timestamp,
   unique,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
 import { envelopeColumns, timestamps } from "./columns";
@@ -24,12 +27,20 @@ export const crmConnections = pgTable(
     /** For example `oauth` or `service_key`. */
     authType: text("auth_type").notNull(),
     ...envelopeColumns(),
+    accountId: text("account_id"),
+    accountName: text("account_name"),
+    apiBase: text("api_base"),
+    cachedSchema: jsonb("cached_schema").$type<CrmSchema>(),
+    fieldMapping: jsonb("field_mapping").$type<SyncConnection["mapping"]>(),
     /** The provider API version the adapter targets, for example HubSpot's `2026-09`. */
     apiVersion: text("api_version"),
     status: text().notNull().default("active"),
     ...timestamps(),
   },
   (t) => [
+    uniqueIndex("crm_connections_active_account")
+      .on(t.workspaceId, t.provider, t.apiBase, t.accountId)
+      .where(sql`${t.status} <> 'disconnected'`),
     // Child rows reference (workspace_id, id), so they can only point inside their own workspace.
     unique("crm_connections_workspace_id_id_unique").on(t.workspaceId, t.id),
     check("crm_connections_provider_check", sql`${t.provider} in ('hubspot', 'twenty', 'attio')`),

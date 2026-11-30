@@ -32,6 +32,14 @@ export {
   verifyCheckpoint,
 } from "./audit-signing";
 export {
+  type CrmEnvironment,
+  type CrmIdentity,
+  crmKeyContext,
+  crmMasterKey,
+  fetchBoundCrm,
+  twentyOrigin,
+} from "./crm";
+export {
   type FetchLike,
   isProviderId,
   last4,

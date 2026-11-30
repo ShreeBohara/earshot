@@ -16,7 +16,7 @@ import {
   type SyncParams,
 } from "@earshot/crm/outbox";
 import { twentyAdapter } from "@earshot/crm/twenty";
-import { createPoolDb, noConnections, type PoolDb, postgresSyncIO } from "@earshot/db";
+import { createPoolDb, type PoolDb, postgresSyncIO, storedConnection } from "@earshot/db";
 import { readAuditSigner } from "../config";
 
 /**
@@ -57,6 +57,9 @@ export function connectionContext(env: Env, connection: SyncConnection): CrmCont
         kind: cost.kind,
         provider: connection.provider,
         connectionId: connection.id,
+        workspaceId: (connection as SyncConnection & { workspaceId?: string }).workspaceId,
+        accountId: connection.accountId,
+        apiBase: connection.apiBase,
       }),
   };
 }
@@ -64,7 +67,7 @@ export function connectionContext(env: Env, connection: SyncConnection): CrmCont
 /**
  * The outbox's world in the edge Worker: Postgres through `db` (the step's pool, or the sweep's),
  * the demo and Twenty adapters (WP6 and WP8 add HubSpot and Attio), connections through their
- * `ConnectionDO` (WP5 stores their schemas and mappings: until then none is usable), and the audit
+ * `ConnectionDO` with their verified schemas, mappings and scoped credentials, and the audit
  * signing key, without which claims wait.
  */
 export function edgeSyncIO(env: Env, db: () => PoolDb): SyncIO {
@@ -72,7 +75,7 @@ export function edgeSyncIO(env: Env, db: () => PoolDb): SyncIO {
     db,
     adapters: { demo: demoAdapter, twenty: twentyAdapter() },
     connect: (connection) => connectionContext(env, connection),
-    connections: noConnections,
+    connections: storedConnection,
     signer: () => readAuditSigner(env),
   });
 }

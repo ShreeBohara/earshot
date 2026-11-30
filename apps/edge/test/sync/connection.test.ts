@@ -69,6 +69,25 @@ describe("ConnectionDO", () => {
     expect(JSON.stringify(health)).not.toContain(credential);
   });
 
+  it("rejects an RPC for another object or origin before sending a credential", async () => {
+    const credential = canary();
+    testSync.crm = new MemoryCrm({ token: credential });
+    testSync.credential = credential;
+    const connectionId = counterUuid(0xd0, 90);
+    const object = stubFor(connectionId);
+    const apiBase = "https://memory-crm.test";
+    const request = () => new Request(`${apiBase}/v1/account`);
+    const call = { kind: "read" as const, provider: "twenty" as const, connectionId, apiBase };
+    expect(
+      (await object.fetchCrm(request(), { ...call, connectionId: counterUuid(0xd0, 91) })).status,
+    ).toBe(401);
+    expect((await object.fetchCrm(new Request("https://other.test/v1/account"), call)).status).toBe(
+      401,
+    );
+    expect((await object.health()).lastSuccessAt).toBeNull();
+    expect((await object.fetchCrm(request(), call)).status).toBe(200);
+  });
+
   it("pauses on a 429, honoring Retry-After, and marks needs_reauth on a 401, then refuses calls", async () => {
     const credential = canary();
     const crm = new MemoryCrm({ token: credential });

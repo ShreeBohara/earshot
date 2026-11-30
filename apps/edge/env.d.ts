@@ -3,6 +3,8 @@
 // .dev.vars (see .dev.vars.example). All are optional here because `wrangler dev` and the tests
 // run with none: src/config.ts decides what's required outside development, and fails closed.
 interface EdgeSecrets {
+  EARSHOT_CRM_MASTER_KEY?: string;
+  EARSHOT_TWENTY_ORIGINS?: string;
   /**
    * Verifies session tickets: the same value the web Worker signs them with, at least 32 random
    * bytes (`openssl rand -base64 32`). Required outside development, where the development-only
