@@ -90,6 +90,8 @@ const STALE: ReadonlySet<CorrectionRefusal> = new Set([
   "question_closed",
   "syncing",
   "synced",
+  "partially_synced",
+  "delivery_unknown",
 ]);
 
 /** Refusals that are a limit: the session took what it may. */

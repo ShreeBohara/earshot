@@ -6,6 +6,12 @@
 //                                   → recordReviewAudit(tx, signer, appended, "flush")
 //   then confirmFlushed(toSeq) on the session's Durable Object, then ack.
 //
+// From Phase 6 (WP3, docs/adr/0040) an append that writes `session.sealed` also makes the sync jobs
+// its approvals owe, in the same transaction, before the audit rows; and once the message is
+// confirmed, the consumer starts every job the session still has waiting (`dispatch`), so a
+// redelivery starts any whose start was lost. A start that fails retries the message, as the
+// consumer's other failures do; an instance can't start twice.
+//
 // From Phase 5 (WP3, docs/adr/0033) the review events an append writes get their audit rows, in the
 // session's user's name, and one signed checkpoint (`request: "flush"`), in the append's own
 // transaction and after the rebuild, so the workspace's audit lock is held only for those inserts.
@@ -29,9 +35,12 @@
 //
 // Pure TypeScript: no Workers globals, so the Node tests run this exact code against PGlite, and
 // the workerd tests run it against a fake store.
+import type { SyncParams } from "@earshot/crm/outbox";
 import {
   AuditUnavailableError,
   appendEvents,
+  insertSealSyncJobs,
+  pendingSyncJobs,
   readEvents,
   rebuildProjections,
   recordReviewAudit,
@@ -88,6 +97,8 @@ export interface FlushStore {
   ): Promise<void>;
   /** The ids of the session's events from `fromSeq` on, in seq order. */
   storedIds(tenant: Tenant, sessionId: string, fromSeq: number): Promise<readonly string[]>;
+  /** The session's sync jobs still waiting to start (Phase 6 WP3). */
+  pendingJobs(tenant: Tenant, sessionId: string): Promise<readonly SyncParams[]>;
 }
 
 export interface FlushDeps {
@@ -95,6 +106,12 @@ export interface FlushDeps {
   readonly session: (sessionId: string) => SessionRpc;
   /** Sends a message's body to the dead-letter queue, for a batch that must never be retried. */
   readonly deadLetter: (body: unknown) => Promise<void>;
+  /**
+   * Starts sync jobs' Workflow instances (Phase 6 WP3): the seal's, once its message is stored.
+   * Throws when it couldn't, and the message is retried. Absent, nothing starts here (the sweep
+   * starts them).
+   */
+  readonly dispatch?: (jobs: readonly SyncParams[]) => Promise<void>;
   readonly log: Logger;
 }
 
@@ -117,6 +134,10 @@ export function postgresFlushStore<
         const appended = await appendEvents(tx, sessionId, expectedLastSeq, events);
         // Same transaction: the projections never lag the log.
         await rebuildProjections(tx, sessionId);
+        // The seal makes its approvals eligible to sync (Phase 6 WP3): their jobs, now.
+        if (appended.some((event) => event.type === "session.sealed")) {
+          await insertSealSyncJobs(tx, tenant.workspaceId, sessionId);
+        }
         // Last, after the session's lock and the rebuild: the audit lock lasts until commit.
         await recordReviewAudit(tx, options.signer, appended, "flush", options.now?.());
       }),
@@ -124,6 +145,8 @@ export function postgresFlushStore<
       withTenant(db, tenant, async (tx) =>
         (await readEvents(tx, sessionId, fromSeq)).map((event) => event.id),
       ),
+    pendingJobs: (tenant, sessionId) =>
+      withTenant(db, tenant, (tx) => pendingSyncJobs(tx, sessionId)),
   };
 }
 
@@ -299,6 +322,15 @@ async function flushMessage(message: QueueMessageLike, deps: FlushDeps): Promise
     // Postgres has the events; the DO just doesn't know yet. The next delivery finds them stored
     // (stale, ids match) and confirms again.
     return retry("confirm_failed");
+  }
+  // The seal's jobs start now; a redelivery starts any whose start was lost.
+  if (deps.dispatch && events.some((event) => event.type === "session.sealed")) {
+    try {
+      await deps.dispatch(await deps.store.pendingJobs(tenant, flush.sessionId));
+    } catch (error) {
+      deps.log.warn("flush couldn't start the seal's sync jobs", { cause: errorName(error) });
+      return retry("dispatch_failed");
+    }
   }
   return { kind: "ack" };
 }

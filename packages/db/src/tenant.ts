@@ -112,19 +112,23 @@ export async function withTenant<
   db: PgDatabase<TQueryResult, TFullSchema, TSchema>,
   { userId, workspaceId }: TenantContext,
   fn: (tx: PgTransaction<TQueryResult, TFullSchema, TSchema>) => Promise<T>,
+  accessMode?: "read only",
 ): Promise<T> {
   if (!userId) throw new TypeError("withTenant: userId is required");
   // A malformed id would fail closed anyway (the policies' uuid cast errors), but later and
   // less clearly.
   if (!UUID.test(workspaceId)) throw new TypeError("withTenant: workspaceId must be a UUID");
 
-  return db.transaction(async (tx) => {
-    await tx.execute(sql.raw(`set local role ${TENANT_ROLE}`));
-    await tx.execute(
-      sql`select set_config('app.user_id', ${userId}, true), set_config('app.workspace_id', ${workspaceId}, true)`,
-    );
-    return fn(tx);
-  });
+  return db.transaction(
+    async (tx) => {
+      await tx.execute(sql.raw(`set local role ${TENANT_ROLE}`));
+      await tx.execute(
+        sql`select set_config('app.user_id', ${userId}, true), set_config('app.workspace_id', ${workspaceId}, true)`,
+      );
+      return fn(tx);
+    },
+    accessMode ? { accessMode } : undefined,
+  );
 }
 
 /**

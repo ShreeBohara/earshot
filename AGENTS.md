@@ -21,6 +21,10 @@ Earshot v2 is a pnpm + Turborepo monorepo with a Python lab. Read `ROADMAP.md` a
 - `packages/tsconfig`: shared TypeScript presets
 - `lab/`: Python 3.13 (uv): generated Pydantic contracts, tests, experiments, and the Kokoro renderer for the eval WAVs (`scripts/render_debriefs.py`, in the `tts` group; `--stub` renders tones for local plumbing checks, never for evaluation)
 
+## Phase 6 sync
+
+`packages/crm/src/outbox/` runs an approved plan through Cloudflare Workflows or the local runner. `packages/db/src/sync-store.ts` writes jobs in the review or seal transaction. The narrow loader runs under PostgreSQL `READ ONLY`. Each external write records its intent and receipt. Keep uncertain or partial deliveries on their original job identity. Imported sample sessions sync only to the demo. See [ADR-0040](docs/adr/0040-the-sync-outbox.md) for replay rules and [ADR-0047](docs/adr/0047-beta-sync-release-gates.md) for the release gates.
+
 ## Commands
 
 - `pnpm install`, then `pnpm dev`

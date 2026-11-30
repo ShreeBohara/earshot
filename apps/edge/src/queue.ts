@@ -1,5 +1,6 @@
 // The Workers side of the flush (spec WP7): the producer sink SessionDO sends through, the Queue
 // consumer's glue around `flushBatch`, and the purge fan-out for deletion.
+import type { SyncParams } from "@earshot/crm/outbox";
 import { createPoolDb } from "@earshot/db";
 import type { AuditSigner } from "@earshot/keys/server";
 import { auditSecrets, readAuditSigning } from "./config";
@@ -7,6 +8,7 @@ import { type FlushStore, flushBatch, postgresFlushStore, type SessionRpc } from
 import { type FlushMessage, type FlushSink, parseRange, sendBatches } from "./flush-message";
 import { createLogger } from "./log";
 import type { SealAnswer } from "./session-do";
+import { startSealJobs } from "./sync/dispatch";
 
 /** SessionDO's sink in production: the `FLUSH` producer, as JSON, within `sendBatch`'s limits. */
 export function queueSink(queue: Queue<FlushMessage>): FlushSink {
@@ -48,6 +50,8 @@ export async function handleFlushQueue(
       signer: AuditSigner | null,
     ) => { store: FlushStore; close(): Promise<void> };
     readonly session?: (sessionId: string) => SessionRpc;
+    /** A seam for the workerd tests: where the seal's sync jobs start. */
+    readonly dispatch?: (jobs: readonly SyncParams[]) => Promise<void>;
   } = {},
 ): Promise<void> {
   const url = env.DATABASE_URL?.trim();
@@ -72,6 +76,7 @@ export async function handleFlushQueue(
       deadLetter: async (body) => {
         await env.FLUSH_DLQ.send(body, { contentType: "json" });
       },
+      dispatch: options.dispatch ?? ((jobs) => startSealJobs(env, jobs)),
       log,
     });
   } finally {

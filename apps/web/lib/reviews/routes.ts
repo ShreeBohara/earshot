@@ -20,6 +20,9 @@
 // - A record a review says was offered at review time (`seen.relinked`, Phase 5 WP12) must be a
 //   record the workspace's mirror holds, of a kind the proposal's type can target (400
 //   otherwise); `checkReview` lets it count as offered only on a new-record proposal.
+// - Each approval or edit makes its sync job in the same transaction (Phase 6 WP3); once the request
+//   has answered, the jobs start (`startSync`: the edge Worker's `dispatchSync`, or the development
+//   runner under zero-setup `next dev`), and a start that fails never fails the request.
 // - Every answer is `cache-control: no-store` and quotes nothing from the request.
 import { TARGET_KINDS } from "@earshot/agent/link-context";
 import {
@@ -50,6 +53,7 @@ import type { withViewerTenant } from "../auth/viewer";
 import type { Viewer } from "../auth/viewer-core";
 import { isCrossSite, noStoreJson, readJsonBody } from "../keys/http";
 import { type Logger, requestLogger } from "../log";
+import type { StartSync } from "../sync/start";
 
 export type ReviewRouteDeps = {
   /** Runs work in a transaction pinned to the viewer's workspace and user, under RLS. */
@@ -61,6 +65,8 @@ export type ReviewRouteDeps = {
   now: () => Date;
   /** `development` under `next dev` only: then the committed development key signs. */
   mode: Mode;
+  /** Starts the sync jobs the request's approvals made, after it answers (Phase 6 WP3). */
+  startSync?: StartSync;
 };
 
 /**
@@ -74,6 +80,8 @@ const STALE: ReadonlySet<ReviewRefusal> = new Set([
   "nothing_to_reopen",
   "syncing",
   "synced",
+  "partially_synced",
+  "delivery_unknown",
 ]);
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -242,7 +250,15 @@ export async function sessionReviewsRoute(
       snoozes: outcome.snoozes.filter((item) => item.recorded === "now").length,
       resent: [...outcome.reviews, ...outcome.snoozes].filter((item) => item.recorded === "before")
         .length,
+      jobs: outcome.jobs.length,
     });
+    if (outcome.jobs.length > 0) {
+      try {
+        deps.startSync?.(outcome.jobs);
+      } catch (error) {
+        log.warn("sync jobs not started; the sweep starts them", { error });
+      }
+    }
     return noStoreJson(200, answer);
   } catch (error) {
     log.error("reviews failed", { error });

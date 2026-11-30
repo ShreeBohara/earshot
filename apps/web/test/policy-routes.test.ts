@@ -276,6 +276,9 @@ describe("PUT /api/policies", { timeout: 120_000 }, () => {
 
   it("refuses a sign-in older than 5 minutes with step_up_required, and writes nothing", async () => {
     await signIn("ana@acme.example");
+    // The session's sign-in time is the real clock's, taken during `signIn`, which can run for
+    // seconds on a loaded machine; so the route's clock starts from now, not from before it.
+    clock = Math.max(clock, Date.now());
     clock += (STEP_UP_SECONDS + 1) * 1000;
     const result = await putPolicy({ rules: NOTES, baseVersion: 0 });
     expect(result).toEqual({
