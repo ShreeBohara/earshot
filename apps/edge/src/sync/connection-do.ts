@@ -18,7 +18,7 @@
 import { DurableObject } from "cloudflare:workers";
 import type { CrmProvider, SyncErrorKind } from "@earshot/core";
 import { type CallCost, Limiter, PROVIDER_LIMITS, retryAfterMs, twentyLimits } from "@earshot/crm";
-import { fetchBoundCrm } from "@earshot/keys/server";
+import { fetchBoundCrm, userGrantPermits } from "@earshot/keys/server";
 import { createLogger } from "../log";
 import { databaseCredentials } from "./credentials";
 
@@ -28,6 +28,8 @@ export type ConnectionProvider = Exclude<CrmProvider, "demo">;
 /** One call through a connection: how it counts, the CRM, and the connection. */
 export interface ConnectionCall {
   readonly kind: CallCost["kind"];
+  readonly configuredAt?: string | undefined;
+  readonly privateGrant?: { ownerId: string; actorId: string } | undefined;
   readonly provider: ConnectionProvider;
   readonly connectionId: string;
   readonly workspaceId?: string | undefined;
@@ -37,6 +39,7 @@ export interface ConnectionCall {
 
 /** A header that authorizes a call, such as `authorization: Bearer …`. */
 export interface Credential {
+  readonly revision?: number;
   readonly header: string;
   readonly value: string;
 }
@@ -47,11 +50,12 @@ export interface Credential {
  * there's none: the connection isn't usable.
  */
 export interface CredentialSource {
+  readonly authoritative?: boolean;
   authorize(
     call: ConnectionCall,
     requestOrigin: string,
   ): Promise<Credential | null | "invalid_binding">;
-  refused?(call: ConnectionCall, requestOrigin: string): Promise<void>;
+  refused?(call: ConnectionCall, requestOrigin: string, revision?: number): Promise<void>;
 }
 
 /** A connection's health, for Settings → CRM (WP5). */
@@ -136,8 +140,10 @@ export class ConnectionRuntime extends DurableObject<Env> {
       (call.apiBase !== undefined && url.origin !== call.apiBase)
     )
       return refusal("invalid_destination");
+    if (call.privateGrant && !userGrantPermits(request, call.kind))
+      return new Response(null, { status: 403 });
     const health = await this.#health();
-    if (health.needsReauth) return refusal("needs_reauth");
+    if (!this.#deps.credentials.authoritative && health.needsReauth) return refusal("needs_reauth");
     const limiter = await this.#limits(call.provider, health.pausedUntil);
     await limiter.waitForTurn(call.kind, this.#now, this.#sleep);
     const credential = await this.#deps.credentials.authorize(call, url.origin);
@@ -177,13 +183,13 @@ export class ConnectionRuntime extends DurableObject<Env> {
       });
       createLogger().warn("crm rate limited", { provider: call.provider, pauseMs: pause });
     } else if (response.status === 401) {
-      await this.#deps.credentials.refused?.(call, url.origin);
+      await this.#deps.credentials.refused?.(call, url.origin, credential.revision);
       await this.#setHealth({ lastErrorAt: at, lastErrorKind: "auth", needsReauth: true });
       createLogger().warn("crm refused the credential", { provider: call.provider });
     } else if (response.status >= 500) {
       await this.#setHealth({ lastErrorAt: at, lastErrorKind: "transient" });
     } else if (response.ok) {
-      await this.#setHealth({ lastSuccessAt: at });
+      await this.#setHealth({ needsReauth: false, lastSuccessAt: at });
     }
     return response;
   }

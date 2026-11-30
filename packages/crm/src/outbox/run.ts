@@ -381,7 +381,19 @@ async function withCrm<T>(
   }
   const { job, plan } = await io.withTenant(tenant, prepare);
   if (plan.connection === null) throw failure("auth", "connection_inactive");
-  return fn(null, plan, io.connect(plan.connection), job);
+  try {
+    return await fn(null, plan, io.connect(plan.connection), job);
+  } catch (error) {
+    if (
+      plan.connection.privateGrant &&
+      error instanceof CrmError &&
+      (error.kind === "duplicate" || error.kind === "not_found")
+    ) {
+      // A permission-filtered record or duplicate holder is private to the grant owner.
+      throw failure("forbidden", "personal_scope");
+    }
+    throw error;
+  }
 }
 
 /** Two field values are the same. */

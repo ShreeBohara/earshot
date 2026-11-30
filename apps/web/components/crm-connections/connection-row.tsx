@@ -3,19 +3,25 @@
 import { Badge } from "@earshot/ui/components/badge";
 import { Button } from "@earshot/ui/components/button";
 import { useEffect, useRef, useState } from "react";
-import { type ConnectionSummary, disconnect, type Refusal } from "./connection-api";
+import { type ConnectionSummary, disconnect, type Refusal, switchToUser } from "./connection-api";
 
+import { ProviderForm } from "./provider-form";
 export function ConnectionRow({
   connection,
   canChange,
+  oauth,
+  onUpdated,
   onDisconnected,
   onRefusal,
 }: {
   connection: ConnectionSummary;
   canChange: boolean;
-  onDisconnected: () => void;
+  oauth: boolean;
+  onUpdated: (message?: string) => void;
+  onDisconnected: (providerRevoked?: boolean) => void;
   onRefusal: (failure: Refusal) => void;
 }) {
+  const [change, setChange] = useState<"key" | "oauth" | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
@@ -40,7 +46,7 @@ export function ConnectionRow({
     setError("");
     try {
       const result = await disconnect(connection.id);
-      if (result.ok) onDisconnected();
+      if (result.ok) onDisconnected(result.providerRevoked);
       else {
         setError(result.message);
         onRefusal(result);
@@ -69,9 +75,88 @@ export function ConnectionRow({
       </div>
       {!active && (
         <p className="text-pretty text-sm">
-          Twenty no longer accepts this key. Disconnect this workspace, then connect it again with a
-          valid key.
+          The CRM no longer accepts this credential. Replace it with a verified credential for this
+          account.
         </p>
+      )}
+      {connection.authType === "oauth_user" && (
+        <p className="text-sm">Personal HubSpot access. Shared polling is paused.</p>
+      )}
+      {error && !confirming && <p role="alert">{error}</p>}
+      {canChange && connection.revision && (
+        <div className="grid justify-items-start gap-3">
+          <Button
+            variant="outline"
+            aria-expanded={change === "key"}
+            aria-controls={change === "key" ? `replace-${connection.id}` : undefined}
+            onClick={() => setChange(change === "key" ? null : "key")}
+          >
+            {connection.authType === "oauth_user"
+              ? "Restore shared delivery"
+              : "Replace credential"}
+          </Button>
+          {oauth &&
+            connection.canAuthorizePersonal !== false &&
+            connection.provider === "hubspot" && (
+              <Button
+                variant="outline"
+                aria-expanded={change === "oauth"}
+                aria-controls={change === "oauth" ? `authorize-${connection.id}` : undefined}
+                onClick={() => setChange(change === "oauth" ? null : "oauth")}
+              >
+                {connection.authType === "oauth_user"
+                  ? "Reauthorize personal access"
+                  : "Switch to personal HubSpot access"}
+              </Button>
+            )}
+          {change === "key" && (
+            <div id={`replace-${connection.id}`}>
+              <ProviderForm
+                existing={connection}
+                onRefusal={onRefusal}
+                onConnected={(_, revoked) => {
+                  setChange(null);
+                  onUpdated(
+                    revoked === false
+                      ? "Shared delivery restored. Remove the previous Earshot authorization in HubSpot; its revocation could not be confirmed."
+                      : "Credential verified and replaced.",
+                  );
+                }}
+              />
+            </div>
+          )}
+          {change === "oauth" && (
+            <div id={`authorize-${connection.id}`} className="grid gap-3 text-sm">
+              <p>
+                After this switch, only the Earshot owner who authorizes HubSpot can send approved
+                creates and activities on this connection. Shared polling stops. Existing shared
+                records stay available. Field replacements require workspace access. Restore shared
+                delivery here with a verified Service Key for this same HubSpot account.
+              </p>
+              <Button
+                disabled={pending}
+                onClick={async () => {
+                  setPending(true);
+                  setError("");
+                  try {
+                    const r = await switchToUser(connection);
+                    if (r.ok) window.location.assign(r.location);
+                    else {
+                      setError(r.message);
+                      onRefusal(r);
+                    }
+                  } catch {
+                    setError("Personal authorization could not be started.");
+                  } finally {
+                    setPending(false);
+                  }
+                }}
+              >
+                Continue to HubSpot
+              </Button>
+            </div>
+          )}
+        </div>
       )}
       {canChange && (
         <>

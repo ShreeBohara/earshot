@@ -113,6 +113,7 @@ export interface MirrorRow {
 
 /** A connected CRM, as a sync reads it (WP5 stores connections, their schema, and mappings). */
 export interface SyncConnection {
+  readonly privateGrant?: { readonly ownerId: string; readonly actorId: string };
   /** Workspace of a persisted connection (WP5), used at credential resolution. */
   readonly workspaceId?: string;
   /** Latest store change to the account, API base, schema, or mapping. Required for external delivery. */

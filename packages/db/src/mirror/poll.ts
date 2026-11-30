@@ -17,7 +17,8 @@ export interface MirrorTarget {
 }
 export interface MirrorPollOptions {
   db: MirrorDb;
-  adapter: Pick<CrmAdapter, "changes">;
+  adapter?: Pick<CrmAdapter, "changes">;
+  adapters?: Partial<Record<SyncConnection["provider"], Pick<CrmAdapter, "changes">>>;
   connect: (connection: SyncConnection) => CrmContext;
   now?: () => Date;
 }
@@ -37,6 +38,7 @@ function match(target: MirrorTarget) {
     eq(c.workspaceId, target.workspaceId),
     eq(c.id, target.connectionId),
     eq(c.status, "active"),
+    isNull(c.grantOwnerId),
   );
 }
 /** Recheck the pinned identity after remote I/O. A newer lease fences every old page and error. */
@@ -69,7 +71,7 @@ export async function pollMirror(
       });
     if (!row) return null;
     const connection = await storedConnection(tx, target.connectionId);
-    return connection?.provider === "twenty" ? { ...row, connection } : null;
+    return connection && !connection.privateGrant ? { ...row, connection } : null;
   });
   if (!claim) return "idle";
   const fenced = and(
@@ -86,7 +88,9 @@ export async function pollMirror(
       ctx.connection.apiBase !== claim.connection.apiBase
     )
       throw Error("Invalid mirror destination");
-    const page: ChangePage = await options.adapter.changes(claim.cursor, ctx);
+    const adapter = options.adapters?.[claim.connection.provider] ?? options.adapter;
+    if (!adapter) throw Error("CRM mirror provider unavailable");
+    const page: ChangePage = await adapter.changes(claim.cursor, ctx);
     if (
       !page.cursor ||
       page.cursor.length > 8192 ||

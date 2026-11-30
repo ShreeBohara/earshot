@@ -33,6 +33,7 @@ export function approvalFingerprint(
       account: connection.accountId,
       apiBase: connection.apiBase,
       mapping: connection.mapping,
+      ...(connection.privateGrant ? { privateGrant: connection.privateGrant } : {}),
     },
   });
 }

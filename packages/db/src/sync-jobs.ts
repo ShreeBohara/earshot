@@ -12,7 +12,17 @@ import type {
   SyncParams,
   WorkspaceCrm,
 } from "@earshot/crm/outbox";
-import { and, asc, eq, inArray, isNull, like, sql, type TablesRelationalConfig } from "drizzle-orm";
+import {
+  and,
+  asc,
+  eq,
+  inArray,
+  isNull,
+  like,
+  or,
+  sql,
+  type TablesRelationalConfig,
+} from "drizzle-orm";
 import type { PgQueryResultHKT, PgTransaction } from "drizzle-orm/pg-core";
 import { DEMO_CRM_EXTERNAL_ID_PREFIX } from "./demo-crm";
 import { crmConnections, crmEntities, proposals, syncJobs } from "./schema";
@@ -203,6 +213,7 @@ export async function workspaceCrm<
       ),
     )
     .limit(1);
+  const { userId } = await currentTenant(tx, "workspaceCrm");
   const connections = await tx
     .select({
       id: crmConnections.id,
@@ -210,7 +221,12 @@ export async function workspaceCrm<
       createdAt: crmConnections.createdAt,
     })
     .from(crmConnections)
-    .where(eq(crmConnections.status, "active"))
+    .where(
+      and(
+        eq(crmConnections.status, "active"),
+        or(isNull(crmConnections.grantOwnerId), eq(crmConnections.grantOwnerId, userId)),
+      ),
+    )
     .orderBy(asc(crmConnections.createdAt), asc(crmConnections.id));
   return {
     demo: demo !== undefined,

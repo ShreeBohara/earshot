@@ -6,3 +6,5 @@ export const DELETE = withViewer<{ params: Promise<{ id: string }> }>(
   async (viewer, request, { params }) =>
     crmConnectionsRoute(viewer, request, crmConnectionDeps(), (await params).id),
 );
+
+export const PUT = DELETE;

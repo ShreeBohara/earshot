@@ -10,7 +10,7 @@ import {
   type SyncStore,
   syncJobItems,
 } from "@earshot/crm/outbox";
-import { twentyAdapter } from "@earshot/crm/twenty";
+import { externalAdapters } from "@earshot/crm/providers";
 import { postgresSyncStore, storedConnection } from "@earshot/db";
 import { checkReview } from "@earshot/events";
 import { toHex } from "@earshot/keys/server";
@@ -24,8 +24,7 @@ export const storeForReview = (tx: TenantTx, workspaceId: string) =>
   postgresSyncStore(tx, workspaceId, { connections: storedConnection });
 
 export async function renderJob(store: SyncStore, job: SyncJob, sessionId: string, userId: string) {
-  const adapter =
-    job.provider === "demo" ? demoAdapter : job.provider === "twenty" ? twentyAdapter() : null;
+  const adapter = job.provider === "demo" ? demoAdapter : externalAdapters[job.provider];
   if (!adapter || job.state === "canceled") return null;
   const plan = await planJob(store, job, sessionId, userId, adapter);
   if (
@@ -50,8 +49,13 @@ export async function renderJob(store: SyncStore, job: SyncJob, sessionId: strin
   const hash = toHex(
     new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(material))),
   );
-  return { planHash: plan.hash, preview: { hash, provider: job.provider, requests } };
+  return {
+    planHash: plan.hash,
+    preview: { hash, provider: job.provider, accountId: connection.accountId, requests },
+  };
 }
+
+export type WritePreview = NonNullable<Awaited<ReturnType<typeof renderJob>>>["preview"];
 
 export async function ownJob(store: SyncStore, sessionId: string, jobId: string, viewer: Viewer) {
   const job = await store.job(jobId);

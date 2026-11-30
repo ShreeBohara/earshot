@@ -43,12 +43,18 @@ export {
   writeSessionCorrection,
 } from "./corrections";
 export {
+  activateCrmOAuth,
   ConnectionOwnerRequired,
+  consumeCrmOAuth,
+  crmAuthorization,
   crmBearer,
   crmNeedsReauth,
   disconnectCrmConnection,
   listCrmConnections,
+  priorUserGrant,
+  rotateCrmConnection,
   saveCrmConnection,
+  startCrmOAuth,
   storedConnection,
 } from "./crm-connections";
 export {
