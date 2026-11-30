@@ -1,0 +1,92 @@
+{
+  "result": {
+    "ok": true,
+    "plan": {
+      "v": 1,
+      "checks": [],
+      "writes": [
+        {
+          "index": 0,
+          "op": "create",
+          "object": "company",
+          "marker": "es_ageemlp52fimi5ec7rzu",
+          "ref": null,
+          "properties": {
+            "name": "Northwind Foods",
+            "earshot_write_id": "es_ageemlp52fimi5ec7rzu"
+          },
+          "associate": []
+        },
+        {
+          "index": 1,
+          "op": "create",
+          "object": "note",
+          "marker": "es_ll3pdqyc472c7wzbrwoa",
+          "ref": null,
+          "properties": {
+            "hs_timestamp": "2026-11-24T21:15:00.000Z",
+            "hs_note_body": "Dana wants the security review before legal signs.\n\nvia Earshot · ref es_ll3pdqyc472c7wzbrwoa"
+          },
+          "associate": [
+            {
+              "to": {
+                "write": 0
+              },
+              "type": 190
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "requests": [
+    {
+      "method": "POST",
+      "url": "https://api.hubapi.com/crm/objects/2026-09/companies/batch/upsert",
+      "headers": {
+        "content-type": "application/json",
+        "authorization": "Bearer •••"
+      },
+      "body": {
+        "inputs": [
+          {
+            "idProperty": "earshot_write_id",
+            "id": "es_ageemlp52fimi5ec7rzu",
+            "properties": {
+              "name": "Northwind Foods",
+              "earshot_write_id": "es_ageemlp52fimi5ec7rzu"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "method": "POST",
+      "url": "https://api.hubapi.com/crm/objects/2026-09/notes",
+      "headers": {
+        "content-type": "application/json",
+        "authorization": "Bearer •••"
+      },
+      "body": {
+        "properties": {
+          "hs_timestamp": "2026-11-24T21:15:00.000Z",
+          "hs_note_body": "Dana wants the security review before legal signs.\n\nvia Earshot · ref es_ll3pdqyc472c7wzbrwoa"
+        },
+        "associations": [
+          {
+            "to": {
+              "id": "(write-0)"
+            },
+            "types": [
+              {
+                "associationCategory": "HUBSPOT_DEFINED",
+                "associationTypeId": 190
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "checks": []
+}

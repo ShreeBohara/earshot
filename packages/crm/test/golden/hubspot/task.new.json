@@ -1,0 +1,136 @@
+{
+  "result": {
+    "ok": true,
+    "plan": {
+      "v": 1,
+      "checks": [],
+      "writes": [
+        {
+          "index": 0,
+          "op": "create",
+          "object": "contact",
+          "marker": "es_dlc2igwlvhl6o5rc4fyf",
+          "ref": null,
+          "properties": {
+            "earshot_write_id": "es_dlc2igwlvhl6o5rc4fyf",
+            "firstname": "Sam",
+            "lastname": "Ortiz"
+          },
+          "associate": []
+        },
+        {
+          "index": 1,
+          "op": "associate",
+          "object": "contact",
+          "marker": "es_hrzwospzcvkaa442fc7c",
+          "ref": {
+            "write": 0
+          },
+          "properties": {},
+          "associate": [
+            {
+              "to": {
+                "object": "company",
+                "id": "1001",
+                "url": null
+              },
+              "type": 279
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "op": "create",
+          "object": "task",
+          "marker": "es_ncjifotex432zpu6yrqa",
+          "ref": null,
+          "properties": {
+            "hs_timestamp": "2026-12-04T15:00:00.000Z",
+            "hs_task_body": "via Earshot · ref es_ncjifotex432zpu6yrqa",
+            "hs_task_subject": "Send the revised pricing",
+            "hs_task_status": "NOT_STARTED",
+            "hs_task_type": "TODO",
+            "hubspot_owner_id": "71"
+          },
+          "associate": [
+            {
+              "to": {
+                "write": 0
+              },
+              "type": 204
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "requests": [
+    {
+      "method": "POST",
+      "url": "https://api.hubapi.com/crm/objects/2026-09/contacts/batch/upsert",
+      "headers": {
+        "content-type": "application/json",
+        "authorization": "Bearer •••"
+      },
+      "body": {
+        "inputs": [
+          {
+            "idProperty": "earshot_write_id",
+            "id": "es_dlc2igwlvhl6o5rc4fyf",
+            "properties": {
+              "earshot_write_id": "es_dlc2igwlvhl6o5rc4fyf",
+              "firstname": "Sam",
+              "lastname": "Ortiz"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "method": "PUT",
+      "url": "https://api.hubapi.com/crm/objects/2026-09/contacts/(write-0)/associations/companies/1001",
+      "headers": {
+        "content-type": "application/json",
+        "authorization": "Bearer •••"
+      },
+      "body": [
+        {
+          "associationCategory": "HUBSPOT_DEFINED",
+          "associationTypeId": 279
+        }
+      ]
+    },
+    {
+      "method": "POST",
+      "url": "https://api.hubapi.com/crm/objects/2026-09/tasks",
+      "headers": {
+        "content-type": "application/json",
+        "authorization": "Bearer •••"
+      },
+      "body": {
+        "properties": {
+          "hs_timestamp": "2026-12-04T15:00:00.000Z",
+          "hs_task_body": "via Earshot · ref es_ncjifotex432zpu6yrqa",
+          "hs_task_subject": "Send the revised pricing",
+          "hs_task_status": "NOT_STARTED",
+          "hs_task_type": "TODO",
+          "hubspot_owner_id": "71"
+        },
+        "associations": [
+          {
+            "to": {
+              "id": "(write-0)"
+            },
+            "types": [
+              {
+                "associationCategory": "HUBSPOT_DEFINED",
+                "associationTypeId": 204
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "checks": []
+}

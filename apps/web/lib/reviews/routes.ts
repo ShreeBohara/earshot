@@ -53,6 +53,7 @@ import type { withViewerTenant } from "../auth/viewer";
 import type { Viewer } from "../auth/viewer-core";
 import { isCrossSite, noStoreJson, readJsonBody } from "../keys/http";
 import { type Logger, requestLogger } from "../log";
+import { renderJob, storeForReview } from "../sync/review-plan";
 import type { StartSync } from "../sync/start";
 
 export type ReviewRouteDeps = {
@@ -83,6 +84,8 @@ const STALE: ReadonlySet<ReviewRefusal> = new Set([
   "partially_synced",
   "delivery_unknown",
 ]);
+
+class PreviewChanged extends Error {}
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -196,12 +199,36 @@ export async function sessionReviewsRoute(
           detail: "the record offered at review time isn't in the workspace's CRM",
         };
       }
-      return writeSessionReviews(
+      const written = await writeSessionReviews(
         tx,
         id,
         { reviews, snoozes },
         { signer, now, newId: uuidv7, tierOf },
       );
+      const receipt = parsed.data.preview;
+      if (
+        written.ok &&
+        receipt &&
+        written.reviews.some((r) => r.id === receipt.reviewId && r.recorded === "now")
+      ) {
+        // Throw across withTenant so a stale preview rolls back this review, audit and job together.
+        const store = storeForReview(tx, viewer.workspaceId);
+        const params = written.jobs[0];
+        const job = params && (await store.job(params.jobId));
+        const preview = job && (await renderJob(store, job, id, viewer.user.id));
+        if (
+          !job ||
+          !preview ||
+          preview.preview.hash !== receipt.hash ||
+          !(await store.updateJob(
+            job.id,
+            { planHash: preview.planHash },
+            { states: ["pending"], attempt: 1 },
+          ))
+        )
+          throw new PreviewChanged();
+      }
+      return written;
     }, viewer);
 
     if (!outcome.ok) {
@@ -261,6 +288,8 @@ export async function sessionReviewsRoute(
     }
     return noStoreJson(200, answer);
   } catch (error) {
+    if (error instanceof PreviewChanged)
+      return refusal(409, "stale", "The write changed. Preview it again before approving.");
     log.error("reviews failed", { error });
     return refusal(500, "server_error", "Something went wrong on our side. Try again later.");
   }

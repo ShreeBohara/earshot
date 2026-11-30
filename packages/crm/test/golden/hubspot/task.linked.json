@@ -1,0 +1,70 @@
+{
+  "result": {
+    "ok": true,
+    "plan": {
+      "v": 1,
+      "checks": [],
+      "writes": [
+        {
+          "index": 0,
+          "op": "create",
+          "object": "task",
+          "marker": "es_zcgedpueneh2q4foldzm",
+          "ref": null,
+          "properties": {
+            "hs_timestamp": "2026-12-04T15:00:00.000Z",
+            "hs_task_body": "via Earshot · ref es_zcgedpueneh2q4foldzm",
+            "hs_task_subject": "Send the revised pricing",
+            "hs_task_status": "NOT_STARTED",
+            "hs_task_type": "TODO",
+            "hubspot_owner_id": "71"
+          },
+          "associate": [
+            {
+              "to": {
+                "object": "contact",
+                "id": "2001",
+                "url": null
+              },
+              "type": 204
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "requests": [
+    {
+      "method": "POST",
+      "url": "https://api.hubapi.com/crm/objects/2026-09/tasks",
+      "headers": {
+        "content-type": "application/json",
+        "authorization": "Bearer •••"
+      },
+      "body": {
+        "properties": {
+          "hs_timestamp": "2026-12-04T15:00:00.000Z",
+          "hs_task_body": "via Earshot · ref es_zcgedpueneh2q4foldzm",
+          "hs_task_subject": "Send the revised pricing",
+          "hs_task_status": "NOT_STARTED",
+          "hs_task_type": "TODO",
+          "hubspot_owner_id": "71"
+        },
+        "associations": [
+          {
+            "to": {
+              "id": "2001"
+            },
+            "types": [
+              {
+                "associationCategory": "HUBSPOT_DEFINED",
+                "associationTypeId": 204
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "checks": []
+}

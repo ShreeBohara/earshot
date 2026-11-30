@@ -1,0 +1,70 @@
+{
+  "result": {
+    "ok": true,
+    "plan": {
+      "v": 1,
+      "checks": [],
+      "writes": [
+        {
+          "index": 0,
+          "op": "create",
+          "object": "task",
+          "marker": "es_kyuwoj6h2j5wdud4c6x2",
+          "ref": null,
+          "properties": {
+            "hs_timestamp": "2026-12-01T15:00:00.000Z",
+            "hs_task_body": "Counterpart: Dana\n\nvia Earshot · ref es_kyuwoj6h2j5wdud4c6x2",
+            "hs_task_subject": "Commitment: Share the SOC 2 report",
+            "hs_task_status": "NOT_STARTED",
+            "hs_task_type": "TODO",
+            "hubspot_owner_id": "71"
+          },
+          "associate": [
+            {
+              "to": {
+                "object": "company",
+                "id": "1001",
+                "url": null
+              },
+              "type": 192
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "requests": [
+    {
+      "method": "POST",
+      "url": "https://api.hubapi.com/crm/objects/2026-09/tasks",
+      "headers": {
+        "content-type": "application/json",
+        "authorization": "Bearer •••"
+      },
+      "body": {
+        "properties": {
+          "hs_timestamp": "2026-12-01T15:00:00.000Z",
+          "hs_task_body": "Counterpart: Dana\n\nvia Earshot · ref es_kyuwoj6h2j5wdud4c6x2",
+          "hs_task_subject": "Commitment: Share the SOC 2 report",
+          "hs_task_status": "NOT_STARTED",
+          "hs_task_type": "TODO",
+          "hubspot_owner_id": "71"
+        },
+        "associations": [
+          {
+            "to": {
+              "id": "1001"
+            },
+            "types": [
+              {
+                "associationCategory": "HUBSPOT_DEFINED",
+                "associationTypeId": 192
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "checks": []
+}

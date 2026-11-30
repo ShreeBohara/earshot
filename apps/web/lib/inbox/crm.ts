@@ -51,6 +51,7 @@ export interface ThreeWayField {
   readonly proposed: FieldValue;
   /** When the CRM's value last changed. */
   readonly changedAt: string;
+  readonly atApproval?: boolean;
 }
 
 /**
@@ -75,9 +76,33 @@ export function baseValue(
  * from its value when the rep spoke. Empty for everything else.
  */
 export function threeWayFields(
-  proposal: Pick<InboxProposal, "type" | "target" | "fields" | "crm">,
+  proposal: Pick<InboxProposal, "type" | "target" | "fields" | "crm"> &
+    Partial<Pick<InboxProposal, "review" | "sync">>,
   entities: Entities,
 ): ThreeWayField[] {
+  const s = proposal.sync;
+  const conflict =
+    s?.state === "conflicted" && s.error.cause === "moved" && proposal.review?.undoes === s.reviewId
+      ? s
+      : null;
+  if (conflict) {
+    return Object.entries(conflict.error.fields).flatMap(([field, change]) => {
+      const proposed = proposal.fields[field];
+      if (!proposed) return [];
+      const mirror = currentValue(proposal, field, entities);
+      const current = mirror === undefined ? change.live : mirror;
+      return [
+        {
+          field,
+          base: change.seen,
+          current,
+          proposed: proposed.value,
+          changedAt: proposal.crm?.moved[field]?.changedAt ?? conflict.at,
+          atApproval: true,
+        },
+      ];
+    });
+  }
   const moved = proposal.crm?.moved;
   if (!moved || proposal.target.decision !== "linked" || proposal.target.entityId === null) {
     return [];

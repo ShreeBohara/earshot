@@ -9,6 +9,7 @@
     "./conformance": "./src/conformance/index.ts",
     "./demo": "./src/demo/index.ts",
     "./attio": "./src/attio/index.ts",
+    "./hubspot": "./src/hubspot/index.ts",
     "./outbox": "./src/outbox/index.ts",
     "./testing": "./src/testing/index.ts",
     "./twenty": "./src/twenty/index.ts"
