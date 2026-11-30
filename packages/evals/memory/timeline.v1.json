@@ -1,0 +1,196 @@
+{
+  "version": 1,
+  "sources": [
+    {
+      "id": "glint-target-initial",
+      "accountId": "glint-reed",
+      "sessionId": "01a2f4bd-a900-7000-8000-000000000002",
+      "utteranceId": "01a2f4bd-a900-7000-8000-000000000003",
+      "recordedAt": "2027-01-08T10:00:00Z",
+      "text": "Glint Reed penciled in February 10, 2027 for the pilot kickoff."
+    },
+    {
+      "id": "glint-stage-initial",
+      "accountId": "glint-reed",
+      "sessionId": "01a2f4bd-a900-7000-8000-000000000002",
+      "utteranceId": "01a2f4be-9360-7000-8000-000000000005",
+      "recordedAt": "2027-01-08T10:01:00Z",
+      "text": "The deal is in discovery. Their warehouse team is still defining what it needs."
+    },
+    {
+      "id": "glint-commitment",
+      "accountId": "glint-reed",
+      "sessionId": "01a30aa0-b000-7000-8000-000000000006",
+      "utteranceId": "01a30aa0-b000-7000-8000-000000000007",
+      "recordedAt": "2027-01-12T16:00:00Z",
+      "text": "We committed to sending the sample export to Glint Reed by January 20, 2027."
+    },
+    {
+      "id": "gilt-baseline",
+      "accountId": "gilt-reed",
+      "sessionId": "01a30eb4-6380-7000-8000-000000000008",
+      "utteranceId": "01a30eb4-6380-7000-8000-000000000009",
+      "recordedAt": "2027-01-13T11:00:00Z",
+      "text": "For Gilt Reed, the deal is in procurement and finance approved a pilot budget of 9,000 USD."
+    },
+    {
+      "id": "gilt-target",
+      "accountId": "gilt-reed",
+      "sessionId": "01a30eb4-6380-7000-8000-000000000008",
+      "utteranceId": "01a30eb5-4de0-7000-8000-00000000000b",
+      "recordedAt": "2027-01-13T11:01:00Z",
+      "text": "Gilt Reed is targeting February 12, 2027 for the pilot kickoff."
+    },
+    {
+      "id": "glint-target-correction",
+      "accountId": "glint-reed",
+      "sessionId": "01a31a4a-b280-7000-8000-00000000000c",
+      "utteranceId": "01a31a4a-b280-7000-8000-00000000000d",
+      "recordedAt": "2027-01-15T17:00:00Z",
+      "text": "Correction on Glint Reed: I gave you the wrong kickoff date in our first debrief. Their original target was February 11, 2027."
+    },
+    {
+      "id": "glint-stage-proposal",
+      "accountId": "glint-reed",
+      "sessionId": "01a32986-d800-7000-8000-00000000000e",
+      "utteranceId": "01a32986-d800-7000-8000-00000000000f",
+      "recordedAt": "2027-01-18T16:00:00Z",
+      "text": "Glint Reed moved the deal into proposal today. They asked us for a written rollout plan."
+    },
+    {
+      "id": "glint-target-moved",
+      "accountId": "glint-reed",
+      "sessionId": "01a32986-d800-7000-8000-00000000000e",
+      "utteranceId": "01a32987-c260-7000-8000-000000000011",
+      "recordedAt": "2027-01-18T16:01:00Z",
+      "text": "Glint Reed moved the pilot kickoff to February 24, 2027 so their warehouse team could join."
+    },
+    {
+      "id": "glint-export-sent",
+      "accountId": "glint-reed",
+      "sessionId": "01a33855-2080-7000-8000-000000000012",
+      "utteranceId": "01a33855-2080-7000-8000-000000000013",
+      "recordedAt": "2027-01-21T13:00:00Z",
+      "text": "We sent Glint Reed the sample export on January 21, 2027."
+    },
+    {
+      "id": "glint-budget-approved",
+      "accountId": "glint-reed",
+      "sessionId": "01a34d93-5c00-7000-8000-000000000014",
+      "utteranceId": "01a34d93-5c00-7000-8000-000000000015",
+      "recordedAt": "2027-01-25T16:00:00Z",
+      "text": "Glint Reed's finance team approved a pilot budget of 12,000 USD today."
+    },
+    {
+      "id": "glint-budget-confirmed",
+      "accountId": "glint-reed",
+      "sessionId": "01a357a9-2580-7000-8000-000000000016",
+      "utteranceId": "01a357a9-2580-7000-8000-000000000017",
+      "recordedAt": "2027-01-27T15:00:00Z",
+      "text": "Glint Reed confirmed their approved pilot budget is still 12,000 USD."
+    }
+  ],
+  "questions": [
+    {
+      "id": "kickoff-before-first-debrief",
+      "accountId": "glint-reed",
+      "asOf": "2027-01-07T23:59:59Z",
+      "prompt": "What was Glint Reed's pilot kickoff target known at the cutoff? Give an ISO date (YYYY-MM-DD).",
+      "expected": { "answer": null, "support": [] }
+    },
+    {
+      "id": "kickoff-before-correction",
+      "accountId": "glint-reed",
+      "asOf": "2027-01-15T16:59:59Z",
+      "prompt": "What was Glint Reed's pilot kickoff target known at the cutoff? Give an ISO date (YYYY-MM-DD).",
+      "expected": { "answer": "2027-02-10", "support": [["glint-target-initial"]] }
+    },
+    {
+      "id": "kickoff-at-correction",
+      "accountId": "glint-reed",
+      "asOf": "2027-01-15T17:00:00Z",
+      "prompt": "What was Glint Reed's pilot kickoff target known at the cutoff? Give an ISO date (YYYY-MM-DD).",
+      "expected": { "answer": "2027-02-11", "support": [["glint-target-correction"]] }
+    },
+    {
+      "id": "kickoff-after-reschedule",
+      "accountId": "glint-reed",
+      "asOf": "2027-01-19T00:00:00Z",
+      "prompt": "What was Glint Reed's pilot kickoff target known at the cutoff? Give an ISO date (YYYY-MM-DD).",
+      "expected": { "answer": "2027-02-24", "support": [["glint-target-moved"]] }
+    },
+    {
+      "id": "kickoff-original-after-reschedule",
+      "accountId": "glint-reed",
+      "asOf": "2027-01-19T00:00:00Z",
+      "prompt": "What was Glint Reed's original kickoff target, according to the corrected record available at the cutoff? Give an ISO date (YYYY-MM-DD).",
+      "expected": { "answer": "2027-02-11", "support": [["glint-target-correction"]] }
+    },
+    {
+      "id": "kickoff-confusable-account",
+      "accountId": "gilt-reed",
+      "asOf": "2027-01-19T00:00:00Z",
+      "prompt": "What was Gilt Reed's pilot kickoff target known at the cutoff? Give an ISO date (YYYY-MM-DD).",
+      "expected": { "answer": "2027-02-12", "support": [["gilt-target"]] }
+    },
+    {
+      "id": "deal-stage-initial",
+      "accountId": "glint-reed",
+      "asOf": "2027-01-17T23:59:59Z",
+      "prompt": "What was Glint Reed's deal stage at the cutoff? Give the stage name.",
+      "expected": { "answer": "discovery", "support": [["glint-stage-initial"]] }
+    },
+    {
+      "id": "deal-stage-after-transition",
+      "accountId": "glint-reed",
+      "asOf": "2027-01-19T00:00:00Z",
+      "prompt": "What was Glint Reed's deal stage at the cutoff? Give the stage name.",
+      "expected": { "answer": "proposal", "support": [["glint-stage-proposal"]] }
+    },
+    {
+      "id": "deal-stage-confusable-account",
+      "accountId": "gilt-reed",
+      "asOf": "2027-01-19T00:00:00Z",
+      "prompt": "What was Gilt Reed's deal stage at the cutoff? Give the stage name.",
+      "expected": { "answer": "procurement", "support": [["gilt-baseline"]] }
+    },
+    {
+      "id": "export-send-date-unrecorded",
+      "accountId": "glint-reed",
+      "asOf": "2027-01-20T23:59:59Z",
+      "prompt": "On what date was Glint Reed's sample export actually sent, according to the record at the cutoff? Give an ISO date (YYYY-MM-DD).",
+      "expected": { "answer": null, "support": [] }
+    },
+    {
+      "id": "export-relative-to-deadline",
+      "accountId": "glint-reed",
+      "asOf": "2027-01-22T00:00:00Z",
+      "prompt": "Was Glint Reed's sample export sent before, on, or after its promised send date? Answer with one of those three words, using the recorded send date.",
+      "expected": { "answer": "after", "support": [["glint-commitment", "glint-export-sent"]] }
+    },
+    {
+      "id": "export-confusable-commitment",
+      "accountId": "gilt-reed",
+      "asOf": "2027-01-22T00:00:00Z",
+      "prompt": "What date was promised for sending Gilt Reed's sample export? Give an ISO date (YYYY-MM-DD).",
+      "expected": { "answer": null, "support": [] }
+    },
+    {
+      "id": "budget-before-approval",
+      "accountId": "glint-reed",
+      "asOf": "2027-01-24T23:59:59Z",
+      "prompt": "What pilot budget had finance approved for Glint Reed by the cutoff? Give the amount as digits followed by USD.",
+      "expected": { "answer": null, "support": [] }
+    },
+    {
+      "id": "budget-after-confirmation",
+      "accountId": "glint-reed",
+      "asOf": "2027-01-28T00:00:00Z",
+      "prompt": "What pilot budget had finance approved for Glint Reed by the cutoff? Give the amount as digits followed by USD.",
+      "expected": {
+        "answer": "12000 USD",
+        "support": [["glint-budget-approved"], ["glint-budget-confirmed"]]
+      }
+    }
+  ]
+}
