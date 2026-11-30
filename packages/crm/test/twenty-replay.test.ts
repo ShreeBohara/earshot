@@ -120,3 +120,35 @@ test("an update cannot replace an equal-sized EUR amount with USD", async () => 
   expect(fake.rows("opportunities")[0]?.amount).toEqual(amount);
   expect(fake.calls.filter(({ method }) => method === "PATCH")).toHaveLength(1);
 });
+
+test("the association dry run names the exact note and company that receive it", async () => {
+  const fake = fakeTwenty(),
+    ctx = fake.context();
+  const company = await TWENTY_ADAPTER.execute(await companyWrite(), [], ctx);
+  const note: PlannedWrite = {
+    index: 0,
+    op: "create",
+    object: "note",
+    marker: await marker("b".repeat(64), 0),
+    ref: null,
+    properties: { title: "Review", bodyV2: { markdown: "Review" } },
+    associate: [],
+  };
+  const link: PlannedWrite = {
+    index: 1,
+    op: "associate",
+    object: "note",
+    marker: await marker("b".repeat(64), 1),
+    ref: { write: 0 },
+    properties: {},
+    associate: [{ type: "targetCompanyId", to: company.ref }],
+  };
+  const preview = TWENTY_ADAPTER.requests({ v: 1, checks: [], writes: [note, link] }, ctx);
+  const created = await TWENTY_ADAPTER.execute(note, [], ctx);
+  await TWENTY_ADAPTER.execute(link, [created], ctx);
+  const expected = { noteId: created.ref.id, targetCompanyId: company.ref.id };
+  expect(preview[1]?.body).toMatchObject(expected);
+  expect(fake.rows("noteTargets")).toEqual([
+    expect.objectContaining(preview[1]?.body as Record<string, unknown>),
+  ]);
+});

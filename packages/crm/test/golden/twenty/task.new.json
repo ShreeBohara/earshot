@@ -95,7 +95,7 @@
     },
     {
       "method": "PATCH",
-      "url": "https://twenty.fake.test/rest/people/(write-0)",
+      "url": "https://twenty.fake.test/rest/people/1ac5a41a-cba9-4d7e-9dd8-8b85c1400000",
       "headers": {
         "content-type": "application/json",
         "authorization": "Bearer •••"
@@ -131,8 +131,8 @@
       },
       "body": {
         "id": "62a1656c-56a6-49c1-8b6a-b7c6f3000000",
-        "taskId": "(write-2)",
-        "targetPersonId": "(write-0)"
+        "taskId": "689282ba-64bf-437a-b2fa-7b1180000000",
+        "targetPersonId": "1ac5a41a-cba9-4d7e-9dd8-8b85c1400000"
       }
     }
   ],

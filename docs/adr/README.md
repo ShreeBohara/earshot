@@ -53,3 +53,4 @@ Earshot records architectural decisions as short MADR files, one per decision. S
 | [0046](0046-sync-review-surfaces.md) | Review previews, sync state, retry and conflict recovery | Accepted |
 | [0047](0047-beta-sync-release-gates.md) | Prove reviewed writes in Twenty and preserve the device-only AI-key boundary before hosted beta | Accepted (2026-11-29) |
 | [0048](0048-device-provider-calls.md) | Browser-direct AI calls and bounded, evidence-checked session results | Accepted (2026-11-29) |
+| [0050](0050-local-session-flush-and-twenty-browser.md) | Deliver local capture sessions to PGlite and verify the full Twenty path in Chromium | Accepted |

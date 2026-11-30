@@ -96,7 +96,12 @@ export interface FlushStore {
     events: readonly FlushEvent[],
   ): Promise<void>;
   /** The ids of the session's events from `fromSeq` on, in seq order. */
-  storedIds(tenant: Tenant, sessionId: string, fromSeq: number): Promise<readonly string[]>;
+  storedIds(
+    tenant: Tenant,
+    sessionId: string,
+    fromSeq: number,
+    count?: number,
+  ): Promise<readonly string[]>;
   /** The session's sync jobs still waiting to start (Phase 6 WP3). */
   pendingJobs(tenant: Tenant, sessionId: string): Promise<readonly SyncParams[]>;
 }
@@ -353,7 +358,7 @@ async function appendWithRepair(
   } catch (error) {
     if (!(error instanceof ConcurrencyError)) throw error;
     if (error.reason === "stale") {
-      const stored = await store.storedIds(tenant, sessionId, fromSeq);
+      const stored = await store.storedIds(tenant, sessionId, fromSeq, events.length);
       const overlap = Math.min(stored.length, events.length);
       for (let index = 0; index < overlap; index++) {
         if (stored[index] !== events[index]?.id) throw new FlushConflictError();

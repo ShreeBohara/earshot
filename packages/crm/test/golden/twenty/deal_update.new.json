@@ -66,7 +66,7 @@
     },
     {
       "method": "PATCH",
-      "url": "https://twenty.fake.test/rest/opportunities/(write-0)",
+      "url": "https://twenty.fake.test/rest/opportunities/dc5a8a71-6e1b-4d66-a75c-e8ea43800000",
       "headers": {
         "content-type": "application/json",
         "authorization": "Bearer •••"

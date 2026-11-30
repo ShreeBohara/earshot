@@ -22,10 +22,11 @@ interface EdgeSecrets {
   EARSHOT_AUDIT_SIGNING_KEY?: string;
   /**
    * Neon's pooled connection string, for the Queue consumer that flushes sessions to Postgres.
-   * Without it the consumer acks each batch and logs "flush skipped": the events stay in each
-   * session's Durable Object.
+   * In zero-setup development the consumer uses the local signed PGlite transport; otherwise
+   * batches retry until storage is available.
    */
   DATABASE_URL?: string;
+  EARSHOT_DEV_FLUSH_SECRET?: string;
   /** Route LLM calls through Cloudflare AI Gateway; only when both are set (@earshot/agent). */
   AI_GATEWAY_ACCOUNT_ID?: string;
   AI_GATEWAY_ID?: string;

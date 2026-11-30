@@ -4,6 +4,7 @@ import type { SyncParams } from "@earshot/crm/outbox";
 import { createPoolDb } from "@earshot/db";
 import type { AuditSigner } from "@earshot/keys/server";
 import { auditSecrets, readAuditSigning } from "./config";
+import { developmentFlushStore } from "./dev-flush";
 import { type FlushStore, flushBatch, postgresFlushStore, type SessionRpc } from "./flush";
 import { type FlushMessage, type FlushSink, parseRange, sendBatches } from "./flush-message";
 import { createLogger } from "./log";
@@ -35,7 +36,7 @@ export function sessionRpc(env: Env, sessionId: string): SessionRpc {
 /**
  * The `queue()` handler for `earshot-flush` (and each preview's `earshot-flush-pr-N`). One pool
  * per batch, closed after it (docs/adr/0018). With no `DATABASE_URL` (zero-setup development) it
- * acks each batch and logs that the flush was skipped: the events stay in SessionDO. The audit
+ * uses the authenticated loopback store, or retries if the store is unavailable. The audit
  * signing key signs each flush's checkpoint for its review events; without a usable one, messages
  * carrying reviews are retried, never stored without their audit rows (src/config.ts).
  */
@@ -56,9 +57,10 @@ export async function handleFlushQueue(
 ): Promise<void> {
   const url = env.DATABASE_URL?.trim();
   const log = createLogger([...(url ? [url] : []), ...auditSecrets(env)]);
-  if (!url) {
-    log.info("flush skipped", { messages: batch.messages.length, reason: "no_database_url" });
-    batch.ackAll();
+  const local = !url ? developmentFlushStore(env) : null;
+  if (!url && !local) {
+    log.warn("flush deferred", { reason: "store_unavailable", messages: batch.messages.length });
+    batch.retryAll({ delaySeconds: 10 });
     return;
   }
   const signing = await readAuditSigning(env);
@@ -68,10 +70,13 @@ export async function handleFlushQueue(
   }
   const signer =
     signing.status === "configured" || signing.status === "development" ? signing.signer : null;
-  const opened = options.store?.(url, signer) ?? openPostgres(url, signer);
+  const opened = url ? (options.store?.(url, signer) ?? openPostgres(url, signer)) : null;
+  const store = opened?.store ?? local;
+  if (!store) throw new Error("No configured flush store");
+
   try {
     await flushBatch(batch, {
-      store: opened.store,
+      store,
       session: options.session ?? ((sessionId) => sessionRpc(env, sessionId)),
       deadLetter: async (body) => {
         await env.FLUSH_DLQ.send(body, { contentType: "json" });
@@ -80,7 +85,7 @@ export async function handleFlushQueue(
       log,
     });
   } finally {
-    ctx.waitUntil(opened.close());
+    if (opened) ctx.waitUntil(opened.close());
   }
 }
 

@@ -4,6 +4,7 @@ import { once } from "node:events";
 import { createServer } from "node:net";
 import { fileURLToPath } from "node:url";
 import { bootstrapTwenty } from "./bootstrap.ts";
+import { browserGate } from "./browser.ts";
 
 async function availablePort(): Promise<number> {
   const server = createServer();
@@ -88,16 +89,24 @@ async function run(): Promise<void> {
       EARSHOT_TWENTY_TEST_ORIGIN: origin,
       EARSHOT_TWENTY_TEST_KEY: key,
     };
-    await child(process.execPath, [vitest, "run", "test/live-twenty-conformance.test.ts"], testEnv);
-    for (const suite of ["live-twenty-approval", "live-twenty-chaos"]) {
-      if (interrupted) throw new Error("Local Twenty verification was interrupted");
+    if (!process.argv.includes("--browser-only")) {
       await child(
         process.execPath,
-        [vitest, "run", "--silent=false", `test/${suite}.test.ts`],
+        [vitest, "run", "test/live-twenty-conformance.test.ts"],
         testEnv,
-        databaseDir,
       );
+      for (const suite of ["live-twenty-approval", "live-twenty-chaos"]) {
+        if (interrupted) throw new Error("Local Twenty verification was interrupted");
+        await child(
+          process.execPath,
+          [vitest, "run", "--silent=false", `test/${suite}.test.ts`],
+          testEnv,
+          databaseDir,
+        );
+      }
     }
+    if (interrupted) throw new Error("Local Twenty verification was interrupted");
+    await browserGate(origin, key);
   } finally {
     process.off("SIGINT", interrupt);
     process.off("SIGTERM", interrupt);
