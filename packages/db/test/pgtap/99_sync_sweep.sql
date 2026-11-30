@@ -3,9 +3,9 @@
 -- only ids and states; PUBLIC can't call it, the app's role can. The catalog first, as the owner;
 -- then as workspace A's app role, which sees B's job only through the function.
 begin;
-select plan(17);
+select plan(18);
 
--- The function itself (6)
+-- The function and its private cursor (7)
 select has_function('public', 'sync_sweep_candidates', array['timestamp with time zone', 'integer'],
   'sync_sweep_candidates(timestamptz, integer) exists');
 select is_definer('public', 'sync_sweep_candidates', array['timestamp with time zone', 'integer'],
@@ -21,6 +21,8 @@ select function_privs_are('public', 'sync_sweep_candidates',
   'the app''s role can call it');
 select is((select proretset from pg_proc where proname = 'sync_sweep_candidates'), true,
   'it returns a set of rows');
+select table_privs_are('public', 'app_meta', 'earshot_app', array[]::text[],
+  'the app can neither read nor set the cursor directly');
 
 -- As workspace A's app role (11)
 set local role earshot_app;

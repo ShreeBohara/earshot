@@ -106,6 +106,21 @@ export class Limiter {
     return wait;
   }
 
+  /** Wait for the reserved token and any provider pause imposed while the call was queued. */
+  async waitForTurn(
+    kind: CallCost["kind"],
+    now: () => number,
+    sleep: (ms: number) => Promise<void>,
+  ): Promise<void> {
+    const wait = this.reserve(kind, now());
+    if (wait > 0) await sleep(wait);
+    let remaining = this.pausedUntil - now();
+    while (remaining > 0) {
+      await sleep(remaining);
+      remaining = this.pausedUntil - now();
+    }
+  }
+
   /** Stops every call until `until` (a 429's `Retry-After`, or the provider's own pause). */
   pause(until: number): void {
     this.#pausedUntil = Math.max(this.#pausedUntil, until);

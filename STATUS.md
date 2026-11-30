@@ -120,7 +120,7 @@ At handoff, #72 was the only open PR. Its original head passed CI. The currency 
   - an in-process runner for zero-setup `next dev`, where PGlite lives inside the web process.
 - **Dispatch:** `dispatchSync` takes `{ jobId, workspaceId, attempt }`, since the edge Worker can't read jobs across workspaces.
 - **Reading jobs:** `SYNC_READER` is a synthetic user id. The callback receives only job and session lookup methods. PostgreSQL enforces `READ ONLY` inside tenant isolation. The PGlite regression expects SQLSTATE `25006` for a write.
-- **The sweep:** its `SECURITY DEFINER` function, `sync_sweep_candidates`, returns only ids and states across workspaces, never values. Threat model v1.4 must say so.
+- **The sweep:** its `SECURITY DEFINER` function, `sync_sweep_candidates`, returns only ids and states across workspaces, never values. A durable cursor advances across bounded batches, including when older Workflow instances are still live. Queued CRM requests recheck provider backoff before sending.
 - **The window** is decided at `load`, because Workflows' `sleepUntil` throws for a time already past.
 - **No signing key:** a claim without an audit signing key retries for about 17 hours, then fails retryably.
 - **Twenty v2.63.0, run locally** (worked out for WP4):
