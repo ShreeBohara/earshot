@@ -25,6 +25,7 @@ import type { MagicLinkMessage } from "@/lib/auth/email";
 import { loadViewer } from "@/lib/auth/viewer-core";
 import type { CrmConnectionDeps } from "@/lib/crm-connections/routes";
 import { runSyncInProcess } from "@/lib/sync/dev-runner";
+import type { WritePreview } from "@/lib/sync/review-plan";
 import { connection as attio, FakeAttio } from "../../../packages/crm/test/attio/fixture";
 import { FakeHubSpot } from "../../../packages/crm/test/hubspot/fixture";
 import {
@@ -71,15 +72,17 @@ const { GET: finish } = await import("@/app/api/crm/hubspot/callback/route");
 const httpsOrigin = "https://earshot.example.test";
 const redirect = `${httpsOrigin}/api/crm/hubspot/callback`;
 type Tenant = { workspaceId: string; userId: string };
+type Destination = { id: string; accountId: string };
 async function sendApprovedNote(
   db: Awaited<ReturnType<typeof cloneDb>>,
   tenant: Tenant,
-  connection: { id: string },
+  connection: Destination,
   companyId: string,
   signer: AuditSigner,
   deps: CrmConnectionDeps,
   expected: "synced" | "failed" | "unavailable" = "synced",
   fields?: FixtureProposal["fields"],
+  otherPortal?: Destination,
 ) {
   const entityId = randomUUID(),
     sessionId = randomUUID();
@@ -127,17 +130,14 @@ async function sendApprovedNote(
   );
   const { by, syncEligibleAt, ...review } = payload;
   const callsBeforeReview = scope.providerCalls;
-  const response = await preview(request("POST", { reviews: [review] }), {
-    params: Promise.resolve({ id: sessionId }),
-  });
+  const context = { params: Promise.resolve({ id: sessionId }) };
+  const previewDraft = () => preview(request("POST", { reviews: [review] }), context);
+  const response = await previewDraft();
   let outcome: { ok: true; jobs: readonly SyncParams[] } | { ok: false };
   if (expected === "synced" || (expected === "failed" && !fields)) {
     expect(response.status, await response.clone().text()).toBe(200);
-    const receipt = (await response.json()) as {
-      hash: string;
-      provider: string;
-      requests: unknown[];
-    };
+    const receipt = (await response.json()) as WritePreview;
+    expect(receipt.accountId).toBe(connection.accountId);
     expect(receipt.hash).toMatch(/^[a-f0-9]{64}$/);
     expect(receipt.requests).toHaveLength(1);
     expect(JSON.stringify(receipt.requests)).toContain(companyId);
@@ -157,11 +157,42 @@ async function sendApprovedNote(
       accept(request("POST", { reviews: [review], preview: { reviewId: review.reviewId, hash } }), {
         params: Promise.resolve({ id: sessionId }),
       });
-    expect((await signed("0".repeat(64))).status).toBe(409);
+    const rebindRecord = (destination: Destination) =>
+      withTenant(db, tenant, (tx) =>
+        tx
+          .update(schema.crmEntities)
+          .set({ connectionId: destination.id })
+          .where(eq(schema.crmEntities.id, entityId)),
+      );
+    if (otherPortal) {
+      // The company ID, request body and API origin are identical in both HubSpot portals.
+      await rebindRecord(otherPortal);
+      const changed = await previewDraft();
+      expect(changed.status).toBe(200);
+      const other = (await changed.json()) as WritePreview;
+      expect(other).toMatchObject({
+        provider: receipt.provider,
+        accountId: otherPortal.accountId,
+        requests: receipt.requests,
+      });
+      expect(other.accountId).not.toBe(receipt.accountId);
+      expect(other.hash).not.toBe(receipt.hash);
+      expect((await signed(receipt.hash)).status).toBe(409);
+      await rebindRecord(connection);
+    } else {
+      expect((await signed("0".repeat(64))).status).toBe(409);
+    }
     expect(started).toHaveLength(0);
     const accepted = await signed(receipt.hash);
     expect(accepted.status, await accepted.clone().text()).toBe(200);
     expect((await signed(receipt.hash)).status).toBe(200);
+    const historical = () => preview(request("POST", { jobId: started[0]?.jobId }), context);
+    expect(await (await historical()).json()).toEqual(receipt);
+    if (otherPortal) {
+      await rebindRecord(otherPortal);
+      expect((await historical()).status).toBe(409);
+      await rebindRecord(connection);
+    }
     outcome = { ok: true, jobs: started };
   } else {
     expect(response.status).toBe(409);
@@ -215,6 +246,7 @@ it.each(["attio", "hubspot"] as const)(
         HUBSPOT_USER_REDIRECT_URI: redirect,
       };
       const apiKey = randomUUID(),
+        otherPortalKey = randomUUID(),
         firstAccess = randomUUID(),
         secondAccess = randomUUID(),
         firstRefresh = randomUUID(),
@@ -283,7 +315,14 @@ it.each(["attio", "hubspot"] as const)(
               expires_in: 1,
             });
           }
-          expect(req.headers.get("authorization")).toBe(`Bearer ${acceptBearer}`);
+          if (
+            provider === "hubspot" &&
+            req.headers.get("authorization") === `Bearer ${otherPortalKey}`
+          ) {
+            if (url.pathname === "/account-info/2026-09/details")
+              return Response.json({ portalId: 91, companyCurrency: "USD" });
+            expect(req.method).toBe("GET");
+          } else expect(req.headers.get("authorization")).toBe(`Bearer ${acceptBearer}`);
           if (acceptBearer === secondAccess && req.method === "POST") personalWrites++;
           if (url.pathname === "/v2/self")
             return Response.json({
@@ -314,12 +353,34 @@ it.each(["attio", "hubspot"] as const)(
       const result = await POST(request("POST", body), {});
       expect(result.status, await result.clone().text()).toBe(201);
       const { connection } = (await result.json()) as {
-        connection: { id: string; revision: number; authType: string };
+        connection: Destination & { revision: number; authType: string };
       };
       expect(connection.authType).toBe(provider === "hubspot" ? "service_key" : "workspace_token");
       const target = await fake.make({ object: "company", name: "Example fixture company" });
       const other = await fake.make({ object: "company", name: "Different company" });
-      await sendApprovedNote(db, a.tenant, connection, target.ref.id, signing.signer, deps);
+      let otherPortal: Destination | undefined;
+      if (provider === "hubspot") {
+        const connected = await POST(request("POST", { ...body, apiKey: otherPortalKey }), {});
+        expect(connected.status).toBe(201);
+        otherPortal = ((await connected.json()) as { connection: Destination }).connection;
+        expect(otherPortal.accountId).toBe("91");
+      }
+      await sendApprovedNote(
+        db,
+        a.tenant,
+        connection,
+        target.ref.id,
+        signing.signer,
+        deps,
+        "synced",
+        undefined,
+        otherPortal,
+      );
+      if (otherPortal)
+        expect(
+          (await DELETE(request("DELETE"), { params: Promise.resolve({ id: otherPortal.id }) }))
+            .status,
+        ).toBe(200);
       const notes = () => [...fake.rows.values()].filter((r) => r.ref.object === "note");
       expect(notes()).toHaveLength(1);
       expect(notes()[0]?.links).toEqual([target.ref]);

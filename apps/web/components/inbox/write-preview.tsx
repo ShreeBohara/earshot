@@ -1,16 +1,15 @@
 "use client";
-import type { CrmProvider, ReviewInput } from "@earshot/core";
-import type { RequestPreview } from "@earshot/crm";
+import type { ReviewInput } from "@earshot/core";
 import { Button } from "@earshot/ui/components/button";
 import { useRef, useState } from "react";
 
 import { CRM_PROVIDER_NAMES } from "@/lib/crm-provider-names";
+import type { WritePreview } from "@/lib/sync/review-plan";
 
-type Preview = { hash: string; provider: CrmProvider; requests: RequestPreview[] };
 export async function fetchPreview(
   sessionId: string,
   body: { jobId: string } | { reviews: ReviewInput[] },
-): Promise<Preview | null> {
+): Promise<WritePreview | null> {
   try {
     const answer = await fetch(`/api/sessions/${encodeURIComponent(sessionId)}/sync/preview`, {
       method: "POST",
@@ -20,19 +19,24 @@ export async function fetchPreview(
       credentials: "same-origin",
     });
     if (!answer.ok) return null;
-    const preview = (await answer.json()) as Preview;
-    return Object.hasOwn(CRM_PROVIDER_NAMES, preview.provider) ? preview : null;
+    const preview = (await answer.json()) as WritePreview;
+    return Object.hasOwn(CRM_PROVIDER_NAMES, preview.provider) &&
+      typeof preview.accountId === "string" &&
+      preview.accountId.length > 0
+      ? preview
+      : null;
   } catch {
     return null;
   }
 }
 
-export function Requests({ preview }: { preview: Preview }) {
+export function Requests({ preview }: { preview: WritePreview }) {
   return (
     <div className="grid min-w-0 gap-2 text-sm">
-      <p>
-        {CRM_PROVIDER_NAMES[preview.provider]} · {preview.requests.length}{" "}
-        {preview.requests.length === 1 ? "request" : "requests"}
+      <p className="wrap-anywhere">
+        {CRM_PROVIDER_NAMES[preview.provider]}
+        {preview.provider !== "demo" && ` · Account ID ${preview.accountId}`} ·{" "}
+        {preview.requests.length} {preview.requests.length === 1 ? "request" : "requests"}
       </p>
       <ol className="grid min-w-0 gap-2">
         {preview.requests.map((r, index) => (
@@ -57,7 +61,7 @@ type Draft = {
   proposalId: string;
   signature: string | null;
   reviewId: string | null;
-  preview: Preview | null;
+  preview: WritePreview | null;
   status: "choose" | "pending" | "failed" | "ready";
 };
 export interface PreviewBinding {

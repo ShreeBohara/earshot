@@ -24,7 +24,7 @@ test("the preview, approved demo job, and delivered record share one write", asy
   expect(response.status()).toBe(200);
   const draft = (await response.request().postDataJSON()).reviews[0];
   const before = await response.json();
-  expect(before.provider).toBe("demo");
+  expect(before).toMatchObject({ provider: "demo", accountId: "demo" });
   expect(before.requests.length).toBeGreaterThan(0);
   const demoHeading = `Demo CRM · ${before.requests.length} ${before.requests.length === 1 ? "request" : "requests"}`;
   await expect(proposal.getByText(demoHeading, { exact: true })).toBeVisible();
@@ -74,12 +74,13 @@ test("the preview, approved demo job, and delivered record share one write", asy
 
 // The route suites exercise real provider plans and accepted receipts. Here the same card
 // renders each public preview response, before review and from the job in Reviewed.
-for (const [provider, label, { requests }] of [
-  ["hubspot", "HubSpot", hubspotNote],
-  ["attio", "Attio", attioNote],
-  ["twenty", "Twenty", twentyNote],
+for (const [provider, label, accountId, { requests }] of [
+  ["hubspot", "HubSpot", "42", hubspotNote],
+  ["hubspot", "HubSpot", "91", hubspotNote],
+  ["attio", "Attio", "00000000-0000-4000-8000-000000000002", attioNote],
+  ["twenty", "Twenty", "00000000-0000-4000-8000-000000000003", twentyNote],
 ] as const) {
-  test(`names ${label} and its destination in keyboard draft and Reviewed previews`, async ({
+  test(`names ${label} account ${accountId} in keyboard draft and Reviewed previews`, async ({
     page,
   }, info) => {
     await openInboxWithSamples(page);
@@ -92,12 +93,13 @@ for (const [provider, label, { requests }] of [
       await route.fulfill({
         json: {
           provider,
+          accountId,
           hash: "a".repeat(64),
           requests,
         },
       });
     });
-    const heading = `${label} · ${requests.length} ${requests.length === 1 ? "request" : "requests"}`;
+    const heading = `${label} · Account ID ${accountId} · ${requests.length} ${requests.length === 1 ? "request" : "requests"}`;
     await proposal.getByRole("button", { name: "Preview the write" }).press("Enter");
     await expect(proposal.getByText(heading, { exact: true })).toBeVisible();
     for (const r of requests)

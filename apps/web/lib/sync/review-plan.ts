@@ -49,8 +49,13 @@ export async function renderJob(store: SyncStore, job: SyncJob, sessionId: strin
   const hash = toHex(
     new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(material))),
   );
-  return { planHash: plan.hash, preview: { hash, provider: job.provider, requests } };
+  return {
+    planHash: plan.hash,
+    preview: { hash, provider: job.provider, accountId: connection.accountId, requests },
+  };
 }
+
+export type WritePreview = NonNullable<Awaited<ReturnType<typeof renderJob>>>["preview"];
 
 export async function ownJob(store: SyncStore, sessionId: string, jobId: string, viewer: Viewer) {
   const job = await store.job(jobId);
