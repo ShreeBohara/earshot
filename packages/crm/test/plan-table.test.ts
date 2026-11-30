@@ -1,7 +1,7 @@
 // What each proposal writes (Phase 6 spec §4.3): `buildPlan` reads §4.3's table with an adapter's
 // column. A plain test column names every property after its value, so the rows show through.
 import type { CrmMapping } from "@earshot/core";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   activityLine,
   buildPlan,
@@ -106,6 +106,15 @@ function input(parts: Partial<PlanInput> & Pick<PlanInput, "proposal">): PlanInp
     ...planInput({ mapping: MAPPING, schema: SCHEMA, key: KEY, markers: MARKERS, ...parts }),
     ...parts,
   };
+}
+
+function withAmountCurrency(
+  proposal: PlanInput["proposal"],
+  currency: string,
+): PlanInput["proposal"] {
+  const amount = proposal.fields.amount;
+  if (!amount) throw new TypeError("The fixture must have an amount");
+  return { ...proposal, fields: { ...proposal.fields, amount: { ...amount, norm: { currency } } } };
 }
 
 describe("buildPlan: activities", () => {
@@ -428,11 +437,14 @@ describe("buildPlan: records", () => {
     });
   });
 
-  it("updates a linked deal with the stage the mapping reads, the reviewer's edits, and nothing emptied", () => {
-    const proposal = proposalView(
-      "deal_update",
-      { stage: "sent the proposal", amount: 40_000, closeDate: "2026-12-15" },
-      { linked: RENEWAL },
+  it("updates a linked deal with the mapped stage, edited USD amount, and nothing emptied", () => {
+    const proposal = withAmountCurrency(
+      proposalView(
+        "deal_update",
+        { stage: "sent the proposal", amount: 40_000, closeDate: "2026-12-15" },
+        { linked: RENEWAL },
+      ),
+      "USD",
     );
     const review = reviewView({
       editDiff: {
@@ -466,7 +478,7 @@ describe("buildPlan: records", () => {
     });
   });
 
-  it("makes a new deal named by its words, in the new deals' pipeline, at its first stage when none was said", () => {
+  it("makes a new deal at its pipeline's first stage and keeps an amount with no recorded currency", () => {
     const proposal = proposalView(
       "deal_update",
       { amount: 25_000 },
@@ -492,9 +504,53 @@ describe("buildPlan: records", () => {
       },
     ]);
   });
+
+  it("keeps the other approved fields when the reviewer removes a non-USD amount", () => {
+    const proposal = withAmountCurrency(
+      proposalView(
+        "deal_update",
+        { stage: "Negotiation", amount: 40_000, closeDate: "2026-12-15" },
+        { linked: RENEWAL },
+      ),
+      "EUR",
+    );
+    const review = reviewView({ editDiff: { amount: { before: 40_000, after: null } } });
+    const result = buildPlan(input({ proposal, review, target: RENEWAL }), column());
+    expect(result.ok && result.plan.writes[0]?.properties).toEqual({
+      stage: "s_neg",
+      closeDate: "2026-12-15",
+    });
+  });
 });
 
 describe("buildPlan: refusals", () => {
+  it.each([
+    { name: "new deal", target: null, edited: false },
+    { name: "linked deal", target: RENEWAL, edited: false },
+    { name: "linked deal with a numeric edit", target: RENEWAL, edited: true },
+  ])("refuses the whole plan for a non-USD amount on a $name", ({ target, edited }) => {
+    const proposal = withAmountCurrency(
+      proposalView(
+        "deal_update",
+        { stage: "Negotiation", amount: 40_000, closeDate: "2026-12-15" },
+        target ? { linked: target } : { new: { kind: "deal", words: "the Acme pilot" } },
+      ),
+      "EUR",
+    );
+    const review = reviewView(
+      edited ? { editDiff: { amount: { before: 40_000, after: 48_000 } } } : {},
+    );
+    const mapping = column();
+    const properties = vi.spyOn(mapping, "properties");
+    expect(buildPlan(input({ proposal, review, target }), mapping)).toEqual({
+      ok: false,
+      kind: "unsupported",
+      field: "amount",
+      reason: "Deal amounts must be in US dollars to sync",
+    });
+    expect(properties).not.toHaveBeenCalled();
+  });
+
   it("refuses a stage the mapping can't read, quoting the rep's words", () => {
     const proposal = proposalView("deal_update", { stage: "final review" }, { linked: RENEWAL });
     expect(buildPlan(input({ proposal, target: RENEWAL }), column())).toEqual({

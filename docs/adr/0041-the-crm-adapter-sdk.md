@@ -67,6 +67,7 @@ Phase 6 writes approved proposals to three CRMs and the demo CRM. Each CRM has i
 | Meeting | a meeting where the CRM has them and the mapping says so; else a note ("Meeting: …") | the record, then the same |
 
 - **Values** are the proposal's fields with the review's edits applied (`approvedValues`). A field the reviewer emptied is written nowhere.
+- **Deal amounts** are written in USD. Amounts with no recorded currency follow the existing USD convention. An explicit non-USD currency refuses the entire plan, including after a numeric edit, because edits carry only values. Removing the amount lets the other approved fields sync.
 - **Order:** a new record is write 0, and later writes point at it (`{ write: 0 }`). Associations go on the create when the CRM takes them inline; otherwise each record's associations are a write of their own, right after it. A plan holds at most 8 writes.
 - **Live checks:** each field a linked update writes, against what the reviewer saw (`seen.current`, else `seen.base`), in the mirror's form. A field the card showed no CRM value for isn't checked.
 - **Refusals** fail the job before any write: `unmapped` (a stage the mapping can't read, quoting the rep's words unless they're too long or shaped like a key), `unsupported` (the CRM can't hold it: Attio without deals, a missing association type), and `validation` (a value that isn't what it claims, a new record with no name, or a linked update with nothing to change).

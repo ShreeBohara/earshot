@@ -486,6 +486,11 @@ function dealValues(
     if (typeof amount !== "number" || !Number.isFinite(amount) || amount < 0) {
       return refuse("validation", "amount", "The amount isn't a sum of money");
     }
+    // A review edit changes the numeric value only. The currency still comes from the proposal.
+    const currency = input.proposal.fields.amount?.norm?.currency;
+    if (currency !== undefined && currency !== "USD") {
+      return refuse("unsupported", "amount", "Deal amounts must be in US dollars to sync");
+    }
     out.amount = amount;
   }
   if (closeDate !== undefined && closeDate !== null) {
