@@ -1,4 +1,4 @@
-import { twentyAdapter } from "@earshot/crm/twenty";
+import { externalAdapters } from "@earshot/crm/providers";
 import { createPoolDb, pollDueMirrors } from "@earshot/db";
 import { connectionContext } from "../sync/io";
 /** The existing minute tick discovers immediately due backfills and five-minute incremental passes. */
@@ -8,7 +8,7 @@ export async function runMirrorCron(env: Env) {
   try {
     await pollDueMirrors({
       db,
-      adapter: twentyAdapter(),
+      adapters: externalAdapters,
       connect: (connection) => connectionContext(env, connection),
     });
   } finally {

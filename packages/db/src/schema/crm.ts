@@ -16,7 +16,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 import { envelopeColumns, timestamps } from "./columns";
-import { workspaceId } from "./workspaces";
+import { workspaceId, workspaceMembers } from "./workspaces";
 
 /** A connected CRM. Its tokens are envelope-encrypted like `credentials`. */
 export const crmConnections = pgTable(
@@ -27,6 +27,9 @@ export const crmConnections = pgTable(
     provider: text().notNull(),
     /** For example `oauth` or `service_key`. */
     authType: text("auth_type").notNull(),
+    grantOwnerId: text("grant_owner_id"),
+    grantActorId: text("grant_actor_id"),
+    credentialRevision: integer("credential_revision").notNull().default(1),
     ...envelopeColumns(),
     accountId: text("account_id"),
     accountName: text("account_name"),
@@ -47,6 +50,10 @@ export const crmConnections = pgTable(
     index("crm_connections_mirror_due")
       .on(t.mirrorDueAt, t.id)
       .where(sql`${t.status} = 'active' and ${t.accountId} is not null`),
+    check(
+      "crm_grant_binding",
+      sql`(${t.authType} <> 'oauth_user' and ${t.grantOwnerId} is null and ${t.grantActorId} is null) or (${t.provider} = 'hubspot' and ${t.authType} = 'oauth_user' and ${t.grantOwnerId} is not null and ${t.grantActorId} is not null)`,
+    ),
     check("crm_connections_mirror_cursor_size", sql`octet_length(${t.mirrorCursor}) <= 8192`),
     uniqueIndex("crm_connections_active_account")
       .on(t.workspaceId, t.provider, t.apiBase, t.accountId)
@@ -211,5 +218,31 @@ export const crmDemoActivities = pgTable(
       "crm_demo_activities_starts_at_check",
       sql`${t.startsAt} is null or ${t.kind} = 'meeting'`,
     ),
+  ],
+);
+
+/** One-time OAuth state bound to the initiating Earshot session and the exact connection revision. */
+export const crmOAuthStates = pgTable(
+  "crm_oauth_states",
+  {
+    digest: text().primaryKey(),
+    workspaceId: workspaceId(),
+    userId: text("user_id").notNull(),
+    sessionId: text("session_id").notNull(),
+    connectionId: uuid("connection_id").notNull(),
+    revision: integer().notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  },
+  (t) => [
+    foreignKey({
+      name: "crm_oauth_owner_fk",
+      columns: [t.workspaceId, t.userId],
+      foreignColumns: [workspaceMembers.workspaceId, workspaceMembers.userId],
+    }).onDelete("cascade"),
+    foreignKey({
+      name: "crm_oauth_connection_fk",
+      columns: [t.workspaceId, t.connectionId],
+      foreignColumns: [crmConnections.workspaceId, crmConnections.id],
+    }).onDelete("cascade"),
   ],
 );

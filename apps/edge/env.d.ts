@@ -5,6 +5,9 @@
 interface EdgeSecrets {
   EARSHOT_CRM_MASTER_KEY?: string;
   EARSHOT_TWENTY_ORIGINS?: string;
+  HUBSPOT_USER_CLIENT_ID?: string;
+  HUBSPOT_USER_CLIENT_SECRET?: string;
+  HUBSPOT_USER_REDIRECT_URI?: string;
   /**
    * Verifies session tickets: the same value the web Worker signs them with, at least 32 random
    * bytes (`openssl rand -base64 32`). Required outside development, where the development-only

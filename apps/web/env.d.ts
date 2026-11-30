@@ -6,6 +6,9 @@
 interface CloudflareEnv {
   EARSHOT_CRM_MASTER_KEY?: string;
   EARSHOT_TWENTY_ORIGINS?: string;
+  HUBSPOT_USER_CLIENT_ID?: string;
+  HUBSPOT_USER_CLIENT_SECRET?: string;
+  HUBSPOT_USER_REDIRECT_URI?: string;
   /**
    * Neon pooled connection string. Set per Worker at deploy time; locally in .dev.vars. When it's
    * unset under `next dev`, the app uses an in-process PGlite database in apps/web/.data/.

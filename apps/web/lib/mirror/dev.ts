@@ -1,4 +1,4 @@
-import { twentyAdapter } from "@earshot/crm/twenty";
+import { externalAdapters } from "@earshot/crm/providers";
 import { pollDueMirrors } from "@earshot/db";
 import { type LocalCrmOptions, localConnections } from "../crm-connections/local";
 import type { AppDb } from "../db/types";
@@ -15,7 +15,7 @@ export function devMirror(options: LocalCrmOptions & { now?: () => Date }): DevM
   const poll = {
     ...(options.now ? { now: options.now } : {}),
     db: options.db,
-    adapter: twentyAdapter(),
+    adapters: externalAdapters,
     connect: localConnections(options),
   };
   let pending: Promise<void> | null = null;

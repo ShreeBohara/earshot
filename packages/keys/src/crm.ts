@@ -1,6 +1,9 @@
 import { importMasterKey } from "./vault";
 
 export interface CrmEnvironment {
+  readonly HUBSPOT_USER_CLIENT_ID?: string | undefined;
+  readonly HUBSPOT_USER_CLIENT_SECRET?: string | undefined;
+  readonly HUBSPOT_USER_REDIRECT_URI?: string | undefined;
   readonly EARSHOT_CRM_MASTER_KEY?: string | undefined;
   readonly EARSHOT_TWENTY_ORIGINS?: string | undefined;
 }
@@ -53,6 +56,21 @@ export function twentyOrigin(
     return null;
   }
 }
+export function approvedCrmOrigin(
+  provider: string,
+  input: string,
+  env: CrmEnvironment,
+  development: boolean,
+): string | null {
+  if (provider === "twenty") return twentyOrigin(input, env, development);
+  const origin =
+    provider === "hubspot"
+      ? "https://api.hubapi.com"
+      : provider === "attio"
+        ? "https://api.attio.com"
+        : null;
+  return origin === input ? origin : null;
+}
 /** Attach a credential solely to requests for the verified origin. Never follow provider redirects. */
 export async function fetchBoundCrm(
   request: Request,
@@ -71,4 +89,39 @@ export async function fetchBoundCrm(
   return response.status >= 300 && response.status < 400
     ? new Response(null, { status: 502 })
     : response;
+}
+
+/** The personal grant supports approved creates and association PUTs. Field comparisons and shared polling use workspace credentials. */
+export function userGrantPermits(request: Request, kind: string): boolean {
+  const url = new URL(request.url),
+    path = url.pathname;
+  if (kind === "read") {
+    if (request.method !== "GET") return false;
+    if (url.searchParams.has("idProperty")) {
+      return (
+        url.searchParams.getAll("idProperty").length === 1 &&
+        url.searchParams.get("idProperty") === "earshot_write_id" &&
+        /^\/crm\/objects\/2026-09\/(contacts|companies|deals)\/es_[a-z2-7]{20}$/.test(path)
+      );
+    }
+    return (
+      /^\/crm\/objects\/2026-09\/(contacts|companies|deals|notes|tasks|meetings)\/[0-9]+$/.test(
+        path,
+      ) ||
+      /^\/crm\/objects\/2026-09\/(contacts|companies|deals)\/[0-9]+\/associations\/(notes|tasks|meetings)$/.test(
+        path,
+      )
+    );
+  }
+  if (url.search) return false;
+  if (kind !== "write") return false;
+  return (
+    (request.method === "POST" &&
+      (/^\/crm\/objects\/2026-09\/(notes|tasks|meetings)$/.test(path) ||
+        /^\/crm\/objects\/2026-09\/(contacts|companies|deals)\/batch\/upsert$/.test(path))) ||
+    (request.method === "PUT" &&
+      /^\/crm\/objects\/2026-09\/(contacts|deals)\/[0-9]+\/associations\/companies\/[0-9]+$/.test(
+        path,
+      ))
+  );
 }

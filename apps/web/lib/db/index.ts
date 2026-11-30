@@ -39,7 +39,7 @@ export async function getDb(): Promise<AppDb> {
       const { devDatabase } = await import("./dev");
       const env = getCloudflareContext().env;
       devDb = await devDatabase(env.DATABASE_URL);
-      if (!env.DATABASE_URL && env.EARSHOT_TWENTY_ORIGINS && env.EARSHOT_CRM_MASTER_KEY) {
+      if (!env.DATABASE_URL && env.EARSHOT_CRM_MASTER_KEY) {
         const { devMirror } = await import("../mirror/dev");
         devMirror({ db: devDb, crmEnv: () => env });
       }

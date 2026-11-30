@@ -1,14 +1,15 @@
 "use client";
 import type { ReviewInput } from "@earshot/core";
-import type { RequestPreview } from "@earshot/crm";
 import { Button } from "@earshot/ui/components/button";
 import { useRef, useState } from "react";
 
-type Preview = { hash: string; provider: string; requests: RequestPreview[] };
+import { CRM_PROVIDER_NAMES } from "@/lib/crm-provider-names";
+import type { WritePreview } from "@/lib/sync/review-plan";
+
 export async function fetchPreview(
   sessionId: string,
   body: { jobId: string } | { reviews: ReviewInput[] },
-): Promise<Preview | null> {
+): Promise<WritePreview | null> {
   try {
     const answer = await fetch(`/api/sessions/${encodeURIComponent(sessionId)}/sync/preview`, {
       method: "POST",
@@ -17,18 +18,25 @@ export async function fetchPreview(
       cache: "no-store",
       credentials: "same-origin",
     });
-    return answer.ok ? ((await answer.json()) as Preview) : null;
+    if (!answer.ok) return null;
+    const preview = (await answer.json()) as WritePreview;
+    return Object.hasOwn(CRM_PROVIDER_NAMES, preview.provider) &&
+      typeof preview.accountId === "string" &&
+      preview.accountId.length > 0
+      ? preview
+      : null;
   } catch {
     return null;
   }
 }
 
-export function Requests({ preview }: { preview: Preview }) {
+export function Requests({ preview }: { preview: WritePreview }) {
   return (
     <div className="grid min-w-0 gap-2 text-sm">
-      <p>
-        {preview.provider === "demo" ? "Demo CRM" : "Twenty"} · {preview.requests.length}{" "}
-        {preview.requests.length === 1 ? "request" : "requests"}
+      <p className="wrap-anywhere">
+        {CRM_PROVIDER_NAMES[preview.provider]}
+        {preview.provider !== "demo" && ` · Account ID ${preview.accountId}`} ·{" "}
+        {preview.requests.length} {preview.requests.length === 1 ? "request" : "requests"}
       </p>
       <ol className="grid min-w-0 gap-2">
         {preview.requests.map((r, index) => (
@@ -53,7 +61,7 @@ type Draft = {
   proposalId: string;
   signature: string | null;
   reviewId: string | null;
-  preview: Preview | null;
+  preview: WritePreview | null;
   status: "choose" | "pending" | "failed" | "ready";
 };
 export interface PreviewBinding {
