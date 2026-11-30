@@ -33,6 +33,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
@@ -81,9 +82,6 @@ jobs:
         env:
           INPUT_API_KEY: ${{ secrets.NEON_API_KEY }}
           INPUT_PROJECT_ID: ${{ vars.NEON_PROJECT_ID }}
-          INPUT_API_HOST: https://console.neon.tech/api/v2
-          INPUT_SSL: require
-          INPUT_SUSPEND_TIMEOUT: '0'
           INPUT_PARENT_BRANCH: dev
         run: |
           umask 077
@@ -93,7 +91,7 @@ jobs:
           : > "$OUTPUT"
           if ! GITHUB_OUTPUT="$OUTPUT" INPUT_BRANCH_NAME="preview/pr-$PR" \
             INPUT_EXPIRES_AT="$(date -u -d '+14 days' +%Y-%m-%dT%H:%M:%SZ)" \
-            "$NEON_ACTION_NODE" .neon-branch-action/dist/index.js >/dev/null 2>&1; then
+            "$NEON_ACTION_NODE" scripts/run-neon-preview.ts .neon-branch-action >/dev/null 2>&1; then
             echo "Neon preview branch preparation failed."
             exit 1
           fi

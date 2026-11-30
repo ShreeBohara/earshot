@@ -114,6 +114,8 @@ export async function prepareDeployment(target: Target, env: Env) {
       "DATABASE_URL_PRODUCTION_DIRECT",
     );
     const dev = databaseUrl(required(env, "DATABASE_URL_DEV_DIRECT"), "DATABASE_URL_DEV_DIRECT");
+    need(!direct.hostname.split(".")[0]?.endsWith("-pooler"), "DATABASE_URL_PRODUCTION_DIRECT");
+    need(!dev.hostname.split(".")[0]?.endsWith("-pooler"), "DATABASE_URL_DEV_DIRECT");
     const worker = databaseUrl(pooled, "DATABASE_URL_PRODUCTION");
     need(sameDatabase(direct, worker, false), "DATABASE_URL_PRODUCTION");
     need(

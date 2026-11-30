@@ -135,6 +135,8 @@ describe("hosted deployment preflight", () => {
     ["DATABASE_URL_PRODUCTION", direct.replace("prod.example.test", "other.example.test")],
     ["DATABASE_URL_PRODUCTION", `${pooled}&sslmode=disable`],
     ["DATABASE_URL_DEV_DIRECT", direct],
+    ["DATABASE_URL_DEV_DIRECT", pooled],
+    ["DATABASE_URL_PRODUCTION_DIRECT", pooled],
   ])("fails closed for malformed %s with a fixed error", async (field, value) => {
     const report = await prepareDeployment(production, { ...(await env()), [field]: value }).then(
       () => "passed",
