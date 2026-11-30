@@ -52,7 +52,7 @@ export default defineConfig({
     // Matched on e2e/capture/ itself: the checkout's own path may contain "capture" too.
     {
       name: "smoke",
-      testIgnore: /[\\/]e2e[\\/](?:capture|eval|inbox|pilot)[\\/]/,
+      testIgnore: /[\\/]e2e[\\/](?:capture|eval|inbox|pilot|twenty)[\\/]/,
       use: { ...devices["Desktop Chrome"] },
     },
     // e2e/inbox/ reviews the test debriefs in the inbox (Phase 5 WP5): keys, focus, and axe in

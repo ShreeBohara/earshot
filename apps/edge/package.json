@@ -5,8 +5,8 @@
   "description": "Hono Worker that owns Earshot's Durable Objects (one SessionDO per session).",
   "type": "module",
   "scripts": {
-    "dev": "wrangler dev",
-    "dev:e2e": "wrangler dev src/e2e.ts",
+    "dev": "node ../../scripts/dev-edge.mjs",
+    "dev:e2e": "node ../../scripts/dev-edge.mjs src/e2e.ts",
     "build": "wrangler deploy --dry-run --outdir dist && node scripts/check-bundle.mjs",
     "deploy": "wrangler deploy",
     "cf-typegen": "wrangler types --strict-vars=false",

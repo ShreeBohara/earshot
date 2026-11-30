@@ -74,7 +74,7 @@
     },
     {
       "method": "PATCH",
-      "url": "https://twenty.fake.test/rest/people/(write-0)",
+      "url": "https://twenty.fake.test/rest/people/cc0283b3-96d6-45c6-97c6-754cee400000",
       "headers": {
         "content-type": "application/json",
         "authorization": "Bearer •••"

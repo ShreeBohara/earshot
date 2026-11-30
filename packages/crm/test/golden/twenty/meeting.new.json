@@ -88,7 +88,7 @@
     },
     {
       "method": "PATCH",
-      "url": "https://twenty.fake.test/rest/opportunities/(write-0)",
+      "url": "https://twenty.fake.test/rest/opportunities/599738d2-21bb-4733-ac15-60f396c00000",
       "headers": {
         "content-type": "application/json",
         "authorization": "Bearer •••"
@@ -121,8 +121,8 @@
       },
       "body": {
         "id": "0f56222c-0da6-4c19-97fc-29a2e1400000",
-        "noteId": "(write-2)",
-        "targetOpportunityId": "(write-0)"
+        "noteId": "e9cb93f8-6fd7-483f-8887-ccd7e3000000",
+        "targetOpportunityId": "599738d2-21bb-4733-ac15-60f396c00000"
       }
     }
   ],

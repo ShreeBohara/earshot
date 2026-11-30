@@ -195,7 +195,9 @@ jobs:
         run: |
           ENCRYPTION_KEY=unused-for-image-list docker compose -f packages/crm/docker/twenty/compose.yml config --images | sort -u > "$RUNNER_TEMP/earshot-crm-images"
           while IFS= read -r image; do docker pull "$image"; done < "$RUNNER_TEMP/earshot-crm-images"
-      - name: Real Twenty conformance, approved writes and duplicate count under faults
+      - name: Install Chromium for the Twenty browser gate
+        run: pnpm --filter @earshot/web exec playwright install --with-deps chromium
+      - name: Real Twenty conformance, chaos and browser capture through approval
         run: pnpm --filter @earshot/crm test:twenty
 
   # Deploys main to the production Workers once Cloudflare and Neon are configured.

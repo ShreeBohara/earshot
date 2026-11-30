@@ -132,13 +132,13 @@ async function deliver(
 }
 
 describe("queue()", () => {
-  it("acks every batch and skips Postgres when DATABASE_URL isn't set", async () => {
+  it("defers the batch when neither Postgres nor a local flush receiver is configured", async () => {
     const batch = createMessageBatch("earshot-flush", [
       { id: "m0", timestamp: Date.now(), attempts: 1, body: message(uuidv7(), sessionEvents(1)) },
     ]);
     const ctx = createExecutionContext();
     await handleFlushQueue(batch, env, ctx);
-    expect(await getQueueResult(batch, ctx)).toMatchObject({ ackAll: true, retryMessages: [] });
+    expect((await getQueueResult(batch, ctx)).retryBatch.retry).toBe(true);
   });
 
   it("hands the store development's signer in development, and none without a usable key elsewhere", async () => {

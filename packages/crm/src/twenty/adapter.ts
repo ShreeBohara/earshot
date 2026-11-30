@@ -458,9 +458,14 @@ export function twentyAdapter(options: TwentyAdapterOptions = {}): CrmAdapter {
     plan: (input) => buildPlan(input, column),
     requests(plan, ctx) {
       return plan.writes.flatMap((write) =>
-        twentySpecs(write, (ref) => previewRef(ref, plan)).map((spec) =>
-          previewOf(spec, ctx, { credential: true }),
-        ),
+        twentySpecs(write, (ref) => {
+          if ("write" in ref) {
+            const earlier = plan.writes[ref.write];
+            if (earlier?.op === "create")
+              return { object: earlier.object, id: twentyRecordId(earlier.marker), url: null };
+          }
+          return previewRef(ref, plan);
+        }).map((spec) => previewOf(spec, ctx, { credential: true })),
       );
     },
     async verify(ctx) {
