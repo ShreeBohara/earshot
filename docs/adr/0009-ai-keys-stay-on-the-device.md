@@ -4,6 +4,8 @@
 
 Accepted (2026-11-15)
 
+For hosted beta, [ADR-0047](0047-beta-sync-release-gates.md) supersedes the permission for Earshot to receive or store user AI keys. The implementation described here is still in the capture path.
+
 ## Context and problem
 
 Earshot is bring-your-own-key (BYOK), with no hosted key, ever. v1 showed the risk of the alternative: its two API routes had no auth and billed the maintainer's key. The design should let the hosted instance avoid storing anyone's AI keys, while still supporting multiple devices and background jobs.
