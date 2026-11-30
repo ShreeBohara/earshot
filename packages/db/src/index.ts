@@ -96,6 +96,14 @@ export {
   importSessionLog,
 } from "./import-session";
 export {
+  dueMirrors,
+  MIRROR_INTERVAL_MS,
+  type MirrorPollOptions,
+  type MirrorTarget,
+  pollDueMirrors,
+  pollMirror,
+} from "./mirror/poll";
+export {
   type ApprovalPolicyVersion,
   POLICY_CHANGED_ACTION,
   type PolicyChangeAuth,
