@@ -2,7 +2,7 @@
 
 This file says where Earshot stands and what comes next. Any agent or person picking up the work starts here.
 
-**Handoff verified November 29, 2026 (Pacific). Last inspected main commit: `46870d5` (#74).** This file can lag behind the repo, and when they disagree, the repo wins. Check `git log origin/main`, `gh pr list`, and the branches before you rely on it.
+**Handoff verified November 29, 2026 (Pacific). Last inspected main commit: `f57c958` (#72).** This file can lag behind the repo, and when they disagree, the repo wins. Check `git log origin/main`, `gh pr list`, and the branches before you rely on it.
 
 ## What Earshot is
 
@@ -51,7 +51,7 @@ The stack:
 | 3. Voice engine v2 and the capture experience | Built; the speech-to-speech engine was cut |
 | 4. Understanding: proposals, entity linking, two witnesses | Built |
 | 5. The trust layer: review inbox and approval policies | Built (#52 to #70); some checks wait on the owner (below) |
-| 6. Real CRM sync | **In progress**: WP1 on main, WP2 delivered by #72, WP3 and WP4 in verification (below) |
+| 6. Real CRM sync | **In progress**: contracts and SDK on main, outbox in this change, Twenty under verification |
 | 7 to 10 | Not started |
 
 Nothing is deployed yet. Each phase's status note in [ROADMAP.md](ROADMAP.md) says what shipped, what was cut or moved, and what's still to run.
@@ -69,11 +69,11 @@ Phase 6 makes approved changes land in real CRMs exactly once. It adds:
 | WP | What | State | Branch / PR |
 |---|---|---|---|
 | 1 | Sync contracts: the four sync events, `proposal.reviewed` v3, `session.started` v2, `@earshot/crm`'s types, migration 0019 | Merged | #71 |
-| 2 | Adapter SDK: plans and their dry run, the error taxonomy, a reference CRM, the conformance suite, the demo CRM as an adapter, migration 0020 | SDK and regression in #72. An explicit non-USD amount stops before planning a write. The original USD and historical amount paths pass. | `feat/p6-sdk`, #72 |
-| 3 | The outbox: sync jobs, `SyncWorkflow`, `ConnectionDO`, the sweep (migration 0021), a development runner, the chaos test | Implementation on branch. Outbox correctness fixes and CI pending | `feat/p6-outbox` |
-| 4 | Twenty adapter, a Twenty fake, and a `crm` CI job with Twenty in Docker | In progress: one work-in-progress commit, not yet linted or tested. Twenty's bootstrap and idempotency were worked out against a local Twenty | `feat/p6-twenty` |
-| 5 | Connections: Settings → CRM, the CRM keyring, automatic field mapping, migration 0022 | Not started (brief written) | |
-| 6 | HubSpot adapter (the `2026-09` date-based API, Service Keys, a user-level OAuth app) | Not started | |
+| 2 | Adapter SDK: plans and their dry run, the error taxonomy, a reference CRM, the conformance suite, the demo CRM as an adapter, migration 0020 | Merged in #72. An explicit non-USD amount stops before planning a write. The original USD and historical amount paths pass. | `feat/p6-sdk`, #72 |
+| 3 | The outbox: sync jobs, `SyncWorkflow`, `ConnectionDO`, the sweep (migration 0021), a development runner, the chaos test | Jobs bind approval to destination and plan, preserve receipts across retries, and keep sample writes in the demo. PostgreSQL enforces read-only loading. | `codex/p6-outbox` |
+| 4 | Twenty adapter, a Twenty fake, and a `crm` CI job with Twenty in Docker | Pinned Docker conformance and review/chaos fixtures in integration. Repeat on the merged outbox and in CI. | `codex/p6-twenty-integration` |
+| 5 | Connections: Settings → CRM, the CRM keyring, automatic field mapping, migration 0022 | Settings, credential isolation and connection lifecycle in local verification | |
+| 6 | HubSpot adapter (the `2026-09` date-based API, Service Keys, a user-level OAuth app) | Offline adapter in development | |
 | 7 | The mirror: backfill, polling, history, migration 0023 | Not started | |
 | 8 | Attio adapter | Not started | |
 | 9 | Inbox and tray: sync states, Retry, conflicts, "Preview the write" | Not started | |
@@ -104,7 +104,7 @@ At handoff, #72 was the only open PR. Its original head passed CI. The currency 
 - **The Twenty images** (`twentycrm/twenty:v2.63.0`, `postgres:16`, `redis:7.4`) are pulled on the owner's machine. WP4's compose file is `packages/crm/docker/twenty/compose.yml`.
 - **Hosted readiness:** the deploy workflows do not yet pass the audit signing key to both Workers. Production requires this wiring and an explicit owner-approved deploy. A home/health smoke pass alone cannot establish review readiness.
 
-**Inherited implementation notes.** Proposed ADR-0040 exists on main, WP3 extends it, and proposed ADR-0041 is on #72. WP15 reconciles the shipped decisions and their gate evidence.
+**Inherited implementation notes.** ADR-0040 records the outbox and ADR-0041 records the merged SDK. WP15 reconciles the shipped decisions and their gate evidence.
 - **Sync events and jobs:**
   - Every sync event names its proposal (`proposalId`).
   - A record link (`ExternalRef.url`) must be http or https.
@@ -119,7 +119,7 @@ At handoff, #72 was the only open PR. Its original head passed CI. The currency 
   - `WorkflowEngine`, a deterministic simulator for the tests and the chaos test;
   - an in-process runner for zero-setup `next dev`, where PGlite lives inside the web process.
 - **Dispatch:** `dispatchSync` takes `{ jobId, workspaceId, attempt }`, since the edge Worker can't read jobs across workspaces.
-- **Reading jobs:** `SYNC_READER` is a synthetic user id. WP3's load callback currently receives a writable store under the ordinary app role. Enforce the read-only boundary in Postgres and test it.
+- **Reading jobs:** `SYNC_READER` is a synthetic user id. The callback receives only job and session lookup methods. PostgreSQL enforces `READ ONLY` inside tenant isolation. The PGlite regression expects SQLSTATE `25006` for a write.
 - **The sweep:** its `SECURITY DEFINER` function, `sync_sweep_candidates`, returns only ids and states across workspaces, never values. Threat model v1.4 must say so.
 - **The window** is decided at `load`, because Workflows' `sleepUntil` throws for a time already past.
 - **No signing key:** a claim without an audit signing key retries for about 17 hours, then fails retryably.

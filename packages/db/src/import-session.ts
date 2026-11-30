@@ -153,7 +153,9 @@ export async function importSessionLog<
     );
   }
 
-  const sessionId = ids.get(started.sessionId) ?? started.sessionId;
+  // Sync uses the import's UUIDv8 namespace to keep every sample in the demo CRM.
+  const sessionId = ids.get(started.sessionId);
+  if (!sessionId) throw new TypeError("importSessionLog: the session has no derived id");
   const inserted = await tx
     .insert(sessions)
     .values({

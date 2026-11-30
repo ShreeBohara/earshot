@@ -41,8 +41,15 @@ import type {
   SyncTenant,
   WorkspaceCrm,
 } from "../outbox/io";
-import { isDemoRow, isSyncableApproval, makeSyncJobs, syncDestination } from "../outbox/jobs";
+import {
+  isDemoRow,
+  isSampleSession,
+  isSyncableApproval,
+  makeSyncJobs,
+  syncDestination,
+} from "../outbox/jobs";
 import { checkSyncAppend, syncAuditEntries } from "../outbox/log";
+import { syncReader } from "../outbox/reader";
 import type { SweepCandidate } from "../outbox/sweep";
 
 /** An audit chain row, exactly as `exportAuditChain` exports one. */
@@ -93,7 +100,7 @@ interface WorkspaceState {
   sessions: Map<string, SessionState>;
   jobs: Map<string, SyncJob>;
   mirror: Map<string, MirrorRow>;
-  connections: Map<string, SyncConnection>;
+  connections: Map<string, SyncConnection & { createdAt: string }>;
   /** When the workspace first had a CRM to sync to (the demo CRM loaded, or a connection made). */
   crmSince: string | null;
   audit: MemoryAuditEntry[];
@@ -176,7 +183,8 @@ export class MemorySyncWorld {
   /** The `SyncIO` a job's steps run on. */
   readonly io: SyncIO = {
     withTenant: (tenant, fn) => this.#transaction(tenant.workspaceId, tenant.userId, fn),
-    read: (workspaceId, fn) => this.#transaction(workspaceId, null, fn),
+    read: (workspaceId, fn) =>
+      this.#transaction(workspaceId, null, (store) => fn(syncReader(store))),
     adapter: (provider) => this.#options.adapters[provider] ?? null,
     connect: (connection) => {
       const connect = this.#options.connect;
@@ -248,7 +256,8 @@ export class MemorySyncWorld {
     since: Date = this.#options.now(),
   ): void {
     const state = this.#state(workspaceId);
-    for (const row of rows) state.mirror.set(row.entityId, row);
+    for (const row of rows)
+      state.mirror.set(row.entityId, { ...row, updatedAt: since.toISOString() });
     if (
       state.crmSince === null &&
       rows.some((row) => isDemoRow(row) || row.connectionId !== null)
@@ -264,7 +273,11 @@ export class MemorySyncWorld {
     since: Date = this.#options.now(),
   ): void {
     const state = this.#state(workspaceId);
-    state.connections.set(connection.id, connection);
+    state.connections.set(connection.id, {
+      ...connection,
+      configuredAt: since.toISOString(),
+      createdAt: state.connections.get(connection.id)?.createdAt ?? since.toISOString(),
+    });
     state.crmSince ??= since.toISOString();
   }
 
@@ -407,6 +420,7 @@ export class MemorySyncWorld {
       const folded = replay(session.log, { proposals: proposalsProjection }).proposals;
       const jobs = await makeSyncJobs(
         store,
+        sessionId,
         folded.filter((proposal) => proposal.review?.reviewId === review.reviewId),
       );
       return { ok: true as const, jobs };
@@ -419,7 +433,7 @@ export class MemorySyncWorld {
       const session = state.sessions.get(sessionId);
       if (!session) return [];
       const { proposals } = replay(session.log, { proposals: proposalsProjection });
-      return makeSyncJobs(store, proposals);
+      return makeSyncJobs(store, sessionId, proposals);
     });
   }
 
@@ -570,6 +584,8 @@ export class MemorySyncWorld {
           ...job,
           ...(patch.state !== undefined ? { state: patch.state } : {}),
           ...(patch.attempt !== undefined ? { attempt: patch.attempt } : {}),
+          ...(patch.planHash !== undefined ? { planHash: patch.planHash } : {}),
+          ...(patch.progress !== undefined ? { progress: patch.progress } : {}),
           ...(patch.mappingVersion !== undefined ? { mappingVersion: patch.mappingVersion } : {}),
           ...(patch.errorKind !== undefined ? { errorKind: patch.errorKind } : {}),
           ...(patch.lastError !== undefined ? { lastError: patch.lastError } : {}),
@@ -598,6 +614,9 @@ export class MemorySyncWorld {
             state: "pending",
             notBefore: new Date(item.notBefore).toISOString(),
             mappingVersion: null,
+            approvalHash: item.approvalHash ?? null,
+            planHash: null,
+            progress: { next: 0, sender: null },
             errorKind: null,
             lastError: null,
             records: [],
@@ -615,10 +634,12 @@ export class MemorySyncWorld {
         });
       },
       async crm(): Promise<WorkspaceCrm> {
-        const connection = [...state.connections.values()].find((item) => item.status === "active");
+        const connections = [...state.connections.values()].filter(
+          (item) => item.status === "active",
+        );
         return {
           demo: [...state.mirror.values()].some(isDemoRow),
-          connection: connection ? { id: connection.id, provider: connection.provider } : null,
+          connections,
         };
       },
       async connection(connectionId) {
@@ -667,7 +688,7 @@ export class MemorySyncWorld {
           const importSeal = session.log.find(
             (event) =>
               event.type === "session.sealed" &&
-              (event.payload as { by?: unknown }).by === "import",
+              ((event.payload as { by?: unknown }).by === "import" || isSampleSession(sessionId)),
           );
           for (const proposal of proposals) {
             const review = proposal.review;
@@ -681,7 +702,7 @@ export class MemorySyncWorld {
             const eligible = Date.parse(review.syncEligibleAt);
             if (eligible >= newest || eligible <= oldest || reviewed.has(review.reviewId)) continue;
             if (importSeal !== undefined && importSeal.seq > review.seq) continue;
-            if (syncDestination(proposal, state.mirror, crm) === null) continue;
+            if (syncDestination(proposal, state.mirror, crm, sessionId) === null) continue;
             const entityId = proposal.review?.target
               ? proposal.review.target.entityId
               : proposal.target.decision === "linked"

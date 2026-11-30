@@ -20,6 +20,7 @@ import type {
 import type { AuditSigner } from "@earshot/keys/server";
 import type { CrmAdapter, CrmContext, CrmSchema } from "../adapter";
 import type { DemoStore } from "../demo/store";
+import type { SyncReader } from "./reader";
 
 /** Where a job stands (`sync_jobs.state`; §4.5). */
 export const SYNC_JOB_STATES = [
@@ -59,6 +60,10 @@ export interface SyncJob {
   /** When it may run: the review's `syncEligibleAt`, as an ISO time. */
   readonly notBefore: string;
   readonly mappingVersion: number | null;
+  readonly approvalHash: string | null;
+  readonly planHash: string | null;
+  /** Completed prefix length, and the sender of the next write while its outcome is unknown. */
+  readonly progress: { readonly next: number; readonly sender: string | null };
   readonly errorKind: SyncErrorKind | null;
   /** A fixed code: the CRM's code, or why the claim canceled the job. */
   readonly lastError: string | null;
@@ -72,6 +77,8 @@ export interface SyncJobPatch {
   readonly state?: SyncJobState;
   readonly attempt?: number;
   readonly mappingVersion?: number | null;
+  readonly planHash?: string | null;
+  readonly progress?: SyncJob["progress"];
   readonly errorKind?: SyncErrorKind | null;
   readonly lastError?: string | null;
   readonly records?: readonly SyncedRecord[];
@@ -81,6 +88,7 @@ export interface SyncJobPatch {
 
 /** A job to make, one per approval (`insertSyncJobs`). */
 export interface SyncJobItem {
+  readonly approvalHash?: string | null;
   readonly proposalId: string;
   readonly reviewId: string;
   readonly provider: CrmProvider;
@@ -92,6 +100,8 @@ export interface SyncJobItem {
 
 /** A record of the workspace's mirror (`crm_entities`), as plans and jobs read it. */
 export interface MirrorRow {
+  /** Last store change to the mirror row, for binding a decision stored before its job. */
+  readonly updatedAt?: string;
   readonly entityId: string;
   /** Null for the demo CRM's rows and any other row with no CRM behind it. */
   readonly connectionId: string | null;
@@ -103,6 +113,10 @@ export interface MirrorRow {
 
 /** A connected CRM, as a sync reads it (WP5 stores connections, their schema, and mappings). */
 export interface SyncConnection {
+  /** Workspace of a persisted connection (WP5), used at credential resolution. */
+  readonly workspaceId?: string;
+  /** Latest store change to the account, API base, schema, or mapping. Required for external delivery. */
+  readonly configuredAt?: string;
   readonly id: string;
   readonly provider: Exclude<CrmProvider, "demo">;
   /** Only an `active` connection takes writes. */
@@ -118,13 +132,14 @@ export interface SyncConnection {
   };
 }
 
-/** Which CRMs the workspace can sync to now: the demo CRM loaded, and its connection, if any. */
+/** Which CRMs the workspace can sync to now: the demo CRM loaded, and its active connections. */
 export interface WorkspaceCrm {
   readonly demo: boolean;
-  readonly connection: {
+  readonly connections: readonly {
     readonly id: string;
     readonly provider: Exclude<CrmProvider, "demo">;
-  } | null;
+    readonly createdAt: string;
+  }[];
 }
 
 /** An event the outbox appends: one of the sync's own, or the system reopen after a conflict. */
@@ -238,10 +253,9 @@ export interface SyncIO {
   withTenant<T>(tenant: SyncTenant, fn: (store: SyncStore) => Promise<T>): Promise<T>;
   /**
    * A read-only transaction pinned to the workspace, before the job knows its session's user. It
-   * runs as no member, so row-level security lets it read the workspace's rows and the sessions'
-   * and audit log's own policies refuse any write.
+   * exposes only the load and retry lookups. Postgres enforces READ ONLY alongside workspace RLS.
    */
-  read<T>(workspaceId: string, fn: (store: SyncStore) => Promise<T>): Promise<T>;
+  read<T>(workspaceId: string, fn: (store: SyncReader) => Promise<T>): Promise<T>;
   /** The adapter for a CRM; null when this deployment has none for it. */
   adapter(provider: CrmProvider): CrmAdapter | null;
   /** The context a connection's calls go through: its limiter, and its credential. */

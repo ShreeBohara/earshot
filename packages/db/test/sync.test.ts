@@ -3,6 +3,7 @@
 // verify; a job run end to end on PGlite with the demo adapter on the engine simulator; every
 // session replaying after each kind of result; and the sweep, with migration 0021's function. On
 // PGlite with every migration and row-level security.
+import { readFileSync } from "node:fs";
 import { uuidv7 } from "@earshot/core";
 import { type CrmAdapter, CrmError, idempotencyKey } from "@earshot/crm";
 import { demoAdapter } from "@earshot/crm/demo";
@@ -16,6 +17,7 @@ import {
   sweepSync,
 } from "@earshot/crm/outbox";
 import {
+  approvalPayload,
   debriefDrafts,
   type FixtureProposal,
   type LinkedTarget,
@@ -31,9 +33,10 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { exportAuditChain, verifyAuditExport } from "../src/audit-chain";
 import { DEMO_CRM_EXTERNAL_ID_PREFIX, loadDemoCrm, moveDemoField } from "../src/demo-crm";
 import { appendEvents, readEvents } from "../src/event-store";
+import { importSessionLog } from "../src/import-session";
 import { rebuildProjections } from "../src/projections";
 import { eventSha256, sealSessionLog, writeSessionReviews } from "../src/reviews";
-import { auditLog, crmDemoActivities, crmEntities, syncJobs } from "../src/schema";
+import { auditLog, crmConnections, crmDemoActivities, crmEntities, syncJobs } from "../src/schema";
 import { insertSyncJobs, missedApprovals } from "../src/sync-jobs";
 import { insertSealSyncJobs, postgresSyncIO } from "../src/sync-store";
 import { syncSweepCandidates } from "../src/sync-sweep";
@@ -196,6 +199,137 @@ async function exportOf(db: Db, tenant = A) {
 }
 
 describe("jobs", () => {
+  it("keeps a reviewed pilot contact in demo while an ordinary capture uses the active CRM", async () => {
+    const db = await fresh();
+    const fixture = readFileSync(
+      new URL("../../evals/pilot/pilot.v1/s02.jsonl", import.meta.url),
+      "utf8",
+    );
+    const now = new Date("2027-02-12T12:00:00.000Z");
+    for (const tenant of [A, B]) {
+      // A has the demo loaded. B only has its real connection.
+      const [connection] = await db
+        .insert(crmConnections)
+        .values({
+          workspaceId: tenant.workspaceId,
+          provider: "twenty",
+          createdAt: START,
+          authType: "service_key",
+          ciphertext: new Uint8Array(16),
+          iv: new Uint8Array(12),
+          wrappedDek: new Uint8Array(16),
+          dekIv: new Uint8Array(12),
+        })
+        .returning({ id: crmConnections.id });
+      if (!connection) throw new Error("connection missing");
+      const { sessionId } = await withTenant(db, tenant, (tx) =>
+        importSessionLog(tx, fixture, { mapDemoIds: true }),
+      );
+      const { proposals } = replay(
+        await withTenant(db, tenant, (tx) => readEvents(tx, sessionId)),
+        defaultProjections,
+      );
+      const contact = proposals.find((p) => p.type === "contact" && p.target.decision === "new");
+      if (!contact) throw new Error("pilot fixture has no new contact");
+      const proposal: FixtureProposal = {
+        proposalId: contact.proposalId,
+        reviewId: newId(),
+        type: "contact",
+        fields: { name: "Example" },
+        target: { new: "contact", words: "Example" },
+      };
+      const result = await withTenant(db, tenant, (tx) =>
+        writeSessionReviews(
+          tx,
+          sessionId,
+          {
+            reviews: [approvalPayload(proposal, tenant.userId, now, { surface: "inbox" })],
+            snoozes: [],
+          },
+          { signer, now, newId },
+        ),
+      );
+      expect(result.ok && result.jobs.length).toBe(tenant === A ? 1 : 0);
+      if (tenant === A) {
+        // Simulate a missing job and run the sweep against the same stored approval.
+        await withTenant(db, tenant, (tx) =>
+          tx.delete(syncJobs).where(eq(syncJobs.proposalId, contact.proposalId)),
+        );
+      }
+      const asOf = new Date(now.getTime() + 300_000);
+      const candidates = await withTenant(db, tenant, (tx) => missedApprovals(tx, asOf));
+      expect(candidates.some((p) => p.proposalId === contact.proposalId)).toBe(tenant === A);
+      const swept = await syncSweepCandidates(db, asOf, 100);
+      expect(swept.some((r) => r.workspaceId === tenant.workspaceId && r.state === "missing")).toBe(
+        tenant === A,
+      );
+      if (tenant === A) {
+        const io = postgresSyncIO({ db: () => db, signer: async () => signer, now: () => asOf });
+        await sweepSync({
+          io,
+          candidates: async () => swept,
+          instances: {
+            status: async () => "missing",
+            start: async (params) => ({ started: params.length, failed: 0, existing: 0 }),
+          },
+        });
+        expect((await jobRows(db)).find((j) => j.proposalId === contact.proposalId)).toMatchObject({
+          provider: "demo",
+          connectionId: null,
+        });
+        const realProposal = { ...proposal, proposalId: newId(), reviewId: newId() };
+        expect(await seedSealed(db, SESSIONS[0] as string, [realProposal])).toHaveLength(1);
+        expect(
+          (await jobRows(db)).find((j) => j.proposalId === realProposal.proposalId),
+        ).toMatchObject({ provider: "twenty", connectionId: connection.id });
+      }
+    }
+  });
+
+  it("never sends an unbound create to a later or ambiguous real connection, even on recovery", async () => {
+    const db = await fresh();
+    const approvedAt = new Date("2027-02-12T12:02:00.000Z");
+    const asOf = new Date(approvedAt.getTime() + 300_000);
+    const insertConnection = (createdAt: Date) =>
+      db.insert(crmConnections).values({
+        workspaceId: A.workspaceId,
+        provider: "twenty",
+        authType: "service_key",
+        createdAt,
+        ciphertext: new Uint8Array(16),
+        wrappedDek: new Uint8Array(16),
+        iv: new Uint8Array(12),
+        dekIv: new Uint8Array(12),
+      });
+    await insertConnection(asOf);
+    const p: FixtureProposal = {
+      proposalId: newId(),
+      reviewId: newId(),
+      type: "contact",
+      fields: { name: "Example" },
+      target: { new: "contact", words: "Example" },
+    };
+    const jobs = await seedSealed(db, SESSIONS[0] as string, [p], {
+      startedAt: new Date(approvedAt.getTime() - 120_000),
+    });
+    expect(jobs).toEqual([]);
+    const checkSweep = async () => {
+      expect(await withTenant(db, A, (tx) => missedApprovals(tx, asOf))).toEqual([]);
+      expect(
+        (await syncSweepCandidates(db, asOf, 100)).filter((row) => row.state === "missing"),
+      ).toEqual([]);
+    };
+    await checkSweep();
+    await insertConnection(START);
+    const p2 = { ...p, proposalId: newId(), reviewId: newId() };
+    expect(
+      await seedSealed(db, SESSIONS[1] as string, [p2], {
+        startedAt: new Date(approvedAt.getTime() - 120_000),
+      }),
+    ).toEqual([]);
+    await checkSweep();
+  });
+
   it("makes one job per approval at the seal, and none twice", async () => {
     const db = await fresh();
     const { deal } = await demoTargets(db);
@@ -212,6 +346,9 @@ describe("jobs", () => {
       attempt: 1,
       state: "pending",
       idempotencyKey: await idempotencyKey(approved.proposalId, approved.reviewId),
+      approvalHash: expect.stringMatching(/^[a-f0-9]{64}$/),
+      planHash: null,
+      progress: { next: 0, sender: null },
       notBefore: new Date(START.getTime() + 150_000),
     });
     const again = await withTenant(db, A, (tx) =>

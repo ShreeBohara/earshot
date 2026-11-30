@@ -57,6 +57,7 @@ export {
   syncedRecords,
 } from "./log";
 export { foldJob, type JobPlan, markersOf, mirrorRefOf, planJob } from "./plan";
+export { type SyncReader, syncReader } from "./reader";
 export {
   type CheckResult,
   type ClaimResult,

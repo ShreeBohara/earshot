@@ -26,6 +26,7 @@ import {
   proposalFlagged,
   proposalV2,
   REVIEWER,
+  reopen,
   reviewV2,
   sealed,
   sessionLog,
@@ -115,6 +116,13 @@ describe("checkCorrection", () => {
     expect(correct([...approved, syncStarted(1), syncFailed(1)])).toMatchObject({
       ok: false,
       reason: "not_proposed",
+    });
+    // Old logs can contain a manual reopen after a partial failure. They still replay,
+    // but the next correction must not produce a new proposal with a new write marker.
+    const partial = syncFailed(1, { landed: [{ object: "task", id: "t1", url: null }] });
+    expect(correct([...approved, syncStarted(1), partial, reopen(1, uuid(7001))])).toMatchObject({
+      ok: false,
+      reason: "partially_synced",
     });
     // A conflict's reopen returns it to review, where a correction may replace it.
     const reopened = [...approved, syncStarted(1), syncConflicted(1), syncReopen(1, uuid(7001))];

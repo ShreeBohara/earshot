@@ -38,6 +38,9 @@ const JOB_COLUMNS = {
   state: syncJobs.state,
   notBefore: syncJobs.notBefore,
   mappingVersion: syncJobs.mappingVersion,
+  approvalHash: syncJobs.approvalHash,
+  planHash: syncJobs.planHash,
+  progress: syncJobs.progress,
   errorKind: syncJobs.errorKind,
   lastError: syncJobs.lastError,
   records: syncJobs.records,
@@ -62,6 +65,9 @@ function toJob(row: JobRow): SyncJob {
     state: row.state as SyncJobState,
     notBefore: row.notBefore.toISOString(),
     mappingVersion: row.mappingVersion,
+    approvalHash: row.approvalHash,
+    planHash: row.planHash,
+    progress: row.progress,
     errorKind: (row.errorKind as SyncErrorKind | null) ?? null,
     lastError: row.lastError,
     records: row.records as unknown as SyncedRecord[],
@@ -97,6 +103,7 @@ export async function insertSyncJobs<
         connectionId: item.connectionId,
         idempotencyKey: item.idempotencyKey,
         notBefore: new Date(item.notBefore),
+        approvalHash: item.approvalHash ?? null,
       })),
     )
     .onConflictDoNothing({ target: syncJobs.idempotencyKey })
@@ -129,6 +136,8 @@ export async function updateSyncJob<
   const set: Partial<typeof syncJobs.$inferInsert> = {};
   if (patch.state !== undefined) set.state = patch.state;
   if (patch.attempt !== undefined) set.attempt = patch.attempt;
+  if (patch.planHash !== undefined) set.planHash = patch.planHash;
+  if (patch.progress !== undefined) set.progress = patch.progress;
   if (patch.mappingVersion !== undefined) set.mappingVersion = patch.mappingVersion;
   if (patch.errorKind !== undefined) set.errorKind = patch.errorKind;
   if (patch.lastError !== undefined) set.lastError = patch.lastError;
@@ -161,6 +170,7 @@ export async function mirrorRows<
   if (ids.length === 0) return [];
   const rows = await tx
     .select({
+      updatedAt: crmEntities.updatedAt,
       entityId: crmEntities.id,
       connectionId: crmEntities.connectionId,
       kind: crmEntities.kind,
@@ -170,7 +180,11 @@ export async function mirrorRows<
     })
     .from(crmEntities)
     .where(inArray(crmEntities.id, ids));
-  return rows.map((row) => ({ ...row, kind: row.kind as MirrorRow["kind"] }));
+  return rows.map((row) => ({
+    ...row,
+    kind: row.kind as MirrorRow["kind"],
+    updatedAt: row.updatedAt.toISOString(),
+  }));
 }
 
 /** The CRMs the transaction's workspace can sync to now: the demo CRM, and an active connection. */
@@ -189,17 +203,22 @@ export async function workspaceCrm<
       ),
     )
     .limit(1);
-  const [connection] = await tx
-    .select({ id: crmConnections.id, provider: crmConnections.provider })
+  const connections = await tx
+    .select({
+      id: crmConnections.id,
+      provider: crmConnections.provider,
+      createdAt: crmConnections.createdAt,
+    })
     .from(crmConnections)
     .where(eq(crmConnections.status, "active"))
-    .orderBy(asc(crmConnections.createdAt), asc(crmConnections.id))
-    .limit(1);
+    .orderBy(asc(crmConnections.createdAt), asc(crmConnections.id));
   return {
     demo: demo !== undefined,
-    connection: connection
-      ? { id: connection.id, provider: connection.provider as Exclude<CrmProvider, "demo"> }
-      : null,
+    connections: connections.map((row) => ({
+      id: row.id,
+      provider: row.provider as Exclude<CrmProvider, "demo">,
+      createdAt: row.createdAt.toISOString(),
+    })),
   };
 }
 
@@ -253,7 +272,8 @@ export async function missedApprovals<
                  when jsonb_typeof(p.review -> 'target') = 'object'
                    then jsonb_typeof(p.review -> 'target' -> 'entityId') = 'null'
                  else p.target ->> 'decision' = 'new'
-               end as new_record
+               end as new_record,
+               p.target -> 'company' ->> 'entityId' as company_id
       ) t
      where s.sealed_at is not null
        and p.status in ('approved', 'edited')
@@ -266,32 +286,35 @@ export async function missedApprovals<
        and not exists (
          select 1 from session_events e
           where e.workspace_id = p.workspace_id and e.session_id = p.session_id
-            and e.type = 'session.sealed' and e.payload ->> 'by' = 'import'
+            and e.type = 'session.sealed'
+            and (e.payload ->> 'by' = 'import' or substr(s.id::text, 15, 1) = '8')
             and e.seq > p.reviewed_seq
        )
        and (
-         (not t.new_record and exists (
+         exists (
            select 1 from crm_entities ce
-            where ce.workspace_id = p.workspace_id and ce.id::text = t.entity_id
+            where ce.workspace_id = p.workspace_id
+              and ce.id::text = coalesce(t.entity_id, case when t.new_record then t.company_id end)
+              and (not t.new_record or ce.kind = 'company')
               and ((ce.connection_id is null and ce.external_id like 'demo:%')
-                   or exists (
+                   or (substr(s.id::text, 15, 1) <> '8' and exists (
                      select 1 from crm_connections c
                       where c.workspace_id = ce.workspace_id and c.id = ce.connection_id
-                        and c.status = 'active')))
-         )
-         or (t.new_record
-             and (exists (
-                    select 1 from crm_entities ce
-                     where ce.workspace_id = p.workspace_id and ce.connection_id is null
-                       and ce.external_id like 'demo:%')
-                  or exists (
-                    select 1 from crm_connections c
-                     where c.workspace_id = p.workspace_id and c.status = 'active'))
-             and exists (
-               select 1 from audit_log a
-                where a.workspace_id = p.workspace_id
-                  and a.action in ('demo_crm.loaded', 'crm.connected')
-                  and a.at <= p.reviewed_at))
+                        and c.status = 'active'))))
+         or (t.new_record and t.company_id is null and (
+           ((substr(s.id::text, 15, 1) = '8' or not exists (
+                select 1 from crm_connections c
+                 where c.workspace_id = p.workspace_id and c.status = 'active'))
+            and exists (
+                select 1 from crm_entities ce where ce.workspace_id = p.workspace_id
+                   and ce.connection_id is null and ce.external_id like 'demo:%')
+            and exists (
+                select 1 from audit_log a where a.workspace_id = p.workspace_id
+                   and a.action = 'demo_crm.loaded' and a.at <= p.reviewed_at))
+           or (substr(s.id::text, 15, 1) <> '8' and (
+                select count(*) = 1 and min(c.created_at) <= p.reviewed_at
+                  from crm_connections c
+                 where c.workspace_id = p.workspace_id and c.status = 'active'))))
        )
      order by p.sync_eligible_at, p.id
   `);

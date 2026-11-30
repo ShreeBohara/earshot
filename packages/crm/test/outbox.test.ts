@@ -20,6 +20,7 @@ import {
   sweepSync,
 } from "@earshot/crm/outbox";
 import {
+  approvalPayload,
   counterUuid,
   debriefDrafts,
   type FixtureProposal,
@@ -33,9 +34,9 @@ import {
   undoPayload,
   WorkflowEngine,
 } from "@earshot/crm/testing";
-import { proposalsProjection, replay, sessionProjection } from "@earshot/events";
+import { checkCorrection, proposalsProjection, replay, sessionProjection } from "@earshot/events";
 import { type AuditSigner, loadAuditSigningKey } from "@earshot/keys/server";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { Limiter, PROVIDER_LIMITS } from "../src/limits";
 
 const WORKSPACE = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
@@ -363,6 +364,148 @@ describe("a job's run", () => {
     ]);
   });
 
+  it.each([404, 409])("keeps a note when the separate association returns %s", async (status) => {
+    const crm = new MemoryCrm({ associations: "separate", start: START.toISOString() });
+    const env = await setup({ crm });
+    const proposal = scenarioProposal("note.linked", env.accounts, 1, () => env.world.newId());
+    const sessionId = counterUuid(0x5e55, 1);
+    const [job] = await seed(env, [proposal], sessionId);
+    if (!job) throw new Error("no job");
+    const target = crm.records("deal")[0];
+    if (!target) throw new Error("no deal");
+    const execute = crm.execute.bind(crm);
+    let rejectAssociation = true;
+    const writes = vi.spyOn(crm, "execute").mockImplementation((write, done, ctx) => {
+      if (write.op === "associate" && rejectAssociation) {
+        crm.inject({ status, body: { code: status === 404 ? "not_found" : "duplicate" } });
+      }
+      return execute(write, done, ctx);
+    });
+    const tenant = { workspaceId: WORKSPACE, userId: USER };
+    env.start([job]);
+    await env.engine.runUntilIdle();
+    const [note] = crm.records("note");
+    if (!note) throw new Error("missing landed note");
+    expect(note.associations).toEqual([]);
+    const ref = expect.objectContaining({ object: "note", id: note.id });
+    const kind = status === 404 ? "not_found" : "duplicate";
+    const failed = { state: "failed", error: { kind, landed: [ref], retryable: true } };
+    expect(folded(env).proposals[0]).toMatchObject({
+      status: "failed",
+      sync: failed,
+      review: { reviewId: proposal.reviewId, decision: "approved" },
+    });
+    expect(env.world.jobs()).toMatchObject([{ errorKind: kind, records: [{ write: 0, ref }] }]);
+    const now = env.engine.now();
+    const reopen = undoPayload(
+      proposal.proposalId,
+      proposal.reviewId,
+      env.world.newId(),
+      USER,
+      now,
+    );
+    const fresh = approvalPayload(proposal, USER, now, {
+      surface: "inbox",
+      reviewId: env.world.newId(),
+    });
+    for (const review of [reopen, fresh]) {
+      expect(await env.world.writeReview(tenant, sessionId, review)).toEqual({
+        ok: false,
+        reason: "partially_synced",
+      });
+    }
+    expect(
+      checkCorrection(folded(env).proposals, { proposalId: proposal.proposalId, field: "target" }),
+    ).toMatchObject({ ok: false, reason: "partially_synced" });
+    if (status === 409) {
+      // Older jobs saved the ref only in the failure event. Retry recovers its write index.
+      await env.world.io.withTenant(tenant, (store) =>
+        store.updateJob(job.jobId, { records: [] }, { states: ["failed"], attempt: 1 }),
+      );
+    }
+    // A failed Retry keeps the receipt. Once the CRM accepts the link, a later Retry finishes it.
+    env.start([{ ...job, attempt: 2 }]);
+    await env.engine.runUntilIdle();
+    expect(folded(env).proposals[0]?.sync).toMatchObject({ ...failed, attempt: 2 });
+    rejectAssociation = false;
+    env.start([{ ...job, attempt: 3 }]);
+    await env.engine.runUntilIdle();
+    expect(writes.mock.calls.map(([write]) => write.op)).toEqual([
+      "create",
+      "associate",
+      "associate",
+      "associate",
+    ]);
+    expect(crm.records("note")).toMatchObject([
+      { id: note.id, associations: [{ id: target.id, object: "deal" }] },
+    ]);
+    expect(env.world.jobs()).toMatchObject([
+      { state: "synced", attempt: 3, records: [{ write: 0, ref }] },
+    ]);
+    expect(folded(env).proposals[0]?.sync).toMatchObject({ state: "synced", records: [{ ref }] });
+  });
+
+  it("cancels an approval already queued by an old writer after a partial failure", async () => {
+    const env = await setup();
+    const sessionId = counterUuid(0x5e55, 1);
+    const proposal = scenarioProposal("note.linked", env.accounts, 1, () => env.world.newId());
+    const [original] = await seed(env, [proposal], sessionId);
+    if (!original) throw new Error("no job");
+    const now = env.engine.now();
+    const note = env.crm.seed("note", { body: "Previously delivered" });
+    const attempt = {
+      proposalId: proposal.proposalId,
+      reviewId: proposal.reviewId,
+      jobId: original.jobId,
+      attempt: 1,
+      provider: env.crm.provider,
+    };
+    const oldReviews = [
+      undoPayload(proposal.proposalId, proposal.reviewId, env.world.newId(), USER, now),
+      approvalPayload(proposal, USER, now, { surface: "inbox", reviewId: env.world.newId() }),
+    ];
+    env.world.addSession(WORKSPACE, sessionId, USER, [
+      ...env.world.log(WORKSPACE, sessionId),
+      {
+        id: env.world.newId(),
+        ts: now.toISOString(),
+        type: "proposal.sync_started",
+        schemaVersion: 1,
+        payload: { ...attempt, connectionId: CONNECTION, mapping: null, waivedWindow: false },
+      },
+      {
+        id: env.world.newId(),
+        ts: now.toISOString(),
+        type: "proposal.sync_failed",
+        schemaVersion: 1,
+        payload: {
+          ...attempt,
+          kind: "not_found",
+          code: null,
+          field: null,
+          retryable: true,
+          landed: [{ object: "note", id: note.id, url: null }],
+        },
+      },
+      ...oldReviews.map((review) => ({
+        id: env.world.newId(),
+        ts: now.toISOString(),
+        type: "proposal.reviewed",
+        schemaVersion: 3,
+        payload: { ...review },
+      })),
+    ]);
+    const jobs = await env.world.sealJobs({ workspaceId: WORKSPACE, userId: USER }, sessionId);
+    expect(jobs).toHaveLength(1);
+    env.start(jobs);
+    await env.engine.runUntilIdle();
+    expect(env.world.jobs().find((job) => job.id === jobs[0]?.jobId)).toMatchObject({
+      state: "canceled",
+      lastError: "partially_synced",
+    });
+    expect(env.crm.records("note").map((record) => record.id)).toEqual([note.id]);
+  });
+
   it("retries a 429 and syncs", async () => {
     const env = await setup();
     const proposal = scenarioProposal("note.linked", env.accounts, 1, () => env.world.newId());
@@ -493,6 +636,29 @@ describe("the sweep", () => {
     });
     // A second sweep finds nothing more to do.
     expect((await sweep(env, [row])).failed).toBe(0);
+  });
+
+  it("keeps the landed note when the instance vanishes during the association", async () => {
+    const crm = new MemoryCrm({ associations: "separate", start: START.toISOString() });
+    const env = await setup({ crm });
+    const proposal = scenarioProposal("note.linked", env.accounts, 1, () => env.world.newId());
+    const [job] = await seed(env, [proposal]);
+    if (!job) throw new Error("no job");
+    const execute = crm.execute.bind(crm);
+    vi.spyOn(crm, "execute").mockImplementation((write, done, ctx) => {
+      if (write.op === "associate") crm.inject("rate_limited");
+      return execute(write, done, ctx);
+    });
+    env.start([job]);
+    await env.engine.runUntilIdle({ until: START.getTime() + 150_500 });
+    const [note] = crm.records("note");
+    if (!note) throw new Error("missing landed note");
+    env.engine.vanish(instanceId(job));
+    expect((await sweep(env, [{ ...job, userId: USER, state: "syncing" }])).failed).toBe(1);
+    expect(folded(env).proposals[0]?.sync).toMatchObject({
+      state: "failed",
+      error: { code: "instance_lost", landed: [{ object: "note", id: note.id }] },
+    });
   });
 
   it("fails a pending job whose instance errored, in its row alone", async () => {

@@ -21,7 +21,7 @@
 // kind that isn't retried, retries that ran out, a moved value, a missing record, or a taken
 // unique value. Every step is safe to run again: each re-reads what it would write, and a step
 // that finds its own write already there writes nothing more.
-import type { ExternalRef, FieldValue } from "@earshot/core";
+import type { ExternalRef, FieldValue, SyncedRecord } from "@earshot/core";
 import { tierOf as defaultTierOf } from "@earshot/understanding/tiers";
 import type { CrmContext, WriteOutcome } from "../adapter";
 import { demoContext } from "../demo/api";
@@ -35,6 +35,7 @@ import {
   type MovedField,
   startedPayload,
   syncedPayload,
+  syncedRecords,
 } from "./log";
 import { foldJob, planJob } from "./plan";
 import {
@@ -67,7 +68,7 @@ export interface LoadedJob {
 
 /** What `claim` decided. */
 export type ClaimResult =
-  | { readonly outcome: "claimed" }
+  | { readonly outcome: "claimed"; readonly partial: boolean }
   | { readonly outcome: "canceled"; readonly reason: string }
   | { readonly outcome: "skipped"; readonly reason: string };
 
@@ -127,18 +128,32 @@ export async function runSyncJob(
     else failed = fault;
   }
 
+  // A conflict reopens only an approval whose writes haven't landed. A new review
+  // has a new marker and could create a second copy of a record we just wrote.
+  if (conflict !== null && (outcomes.length > 0 || claim.partial)) {
+    const { cause } = conflict;
+    failed = {
+      kind: "fail",
+      error: cause === "gone" ? "not_found" : cause === "duplicate" ? "duplicate" : "unknown",
+      code: `partial_${cause}`,
+      field: null,
+    };
+    conflict = null;
+  }
   if (conflict !== null) {
     const found = conflict;
     const moved = checked?.conflict?.cause === "moved" ? checked.conflict.fields : [];
     const ended = await step.do("conflict", CRM_STEP, (ctx) =>
       conflictJob(params, loaded, found, moved, io, ctx),
     );
-    return { outcome: "conflicted", reason: ended.cause };
+    return { outcome: ended.failed ? "failed" : "conflicted", reason: ended.cause };
   }
   if (failed !== null) {
     const fault = failed;
-    await step.do("fail", DB_STEP, () => failJob(params, loaded, fault, outcomes, io));
-    return { outcome: "failed", reason: fault.error };
+    const ended = await step.do("fail", DB_STEP, () =>
+      failJob(params, loaded, fault, outcomes, io),
+    );
+    return { outcome: "failed", reason: ended.kind };
   }
   const associations = checked?.associations ?? 0;
   await step.do("record", DB_STEP, () => recordJob(params, loaded, outcomes, associations, io));
@@ -153,7 +168,10 @@ function tenantOf(params: SyncParams, loaded: LoadedJob): SyncTenant {
  * True when this instance may claim the job: a `pending` job at this attempt, or a `failed` one
  * whose latest failure offers Retry, one attempt earlier (a Retry's `sync-<jobId>-<attempt + 1>`).
  */
-function claimable(job: SyncJob, attempt: number): boolean {
+function claimable(
+  job: Pick<SyncJob, "state" | "attempt" | "errorKind">,
+  attempt: number,
+): boolean {
   if (job.state === "pending") return job.attempt === attempt;
   return job.state === "failed" && job.attempt + 1 === attempt && retryableKind(job.errorKind);
 }
@@ -187,15 +205,31 @@ async function claimRefusal(
   store: SyncStore,
   job: SyncJob,
   loaded: LoadedJob,
-  log: Awaited<ReturnType<SyncStore["log"]>>,
+  folded: ReturnType<typeof foldJob>,
 ): Promise<string | null> {
-  const folded = foldJob(log, job.proposalId);
   if (folded === null) return "unknown_proposal";
   const { proposal, session } = folded;
   if (session.sealedAt === null) return "unsealed";
   if (proposal.supersededBy !== null) return "superseded";
   const review = proposal.review;
   if (review === null || review.reviewId !== job.reviewId) return "not_latest";
+  // Older writers allowed a failed partial write to be reopened. A job already queued
+  // for a later review (or a correction of the proposal) must not start a fresh create.
+  let ancestor = proposal;
+  while (true) {
+    const sync = ancestor.sync;
+    if (
+      sync?.state === "failed" &&
+      (sync.error.landed.length > 0 || sync.error.code === "delivery_unknown") &&
+      sync.jobId !== job.id
+    ) {
+      return "partially_synced";
+    }
+    if (ancestor.supersedes === null) break;
+    const parent = folded.proposals.find((item) => item.proposalId === ancestor.supersedes);
+    if (!parent) break;
+    ancestor = parent;
+  }
   if (review.decision !== "approved" && review.decision !== "edited") return "not_approved";
   if (loaded.connectionId !== null) {
     const connection = await store.connection(loaded.connectionId);
@@ -221,7 +255,10 @@ export async function claimJob(
     if (job === null) return { outcome: "skipped", reason: "gone" };
     if (job.state === "syncing" && job.attempt === params.attempt) {
       // This attempt's claim committed before; its step ran again.
-      return { outcome: "claimed" };
+      return {
+        outcome: "claimed",
+        partial: job.records.length > 0 || job.progress.sender !== null,
+      };
     }
     if (!claimable(job, params.attempt)) {
       return {
@@ -230,7 +267,8 @@ export async function claimJob(
       };
     }
     const now = io.now();
-    const refusal = await claimRefusal(store, job, loaded, log);
+    const folded = foldJob(log, job.proposalId);
+    const refusal = await claimRefusal(store, job, loaded, folded);
     if (refusal !== null) {
       if (job.state !== "pending") return { outcome: "skipped", reason: refusal };
       await store.updateJob(
@@ -245,6 +283,28 @@ export async function claimJob(
     const mapping = connection
       ? { version: connection.mapping.version, sha256: connection.mapping.sha256 }
       : null;
+    const adapter = io.adapter(job.provider);
+    const claimedPlan =
+      adapter && (await planJob(store, job, loaded.sessionId, loaded.userId, adapter));
+    const planHash = job.planHash ?? (claimedPlan?.ok ? claimedPlan.hash : null);
+    let records = job.records;
+    const lastSync = folded?.proposal.sync;
+    if (records.length === 0 && lastSync?.state === "failed" && lastSync.error.landed.length > 0) {
+      // Before jobs checkpointed record writes, only the ordered external refs were saved.
+      // Match them to the original plan's record writes, skipping association-only steps.
+      const plan = claimedPlan;
+      if (!plan?.ok || !plan.result.ok)
+        return { outcome: "skipped", reason: "partial_plan_changed" };
+      const writes = plan.result.plan.writes.filter((write) => write.op !== "associate");
+      const recovered: SyncedRecord[] = [];
+      for (const [i, ref] of lastSync.error.landed.entries()) {
+        const write = writes[i];
+        if (!write || write.object !== ref.object)
+          return { outcome: "skipped", reason: "partial_plan_changed" };
+        recovered.push({ write: write.index, op: "found", ref });
+      }
+      records = recovered;
+    }
     const appended = await store.appendSyncEvents(
       loaded.sessionId,
       [
@@ -264,17 +324,18 @@ export async function claimJob(
       {
         state: "syncing",
         attempt: params.attempt,
-        mappingVersion: mapping?.version ?? null,
+        mappingVersion: job.mappingVersion ?? mapping?.version ?? null,
+        planHash,
+        records,
         errorKind: null,
         lastError: null,
-        records: [],
         startedAt: now,
         finishedAt: null,
       },
       { states: [job.state] },
     );
     if (!moved) throw new Error("the claimed job changed under the session's lock");
-    return { outcome: "claimed" };
+    return { outcome: "claimed", partial: records.length > 0 || job.progress.sender !== null };
   });
 }
 
@@ -304,10 +365,12 @@ async function withCrm<T>(
     }
     const plan = await planJob(store, job, loaded.sessionId, loaded.userId, adapter);
     if (!plan.ok) {
+      if (plan.reason === "approval_changed") throw failure("unknown", "approval_changed");
       if (plan.reason === "gone")
         throw new SyncStepError({ kind: "conflict", cause: "gone", existing: null });
       throw failure("auth", "connection_inactive");
     }
+    if (plan.hash !== job.planHash) throw failure("unknown", "plan_changed");
     return { job, plan };
   };
   if (loaded.connectionId === null) {
@@ -334,14 +397,17 @@ export async function checkJob(
   ctx: StepContext,
 ): Promise<CheckResult> {
   try {
-    return await withCrm(params, loaded, io, async (_store, plan, crm) => {
+    return await withCrm(params, loaded, io, async (_store, plan, crm, job) => {
       const { result } = plan;
       if (!result.ok) throw failure(result.kind, null, result.field);
       const adapter = io.adapter(loaded.provider);
       if (adapter === null) throw failure("unsupported", "no_adapter");
       const moved: string[] = [];
       const byRef = new Map<string, typeof result.plan.checks>();
-      for (const check of result.plan.checks) {
+      // Once every write has a receipt, only the success event needs recording.
+      const checksRemaining =
+        job.progress.next === result.plan.writes.length ? [] : result.plan.checks;
+      for (const check of checksRemaining) {
         const key = `${check.ref.object}:${check.ref.id}`;
         byRef.set(key, [...(byRef.get(key) ?? []), check]);
       }
@@ -385,23 +451,124 @@ export async function writeJob(
   ctx: StepContext,
 ): Promise<WriteOutcome> {
   try {
-    return await withCrm(params, loaded, io, async (_store, plan, crm) => {
+    return await withCrm(params, loaded, io, async (store, plan, crm, job) => {
       const { result } = plan;
       if (!result.ok) throw failure(result.kind, null, result.field);
       const write = result.plan.writes[index];
       if (write === undefined) throw failure("unknown", "plan_changed");
       const adapter = io.adapter(loaded.provider);
       if (adapter === null) throw failure("unsupported", "no_adapter");
+      const landed = job.records.find((record) => record.write === index);
+      const inTenant = <T>(fn: (tx: SyncStore) => Promise<T>) =>
+        store ? fn(store) : io.withTenant(tenantOf(params, loaded), fn);
+      const locked = async <T>(fn: (tx: SyncStore, current: SyncJob) => Promise<T>) =>
+        inTenant(async (tx) => {
+          await tx.log(loaded.sessionId, { lock: true });
+          const current = await tx.job(job.id);
+          if (
+            current?.state !== "syncing" ||
+            current.attempt !== params.attempt ||
+            current.planHash !== plan.hash
+          )
+            throw failure("unknown", "job_moved");
+          return fn(tx, current);
+        });
+      if (job.progress.next > index) {
+        if (landed) return { index, op: landed.op, ref: landed.ref };
+        const ref = write.ref && ("write" in write.ref ? done[write.ref.write]?.ref : write.ref);
+        if (write.op === "associate" && ref) return { index, op: "associated", ref };
+        throw failure("unknown", "missing_receipt");
+      }
+      if (job.progress.next !== index) throw failure("unknown", "missing_receipt");
       const record =
         write.object === "company" || write.object === "contact" || write.object === "deal";
       const mode = record
         ? adapter.capabilities.idempotency.records
         : adapter.capabilities.idempotency.activities;
-      if (write.op === "create" && mode !== "upsert") {
-        const found = await adapter.reconcile(write, done, crm);
-        if (found !== null) return { index: found.index, op: found.op, ref: found.ref };
+      const unkeyed = write.op === "create" && mode === "readback";
+      const found = landed
+        ? { index, op: landed.op, ref: landed.ref }
+        : write.op === "create" && mode !== "upsert"
+          ? await adapter.reconcile(write, done, crm)
+          : null;
+      if (!found && unkeyed && job.progress.sender !== null)
+        throw failure("unknown", "delivery_unknown");
+      const sender = io.newId();
+      let sent = false;
+      let previouslySent = false;
+      let possiblyAccepted = false;
+      const guarded: CrmContext = {
+        connection: crm.connection,
+        fetch: async (request, cost) => {
+          if (cost.kind !== "write") return crm.fetch(request, cost);
+          if (!sent) {
+            previouslySent = await locked(async (tx, current) => {
+              if (current.progress.next !== index) throw failure("unknown", "job_moved");
+              const pending = current.progress.sender !== null;
+              if (unkeyed && pending) throw failure("unknown", "delivery_unknown");
+              await tx.updateJob(
+                job.id,
+                { progress: { next: index, sender } },
+                { states: ["syncing"], attempt: params.attempt },
+              );
+              return pending;
+            });
+            sent = true;
+          } else if (unkeyed) {
+            throw failure("unknown", "delivery_unknown");
+          }
+          // Refusal is definitive only at the mutating HTTP request. A later read can
+          // return 404 even after the CRM accepted the create.
+          try {
+            const response = await crm.fetch(request, cost);
+            if (![400, 401, 403, 404, 409, 422, 429].includes(response.status))
+              possiblyAccepted = true;
+            return response;
+          } catch (error) {
+            possiblyAccepted = true;
+            throw error;
+          }
+        },
+      };
+      let outcome: WriteOutcome;
+      try {
+        outcome = found ?? (await adapter.execute(write, done, guarded));
+      } catch (error) {
+        if (sent && !previouslySent && !possiblyAccepted) {
+          await locked(async (tx, current) => {
+            if (current.progress.next === index && current.progress.sender === sender) {
+              await tx.updateJob(
+                job.id,
+                { progress: { next: index, sender: null } },
+                { states: ["syncing"], attempt: params.attempt },
+              );
+            }
+          });
+        } else if (previouslySent || possiblyAccepted) {
+          if (
+            error instanceof CrmError &&
+            (error.kind === "duplicate" || error.kind === "not_found")
+          ) {
+            throw failure("unknown", "delivery_unknown");
+          }
+        }
+        throw error;
       }
-      const outcome = await adapter.execute(write, done, crm);
+      // Also save a single or final write, before the Workflow records its overall result.
+      await locked(async (tx, current) => {
+        if (current.progress.next > index) return;
+        if (current.progress.next !== index) throw failure("unknown", "missing_receipt");
+        await tx.updateJob(
+          job.id,
+          {
+            progress: { next: index + 1, sender: null },
+            records: current.records.some((record) => record.write === index)
+              ? current.records
+              : [...current.records, ...syncedRecords([outcome])],
+          },
+          { states: ["syncing"], attempt: params.attempt },
+        );
+      });
       return { index: outcome.index, op: outcome.op, ref: outcome.ref };
     });
   } catch (error) {
@@ -475,24 +642,36 @@ export async function failJob(
   return io.withTenant(tenantOf(params, loaded), async (store) => {
     const { job, sync } = await settling(store, params, loaded);
     if (job === null) throw new Error("the job is gone");
-    const now = io.now();
-    const payload = failedPayload(job, params.attempt, fault, outcomes);
-    if (sync?.state === "syncing") {
-      const appended = await store.appendSyncEvents(
-        loaded.sessionId,
-        [{ type: "proposal.sync_failed", payload }],
-        job.connectionId,
-        { signer, now, newId: () => io.newId() },
-      );
-      if (!appended.ok) throw new Error(`the failure was refused: ${appended.reason}`);
-    }
-    await store.updateJob(
-      job.id,
-      { state: "failed", errorKind: payload.kind, lastError: payload.code, finishedAt: now },
-      { states: ["syncing"], attempt: params.attempt },
-    );
-    return { kind: payload.kind };
+    if (sync?.state !== "syncing") return { kind: job.errorKind ?? fault.error };
+    return appendFailure(store, job, params, loaded, signer, fault, outcomes, io);
   });
+}
+
+async function appendFailure(
+  store: SyncStore,
+  job: SyncJob,
+  params: SyncParams,
+  loaded: LoadedJob,
+  signer: Awaited<ReturnType<typeof requireSigner>>,
+  fault: Extract<StepFault, { kind: "fail" }>,
+  outcomes: readonly WriteOutcome[],
+  io: SyncIO,
+): Promise<{ readonly kind: string }> {
+  const now = io.now();
+  const payload = failedPayload(job, params.attempt, fault, outcomes);
+  const appended = await store.appendSyncEvents(
+    loaded.sessionId,
+    [{ type: "proposal.sync_failed", payload }],
+    job.connectionId,
+    { signer, now, newId: () => io.newId() },
+  );
+  if (!appended.ok) throw new Error(`the failure was refused: ${appended.reason}`);
+  await store.updateJob(
+    job.id,
+    { state: "failed", errorKind: payload.kind, lastError: payload.code, finishedAt: now },
+    { states: ["syncing"], attempt: params.attempt },
+  );
+  return { kind: payload.kind };
 }
 
 /**
@@ -509,7 +688,7 @@ export async function conflictJob(
   movedFields: readonly string[],
   io: SyncIO,
   ctx: StepContext,
-): Promise<{ readonly cause: string }> {
+): Promise<{ readonly cause: string; readonly failed: boolean }> {
   const signer = await requireSigner(io);
   let moved: Record<string, MovedField> = {};
   let entityId: string | null = null;
@@ -546,7 +725,28 @@ export async function conflictJob(
     const { job, folded, sync } = await settling(store, params, loaded);
     if (job === null || folded === null) throw new Error("the job is gone");
     const now = io.now();
+    if (sync?.state === "failed") return { cause: sync.error.kind, failed: true };
     if (sync?.state === "syncing") {
+      // A concurrent sender can reserve the write after another invocation's check.
+      // Only the locked, durable state can establish that a fresh approval is safe.
+      if (job.progress.sender !== null || job.records.length > 0) {
+        const ended = await appendFailure(
+          store,
+          job,
+          params,
+          loaded,
+          signer,
+          {
+            kind: "fail",
+            error: cause === "gone" ? "not_found" : cause === "duplicate" ? "duplicate" : "unknown",
+            code: `partial_${cause}`,
+            field: null,
+          },
+          [],
+          io,
+        );
+        return { cause: ended.kind, failed: true };
+      }
       const conflicted = conflictedPayload(job, params.attempt, cause, moved, found.existing);
       const reopen = conflictReopen(
         folded.proposal,
@@ -582,6 +782,6 @@ export async function conflictJob(
       { state: "conflicted", lastError: cause, finishedAt: now },
       { states: ["syncing"], attempt: params.attempt },
     );
-    return { cause };
+    return { cause, failed: false };
   });
 }

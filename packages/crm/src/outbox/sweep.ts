@@ -104,6 +104,7 @@ export async function makeMissedJobs(store: SyncStore, now: Date): Promise<reado
     made.push(
       ...(await makeSyncJobs(
         store,
+        sessionId,
         proposals.filter((proposal) => proposalIds.has(proposal.proposalId)),
       )),
     );
@@ -189,7 +190,12 @@ export async function sweepSync(deps: SweepDeps): Promise<SweepReport> {
         }
         return store.updateJob(
           jobId,
-          { state: "failed", errorKind: "unknown", lastError: "instance_lost", finishedAt: now },
+          {
+            state: "failed",
+            errorKind: "unknown",
+            lastError: current.progress.sender !== null ? "delivery_unknown" : "instance_lost",
+            finishedAt: now,
+          },
           { states: ["syncing"], attempt: current.attempt },
         );
       });

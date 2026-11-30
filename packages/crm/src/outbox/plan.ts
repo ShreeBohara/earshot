@@ -16,8 +16,9 @@ import type { CrmAdapter, MirrorRef, PlanInput, PlanResult } from "../adapter";
 import { DEMO_MAPPING, DEMO_SCHEMA } from "../demo/schema";
 import { marker } from "../markers";
 import { ownerFor } from "../plan/mapping";
+import { approvalFingerprint, existedAtApproval, fingerprint } from "./intent";
 import type { MirrorRow, SyncConnection, SyncJob, SyncStore } from "./io";
-import { chosenEntityId, DEMO_ROW_PREFIX, isDemoRow } from "./jobs";
+import { chosenEntityId, DEMO_ROW_PREFIX, isDemoRow, isSampleSession } from "./jobs";
 
 /** A mirror row as a plan names it: for the demo CRM, its id without the `demo:` prefix. */
 export function mirrorRefOf(row: MirrorRow): MirrorRef {
@@ -61,10 +62,11 @@ export type JobPlan =
   | {
       readonly ok: true;
       readonly input: PlanInput;
+      readonly hash: string | null;
       readonly result: PlanResult;
       readonly connection: SyncConnection | null;
     }
-  | { readonly ok: false; readonly reason: "gone" | "connection" };
+  | { readonly ok: false; readonly reason: "gone" | "connection" | "approval_changed" };
 
 /**
  * Rebuilds a job's plan input in the caller's transaction, and plans it with `adapter`. The
@@ -97,12 +99,47 @@ export async function planJob(
   if (targetRow === undefined) return { ok: false, reason: "gone" };
   const companyRow = companyId === null ? undefined : rows.get(companyId);
 
+  if (
+    (companyId !== null && companyRow?.kind !== "company") ||
+    (job.connectionId === null) !== (job.provider === "demo") ||
+    (isSampleSession(sessionId) && job.connectionId !== null)
+  ) {
+    return { ok: false, reason: "gone" };
+  }
+  for (const row of rows.values()) {
+    if (job.connectionId === null ? !isDemoRow(row) : row.connectionId !== job.connectionId) {
+      return { ok: false, reason: "gone" };
+    }
+  }
+
   let connection: SyncConnection | null = null;
   if (job.connectionId !== null) {
     connection = await store.connection(job.connectionId);
-    if (connection === null || connection.status !== "active")
+    if (
+      connection === null ||
+      connection.status !== "active" ||
+      (connection.workspaceId !== undefined && connection.workspaceId !== job.workspaceId) ||
+      connection.id !== job.connectionId ||
+      connection.provider !== job.provider
+    )
       return { ok: false, reason: "connection" };
   }
+  // claim is the first place that has an adapter. If its configuration changed
+  // since approval, we cannot establish the earlier effective plan.
+  if (
+    connection &&
+    job.planHash === null &&
+    !existedAtApproval(connection.configuredAt, review.ts)
+  ) {
+    return { ok: false, reason: "approval_changed" };
+  }
+  const approved = await approvalFingerprint(
+    job.idempotencyKey,
+    connection,
+    targetRow ?? undefined,
+    companyRow,
+  );
+  if (approved !== job.approvalHash) return { ok: false, reason: "approval_changed" };
   const mapping = connection?.mapping.mapping ?? DEMO_MAPPING;
   const schema = connection?.schema ?? DEMO_SCHEMA;
   const input: PlanInput = {
@@ -116,5 +153,14 @@ export async function planJob(
     key: job.idempotencyKey,
     markers: await markersOf(job.idempotencyKey),
   };
-  return { ok: true, input, result: adapter.plan(input), connection };
+  const result = adapter.plan(input);
+  const hash = result.ok
+    ? await fingerprint({
+        v: 1,
+        approved,
+        plan: result.plan,
+        idempotency: adapter.capabilities.idempotency,
+      })
+    : null;
+  return { ok: true, input, result, hash, connection };
 }

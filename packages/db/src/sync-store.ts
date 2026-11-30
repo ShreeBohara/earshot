@@ -12,6 +12,7 @@ import {
   type SyncIO,
   type SyncParams,
   type SyncStore,
+  syncReader,
 } from "@earshot/crm/outbox";
 import { proposalsProjection, replay } from "@earshot/events";
 import type { AuditSigner } from "@earshot/keys/server";
@@ -40,7 +41,7 @@ type Tx<
 
 /**
  * The user a job's load reads as: no member of any workspace, so row-level security lets it read
- * the workspace's rows, and the sessions' and audit log's own policies refuse any write.
+ * this workspace's rows. The loader runs in a READ ONLY transaction.
  */
 export const SYNC_READER = "earshot:sync-load";
 
@@ -168,8 +169,11 @@ export function postgresSyncIO<
         fn(postgresSyncStore(tx, tenant.workspaceId, storeOptions)),
       ),
     read: (workspaceId, fn) =>
-      withTenant(options.db(), { userId: SYNC_READER, workspaceId }, (tx) =>
-        fn(postgresSyncStore(tx, workspaceId, storeOptions)),
+      withTenant(
+        options.db(),
+        { userId: SYNC_READER, workspaceId },
+        (tx) => fn(syncReader(postgresSyncStore(tx, workspaceId, storeOptions))),
+        "read only",
       ),
     adapter: (provider) => adapters[provider] ?? null,
     connect: (connection) => {
@@ -200,7 +204,7 @@ export async function insertSealSyncJobs<
   const { proposals: folded } = replay(await readEvents(tx, sessionId), {
     proposals: proposalsProjection,
   });
-  return makeSyncJobs(postgresSyncStore(tx, workspaceId), folded);
+  return makeSyncJobs(postgresSyncStore(tx, workspaceId), sessionId, folded);
 }
 
 /**
@@ -225,6 +229,7 @@ export async function insertReviewSyncJobs<
   });
   return makeSyncJobs(
     postgresSyncStore(tx, workspaceId),
+    sessionId,
     folded.filter((proposal) => proposal.review !== null && wanted.has(proposal.review.reviewId)),
   );
 }

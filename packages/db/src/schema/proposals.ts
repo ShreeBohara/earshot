@@ -186,6 +186,12 @@ export const syncJobs = pgTable(
     notBefore: timestamp("not_before", { withTimezone: true }).notNull(),
     /** The version of the connection's mapping it plans with; null for the demo CRM. */
     mappingVersion: integer("mapping_version"),
+    approvalHash: text("approval_hash"),
+    planHash: text("plan_hash"),
+    progress: jsonb("write_progress")
+      .$type<{ next: number; sender: string | null }>()
+      .notNull()
+      .default({ next: 0, sender: null }),
     /** How its last attempt failed: a `SyncErrorKind` from `@earshot/core`; null otherwise. */
     errorKind: text("error_kind"),
     /**

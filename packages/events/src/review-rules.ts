@@ -37,6 +37,9 @@ export type ReviewRefusal =
   | "syncing"
   /** The proposal synced: the CRM holds the change, which nothing in Earshot takes back. */
   | "synced"
+  /** A prior write landed. Only its original job can finish the remaining writes. */
+  | "partially_synced"
+  | "delivery_unknown"
   /** The sync reopens only after `proposal.sync_conflicted` for the proposal's latest review. */
   | "no_conflict";
 
@@ -129,8 +132,15 @@ export function checkReview(
     );
   }
 
+  const sync = proposal.sync ?? null;
+  if (sync?.state === "failed" && sync.error.code === "delivery_unknown") {
+    return refuse("delivery_unknown", `the CRM may have applied proposal ${proposal.proposalId}`);
+  }
+  if (sync?.state === "failed" && sync.error.landed.length > 0) {
+    return refuse("partially_synced", `proposal ${proposal.proposalId} already wrote a CRM record`);
+  }
+
   if (review.decision === "reopened") {
-    const sync = proposal.sync ?? null;
     if (sync?.state === "syncing") {
       return refuse(
         "syncing",

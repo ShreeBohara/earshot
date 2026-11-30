@@ -1,3 +1,8 @@
+ALTER TABLE public.sync_jobs
+  ADD COLUMN approval_hash text,
+  ADD COLUMN plan_hash text,
+  ADD COLUMN write_progress jsonb NOT NULL DEFAULT '{"next":0,"sender":null}'::jsonb;
+--> statement-breakpoint
 -- The sweep's one window across workspaces (Phase 6 WP3, docs/adr/0040). Every minute the edge
 -- Worker's cron trigger looks for sync jobs whose own start missed: pending jobs past their window
 -- whose Workflow instance was never started, syncing jobs whose instance may have died, and
@@ -50,7 +55,8 @@ AS $$
                  when jsonb_typeof(p.review -> 'target') = 'object'
                    then jsonb_typeof(p.review -> 'target' -> 'entityId') = 'null'
                  else p.target ->> 'decision' = 'new'
-               end as new_record
+               end as new_record,
+               p.target -> 'company' ->> 'entityId' as company_id
       ) t
      where s.sealed_at is not null
        and p.status in ('approved', 'edited')
@@ -64,32 +70,35 @@ AS $$
        and not exists (
          select 1 from public.session_events e
           where e.workspace_id = p.workspace_id and e.session_id = p.session_id
-            and e.type = 'session.sealed' and e.payload ->> 'by' = 'import'
+            and e.type = 'session.sealed'
+            and (e.payload ->> 'by' = 'import' or substr(s.id::text, 15, 1) = '8')
             and e.seq > p.reviewed_seq
        )
        and (
-         (not t.new_record and exists (
+         exists (
            select 1 from public.crm_entities ce
-            where ce.workspace_id = p.workspace_id and ce.id::text = t.entity_id
+            where ce.workspace_id = p.workspace_id
+              and ce.id::text = coalesce(t.entity_id, case when t.new_record then t.company_id end)
+              and (not t.new_record or ce.kind = 'company')
               and ((ce.connection_id is null and ce.external_id like 'demo:%')
-                   or exists (
+                   or (substr(s.id::text, 15, 1) <> '8' and exists (
                      select 1 from public.crm_connections c
                       where c.workspace_id = ce.workspace_id and c.id = ce.connection_id
-                        and c.status = 'active')))
-         )
-         or (t.new_record
-             and (exists (
-                    select 1 from public.crm_entities ce
-                     where ce.workspace_id = p.workspace_id and ce.connection_id is null
-                       and ce.external_id like 'demo:%')
-                  or exists (
-                    select 1 from public.crm_connections c
-                     where c.workspace_id = p.workspace_id and c.status = 'active'))
-             and exists (
-               select 1 from public.audit_log a
-                where a.workspace_id = p.workspace_id
-                  and a.action in ('demo_crm.loaded', 'crm.connected')
-                  and a.at <= p.reviewed_at))
+                        and c.status = 'active'))))
+         or (t.new_record and t.company_id is null and (
+           ((substr(s.id::text, 15, 1) = '8' or not exists (
+                select 1 from public.crm_connections c
+                 where c.workspace_id = p.workspace_id and c.status = 'active'))
+            and exists (
+                select 1 from public.crm_entities ce where ce.workspace_id = p.workspace_id
+                   and ce.connection_id is null and ce.external_id like 'demo:%')
+            and exists (
+                select 1 from public.audit_log a where a.workspace_id = p.workspace_id
+                   and a.action = 'demo_crm.loaded' and a.at <= p.reviewed_at))
+           or (substr(s.id::text, 15, 1) <> '8' and (
+                select count(*) = 1 and min(c.created_at) <= p.reviewed_at
+                  from public.crm_connections c
+                 where c.workspace_id = p.workspace_id and c.status = 'active'))))
        )
      group by p.workspace_id, s.user_id
   )

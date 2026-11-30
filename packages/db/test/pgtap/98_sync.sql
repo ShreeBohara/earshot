@@ -10,7 +10,7 @@ select plan(47);
 select columns_are('public', 'sync_jobs', array[
   'id', 'workspace_id', 'proposal_id', 'review_id', 'provider', 'connection_id', 'idempotency_key',
   'attempt', 'state', 'not_before', 'mapping_version', 'error_kind', 'last_error', 'records',
-  'started_at', 'finished_at', 'created_at', 'updated_at'
+  'approval_hash', 'plan_hash', 'write_progress', 'started_at', 'finished_at', 'created_at', 'updated_at'
 ], 'sync_jobs has exactly the outbox''s columns: status, adapter, attempts, and external_id are gone');
 select col_type_is('public', 'sync_jobs', 'review_id', 'uuid', 'sync_jobs.review_id is a uuid');
 select col_not_null('public', 'sync_jobs', 'review_id', 'every job names the review it syncs');

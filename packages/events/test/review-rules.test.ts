@@ -517,6 +517,27 @@ describe("checkReview and the sync (Phase 6 WP1)", () => {
     expect(checkReview(synced6, payload(body), ctx)).toMatchObject({ ok: false, reason });
   });
 
+  it("refuses reapproval after a legacy reopen of a known partial failure", () => {
+    const { proposals } = replay(
+      sessionLog([
+        started(),
+        utterance(1),
+        proposalV2(1, {}, unflagged),
+        reviewV2(1),
+        sealed(),
+        syncStarted(1),
+        syncFailed(1, { landed: [{ object: "task", id: "t1", url: null }] }),
+        undo(1),
+      ]),
+      { proposals: proposalsProjection },
+    );
+    const approval = payload(reviewV2(1, "approved", { reviewId: uuid(7401) }));
+    expect(checkReview(proposals, approval, client)).toMatchObject({
+      ok: false,
+      reason: "partially_synced",
+    });
+  });
+
   it("checks the sync's reopen against the state after its conflict, in the same append", () => {
     // Before the conflict is folded in, the reopen has no conflict to follow; after, it does.
     const syncing = replay(

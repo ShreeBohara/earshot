@@ -2302,6 +2302,25 @@
           "primaryKey": false,
           "notNull": true,
           "default": "now()"
+        },
+        "approval_hash": {
+          "name": "approval_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "plan_hash": {
+          "name": "plan_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "write_progress": {
+          "name": "write_progress",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{\"next\":0,\"sender\":null}'::jsonb"
         }
       },
       "indexes": {

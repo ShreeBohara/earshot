@@ -80,6 +80,8 @@ const STALE: ReadonlySet<ReviewRefusal> = new Set([
   "nothing_to_reopen",
   "syncing",
   "synced",
+  "partially_synced",
+  "delivery_unknown",
 ]);
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

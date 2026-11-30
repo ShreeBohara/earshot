@@ -7,6 +7,7 @@
 // for a new record, when the workspace has a connection (it goes there) or the demo CRM loaded.
 import type { ProposalView } from "@earshot/events";
 import { idempotencyKey } from "../markers";
+import { approvalFingerprint, existedAtApproval } from "./intent";
 import type { MirrorRow, SyncJobItem, SyncParams, SyncStore, WorkspaceCrm } from "./io";
 
 /**
@@ -52,34 +53,58 @@ export function isSyncableApproval(proposal: ProposalView): boolean {
   );
 }
 
-/** Where an approval syncs: the CRM and connection, or null when nowhere it can. */
+/**
+ * importSessionLog assigns the stored session a workspace-derived UUIDv8, including when
+ * importing an already-sealed pilot fixture. Captures use a database-generated UUIDv4.
+ * Reserve the import ID namespace for demo writes, even on a previously queued job.
+ */
+export function isSampleSession(sessionId: string): boolean {
+  return sessionId[14] === "8";
+}
+
+/** Where an approval syncs: every existing record it names binds it to that record's CRM. */
 export function syncDestination(
   proposal: ProposalView,
   rows: ReadonlyMap<string, MirrorRow>,
   crm: WorkspaceCrm,
+  sessionId: string,
 ): Pick<SyncJobItem, "provider" | "connectionId"> | null {
   const entityId = chosenEntityId(proposal);
   if (entityId === undefined) return null;
-  if (entityId !== null) {
-    const row = rows.get(entityId);
-    if (row === undefined) return null;
+  const companyId = entityId === null ? proposal.target.company?.entityId : null;
+  const anchor = entityId ?? companyId;
+  if (anchor != null) {
+    const row = rows.get(anchor);
+    if (row === undefined || (companyId != null && row.kind !== "company")) return null;
     if (isDemoRow(row)) return { provider: "demo", connectionId: null };
-    if (row.connectionId !== null && crm.connection?.id === row.connectionId) {
-      return { provider: crm.connection.provider, connectionId: row.connectionId };
-    }
-    return null;
+    if (isSampleSession(sessionId)) return null;
+    const connection = crm.connections.find((candidate) => candidate.id === row.connectionId);
+    return connection ? { provider: connection.provider, connectionId: connection.id } : null;
   }
-  if (crm.connection) return { provider: crm.connection.provider, connectionId: crm.connection.id };
+  if (!isSampleSession(sessionId) && crm.connections.length > 0) {
+    const [connection] = crm.connections;
+    // An unbound create can use one unambiguous CRM that existed at approval.
+    if (
+      crm.connections.length !== 1 ||
+      !connection ||
+      !proposal.review ||
+      Date.parse(connection.createdAt) > Date.parse(proposal.review.ts)
+    )
+      return null;
+    return { provider: connection.provider, connectionId: connection.id };
+  }
   if (crm.demo) return { provider: "demo", connectionId: null };
   return null;
 }
 
-/** The mirror rows `syncJobItems` needs: each approval's chosen record. */
+/** The mirror rows `syncJobItems` needs: each approval's chosen record or its new record's linked company. */
 export function entityIdsOf(proposals: readonly ProposalView[]): string[] {
   const ids = new Set<string>();
   for (const proposal of proposals) {
     const id = isSyncableApproval(proposal) ? chosenEntityId(proposal) : undefined;
     if (typeof id === "string") ids.add(id);
+    else if (id === null && proposal.target.company?.entityId)
+      ids.add(proposal.target.company.entityId);
   }
   return [...ids];
 }
@@ -89,19 +114,41 @@ export async function syncJobItems(
   proposals: readonly ProposalView[],
   rows: ReadonlyMap<string, MirrorRow>,
   crm: WorkspaceCrm,
+  sessionId: string,
+  connectionOf?: SyncStore["connection"],
 ): Promise<SyncJobItem[]> {
   const items: SyncJobItem[] = [];
   for (const proposal of proposals) {
     if (!isSyncableApproval(proposal) || proposal.review === null) continue;
-    const destination = syncDestination(proposal, rows, crm);
+    const destination = syncDestination(proposal, rows, crm, sessionId);
     const notBefore = proposal.review.syncEligibleAt;
     if (destination === null || notBefore === null) continue;
+    const key = await idempotencyKey(proposal.proposalId, proposal.review.reviewId);
+    const entity = chosenEntityId(proposal);
+    const company = entity === null ? proposal.target.company?.entityId : null;
+    const connection =
+      destination.connectionId && connectionOf
+        ? await connectionOf(destination.connectionId)
+        : null;
+    const targetRow = rows.get(entity ?? "");
+    const companyRow = rows.get(company ?? "");
+    const at = proposal.review.ts;
+    const verified =
+      !destination.connectionId ||
+      (connection?.id === destination.connectionId &&
+        existedAtApproval(connection.configuredAt, at) &&
+        (!targetRow || existedAtApproval(targetRow.updatedAt, at)) &&
+        (!companyRow || existedAtApproval(companyRow.updatedAt, at)));
+    const approved = verified
+      ? await approvalFingerprint(key, connection, targetRow, companyRow)
+      : null;
     items.push({
+      approvalHash: approved,
       proposalId: proposal.proposalId,
       reviewId: proposal.review.reviewId,
       ...destination,
       notBefore,
-      idempotencyKey: await idempotencyKey(proposal.proposalId, proposal.review.reviewId),
+      idempotencyKey: key,
     });
   }
   return items;
@@ -114,6 +161,7 @@ export async function syncJobItems(
  */
 export async function makeSyncJobs(
   store: SyncStore,
+  sessionId: string,
   proposals: readonly ProposalView[],
 ): Promise<readonly SyncParams[]> {
   const syncable = proposals.filter(isSyncableApproval);
@@ -121,7 +169,7 @@ export async function makeSyncJobs(
   const rows = new Map(
     (await store.mirror(entityIdsOf(syncable))).map((row) => [row.entityId, row] as const),
   );
-  const items = await syncJobItems(syncable, rows, await store.crm());
+  const items = await syncJobItems(syncable, rows, await store.crm(), sessionId, store.connection);
   return items.length === 0 ? [] : store.insertJobs(items);
 }
 

@@ -26,7 +26,11 @@ export type FixtureTarget =
       /** The record's values as the mirror holds them, which the card showed. */
       readonly seen?: Readonly<Record<string, FieldValue>>;
     }
-  | { readonly new: "company" | "contact" | "deal"; readonly words: string };
+  | {
+      readonly new: "company" | "contact" | "deal";
+      readonly words: string;
+      readonly company?: { readonly entityId: string; readonly name: string };
+    };
 
 /** A record of the mirror a fixture proposal names. */
 export type LinkedTarget = Extract<FixtureTarget, { readonly entityId: string }>;
@@ -179,7 +183,12 @@ function createdPayload(proposal: FixtureProposal, utteranceId: string): Record<
           basis: null,
           p: 0.9,
           mention: mention(proposal.target.words),
-          company: null,
+          company: proposal.target.company
+            ? {
+                ...mention(proposal.target.company.name),
+                entityId: proposal.target.company.entityId,
+              }
+            : null,
           candidates: [{ entityId: null, p: 0.9 }],
         };
   return {

@@ -47,6 +47,9 @@ export type CorrectionRefusal =
   | "syncing"
   /** The proposal synced to the CRM (Phase 6): fix it there, since Earshot can't take it back. */
   | "synced"
+  /** A prior write landed. Only its original job can finish the remaining writes. */
+  | "partially_synced"
+  | "delivery_unknown"
   /** Only a proposal still waiting for a decision can be corrected. */
   | "not_proposed"
   /** The proposal has no question with that id (or the session has none, for a skip). */
@@ -117,6 +120,12 @@ export function checkCorrection(
     );
   }
   const sync = proposal.sync ?? null;
+  if (sync?.state === "failed" && sync.error.code === "delivery_unknown") {
+    return refuse("delivery_unknown", `the CRM may have applied proposal ${proposal.proposalId}`);
+  }
+  if (sync?.state === "failed" && sync.error.landed.length > 0) {
+    return refuse("partially_synced", `proposal ${proposal.proposalId} already wrote a CRM record`);
+  }
   if (sync?.state === "syncing") {
     return refuse("syncing", `proposal ${proposal.proposalId} is syncing to the CRM`);
   }

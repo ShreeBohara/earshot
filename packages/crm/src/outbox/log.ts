@@ -244,13 +244,15 @@ export function failedPayload(
 ): ProposalSyncFailedV1 {
   const names =
     fault.error === "validation" || fault.error === "unmapped" || fault.error === "unsupported";
+  const records = new Map(job.records.map((record) => [record.write, record.ref]));
+  for (const record of syncedRecords(landed)) records.set(record.write, record.ref);
   return {
     ...attemptOf(job, attempt),
-    kind: fault.error,
-    code: fault.code,
-    field: names ? fault.field : null,
-    landed: syncedRecords(landed).map((record) => record.ref),
-    retryable: retryableKind(fault.error),
+    kind: job.progress.sender !== null ? "unknown" : fault.error,
+    code: job.progress.sender !== null ? "delivery_unknown" : fault.code,
+    field: job.progress.sender === null && names ? fault.field : null,
+    landed: [...records.entries()].sort(([a], [b]) => a - b).map(([, ref]) => ref),
+    retryable: job.progress.sender !== null || retryableKind(fault.error),
   };
 }
 
