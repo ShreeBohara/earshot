@@ -1,0 +1,62 @@
+{
+  "result": {
+    "ok": true,
+    "plan": {
+      "v": 1,
+      "checks": [],
+      "writes": [
+        {
+          "index": 0,
+          "op": "create",
+          "object": "note",
+          "marker": "es_hdlpduh5lobotir2bl4w",
+          "ref": null,
+          "properties": {
+            "hs_timestamp": "2026-11-24T21:15:00.000Z",
+            "hs_note_body": "Dana wants the security review before legal signs.\n\nvia Earshot · ref es_hdlpduh5lobotir2bl4w"
+          },
+          "associate": [
+            {
+              "to": {
+                "object": "deal",
+                "id": "3001",
+                "url": null
+              },
+              "type": 214
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "requests": [
+    {
+      "method": "POST",
+      "url": "https://api.hubapi.com/crm/objects/2026-09/notes",
+      "headers": {
+        "content-type": "application/json",
+        "authorization": "Bearer •••"
+      },
+      "body": {
+        "properties": {
+          "hs_timestamp": "2026-11-24T21:15:00.000Z",
+          "hs_note_body": "Dana wants the security review before legal signs.\n\nvia Earshot · ref es_hdlpduh5lobotir2bl4w"
+        },
+        "associations": [
+          {
+            "to": {
+              "id": "3001"
+            },
+            "types": [
+              {
+                "associationCategory": "HUBSPOT_DEFINED",
+                "associationTypeId": 214
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "checks": []
+}
