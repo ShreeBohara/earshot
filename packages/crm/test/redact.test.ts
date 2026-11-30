@@ -77,6 +77,18 @@ describe("redact", () => {
     expect(redact(`the authorization step`)).toBe(`the authorization step`);
   });
 
+  it("masks a value on the line after its key, as pretty-printed JSON and folded headers put it (a review fix)", () => {
+    expect(redact(`Authorization:\n token123456`)).toBe(`Authorization:\n ${REDACTED}`);
+    const pretty = JSON.stringify({ headers: { authorization: "Bearer x9y8z7w6v5" } }, null, 2);
+    expect(pretty).toContain('"authorization": "Bearer');
+    const wrapped = pretty.replace('"authorization": ', '"authorization":\r\n      ');
+    expect(redact(wrapped)).not.toContain("x9y8z7w6v5");
+    expect(redact(`"authorization"\n  :\n  "Basic dXNlcjpwYXNz"`)).toBe(
+      `"authorization"\n  :\n  "${REDACTED}"`,
+    );
+    expect(redact(`Authorization:\n\n`)).toBe(`Authorization:\n\n`);
+  });
+
   it("leaves ordinary words, ids, markers, and the preview's mask alone", () => {
     for (const text of [
       "HubSpot refused a value",

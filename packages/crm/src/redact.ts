@@ -35,19 +35,26 @@ const SHAPES: readonly RegExp[] = [
 /** Where a bare (unquoted) `Authorization` value ends. */
 const BARE_VALUE_ENDS = new Set(['"', "'", ",", "}", "\r", "\n"]);
 
-/** A space or a tab: what may sit between an `Authorization` key, its `:` or `=`, and its value. */
-function isBlank(char: string | undefined): boolean {
-  return char === " " || char === "\t";
+/** One character of whitespace, as `\s` reads it: one character at a time, so it can't backtrack. */
+const WHITESPACE = /^\s$/u;
+
+/**
+ * Whitespace, newlines included, as the regex this scan replaced skipped with `\s*`: what may sit
+ * between an `Authorization` key, its `:` or `=`, and its value, as in pretty-printed JSON with the
+ * value on the next line (a review fix: an automated security review on #72).
+ */
+function isSpace(char: string | undefined): boolean {
+  return char !== undefined && WHITESPACE.test(char);
 }
 
 /**
  * Masks the value after each `Authorization` key, as text or JSON (`Authorization: Bearer x`,
  * `"authorization":"x"`, `proxy-authorization=x`), by a scan rather than one regex, which CodeQL
  * found could backtrack polynomially on crafted input (js/polynomial-redos, twice on #72). The key
- * is found with a literal search; then a closing quote of a JSON key, blanks, `:` or `=`, blanks,
- * and the value: a quoted one to its closing quote or the end of the line; a bare one from a
- * character that isn't blank to a quote, a comma, a closing brace, or the end of the line. Each
- * character is read a bounded number of times, whatever the text.
+ * is found with a literal search; then a closing quote of a JSON key, whitespace, `:` or `=`,
+ * whitespace (newlines included), and the value: a quoted one to its closing quote or the end of
+ * the line; a bare one from a character that isn't whitespace to a quote, a comma, a closing brace,
+ * or the end of the line. Each character is read a bounded number of times, whatever the text.
  */
 function maskAuthorization(text: string): string {
   const key = /authorization/gi;
@@ -56,17 +63,17 @@ function maskAuthorization(text: string): string {
   for (let found = key.exec(text); found !== null; found = key.exec(text)) {
     let at = found.index + found[0].length;
     if (text[at] === '"' || text[at] === "'") at += 1;
-    while (isBlank(text[at])) at += 1;
+    while (isSpace(text[at])) at += 1;
     if (text[at] !== ":" && text[at] !== "=") continue;
     at += 1;
-    while (isBlank(text[at])) at += 1;
+    while (isSpace(text[at])) at += 1;
     const quote = text[at] === '"' || text[at] === "'" ? text[at] : null;
     const start = quote === null ? at : at + 1;
     let end = start;
     if (quote !== null) {
       while (end < text.length && text[end] !== quote && text[end] !== "\r" && text[end] !== "\n")
         end += 1;
-    } else if (end < text.length && !isBlank(text[end]) && !BARE_VALUE_ENDS.has(text[end] ?? "")) {
+    } else if (end < text.length && !isSpace(text[end]) && !BARE_VALUE_ENDS.has(text[end] ?? "")) {
       while (end < text.length && !BARE_VALUE_ENDS.has(text[end] ?? "")) end += 1;
     }
     if (end > start) {
