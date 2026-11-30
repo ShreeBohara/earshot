@@ -2,7 +2,7 @@
 
 Earshot v2 is a rebuild in ten phases. Each phase ships something that can be demoed and ends with a pass/fail gate. Targets such as latency and error rates are goals, not results.
 
-**Current status (2026-11-25):** Phases 1–5 are built, and Phase 6 is next. Nothing is deployed yet. The checks that need live providers, people, or real devices wait on the maintainer: their keys, Phase 5's five-person pilot, and its screen-reader passes. Each phase's status note says what shipped, what was cut or moved, and what's still to run.
+**Current status.** Phases 1–5 are built. Phase 6 passed the local and CI release gates. The invite-only beta awaits the owner’s HubSpot G1, Attio live check, hosted verification and release decision. The five-person review pilot and screen-reader checks also remain with the owner. [Release evidence and owner decisions](STATUS.md)
 
 The core loop is **capture, understand, verify, sync, remember**. The design principles behind it are in the README, and the decisions are in [docs/adr](docs/adr/README.md).
 
@@ -34,13 +34,13 @@ The core loop is **capture, understand, verify, sync, remember**. The design pri
 - Row-level security tied to each transaction's user, with pgTAP tests.
 - An event store with per-session sequence numbers, schema versions with upcasters, projections, a replay engine, and JSONL export and import.
 - Better Auth: magic links, passkeys, GitHub and Google sign-in, data export, and account deletion.
-- Key handling: AI keys on the device by default, an optional encrypted server vault, and envelope encryption for CRM credentials.
+- Key handling: on-device AI credentials and envelope encryption for CRM credentials. Phase 6 retired the original optional AI vault. [Device key decision](docs/adr/0048-device-provider-calls.md)
 - A demo CRM of about 60 accounts with deliberately confusable names.
 
 **Gate**
 - The isolation tests pass in CI: one user sees none of another user's data.
 - Replaying a session file rebuilds identical projections.
-- Tests show that no response or log contains a key, and that the server never stores an AI key unless the vault is on.
+- Tests cover credential redaction and tenant isolation. The current capture gate also exercises direct provider calls with synthetic credential canaries.
 
 **Status:** built; the gate's tests run in CI. Real Neon and Cloudflare are unverified until the first deploy.
 
@@ -117,7 +117,7 @@ The core loop is **capture, understand, verify, sync, remember**. The design pri
   - the screen-reader passes on a Mac, an iPhone, and a Windows machine with NVDA (G3b);
   - the recap's live check (under $0.01), and, optionally, the live smoke eval with recaps;
   - an audit signing key on both Workers at the first deploy. Until then a deployment refuses reviews and applies no policy;
-  - still open from earlier phases: Phase 4's second-witness live check, smoke baseline, and confusion mining; Phase 3's provider spike and latency gate; and every deploy, which needs the Cloudflare, Neon, and Chromatic accounts and their secrets.
+  - still open from earlier phases: Phase 4's second-witness live check, smoke baseline, and confusion mining; Phase 3's provider spike and latency gate; and hosted verification, which needs Cloudflare and Neon configuration, a working tester sign-in and the shared audit signer. Publishing Storybook separately requires the owner’s Chromatic credentials.
 - Checked only on the first deploy: the whole path from the tray through the flush to the inbox, the seal's timing on real networks, and the review route's latency.
 
 ## Phase 6: Real CRM sync (weeks 14-16)
@@ -125,7 +125,7 @@ The core loop is **capture, understand, verify, sync, remember**. The design pri
 **Goal.** Approved changes land in real CRMs exactly once, with the right associations.
 
 **What ships**
-- An adapter SDK with a conformance suite, capability flags, an error taxonomy, per-connection rate limiters, a field-mapping UI, and a dry run that shows exact API payloads.
+- An adapter SDK with a conformance suite, capability flags, an error taxonomy, per-connection rate limiters, automatic mapping from verified provider schema, and a preview of the exact API payloads.
 - An outbox on Cloudflare Workflows with idempotency keys, backoff, dead letters, and 3-way conflict detection.
 - Adapters for Twenty (the reference), HubSpot, and Attio.
 - A CRM mirror for entity linking, synced incrementally.
@@ -135,7 +135,7 @@ The core loop is **capture, understand, verify, sync, remember**. The design pri
 - A chaos test with injected failures creates zero duplicates.
 - All three adapters pass the conformance suite.
 
-**Release:** v2.0-beta, invite-only.
+**Release status.** The $0 gates passed. Chromium exercised capture through the approved write and its company association on a real Twenty instance in Docker. CI also counts the stored records from 200 fault-injected jobs. HubSpot and Attio pass offline conformance and recovery tests. An ambiguous native write waits for positive readback. A dedicated field-mapping page, manual sync, larger-context search, webhooks and embeddings were deferred. The owner’s HubSpot G1, Attio check, hosted acceptance and invite-only release decision come next. [Gate evidence and owner procedures](STATUS.md#phase-6-gate-evidence)
 
 ## Phase 7: Memory, commitments, and briefs (weeks 17-19)
 

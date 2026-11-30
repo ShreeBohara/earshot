@@ -46,13 +46,13 @@ flowchart TB
 - **Voice.** The browser streams audio to a speech-to-text provider with the user's CRM names as keyterms. The browser connects directly to the provider ([ADR-0001](adr/0001-two-voice-engines-cascaded-by-default.md), [ADR-0002](adr/0002-browser-connects-to-providers-directly.md)).
 - **Session brain.** Each session has one Durable Object that runs the agent loop and writes every event to an append-only log ([ADR-0003](adr/0003-durable-object-per-session.md), [ADR-0004](adr/0004-event-sourcing-for-sessions.md)).
 - **Understanding.** Utterances become proposals. The model quotes what it heard, a deterministic linker resolves names to records in two stages, dates and amounts are re-read from the words, a biased and an unbiased transcript are compared, and each field carries its evidence ([ADR-0027](adr/0027-contracts-and-the-understanding-pipeline.md) to [ADR-0030](adr/0030-normalizers-and-faithfulness.md); see "The understanding pipeline (Phase 4)" below).
-- **Verification and sync.** The model can only create proposals. A human approves them in the review inbox, or a policy the rep chose approves unmarked ones, and each decision lands on a hash-chained, signed audit trail. Only then, from Phase 6, do typed adapters write to the CRM ([ADR-0007](adr/0007-crm-writes-only-through-approved-proposals.md); see "The trust layer (Phase 5)" below).
+- **Verification and sync.** The model can only create proposals. A human approves them in the review inbox, or a policy the rep chose approves unmarked ones, and each decision lands on a hash-chained, signed audit trail. The durable outbox delivers eligible approvals through the selected CRM adapter ([ADR-0007](adr/0007-crm-writes-only-through-approved-proposals.md); see "The trust layer (Phase 5)" below).
 - **Keys.** The browser sends AI credentials directly to the selected provider. Session frames carry bounded model results. [Device provider calls](adr/0048-device-provider-calls.md)
 - **Contracts.** Zod schemas in TypeScript export to JSON Schema, which generates the Pydantic models the Python lab uses ([ADR-0011](adr/0011-typescript-product-python-lab.md)).
 
 ## Phase 1 deployment
 
-Phase 1 deploys two Workers and a Neon project. Production runs from `main`. Every pull request from a branch in this repository gets its own copy of the stack, with its own database branch forked from the seed-only `dev` branch ([ADR-0017](adr/0017-per-pr-environments.md)). Pull requests from forks get CI but no preview.
+The hosted stack has two Workers and a Neon project. Production uses the protected production environment on main. The owner can enable previews for same-repository PRs. An authorized preview gets isolated Workers and a database branch from the seed-only development database. [Preview architecture](adr/0017-per-pr-environments.md) · [Current deployment controls](beta-hosting.md)
 
 ```mermaid
 flowchart LR
@@ -73,7 +73,7 @@ flowchart LR
   end
 
   Dev[("Neon branch: dev<br/>seed data only, no expiry")]
-  Dev -->|"fork when the PR is opened"| NeonN
+  Dev -->|"fork on an authorized preview"| NeonN
   NeonP -->|"parent of"| Dev
 ```
 
@@ -160,7 +160,7 @@ flowchart LR
 | The seal reached Postgres | The web Worker, under the session's advisory lock | The inbox reviews, snoozes, and corrects |
 
 1. **The card** ([ADR-0035](adr/0035-the-review-inbox.md)). One card, in the inbox, the capture tray, and the pilot. `tierOf` reads each proposal's flags and decisions into loud (amber, a first-person line written from a template, kept out of "accept all" and policies), quiet (a short note, or "matched by sound" beside the record's name), or none. Updates show the CRM's value when the rep spoke beside its value now, with three values when the CRM moved since. The inbox is a list with roving focus and focus-scoped single keys (a, e, r, s, c, u, 1–3) that Settings → Review can turn off, and every action is a real button.
-2. **A decision** ([ADR-0032](adr/0032-reviews-undo-and-the-seal.md)). A `proposal.reviewed` v2 event: the decision, the record chosen, the mode (single, batch, policy, or system), what the card showed, the review clock's timings, and how the reviewer signed in. Undo is a later reopen, never a deletion. Each approval records `syncEligibleAt`, 30 s on, which Phase 6's sync must wait for. "Accept all" takes only unmarked cards, as one batch with one undo.
+2. **A decision** ([ADR-0032](adr/0032-reviews-undo-and-the-seal.md)). A `proposal.reviewed` v3 event records the decision, the record chosen, the mode (single, batch, policy, or system), what the card showed, the review clock's timings, and how the reviewer signed in. A reopen can surface a sync conflict. Undo appends a reopen event, and the outbox waits for the approval’s `syncEligibleAt` timestamp. "Accept all" takes only unmarked cards, as one batch with one undo.
 3. **Two writers, never at once** (ADR-0032, diagram above). `SessionDO` seals after its grace, and the web Worker writes nothing until Postgres holds the seal, under the same lock the flush takes, so no seq is claimed twice. The inbox's loader asks the edge Worker to seal sessions whose seal never came.
 4. **The audit chain** ([ADR-0033](adr/0033-tamper-evident-approvals.md)). A `BEFORE INSERT` trigger chains every `audit_log` row per workspace with SHA-256, and the Worker that wrote a request's review rows signs the chain's head with Ed25519: the web Worker for the routes, the flush consumer for the socket. The key is a secret on both Workers; without it, reviews fail closed. An account export carries the chain, its checkpoints, and the public keys, and `db:audit-verify` checks it offline. Tamper-evident, not non-repudiation.
 5. **Approval policies** ([ADR-0034](adr/0034-approval-policies.md)). Per workspace and type, versioned, changed only after a sign-in from the last 5 minutes. `POST /api/sessions` signs the latest version into each session's `start`, and `SessionDO` approves only unmarked, linked proposals a rule names, in the turn's own transaction, naming the policy in the review and on the chain.
@@ -169,6 +169,12 @@ flowchart LR
 8. **Corrections and follow-up questions** ([ADR-0038](adr/0038-corrections-and-follow-up-questions.md)). c takes typed words, or spoken ones on the capture screen, read by the linker and the normalizers into a proposal that supersedes the card, with no model call and no key: by `SessionDO` before the seal, by the web Worker's route after it. Rules ask for a missing due date, meeting date, or amount.
 9. **The gates** ([ADR-0031](adr/0031-eval-harness-v1.md), [ADR-0039](adr/0039-review-time-evaluation.md)). CI's `checks` job holds the tiers to their budgets (loud at an interim 18%, any card marker at 35%, seeded errors marked at 95%) and runs `eval:recap`; its `ui` job runs the inbox's end-to-end tests with axe in every state, and the scripted reviewer, which decides the review pilot's 40 cards by keyboard and gates their markers, keys, and estimated time. The five-person pilot and the screen-reader passes are the maintainer's.
 
+## Reviewed CRM delivery (Phase 6)
+
+Settings verifies the remote account and its schema and seals the CRM credential for that exact workspace, connection and origin. The mirror commits each bounded page and its cursor together. The inbox compares a field when the rep spoke with its current value. A previewed approval binds the provider, destination, target and plan in the same transaction as the job. [Connections](adr/0043-crm-connections.md) · [Mirror](adr/0045-crm-mirror.md) · [Review](adr/0046-sync-review-surfaces.md)
+
+After the undo window, the outbox records each write intent and receipt. Twenty enforces client-assigned IDs. HubSpot and Attio require verified unique fields for record upserts. Their native activities recover by marker and parent association. An inconclusive lookup keeps the job open for verification. A personal HubSpot grant restricts delivery to the authorizing owner's reviewed creates and activities. [Outbox](adr/0040-the-sync-outbox.md) · [Provider authorization](adr/0051-provider-connections.md)
+
 ## Repository layout
 
-Phase 1 set up `apps/web`, `apps/edge`, `packages/{core,db,tokens,ui,tsconfig}`, and `lab/`; the Fumadocs site was cut. Phases 2–4 added `packages/{events,keys,demo-crm,voice,agent,understanding,evals}`. Phase 5 added no packages: new subpaths (`@earshot/understanding/{tiers,correct,followups}`, `@earshot/agent/{recap,link-context}`, `@earshot/voice/evidence`, `@earshot/evals/{recap,pilot}`) and `docs/pilot/`. The names `packages/crm` and `apps/mobile` are reserved for later phases. See the README for the layout.
+Phase 1 set up `apps/web`, `apps/edge`, `packages/{core,db,tokens,ui,tsconfig}`, and `lab/`; the Fumadocs site was cut. Phases 2–4 added `packages/{events,keys,demo-crm,voice,agent,understanding,evals}`. Phase 5 added no packages: new subpaths (`@earshot/understanding/{tiers,correct,followups}`, `@earshot/agent/{recap,link-context}`, `@earshot/voice/evidence`, `@earshot/evals/{recap,pilot}`) and `docs/pilot/`. Phase 6 added `packages/crm` for the SDK, native adapters, conformance fixtures and outbox. The mobile app is planned for Phase 9. See the README for the layout.

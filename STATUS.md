@@ -2,13 +2,13 @@
 
 This file says where Earshot stands and what comes next. Any agent or person picking up the work starts here.
 
-**Handoff verified November 29, 2026 (Pacific). Last inspected main commit: `ea0bbb3` (#76).** This file can lag behind the repo, and when they disagree, the repo wins. Check `git log origin/main`, `gh pr list`, and the branches before you rely on it.
+**Release evidence verified on main at `9c01df107`. Phase 6 passed its $0 gates. The owner’s HubSpot G1, Attio live check, hosted verification and release decision remain.** This file can lag behind the repo, and when they disagree, the repo wins. Check `git log origin/main`, `gh pr list`, and the branches before you rely on it.
 
 ## What Earshot is
 
 Earshot is an open-source, bring-your-own-key sales-debrief app.
 - A rep talks for a minute after a call, and Earshot turns that into proposed CRM changes, each quoting the rep's words as evidence.
-- The rep reviews every change before anything reaches the CRM. Verified CRM write-back is the product.
+- Every CRM write requires the rep’s approval or an approval under a policy the rep configured.
 
 The core loop is capture, understand, verify, sync, remember. [AGENTS.md](AGENTS.md) maps the code, and [ROADMAP.md](ROADMAP.md) has the ten phases.
 
@@ -51,115 +51,45 @@ The stack:
 | 3. Voice engine v2 and the capture experience | Built; the speech-to-speech engine was cut |
 | 4. Understanding: proposals, entity linking, two witnesses | Built |
 | 5. The trust layer: review inbox and approval policies | Built (#52 to #70); some checks wait on the owner (below) |
-| 6. Real CRM sync | Contracts, SDK, outbox and Twenty on main. Connection management in this change. |
+| 6. Real CRM sync | All $0 gates passed. HubSpot G1, the Attio live check, hosted verification and the release decision await the owner. |
 | 7 to 10 | Not started |
 
 Nothing is deployed yet. Each phase's status note in [ROADMAP.md](ROADMAP.md) says what shipped, what was cut or moved, and what's still to run.
 
-### Phase 6, in progress
+### Phase 6 gate evidence
 
-Phase 6 makes approved changes land in real CRMs exactly once. It adds:
-- an adapter SDK with a conformance suite;
-- an idempotent outbox on Cloudflare Workflows;
-- Twenty, HubSpot, and Attio adapters;
-- a CRM mirror for entity linking.
-
-[ROADMAP.md](ROADMAP.md) has its gate.
-
-| WP | What | State | Branch / PR |
-|---|---|---|---|
-| 1 | Sync contracts: the four sync events, `proposal.reviewed` v3, `session.started` v2, `@earshot/crm`'s types, migration 0019 | Merged | #71 |
-| 2 | Adapter SDK: plans and their dry run, the error taxonomy, a reference CRM, the conformance suite, the demo CRM as an adapter, migration 0020 | Merged in #72. An explicit non-USD amount stops before planning a write. The original USD and historical amount paths pass. | `feat/p6-sdk`, #72 |
-| 3 | The outbox: sync jobs, `SyncWorkflow`, `ConnectionDO`, the sweep (migration 0021), a development runner, the chaos test | Jobs bind approval to destination and plan, preserve receipts across retries, and keep sample writes in the demo. PostgreSQL enforces read-only loading. | [#75](https://github.com/ShreeBohara/earshot/pull/75) |
-| 4 | Twenty adapter, a Twenty fake, and a `crm` CI job with Twenty in Docker | Disposable Docker suite, real review-to-write and 200-job chaos checks. The `crm` CI job publishes the observed counts. | [#76](https://github.com/ShreeBohara/earshot/pull/76) |
-| 5 | Settings → CRM, credential storage and verified mapping | Owners can verify, replace and remove workspace credentials for Twenty, HubSpot and Attio. HubSpot personal access uses the same verified portal. | [Connection modes](docs/adr/0051-provider-connections.md) |
-| 6 | HubSpot adapter and authorization on the `2026-09` API | Service Key and owner-bound OAuth delivery are verified against synthetic HTTP. The owner-run HubSpot G1 remains open. | [Adapter](docs/adr/0044-hubspot-adapter.md) |
-| 7 | The mirror: backfill, polling, history, migration 0023 | Verified connections backfill immediately and poll every five minutes. The inbox reads changes against the value when the rep spoke. | `codex/p6-mirror-polling` |
-| 8 | Attio adapter | Workspace tokens, record upserts and native notes/tasks are verified on synthetic HTTP. Creating records requires a writable unique marker. Live account verification remains open. | [Adapter](docs/adr/0049-attio-adapter.md) |
-| 9 | Inbox and capture tray | Sync status, safe retry and reopen, three-way conflicts and an exact write preview. Previewed approval checks its receipt in the review transaction. | `codex/p6-inbox-sync` |
-| 10 | CRM owner verification kit | Synthetic HTTP cases prove the $0 dry gate for all three adapters, including recovery after delayed readback. The owner-run sandbox smoke verifies an adapter note and its target. Full HubSpot product G1 remains pending. | [Dry command and owner instructions](docs/crm-live.md) |
-| 11–14 | Cuttable: search past 250 records, webhooks, a mapping page with "Sync now", embeddings (cut first) | Not started | |
-| 15 | Docs: ADRs 0040–0046, threat model v1.4, and the gate | Not started | |
-| 16 | Live runs in a HubSpot test account and an Attio workspace | The owner's | |
-
-**Done when, for each remaining package:**
-- **WP4:** the conformance suite passes against a real Twenty, and so do G1 (debrief, review, approve lands in Twenty) and G2 (200 jobs through a fault proxy, zero duplicates), in the `crm` job.
-- **WP5 and provider connections.** Owners verify, rotate or remove a credential through Settings after a sign-in within five minutes. Workspace credentials support shared delivery and polling. Switching a verified HubSpot portal to personal OAuth pauses shared polling and limits delivery to that owner’s approved creates and activities. A verified Service Key for the same portal restores shared delivery. Both providers have offline tests from credential verification through preview, approval and delivery to the selected record. [Provider connection decisions and Worker configuration](docs/adr/0051-provider-connections.md)
-- **WP6 and WP8:** each adapter passes the suite on its fake. Verify the provider enforces unique creates or upserts. After an ambiguous activity write, reconcile by marker and association. A search miss leaves the outcome unknown.
-- **WP7:** a change made in the CRM reaches a 3-way card in the inbox, by polling every 5 minutes after a backfill.
-- **WP9:** waiting, syncing, synced (with a link), and "didn't sync" (with Retry and Reopen) show on cards. A conflict shows the 3-way card again. The end-to-end test passes, with axe in light and dark.
-- **WP10:** its dry mode runs against the fakes.
-- **WP15:** the ADRs are accepted, and the gate runs:
-  - G1: the full path lands in Twenty in CI, and in a HubSpot test account by the owner;
-  - G2: zero duplicates under injected failures;
-  - G3: all three adapters pass the conformance suite.
-
-The pinned Twenty v2.63.0 Docker run passes 48 applicable conformance cases. Fourteen cases use the fake or cover capabilities the server does not expose. A cassette debrief produces four proposals, and only its eligible approved note reaches the correct company. The fault test inspects the 100 notes, 100 tasks and 200 target rows the server actually stores. Chromium also connects Settings to disposable Twenty, captures a turn, previews and approves it. The two previewed mutations match the observed HTTP requests. The server stores exactly one note and one matching company association through repeat approval and reload. Hosted CRM accounts and the release review still need their own evidence. [Browser acceptance and local flush](docs/adr/0050-local-session-flush-and-twenty-browser.md) [Twenty decision and limitations](docs/adr/0042-twenty-adapter.md)
-
-Settings → CRM supports multiple Twenty destinations. Owners confirm recent sign-in before connecting or disconnecting. Tests cover a fresh login returning to CRM, five-minute expiry, credential removal, a real review through the local runner, and signed audit checkpoints. Chromium exercised the settings interaction in two themes and at a narrow width. Hosted use requires `EARSHOT_CRM_MASTER_KEY` and the exact `EARSHOT_TWENTY_ORIGINS` on both Workers. [CRM connection configuration](docs/adr/0043-crm-connections.md)
-
-The HubSpot adapter requires a writable unique `earshot_write_id` property for a record type it will create. An activity carries an exact marker and its parent association. A missed lookup following a lost acknowledgement leaves that job unresolved until a positive read. Live API behavior and permissions still need a test account. [HubSpot API decisions](docs/adr/0044-hubspot-adapter.md)
-
-The mirror commits each bounded page and cursor together. The local inbox regression shows Manager at speech time and Director after a provider edit. A resumed poll reads the next change without losing the original comparison. [Mirror decisions and supported changes](docs/adr/0045-crm-mirror.md)
-
-### Inherited branches
-
-At handoff, #72 was the only open PR. Its original head passed CI. The currency regression was found during independent integration review and fixed in `cc1e86c`; lint, typecheck and tests passed locally. [#74](https://github.com/ShreeBohara/earshot/pull/74) shipped the release plan. WP3 and WP4 still need integration PRs.
-
-- **The stack:** WP1 (`3740b55`, followed on main by the status-only #73) ← `feat/p6-sdk` (7c29ee6, #72, WP2) ← `feat/p6-outbox` (20f63c8, WP3) ← `feat/p6-twenty` (c642808, WP4, work in progress). Each branch is cut from the one before, and all three are pushed.
-- **Restacking:** record each child's actual fork point before its parent merges. Replay only the child's commits onto the verified squash on a fresh integration branch and compare the ranges. Keep the inherited branches as recovery points. For an already-reviewed dependent PR, an ancestry-only merge is safe once the previous parent and its main squash have the identical Git tree. The #75 parent and squash both had tree `1f9c941`.
-- **Migrations taken:** 0019 (WP1), 0020 (WP2), 0021 (WP3), 0022 (WP5), 0023 (WP7) and 0024 (provider connections). Deferred WP11 takes the next free migration number if it ships. CI enforces immutability of merged migration SQL.
-- **The Twenty images** (`twentycrm/twenty:v2.63.0`, `postgres:16`, `redis:7.4`) are pulled on the owner's machine. WP4's compose file is `packages/crm/docker/twenty/compose.yml`.
-- **Hosted readiness:** production and preview have separate owner opt-ins. Offline preflight prepares and validates both Workers' audit signer, CRM master key and allowed Twenty origins before hosted infrastructure changes. Hosted web and edge checkpoints, a verified CRM connection and an approved external write still require an owner-authorized deploy. [Hosting and rotation](docs/beta-hosting.md) · [Deployment decision](docs/adr/0052-beta-deployment-readiness.md)
-
-**Inherited implementation notes.** ADR-0040 records the outbox and ADR-0041 records the merged SDK. WP15 reconciles the shipped decisions and their gate evidence.
-- **Sync events and jobs:**
-  - Every sync event names its proposal (`proposalId`).
-  - A record link (`ExternalRef.url`) must be http or https.
-  - A job's `last_error` holds a code, never a CRM's message.
-- **The demo adapter** talks to a small `demo:` API served from a `DemoStore`, whose `withEmail` serializes a contact email's check and write.
-- **Errors and stages:**
-  - 408 maps to `transient`, 410 to `not_found`, and `invalid_grant` to `auth` at any status.
-  - A stage's "clear winner" means no other stage within 0.1 similarity.
-- **Redaction:** `redact` masks Authorization values with a scan, not a regex.
-- **The orchestration:** one orchestration runs over a `StepRunner` and a `SyncIO`, with three runners:
-  - `SyncWorkflow`, on the edge Worker;
-  - `WorkflowEngine`, a deterministic simulator for the tests and the chaos test;
-  - an in-process runner for zero-setup `next dev`, where PGlite lives inside the web process.
-- **Dispatch:** `dispatchSync` takes `{ jobId, workspaceId, attempt }`, since the edge Worker can't read jobs across workspaces.
-- **Reading jobs:** `SYNC_READER` is a synthetic user id. The callback receives only job and session lookup methods. PostgreSQL enforces `READ ONLY` inside tenant isolation. The PGlite regression expects SQLSTATE `25006` for a write.
-- **The sweep:** its `SECURITY DEFINER` function, `sync_sweep_candidates`, returns only ids and states across workspaces, never values. A durable cursor advances across bounded batches, including when older Workflow instances are still live. Queued CRM requests recheck provider backoff before sending.
-- **The window** is decided at `load`, because Workflows' `sleepUntil` throws for a time already past.
-- **No signing key:** a claim without an audit signing key retries for about 17 hours, then fails retryably.
-- **Twenty v2.63.0, run locally** (worked out for WP4):
-  - Its bootstrap works headless through `/metadata`, as six calls in order: `signUp`, `signUpInNewWorkspace`, `getAuthTokensFromLoginToken`, `activateWorkspace`, `getRoles` (for the Admin role), then `createApiKey` and `generateApiKeyToken` together.
-  - A create takes a client-chosen `id`, but only UUID versions 1 to 5. The adapter therefore puts the marker's bits in a version-4 layout (`twentyRecordId`), and `client_id` is the default idempotency mode.
-  - A duplicate is a 400, not a 409. That covers the same id again, a taken email (case-insensitive), and a repeated note-target pair.
-  - A bad key gets a 401 and a missing one a 403. A 429 carries `Retry-After: 1`.
-
-## Beta execution plan
-
-[ADR-0047](docs/adr/0047-beta-sync-release-gates.md) records the sequencing and acceptance criteria. Each row ends in a reviewed PR and evidence on its head. Independent work uses separate worktrees. Required checks are `checks`, `ui`, and `semantic-pr`; also inspect CodeQL and resolve review findings before squash merge.
-
-| Order | Work package | Evidence required to advance |
+| Gate | Observed outcome | Evidence |
 |---|---|---|
-| 1 | Finish SDK review (#72). Preserve deal currency through planning, or refuse an unsupported amount before any write. | Golden preview and execution match. Explicit non-USD amounts cannot become USD. Legacy amounts retain their documented semantics. |
-| 2 | Restack WP3. Bind retries to the approved target, connection and plan. Preserve partial writes. Isolate sample sessions and enforce read-only job loading. | Induce a lost acknowledgement, changed mapping, disconnect, and deleted association target. Count CRM objects after retry/reapproval. A sample approval with a real connection configured produces no external request. PGlite proves tenant and read-only restrictions. |
-| 3 | Complete the Twenty vertical slice (WP4) on the pinned Docker image. Use deterministic client IDs for creates. | Conformance, a debrief through review and approval to the correct record and association (G1), and 200 fault-injected jobs (G2). Inspect external records for duplicates, including overlapping requests. CI publishes counts and terminal outcomes. |
-| 4 | Wire WP5 connections, the mirror backfill and polling (WP7), then the review surfaces (WP9). Exercise them together on Twenty and the demo. | Step-up on connect/disconnect, credential isolation, cross-workspace refusal, visible external change, exact write preview, honest status after partial or uncertain delivery, working retry and three-way conflict resolution. Check keyboard, narrow and wide screens, light/dark, reduced motion and axe. Record an agreed test fixture and timings on these screens. |
-| 5 | Implement HubSpot (WP6) and Attio (WP8) against fakes in separate PRs. Finish WP10's dry runner. | All three adapters pass the same suite (G3). Test stale reads, required fields, associations and ambiguous POST responses. Capabilities must work on the promised plan. Require provider-enforced identity for unattended replay. |
-| 6 | Close the AI key boundary before enabling hosted capture. Audit Settings, speech-token minting, extraction, recap and the optional vault. | With synthetic canaries, browser requests to Earshot, session frames, Workers, server storage and logs contain no user AI key. Preserve server-side approval, evidence and policy checks. Verify capture end to end. |
-| 7 | WP15 release review. Reconcile ADRs and the threat model. Collect the CI run and exact revision for each gate. | Report the offline/Docker gates separately from owner runs. The HubSpot test-account G1, Attio live check and deployment require the owner. Mark beta only when its release gates have evidence. Then take up Phase 7. |
+| G1 · Twenty | Chromium connected a disposable Twenty v2.63.0 workspace, captured a turn with scripted speech and model responses, opened the sealed inbox, previewed and approved a note. Twenty stored one note and one association to the intended company. Duplicate approval and reload left the count at two attempted HTTP mutations. | [Twenty browser and chaos CI · PR head df0ad7a5](https://github.com/ShreeBohara/earshot/actions/runs/46386006356/job/141736373135) · [Browser fixture](apps/web/e2e/twenty/capture.spec.ts) |
+| G1 · HubSpot | Chromium covered Settings. The production routes previewed and delivered an approved note to the synthetic company. The adapter and owner kit separately verified recovery and note readback on the HTTP fake. The equivalent capture, approval and independent readback in a real HubSpot test account awaits the owner. | [Connection UI CI · PR head 64b9ec28](https://github.com/ShreeBohara/earshot/actions/runs/46383692133/job/141728678892) · [Provider route CI · PR head 64b9ec28](https://github.com/ShreeBohara/earshot/actions/runs/46383692133/job/141728679073) · [Route test](apps/web/test/vendor-connection-routes.test.ts) · [Owner procedure](docs/crm-live.md) |
+| G2 · duplicate prevention | Under lost replies, repeated requests and rate limits, 200 approved jobs completed. A separate query against Twenty found exactly 100 notes, 100 tasks and 200 links to the expected companies. | [Twenty browser and chaos CI · PR head df0ad7a5](https://github.com/ShreeBohara/earshot/actions/runs/46386006356/job/141736373135) · [Fault suite](packages/crm/test) |
+| G3 · adapter contracts | Twenty, HubSpot and Attio pass the shared suite on their HTTP fakes. The pinned Twenty server also passes its 48 applicable cases. Fourteen cases exercise fake-only conditions or capabilities unavailable on that server. Six additional dry runs check the approved payload and parent, including recovery after a dropped response. | [HubSpot checks · PR head 4cdadd08](https://github.com/ShreeBohara/earshot/actions/runs/46371889899/job/141690396666) · [Attio checks · PR head 45379c8c](https://github.com/ShreeBohara/earshot/actions/runs/46377459700/job/141708237664) · [Owner kit checks · PR head d9f596ac](https://github.com/ShreeBohara/earshot/actions/runs/46380686409/job/141718944654) |
+| Review and recovery | Settings verifies the destination. The mirror reads changes every five minutes. For an external CRM, draft and Reviewed previews identify the provider and remote account. Approval binds the exact request. Retry retains completed steps. Reopen surfaces a changed CRM value. An inconclusive lookup after a native activity write leaves the job awaiting verification. | [Mirror checks · PR head 6938dc0e](https://github.com/ShreeBohara/earshot/actions/runs/46374535236/job/141698850546) · [Inbox UI CI · PR head 0e794afb](https://github.com/ShreeBohara/earshot/actions/runs/46369502460/job/141682804789) · [Write and review rules](docs/adr/0046-sync-review-surfaces.md) |
+| Device keys and hosted readiness | Synthetic credentials exercised direct provider calls, fixed destinations and key-free Earshot requests. Offline provisioning checks cover both Workers and their shared audit signer. Hosted provider permissions, browser reachability with real keys and signed checkpoints on the deployed Workers await the owner. | [Device capture UI CI · PR head 9a7893e5](https://github.com/ShreeBohara/earshot/actions/runs/46379418063/job/141714650447) · [Deployment preflight CI · PR head 361fecbf](https://github.com/ShreeBohara/earshot/actions/runs/46386390084/job/141737694446) · [Hosting guide](docs/beta-hosting.md) |
 
-WP11–14 stay outside the release path unless a required gate demonstrates a need. The Phase 5 pilot, screen-reader passes and threshold decisions remain with the owner.
+On the combined feature tree `bb38888fe`, regenerating contracts produced no tracked changes. Biome, all 19 typecheck and build tasks, and all 15 test tasks passed with the Turbo cache disabled. The Phase 5 pilot set, pre-registration and KLM baseline matched the handoff revision.
 
-**Device credentials.** At handoff the web Worker validated, minted speech tokens and could store a user's key. SessionDO received the key for extraction and recap. The browser now performs those calls directly and sends bounded results. SessionDO validates the model, stored transcript, evidence and policy before recording proposals. An offline Chromium canary exercises Earshot HTTP and WebSocket traffic. Provider reachability on real keys and devices remains an owner check. Hosted review also needs the audit signing key on both Workers. [Device provider calls](docs/adr/0048-device-provider-calls.md)
+The UI checks cover keyboard focus, light and dark themes, narrow viewports, reduced motion and automated accessibility in the exercised states. Chromium Event Timing measured twelve clicks on the same narrow-screen fixture in each run. The inbox PR run had a p75 upper bound of 32 ms and a 72 ms maximum. The combined release run had a p75 upper bound of 24 ms and a 56 ms maximum. Chromium reports events from 16 ms upward. Field INP and the manual screen-reader runs remain unmeasured. [Repeatable Chromium fixture](apps/web/e2e/inbox/sync-review.spec.ts)
 
-**What the earlier gates establish.** Phase 4's committed linking baseline has 313 decisions in 360 mentions and two wrong accounts among the decisions. The Phase 5 time is a scripted estimate (6.485 s). The human pilot is pending. The desktop browser checks cover keyboard, focus, and serious/critical axe findings on exercised states. The linking, understanding and recap commands passed again on this checkout using the offline fixtures. The live speech latency target and manual assistive-technology checks still need evidence. [Baselines](packages/evals/baselines/) · [UI test helper](apps/web/e2e/support/axe.ts) · [Pilot protocol](docs/pilot/pre-registration.md)
+### Execution plan and decisions
+
+| Step | Result |
+|---|---|
+| 1. Correct the adapter SDK before widening writes. | An unsupported currency stops before the request. The original USD and historical amount paths are covered. [SDK review](https://github.com/ShreeBohara/earshot/pull/72) |
+| 2. Make approval and replay safe. | The outbox binds the approved plan, destination and target, keeps per-step receipts and isolates imported samples in the demo. Job loading uses a tenant-scoped read-only transaction. [Outbox](https://github.com/ShreeBohara/earshot/pull/75) |
+| 3. Prove one external write all the way through the product. | The local Twenty gate found a gap between the development queue and PGlite, and a placeholder ID in a previewed association. The product now uses its transactional writer and the preview matches the actual requests. [Twenty adapter](https://github.com/ShreeBohara/earshot/pull/76) · [Browser gate decision](docs/adr/0050-local-session-flush-and-twenty-browser.md) |
+| 4. Integrate setup, mirroring and review. | Connection changes require recent sign-in. Incremental polling preserves the value at speech time. Cards show the proposed request, delivery, conflicts and recovery. [Settings](https://github.com/ShreeBohara/earshot/pull/77) · [Mirror](https://github.com/ShreeBohara/earshot/pull/79) · [Review](https://github.com/ShreeBohara/earshot/pull/78) |
+| 5. Add native HubSpot and Attio adapters and owner verification. | Verified unique attributes support record upserts. Native notes and tasks use marker and parent readback. Personal HubSpot authorization is scoped to the authorizing owner's reviewed creates and activities on an already verified portal. Shared polling resumes when a workspace Service Key is restored. The owner kit exercises all three adapters offline. [HubSpot](docs/adr/0044-hubspot-adapter.md) · [Attio](docs/adr/0049-attio-adapter.md) · [Provider connections](docs/adr/0051-provider-connections.md) |
+| 6. Enforce device-only AI credentials before hosted capture. | The handoff still sent user keys to Workers for validation, minting, extraction and recap. Browser adapters now make those requests. Earshot independently verifies evidence and prices the device-reported usage. Legacy vault entries can be removed. [Device credential boundary](docs/adr/0048-device-provider-calls.md) |
+| 7. Review the release evidence. | The local and CI gate results are above. The owner authorizes the HubSpot and Attio sandbox runs and any hosted verification. The release decision follows the capture, CRM and signed-checkpoint evidence. [Release decision](docs/adr/0047-beta-sync-release-gates.md) · [Threat model](docs/threat-model.md) |
+
+The original SDK, outbox and Twenty branch tips at handoff were `7c29ee6`, `20f63c8` and `c642808`. They remain historical recovery points. Migrations 0019–0024 shipped with the sync contracts, SDK, outbox, connections, mirror and provider authorization. Search beyond the 250-record capture context, webhooks, the mapping UI with manual sync and embeddings were deferred from beta. The adapters derive a default mapping from verified provider schema. [Plan review](https://github.com/ShreeBohara/earshot/pull/74)
+
+The earlier gates continue to run offline. The Phase 4 linking baseline records 313 decisions in 360 mentions and two wrong accounts among those decisions. The Phase 5 scripted reviewer estimates a 6.485 s median. The human pilot and timing budget decisions remain with the owner. [Baselines](packages/evals/baselines/) · [Pilot protocol](docs/pilot/pre-registration.md)
 
 ## Later
 
-The phases after 6, in short. [ROADMAP.md](ROADMAP.md) has each one's scope and gate.
+After beta acceptance, Phase 7 starts with a synthetic account timeline. Reconstruct what was known on two dates and require every answer to cite the underlying session evidence. That fixture becomes the first part of the roughly 200-question faithfulness gate. Brief latency and nudge timing follow. [Phase 7 scope and gates](ROADMAP.md#phase-7-memory-commitments-and-briefs-weeks-17-19)
 
 | Phase | Goal | Done when |
 |---|---|---|
@@ -188,8 +118,8 @@ These need the owner's people, devices, accounts, money, or judgment. Agents rep
   - Phase 4's second-witness live check, under $0.01;
   - Phase 4's confusion mining on real speech-to-text, under $0.50;
   - Phase 3's provider spike and latency gate, about $1.
-- **Deploys:** the Cloudflare, Neon, and Chromatic accounts and their secrets, plus an audit signing key on both Workers. Until then nothing is deployed, and a deployment would refuse reviews.
-- **Phase 6's live checks:** a free HubSpot test account and a registered app, and a free Attio workspace. Twenty runs in Docker and needs no account.
+- **Deploys:** authorize Cloudflare and Neon configuration, a working tester sign-in and the shared audit signer on both Workers. Publishing Storybook separately requires the owner’s Chromatic credentials. The preflight checks both Workers. The first hosted run must verify actual signed reviews and the exported checkpoints. [Hosting guide](docs/beta-hosting.md)
+- **Phase 6's live checks:** provide an isolated HubSpot test account and authorize full capture-to-record G1 using a scoped workspace Service Key and synthetic data. A registered HubSpot app is the owner prerequisite for testing optional personal OAuth. For Attio, authorize the scoped note and association check on a dedicated workspace. Configure credentials through the designated secret store. [Owner runbook](docs/crm-live.md)
 
 ## The UI bar
 
@@ -227,7 +157,7 @@ The UI matters as much as the backend. Earshot should feel clean, fast, and mode
 
 **Worth weighing,** for the agent to decide:
 - move the performance budgets forward to before v2.0-beta, and measure before polishing;
-- give the screens Phase 6 adds (CRM connections, field mapping, the sync status on each card) the same care as the inbox;
+- extend the Phase 6 keyboard, viewport and timing checks to future screens, including the deferred mapping page;
 - run a short audit against the principles above before each release.
 
 ## Where else to look
