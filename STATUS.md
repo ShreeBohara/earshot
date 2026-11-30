@@ -119,7 +119,7 @@ These need the owner's people, devices, accounts, money, or judgment. Agents rep
   - Phase 4's confusion mining on real speech-to-text, under $0.50;
   - Phase 3's provider spike and latency gate, about $1.
 - **Hosted verification:** authorize Cloudflare and Neon configuration, a working tester sign-in and the shared audit signer on both Workers. On the deployed stack, check capture with real AI credentials, approved CRM delivery and exported signed checkpoints from both Workers. Publishing Storybook separately requires the owner’s Chromatic credentials. [Hosting guide](docs/beta-hosting.md)
-- **Phase 6’s remaining live checks:** complete Attio’s work-email verification to unlock the isolated Free workspace. The owner approved a temporary credential and one synthetic company note with independent association readback. The native write and readback are pending. Optional personal HubSpot OAuth needs a registered user-level app and its own verification. The owner decides whether to open the invite-only beta after reviewing the live and hosted evidence. [Owner runbook](docs/crm-live.md)
+- **Phase 6’s remaining live checks:** verify a work email before setting up the isolated Free workspace in Attio. The owner approved a temporary credential and one synthetic company note with independent association readback. The native write and readback are pending. Optional personal HubSpot OAuth needs a registered user-level app and its own verification. The owner decides whether to open the invite-only beta after reviewing the live and hosted evidence. [Owner runbook](docs/crm-live.md)
 
 ## The UI bar
 
