@@ -30,7 +30,7 @@ The stack:
    - Then decide what's best for the project, and record the decision and its reasons in an ADR.
    - When the code, a measurement, or better information disagrees with a plan, change the plan.
 4. **Keep the rules that don't change:**
-   - Users' AI keys stay on their device. See the open capture blocker below and ADR-0047. CRM credentials have a separate lifecycle.
+   - Users' AI keys stay on their device. The browser calls the selected provider directly. [ADR-0048](docs/adr/0048-device-provider-calls.md) CRM credentials have a separate lifecycle.
    - Development costs $0: mocks, recorded cassettes, PGlite, and the demo CRM.
    - Anything that calls a paid provider or costs money needs the owner's approval first.
    - Hosting stays at about $20 a month at most.
@@ -153,7 +153,7 @@ At handoff, #72 was the only open PR. Its original head passed CI. The currency 
 
 WP11–14 stay outside the release path unless a required gate demonstrates a need. The Phase 5 pilot, screen-reader passes and threshold decisions remain with the owner.
 
-**What the handoff overstated.** Device storage is encrypted, but the current web Worker receives keys for validation and speech-token minting. The edge Worker receives them for extraction and recap. The optional vault can persist them on the server. See [key handling](docs/adr/0021-key-handling.md) and the [capture controller](apps/web/lib/capture/controller.ts). The deployment workflows also need audit-key wiring on both Workers before a hosted review can succeed.
+**Device credentials.** At handoff the web Worker validated, minted speech tokens and could store a user's key. SessionDO received the key for extraction and recap. The browser now performs those calls directly and sends bounded results. SessionDO validates the model, stored transcript, evidence and policy before recording proposals. An offline Chromium canary exercises Earshot HTTP and WebSocket traffic. Provider reachability on real keys and devices remains an owner check. Hosted review also needs the audit signing key on both Workers. [Device provider calls](docs/adr/0048-device-provider-calls.md)
 
 **What the earlier gates establish.** Phase 4's committed linking baseline has 313 decisions in 360 mentions and two wrong accounts among the decisions. The Phase 5 time is a scripted estimate (6.485 s). The human pilot is pending. The desktop browser checks cover keyboard, focus, and serious/critical axe findings on exercised states. The linking, understanding and recap commands passed again on this checkout using the offline fixtures. The live speech latency target and manual assistive-technology checks still need evidence. [Baselines](packages/evals/baselines/) · [UI test helper](apps/web/e2e/support/axe.ts) · [Pilot protocol](docs/pilot/pre-registration.md)
 

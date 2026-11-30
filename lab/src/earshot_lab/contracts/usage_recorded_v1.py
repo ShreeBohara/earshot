@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from datetime import date
 from enum import StrEnum
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -23,6 +23,7 @@ class UsageRecordedV1(BaseModel):
     )
     usageId: UUID
     kind: Kind
+    measurement: Literal['device_reported'] | None = None
     provider: Annotated[str, Field(min_length=1)]
     model: Annotated[str, Field(min_length=1)]
     audioMs: Annotated[int | None, Field(ge=0, le=9007199254740991)] = None

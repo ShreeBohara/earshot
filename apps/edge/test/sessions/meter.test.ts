@@ -5,7 +5,6 @@ import { PRICE_TABLE_DATE, priceStt } from "@earshot/voice/prices";
 import { describe, expect, it, vi } from "vitest";
 import { readMeter } from "../../src/session/meter";
 import {
-  canaryKey,
   endMessage,
   meta,
   open,
@@ -55,7 +54,7 @@ describe("the meter", () => {
     const { turn } = scenario("anthropic", "demo-turn-4");
     for (const utterance of turn.utterances)
       await socket.request(utteranceMessage(turn.turnId, utterance));
-    await socket.request(turnEndMessage(turn.turnId, canaryKey()));
+    await socket.request(turnEndMessage(turn.turnId));
     await socket.request(usageMessage("deepgram", "nova-3", 60_000, 120_000));
 
     // A provider the table doesn't know is recorded at $0, with the table's date, and logged.

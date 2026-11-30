@@ -16,7 +16,6 @@ import {
   MessageRefusedError,
   type SessionClient,
   type SessionClientOptions,
-  SessionClosedError,
 } from "../src/session/client";
 import { Outbox } from "../src/session/outbox";
 import { SessionStore } from "../src/session/store";
@@ -33,6 +32,20 @@ import { counterIds } from "./support/ids";
 import { ManualClock } from "./support/manual-clock";
 
 const SESSION = "0000000a-0000-7000-8000-00000000a11c";
+const RESULT = {
+  status: "ok",
+  draftJson: '{"proposals":[]}',
+  inputHash: "1".repeat(64),
+  attempts: 1,
+  latencyMs: 3,
+  usage: {
+    inputTokens: 10,
+    cachedInputTokens: 0,
+    cacheWriteTokens: 0,
+    outputTokens: 1,
+    reasoningTokens: 0,
+  },
+} as const;
 const KEY = "sk-ant-canary-0123456789abcdefghijklmnop";
 const demo = fromJsonl(demoSessionJsonl);
 
@@ -257,7 +270,7 @@ describe("SessionClient: resume (the client half of G2)", () => {
       turnId,
       trigger: "ptt_release",
       llm: { provider: "anthropic", model: "claude-haiku-5-5" },
-      key: KEY,
+      result: RESULT,
     });
     await h.flush();
     expect(h.client.store.getState().pending).toBe(1); // the turn runs; its ack waits
@@ -512,166 +525,27 @@ describe("SessionClient: heartbeat", () => {
   });
 });
 
-describe("SessionClient: the turn key", () => {
-  it("never reaches the store or the log, rides only on turn_end, and is dropped once acked", async () => {
-    const h = harness();
-    await started(h);
-    h.server.holdTurns = true;
-    const turnId = newTurnId();
-    h.client.sendUtterance(turnId, utterance());
-    const turnEndId = h.client.sendTurnEnd({
-      turnId,
-      trigger: "ptt_release",
-      llm: { provider: "anthropic", model: "claude-haiku-5-5" },
-      key: KEY,
-    });
-    await h.flush();
-    expect(JSON.stringify(h.client.pendingMessages())).not.toContain(KEY);
-    expect(h.client.pendingMessages()).toEqual([
-      {
-        t: "turn_end",
-        msgId: turnEndId,
-        turnId,
-        trigger: "ptt_release",
-        llm: { provider: "anthropic", model: "claude-haiku-5-5" },
-      },
-    ]);
-    // A drop before the ack: the key is still held, so the resend carries it.
-    h.server.dropAll(1006);
-    await h.flush();
-    await h.clock.advance(250);
-    await h.flush();
-    expect(h.server.turnKeys).toEqual([KEY, KEY]);
-    h.server.completeTurns();
-    await h.flush();
-    expect(h.client.store.getState().pending).toBe(0);
-    // After the ack nothing holds it: another reconnect resends nothing.
-    h.server.dropAll(1006);
-    await h.flush();
-    await h.clock.advance(250);
-    await h.flush();
-    expect(h.server.turnKeys).toEqual([KEY, KEY]);
-    // On the wire only in turn_end frames; nowhere in any store state or log line.
-    const frames = h.server.sockets.flatMap((socket) => socket.received).map(String);
-    const carrying = frames.filter((frame) => frame.includes(KEY));
-    expect(carrying).toHaveLength(2);
-    for (const frame of carrying)
-      expect(JSON.parse(frame)).toMatchObject({ t: "turn_end", key: KEY });
-    expect(h.snapshots.length).toBeGreaterThan(5);
-    for (const snapshot of h.snapshots) expect(snapshot).not.toContain(KEY);
-    for (const line of h.logs) expect(line).not.toContain(KEY);
-  });
-
-  it("sends the recap's key only on end.recap.key, resends it until the ack, then drops it (Phase 5 WP10)", async () => {
-    const h = harness();
-    await started(h);
-    h.client.sendUtterance(newTurnId(), utterance("Just met Dana. She wants a quote."));
-    await h.flush();
-    const ended = h.client.end("2026-11-19T12:05:00.000Z", {
-      llm: { provider: "groq", model: "openai/gpt-oss-20b" },
-      key: KEY,
-      lens: "meddic",
-    });
-    expect(JSON.stringify(h.client.pendingMessages())).not.toContain(KEY);
-    await h.flush();
-    await ended;
-    expect(h.server.recapKeys).toEqual([KEY]);
-    expect(h.client.pendingMessages()).toEqual([]);
-    // The recap the server wrote after the end reaches the store, without the key.
-    await h.flush();
-    const recap = h.client.store.getState().projections.session?.recap;
-    expect(recap).toMatchObject({ outcome: "created", llm: { provider: "groq" } });
-    // After the ack nothing holds it: a reconnect resends nothing with it.
-    h.server.dropAll(1006);
-    await h.flush();
-    await h.clock.advance(250);
-    await h.flush();
-    expect(h.server.recapKeys).toEqual([KEY]);
-    const frames = h.server.sockets.flatMap((socket) => socket.received).map(String);
-    const carrying = frames.filter((frame) => frame.includes(KEY));
-    expect(carrying).toHaveLength(1);
-    expect(JSON.parse(carrying[0] as string)).toMatchObject({ t: "end", recap: { key: KEY } });
-    for (const snapshot of h.snapshots) expect(snapshot).not.toContain(KEY);
-    for (const line of h.logs) expect(line).not.toContain(KEY);
-  });
-
-  it("refuses here an end whose recap carries its key anywhere else", async () => {
-    const h = harness();
-    await started(h);
-    const ended = h.client.end("2026-11-19T12:05:00.000Z", {
-      llm: { provider: "anthropic", model: KEY },
-      key: "0123456789abcdef0123456789abcdef",
-    });
-    await expect(ended).rejects.toMatchObject({ code: "bad_message" });
-    expect(h.server.recapKeys).toEqual([]);
-    for (const snapshot of h.snapshots) expect(snapshot).not.toContain(KEY);
-  });
-
-  it("drops held keys when the client stops before the ack", async () => {
-    const h = harness();
-    await started(h);
-    h.server.holdTurns = true;
-    h.client.sendTurnEnd({
+describe("SessionClient: device results and the transcript", () => {
+  it("retries the same credential-free result frame", () => {
+    const box = new Outbox();
+    const message = {
+      t: "turn_end",
+      msgId: newTurnId(),
       turnId: newTurnId(),
       trigger: "manual",
-      llm: { provider: "groq", model: "openai/gpt-oss-20b" },
-      key: KEY,
-    });
-    const ended = h.client.end("2026-11-19T12:05:00.000Z");
-    await h.flush();
-    h.client.stop();
-    await expect(ended).rejects.toBeInstanceOf(SessionClosedError);
-    expect(h.client.pendingMessages()).toEqual([]);
-    expect(h.client.store.getState().pending).toBe(0);
-    expect(h.client.sendUsage({ provider: "a", model: "b", audioMs: 1, socketMs: 1 })).toBeNull();
+      llm: { provider: "anthropic", model: "claude-haiku-5-5" },
+      result: RESULT,
+    } as const;
+    box.add(message);
+    const first = box.frame(message.msgId);
+    box.markSent(message.msgId);
+    box.markUnsent();
+    expect(box.frame(message.msgId)).toBe(first);
+    expect(JSON.parse(first)).toEqual(message);
+    expect(first).not.toContain(KEY);
+    expect(box.remove(message.msgId)).toEqual(message);
+    expect(box.size).toBe(0);
   });
-
-  it("keeps keys apart inside the outbox, and forgets them on removal", () => {
-    const outbox = new Outbox();
-    outbox.add({
-      t: "turn_end",
-      msgId: "00000000-0000-7000-8000-000000000001",
-      turnId: "00000000-0000-7000-8000-000000000002",
-      trigger: "manual",
-      llm: { provider: "groq", model: "openai/gpt-oss-20b" },
-      key: KEY,
-    });
-    expect(JSON.stringify(outbox.items())).not.toContain(KEY);
-    expect(JSON.parse(outbox.frame("00000000-0000-7000-8000-000000000001")).key).toBe(KEY);
-    expect(outbox.heldKeys).toBe(1);
-    outbox.remove("00000000-0000-7000-8000-000000000001");
-    expect(outbox.heldKeys).toBe(0);
-  });
-
-  it("keeps the recap's key apart inside the outbox too, and splices it back only into its frame (Phase 5 WP10)", () => {
-    const outbox = new Outbox();
-    const msgId = "00000000-0000-7000-8000-000000000003";
-    outbox.add({
-      t: "end",
-      msgId,
-      endedAt: "2026-11-19T12:05:00.000Z",
-      recap: { llm: { provider: "anthropic", model: "claude-haiku-5-5" }, key: KEY, lens: "bant" },
-    });
-    expect(JSON.stringify(outbox.items())).not.toContain(KEY);
-    expect(outbox.items()).toEqual([
-      {
-        t: "end",
-        msgId,
-        endedAt: "2026-11-19T12:05:00.000Z",
-        recap: { llm: { provider: "anthropic", model: "claude-haiku-5-5" }, lens: "bant" },
-      },
-    ]);
-    const frame = JSON.parse(outbox.frame(msgId));
-    expect(frame.recap.key).toBe(KEY);
-    expect(frame.key).toBeUndefined();
-    expect(outbox.heldKeys).toBe(1);
-    outbox.remove(msgId);
-    expect(outbox.heldKeys).toBe(0);
-    // An end with no recap holds no key.
-    outbox.add({ t: "end", msgId, endedAt: "2026-11-19T12:05:00.000Z" });
-    expect(outbox.heldKeys).toBe(0);
-  });
-
   it("sends an utterance too big for one frame as several, in order, refusing none", async () => {
     const h = harness();
     await started(h);
@@ -726,7 +600,7 @@ describe("SessionClient: answers and errors", () => {
       turnId,
       trigger: "ptt_release",
       llm: { provider: "anthropic", model: "claude-haiku-5-5" },
-      key: KEY,
+      result: RESULT,
     });
     await h.flush();
     expect(h.client.store.getState().working[turnId]).toMatchObject({ state: "thinking" });
@@ -945,7 +819,7 @@ describe("SessionClient: the page", () => {
         turnId,
         trigger: "manual",
         llm: { provider: "anthropic", model: "claude-haiku-5-5" },
-        key: KEY,
+        result: RESULT,
       });
     });
     h = harness({ page, client: { onSuspend } });
@@ -999,7 +873,7 @@ describe("SessionClient: one session at a time (v1's bug)", () => {
       turnId,
       trigger: "ptt_release",
       llm: { provider: "anthropic", model: "claude-haiku-5-5" },
-      key: KEY,
+      result: RESULT,
     });
     first.client.sendUsage({
       provider: "assemblyai",

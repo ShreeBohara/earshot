@@ -11,16 +11,15 @@ This page shows the target system, what Phase 1 deploys, how Phase 4 turns a spo
 ```mermaid
 flowchart TB
   subgraph Client["Browser, PWA, Expo app"]
-    Mic["Mic, Silero VAD, speech-to-text stream<br/>(user's key, temporary token)<br/>or speech-to-speech (OpenAI Realtime, Gemini Live)"]
+    Mic["Mic, Silero VAD, speech-to-text stream"]
     UI["UI: Today, Capture, Inbox, Accounts, Cmd+K"]
     Device["On device: API keys, 24 h evidence audio,<br/>local mode (WebGPU)"]
   end
 
   subgraph CF["Cloudflare Workers"]
-    Web["Next.js 16 app (OpenNext), Hono API,<br/>token minting"]
+    Web["Next.js 16 app (OpenNext), Hono API,<br/>signed session tickets"]
     DO["SessionDO, one per session:<br/>agent loop, proposals, event log"]
     Jobs["Queues to Postgres projector<br/>Workflows to CRM sync outbox, Cron"]
-    GW["AI Gateway (per-request user keys,<br/>caching, cost logs), R2"]
   end
 
   PG[("Neon Postgres<br/>RLS, pgvector, pg_trgm<br/>events, proposals, memory")]
@@ -29,11 +28,12 @@ flowchart TB
   Assistants["Claude, ChatGPT, Cursor<br/>(MCP Apps review cards)"]
   Lab["Python lab (uv): CRM-Capture-Bench,<br/>experiments, training to ONNX"]
 
-  Web -->|"temporary tokens"| Client
+  AI["Selected speech and language-model providers"]
+  Device -->|"direct provider credentials"| AI
+  Web -->|"session tickets"| Client
   Client <-->|"WebSocket: sequence-numbered events"| DO
   Web --- DO
   DO --> Jobs
-  DO --> GW
   Jobs --> PG
   Jobs -->|"typed adapters, approved writes only"| CRM
   PG --- MCP
@@ -43,11 +43,11 @@ flowchart TB
 
 ## How the pieces fit
 
-- **Voice.** The browser streams audio to a speech-to-text provider with the user's CRM names as keyterms. A second engine, speech-to-speech, handles conversational requests. Neither needs a media server ([ADR-0001](adr/0001-two-voice-engines-cascaded-by-default.md), [ADR-0002](adr/0002-browser-connects-to-providers-directly.md)).
+- **Voice.** The browser streams audio to a speech-to-text provider with the user's CRM names as keyterms. The browser connects directly to the provider ([ADR-0001](adr/0001-two-voice-engines-cascaded-by-default.md), [ADR-0002](adr/0002-browser-connects-to-providers-directly.md)).
 - **Session brain.** Each session has one Durable Object that runs the agent loop and writes every event to an append-only log ([ADR-0003](adr/0003-durable-object-per-session.md), [ADR-0004](adr/0004-event-sourcing-for-sessions.md)).
 - **Understanding.** Utterances become proposals. The model quotes what it heard, a deterministic linker resolves names to records in two stages, dates and amounts are re-read from the words, a biased and an unbiased transcript are compared, and each field carries its evidence ([ADR-0027](adr/0027-contracts-and-the-understanding-pipeline.md) to [ADR-0030](adr/0030-normalizers-and-faithfulness.md); see "The understanding pipeline (Phase 4)" below).
 - **Verification and sync.** The model can only create proposals. A human approves them in the review inbox, or a policy the rep chose approves unmarked ones, and each decision lands on a hash-chained, signed audit trail. Only then, from Phase 6, do typed adapters write to the CRM ([ADR-0007](adr/0007-crm-writes-only-through-approved-proposals.md); see "The trust layer (Phase 5)" below).
-- **Keys.** AI keys stay on the device by default ([ADR-0009](adr/0009-ai-keys-stay-on-the-device.md)).
+- **Keys.** The browser sends AI credentials directly to the selected provider. Session frames carry bounded model results. [Device provider calls](adr/0048-device-provider-calls.md)
 - **Contracts.** Zod schemas in TypeScript export to JSON Schema, which generates the Pydantic models the Python lab uses ([ADR-0011](adr/0011-typescript-product-python-lab.md)).
 
 ## Phase 1 deployment
@@ -83,7 +83,7 @@ When a PR closes, the web Worker, the edge Worker, and the Neon branch are delet
 
 ## The understanding pipeline (Phase 4)
 
-One turn, from the rep's words to a `proposal.created` event. Everything right of the browser runs in the session's `SessionDO`. The understanding step is pure TypeScript, so a turn waits on nothing but the model's answer: no Postgres query, no second service.
+One turn, from the rep's words to a `proposal.created` event. The browser calls its selected provider. SessionDO checks the returned draft against its own transcript. The understanding step is pure TypeScript, so a turn waits on nothing but the model's answer: no Postgres query, no second service.
 
 ```mermaid
 flowchart LR
@@ -92,20 +92,20 @@ flowchart LR
     STT["Speech-to-text stream<br/>(AssemblyAI or Deepgram, rep's key,<br/>CRM names as keyterms)"]
     Buf["The turn's audio<br/>(press to release + 200 ms, up to 120 s)"]
     Groq["Groq Whisper, no keyterms<br/>(opt-in, rep's Groq key)"]
+    Ext["Device calls Claude or Groq for a quoted draft"]
     Mic --> STT
     Mic --> Buf
     Buf --> Groq
   end
 
   subgraph DO["SessionDO, one per session"]
-    Ext["Extractor: Claude or Groq on the rep's key.<br/>Proposals whose fields and targets<br/>quote the transcript"]
     Und["understand(): evidence by quotation,<br/>the entity linker, the normalizers,<br/>the faithfulness check"]
     Cmp["Witness comparison:<br/>conflict flags, links downgraded to asks"]
     Log[("Session event log")]
   end
 
-  STT -->|"finals, then turn_end with the LLM key"| Ext
-  Ext --> Und
+  STT -->|"final transcript"| Ext
+  Ext -->|"bounded draft and input fingerprint"| Und
   Und -->|"proposal.created v2"| Log
   Und -.->|"the turn's link context"| Cmp
   Groq -->|"witness: the unbiased transcript"| Cmp
@@ -165,7 +165,7 @@ flowchart LR
 4. **The audit chain** ([ADR-0033](adr/0033-tamper-evident-approvals.md)). A `BEFORE INSERT` trigger chains every `audit_log` row per workspace with SHA-256, and the Worker that wrote a request's review rows signs the chain's head with Ed25519: the web Worker for the routes, the flush consumer for the socket. The key is a secret on both Workers; without it, reviews fail closed. An account export carries the chain, its checkpoints, and the public keys, and `db:audit-verify` checks it offline. Tamper-evident, not non-repudiation.
 5. **Approval policies** ([ADR-0034](adr/0034-approval-policies.md)). Per workspace and type, versioned, changed only after a sign-in from the last 5 minutes. `POST /api/sessions` signs the latest version into each session's `start`, and `SessionDO` approves only unmarked, linked proposals a rule names, in the turn's own transaction, naming the policy in the review and on the chain.
 6. **Evidence clips** ([ADR-0036](adr/0036-evidence-clips-on-the-device.md)). Each turn's audio, the same recording the second witness uses, encrypted on the device for 24 hours and never uploaded. A field's play button plays the words behind it; every card says why when there's no audio.
-7. **The recap** ([ADR-0037](adr/0037-the-recap.md)). After `end`, one forced call on the session's own provider, on a key `end` carries. Code locates every sentence's quotes in the transcript and drops a sentence with none, before the seal.
+7. **The recap** ([ADR-0037](adr/0037-the-recap.md)). Before `end`, the browser requests one recap from the session's selected provider and includes its result in the message. Code locates every sentence's quotes in the transcript and drops a sentence with none, before the seal.
 8. **Corrections and follow-up questions** ([ADR-0038](adr/0038-corrections-and-follow-up-questions.md)). c takes typed words, or spoken ones on the capture screen, read by the linker and the normalizers into a proposal that supersedes the card, with no model call and no key: by `SessionDO` before the seal, by the web Worker's route after it. Rules ask for a missing due date, meeting date, or amount.
 9. **The gates** ([ADR-0031](adr/0031-eval-harness-v1.md), [ADR-0039](adr/0039-review-time-evaluation.md)). CI's `checks` job holds the tiers to their budgets (loud at an interim 18%, any card marker at 35%, seeded errors marked at 95%) and runs `eval:recap`; its `ui` job runs the inbox's end-to-end tests with axe in every state, and the scripted reviewer, which decides the review pilot's 40 cards by keyboard and gates their markers, keys, and estimated time. The five-person pilot and the screen-reader passes are the maintainer's.
 

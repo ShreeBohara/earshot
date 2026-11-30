@@ -31,7 +31,7 @@ export function describeProblem(
     case "rejected":
       return {
         pill: "Rejected",
-        message: `${provider} rejected this key. Check that you copied all of it and that it hasn't been revoked.`,
+        message: `${provider} declined the check. Verify the key and whether your provider account permits browser requests.`,
         state: "failed",
       };
     case "rate_limited":
@@ -49,7 +49,7 @@ export function describeProblem(
     case "unreachable":
       return {
         pill: "Not checked",
-        message: `Earshot couldn't reach ${provider === "The provider" ? "the provider" : provider}. Try again in a minute.`,
+        message: `This browser couldn’t reach ${provider === "The provider" ? "the provider" : provider} directly. Check your connection and whether the provider allows browser requests.`,
         state: "conflict",
       };
     case "too_many_requests":

@@ -14,7 +14,7 @@ let clock: ManualClock;
 
 beforeEach(() => {
   server = new FakeSocketServer();
-  server.onConnection = (socket) => socket.accept("bearer");
+  server.onConnection = (socket) => socket.accept("token");
   clock = new ManualClock();
 });
 
@@ -44,10 +44,10 @@ async function connect(
 }
 
 describe("connecting", () => {
-  it("asks /v2/listen for flux-general-en with [bearer, jwt] and keyterms", async () => {
+  it("asks /v2/listen for flux-general-en with [token, api key] and keyterms", async () => {
     const { socket } = await connect({ eotThreshold: 0.8, eotTimeoutMs: 4_000 });
     expect(`${socket.url.origin}${socket.url.pathname}`).toBe("wss://api.deepgram.com/v2/listen");
-    expect(socket.protocols).toEqual(["bearer", JWT]);
+    expect(socket.protocols).toEqual(["token", JWT]);
     const params = socket.url.searchParams;
     expect(params.get("model")).toBe("flux-general-en");
     expect(params.get("encoding")).toBe("linear16");

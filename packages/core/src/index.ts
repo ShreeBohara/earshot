@@ -172,10 +172,7 @@ export {
   TargetV2,
   TIME_ZONE_SHAPE,
   TimeZoneName,
-  TURN_KEY_MAX_LENGTH,
-  TURN_KEY_MIN_LENGTH,
   TurnCompletedV1,
-  TurnKey,
   TurnMarks,
   TurnMeasuredV1,
   TurnOutcome,
@@ -196,6 +193,7 @@ export {
   Word,
 } from "./contracts";
 export { correctionProposalId } from "./correction-id";
+export { DEVICE_CALL_LIMITS, DeviceProviderResult, deviceInputHash } from "./device-result";
 export { containsKeyShape, KEY_SHAPES } from "./key-shapes";
 export {
   canonicalJson,

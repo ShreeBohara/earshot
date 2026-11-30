@@ -6,7 +6,7 @@ Earshot is the open-source, verifiable voice layer for your CRM. Say it once, ch
 
 **Earshot v2 is a rebuild in progress: Phases 1–5 are built, and Phase 6 (real CRM sync) is under way.** [STATUS.md](STATUS.md) has the current state and what's next. What's built:
 
-- **Foundations (Phases 1–2):** the monorepo, CI, per-PR environments, a design system, sign-in, workspaces under row-level security, the event store, and BYOK key handling with an optional vault.
+- **Foundations (Phases 1–2):** the monorepo, CI, per-PR environments, a design system, sign-in, workspaces under row-level security, the event store, and on-device AI key storage.
 - **Capture (Phase 3):** push-to-talk and hands-free capture in the browser, speech-to-text streamed straight to AssemblyAI or Deepgram on your key, a Durable Object per session, and proposals extracted by Claude or Groq on your key.
 - **Understanding (Phase 4):** the model quotes the names it heard, and a deterministic, calibrated entity linker resolves them to CRM records, asking when it isn't sure. Dates and amounts are re-read from the words. An optional second witness, Groq's Whisper on your key, flags names the keyterm-biased transcript may have misheard.
 - **Trust (Phase 5):** a keyboard-first review inbox, where each card shows the words behind every field and marks only what needs a look, with "accept all" for the rest. Undo, approval policies you set per type and field, and a tamper-evident audit trail: every decision hash-chained and signed. The words behind a field can be played back from your own device for 24 hours. A recap after each debrief quotes you in every sentence, and you can correct a card by typing the right value, or by saying it while the debrief is live.
@@ -69,7 +69,7 @@ packages/
   core/           Zod contracts, exported as JSON Schema
   db/             Drizzle schema, migrations, client, the audit chain
   events/         The event store: payload registry, upcasters, projections, replay
-  keys/           BYOK keys: on-device storage, the optional vault, validation, redaction, the audit signer
+  keys/           BYOK keys: on-device storage, browser-direct validation, legacy vault cleanup, redaction, the audit signer
   voice/          The browser voice runtime: capture, speech-to-text, the second witness, evidence clips
   agent/          The turn pipeline: the extractor and its LLM adapters, then understanding; the recap
   understanding/  Names, the entity linker, the witness comparison, the normalizers, tiers, corrections

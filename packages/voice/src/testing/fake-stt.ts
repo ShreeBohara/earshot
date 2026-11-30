@@ -119,8 +119,7 @@ export interface FakeSttAdapter extends SttAdapter {
 }
 
 /**
- * A stand-in for `POST /api/voice/token`'s answer, for wiring the fake adapter where there's no
- * key: the fake ignores credentials, but the engine still asks for one on every connect.
+ * The fake ignores the synthetic credential. The engine still requests one for each connection.
  */
 export function fakeCredential(provider: TempCredentialProvider = "assemblyai"): TempCredential {
   return {

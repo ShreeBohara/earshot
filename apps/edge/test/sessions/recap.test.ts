@@ -13,6 +13,7 @@ import { findSecretFragment } from "@earshot/keys/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { SEAL_TIMING } from "../../src/session/limits";
 import {
+  ANTHROPIC,
   armAlarm,
   canaryKey,
   dumpStorage,
@@ -26,7 +27,6 @@ import {
   recapRequest,
   scriptRecap,
   setMeta,
-  snoozeMessage,
   startMessage,
   type TestSocket,
   turnEndMessage,
@@ -41,12 +41,12 @@ afterEach(() => {
 type Stub = Awaited<ReturnType<typeof open>>["stub"];
 
 /** Says demo turns `numbers` (1-based), each answered by the demo cassette. */
-async function say(socket: TestSocket, numbers: readonly number[], key: string): Promise<void> {
+async function say(socket: TestSocket, numbers: readonly number[]): Promise<void> {
   for (const n of numbers) {
     const utterance = DEMO_UTTERANCES[n - 1];
     if (!utterance) throw new Error(`no demo turn ${n}`);
     await socket.request(utteranceMessage(demoTurnId(n), utterance));
-    await socket.request(turnEndMessage(demoTurnId(n), key), 10_000);
+    await socket.request(turnEndMessage(demoTurnId(n)), 10_000);
   }
 }
 
@@ -77,10 +77,9 @@ async function sealByAlarm(stub: Stub): Promise<void> {
 describe("the recap at the end of a session", () => {
   it("is written after session.ended and before the seal, quoting the session, with its usage", async () => {
     const { socket, stub } = await open();
-    const key = canaryKey();
     await socket.request(startMessage());
-    await say(socket, [1, 4], key);
-    const end = endMessage(recapRequest(key, { lens: "meddic" }));
+    await say(socket, [1, 4]);
+    const end = endMessage(recapRequest({ lens: "meddic" }));
     const endAck = await socket.request(end);
     await socket.waitFor((m) => m.t === "event" && m.event.type === "recap.created");
 
@@ -137,10 +136,9 @@ describe("the recap at the end of a session", () => {
 
   it("runs on Groq too, the session's own provider", async () => {
     const { socket } = await open();
-    const key = canaryKey();
     await socket.request(startMessage({ providers: { llm: { ...GROQ } } }));
     await socket.request(utteranceMessage(demoTurnId(4), fourth));
-    await socket.request(endMessage(recapRequest(key, { llm: GROQ, lens: "bant" })));
+    await socket.request(endMessage(recapRequest({ llm: GROQ, lens: "bant" })));
     await recapOf(socket);
     expect(recapPayload(socket)).toMatchObject({
       outcome: "created",
@@ -169,7 +167,7 @@ describe("the recap at the end of a session", () => {
 
     const silent = await open();
     await silent.socket.request(startMessage());
-    await silent.socket.request(endMessage(recapRequest(canaryKey(), { lens: "spiced" })));
+    await silent.socket.request(endMessage(recapRequest({ lens: "spiced" })));
     await recapOf(silent.socket);
     expect(recapPayload(silent.socket)).toMatchObject({
       outcome: "skipped",
@@ -182,17 +180,17 @@ describe("the recap at the end of a session", () => {
     silent.socket.close();
   });
 
-  it("records a provider failure, invalid output, and the deadline as failed, and still seals", async () => {
+  it("records a reported provider failure or invalid output as failed and still seals", async () => {
     for (const [mode, reason] of [
       ["error", "provider_error"],
       ["invalid", "invalid_output"],
-      ["slow", "timeout"],
+      ["timeout", "timeout"],
     ] as const) {
       const { socket, stub } = await open();
-      await scriptRecap(stub, { mode, delayMs: 2_000, deadlineMs: 300 });
+      await scriptRecap(stub, mode);
       await socket.request(startMessage());
-      await say(socket, [4], canaryKey());
-      await socket.request(endMessage(recapRequest(canaryKey())));
+      await say(socket, [4]);
+      await socket.request(endMessage(recapRequest()));
       await recapOf(socket, 10_000);
       const recap = recapPayload(socket);
       expect(recap, mode).toMatchObject({ outcome: "failed", reason, sentences: [], lens: null });
@@ -206,58 +204,29 @@ describe("the recap at the end of a session", () => {
     }
   }, 30_000);
 
-  it("fails closed with provider_error for a model it has no adapter for, and the end stands", async () => {
+  it("fails closed with invalid_output for a model it has no adapter for, and the end stands", async () => {
     const { socket } = await open();
     await socket.request(startMessage());
-    await say(socket, [4], canaryKey());
+    await say(socket, [4]);
     const end = endMessage(
-      recapRequest(canaryKey(), { llm: { provider: "anthropic", model: "claude-opus-5-5" } }),
+      recapRequest({ llm: { provider: "anthropic", model: "claude-opus-5-5" } }),
     );
     const ack = await socket.request(end);
     expect(ack.seq).toBe(socket.eventsOf("session.ended")[0]?.seq);
     await recapOf(socket);
     expect(recapPayload(socket)).toMatchObject({
       outcome: "failed",
-      reason: "provider_error",
+      reason: "invalid_output",
       llm: null,
     });
     socket.close();
   });
 
-  it("makes the seal wait for a recap still running, and keeps the tray working meanwhile", async () => {
-    const { socket, stub } = await open();
-    await scriptRecap(stub, { mode: "slow", delayMs: 1_500, deadlineMs: 10_000 });
-    await socket.request(startMessage());
-    await say(socket, [1], canaryKey());
-    const proposal = socket.eventsOf("proposal.created")[0];
-    socket.send(endMessage(recapRequest(canaryKey())));
-    await socket.waitFor((m) => m.t === "event" && m.event.type === "session.ended");
-
-    // A snooze from the tray is answered while the recap's call is still out.
-    const snooze = snoozeMessage(String(proposal?.payload.proposalId));
-    await socket.request(snooze);
-    expect(socket.eventsOf("recap.created")).toHaveLength(0);
-
-    // The repair path's seal queues behind the recap.
-    const answer = await stub.sealNow();
-    expect(answer).toBe("sealing");
-    await socket.waitFor((m) => m.t === "event" && m.event.type === "session.sealed");
-    expect(types(socket).slice(types(socket).indexOf("session.ended"))).toEqual([
-      "session.ended",
-      "proposal.snoozed",
-      "recap.created",
-      "usage.recorded",
-      "session.sealed",
-    ]);
-    expect(recapPayload(socket).outcome).toBe("created");
-    socket.close();
-  }, 20_000);
-
   it("runs once: a resend of end, or a second end, writes no second recap", async () => {
     const { socket } = await open();
     await socket.request(startMessage());
-    await say(socket, [4], canaryKey());
-    const end = endMessage(recapRequest(canaryKey()));
+    await say(socket, [4]);
+    const end = endMessage(recapRequest());
     const first = await socket.request(end);
     await recapOf(socket);
     await socket.waitForCount(
@@ -268,7 +237,7 @@ describe("the recap at the end of a session", () => {
     socket.send(end);
     await socket.waitFor(() => socket.received.length > before);
     expect(socket.received.at(-1)).toEqual(first);
-    const again = endMessage(recapRequest(canaryKey()));
+    const again = endMessage(recapRequest());
     expect((await socket.request(again)).seq).toBe(first.seq);
     expect(socket.eventsOf("recap.created")).toHaveLength(1);
     socket.close();
@@ -335,8 +304,10 @@ describe("the recap's key", () => {
       const { socket, stub } = await open();
       const key = canaryKey(shape);
       await socket.request(startMessage());
-      await say(socket, [1, 4], canaryKey());
-      await socket.request(endMessage(recapRequest(key, { lens: "meddic" })));
+      socket.sendRaw(JSON.stringify({ ...endMessage(), recap: { llm: ANTHROPIC, key } }));
+      await socket.waitFor((m) => m.t === "error" && m.code === "bad_message");
+      await say(socket, [1, 4]);
+      await socket.request(endMessage(recapRequest({ lens: "meddic" })));
       await recapOf(socket);
       await sealByAlarm(stub);
       await socket.waitFor((m) => m.t === "event" && m.event.type === "session.sealed");

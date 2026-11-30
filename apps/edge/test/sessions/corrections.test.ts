@@ -18,7 +18,6 @@ import { describe, expect, it } from "vitest";
 import { SESSION_LIMITS, TYPED_CORRECTION_GRACE_MS } from "../../src/session/limits";
 import {
   ANTHROPIC,
-  canaryKey,
   endMessage,
   freezeClock,
   meta,
@@ -41,7 +40,7 @@ async function demoTurn(socket: TestSocket, name: string): Promise<ProposalCreat
   for (const utterance of turn.utterances) {
     await socket.request(utteranceMessage(turn.turnId, utterance));
   }
-  await socket.request(turnEndMessage(turn.turnId, canaryKey(), ANTHROPIC), 15_000);
+  await socket.request(turnEndMessage(turn.turnId, ANTHROPIC), 15_000);
   return socket
     .eventsOf("proposal.created")
     .slice(before)

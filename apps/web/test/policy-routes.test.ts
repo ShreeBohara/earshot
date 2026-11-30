@@ -112,7 +112,6 @@ beforeEach(async () => {
     withViewerTenant,
     env: { EARSHOT_SESSION_TICKET_SECRET: TICKET_SECRET, EDGE_PUBLIC_URL: EDGE_ORIGIN },
     log,
-    fetch: async () => new Response(null, { status: 500 }),
     now: () => new Date(clock),
     mode: "production",
     rateLimit: false,

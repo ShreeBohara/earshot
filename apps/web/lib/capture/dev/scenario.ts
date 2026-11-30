@@ -48,9 +48,16 @@ export async function loadFakeVoiceSetup(choice: ScenarioChoice = {}): Promise<F
       signal: AbortSignal.timeout(3_000),
     });
     const body: unknown = response.ok ? await response.json() : null;
-    return isScenario(body)
-      ? { status: "ready", scenario: body }
-      : { status: "unavailable", scenarioUrl };
+    if (!isScenario(body)) return { status: "unavailable", scenarioUrl };
+    const cassetteUrl = new URL("/v1/e2e/cassette", scenarioUrl);
+    cassetteUrl.searchParams.set("script", choice.script ?? "demo-session");
+    cassetteUrl.searchParams.set("llm", body.llm.provider);
+    const cassette = await fetch(cassetteUrl, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(3000),
+    });
+    if (!cassette.ok) return { status: "unavailable", scenarioUrl };
+    return { status: "ready", scenario: { ...body, cassette: await cassette.json() } };
   } catch {
     return { status: "unavailable", scenarioUrl };
   }

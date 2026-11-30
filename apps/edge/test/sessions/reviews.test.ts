@@ -48,7 +48,7 @@ async function demoTurn(socket: TestSocket, name: string): Promise<ProposalCreat
   for (const utterance of turn.utterances) {
     await socket.request(utteranceMessage(turn.turnId, utterance));
   }
-  await socket.request(turnEndMessage(turn.turnId, canaryKey(), ANTHROPIC), 15_000);
+  await socket.request(turnEndMessage(turn.turnId, ANTHROPIC), 15_000);
   return socket
     .eventsOf("proposal.created")
     .slice(before)
@@ -338,7 +338,7 @@ describe("a flag after an approval", () => {
     );
     const turnId = uuidv7();
     await socket.request(utteranceMessage(turnId, timed(SAID, "biased")));
-    await socket.request(turnEndMessage(turnId, canaryKey()), 15_000);
+    await socket.request(turnEndMessage(turnId), 15_000);
     const created = socket.eventsOf("proposal.created")[0]?.payload as unknown as ProposalCreatedV2;
     const approval = reviewInput(created.proposalId);
     await socket.request(reviewMessage(approval));

@@ -7,6 +7,11 @@ import { readFileSync } from "node:fs";
 
 const bundle = readFileSync(new URL("../dist/index.js", import.meta.url), "utf8");
 const forbidden = [
+  // Production extraction and recap have no provider HTTP client (ADR-0048).
+  "api.anthropic.com",
+  "api.groq.com",
+  "gateway.ai.cloudflare.com",
+  "/v1/e2e/cassette",
   "createCassetteFetch",
   "CassetteMissError",
   "demo-turn-1",
@@ -26,7 +31,9 @@ const forbidden = [
 ];
 const found = forbidden.filter((marker) => bundle.includes(marker));
 if (found.length > 0) {
-  console.error(`dist/index.js contains test-only code: ${found.join(", ")}`);
+  console.error(`dist/index.js contains forbidden provider or test code: ${found.join(", ")}`);
   process.exit(1);
 }
-console.log(`dist/index.js: ${(bundle.length / 1e6).toFixed(1)} MB, no test-only code`);
+console.log(
+  `dist/index.js: ${(bundle.length / 1e6).toFixed(1)} MB, no provider endpoints or test fixtures`,
+);

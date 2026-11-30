@@ -4,6 +4,7 @@
 // These schemas aren't exported to JSON Schema or Pydantic: only TypeScript speaks the protocol,
 // and its key-shape check has no JSON Schema form, so an export would accept messages Zod refuses.
 import { z } from "zod";
+import { DeviceProviderResult } from "../device-result";
 import { containsKeyShape } from "../key-shapes";
 import { ApprovalPolicyRules } from "./approval-policy";
 import { EntityRef } from "./entity-ref";
@@ -55,9 +56,6 @@ export const MAX_ENTITY_ALIASES = 20;
  * "accept all". A longer batch goes in several messages with the same `batchId`.
  */
 export const MAX_REVIEWS_PER_MESSAGE = 25;
-/** Bounds on the length of `turn_end.key`. */
-export const TURN_KEY_MIN_LENGTH = 20;
-export const TURN_KEY_MAX_LENGTH = 512;
 /**
  * The heartbeat: literal text frames, not JSON. `SessionDO` answers `ping` with `pong` through
  * `setWebSocketAutoResponse`, which neither wakes it nor bills. The parsers below don't accept
@@ -83,17 +81,6 @@ export type TurnTrigger = z.infer<typeof TurnTrigger>;
 /** The LLM providers a turn's extraction can use. */
 export const LlmProvider = z.enum(["anthropic", "groq"]);
 export type LlmProvider = z.infer<typeof LlmProvider>;
-
-/**
- * The LLM key that rides on `turn_end`, checked only for basic shape: 20 to 512 printable ASCII
- * characters with no spaces. Provider prefixes aren't checked, so a provider changing its key
- * format can't break every turn; a wrong key fails at the provider instead.
- */
-export const TurnKey = z
-  .string()
-  .min(TURN_KEY_MIN_LENGTH)
-  .max(TURN_KEY_MAX_LENGTH)
-  .regex(/^[\x21-\x7e]+$/);
 
 /** A moment on the client's monotonic clock (`performance.now()`), in ms. */
 const ClientClockMs = z.number().nonnegative();
@@ -274,8 +261,8 @@ const TurnEnd = z.strictObject({
   turnId: TurnId,
   trigger: TurnTrigger,
   llm: z.strictObject({ provider: LlmProvider, model: Name }),
-  /** Used for this turn's extraction, then dropped: never stored, logged, or sent on. */
-  key: TurnKey,
+  /** Bounded results from the device provider call. */
+  result: DeviceProviderResult,
 });
 
 const Usage = z.strictObject({
@@ -332,16 +319,11 @@ const ClientAck = z.strictObject({
   seq: Seq,
 });
 
-/**
- * What `end` asks of the recap (Phase 5 spec §4.2, WP10): the session's LLM, its key, and the
- * device's methodology lens, if it chose one. The key is used for the recap's call, after
- * `session.ended`, and referenced nowhere else: like `turn_end.key`, it's the one other place a
- * key may appear, held apart in the client's outbox and dropped on the ack.
- */
+/** A finished device recap, bound to the session model, transcript and chosen lens. */
 export const RecapRequest = z.strictObject({
   llm: z.strictObject({ provider: LlmProvider, model: Name }),
-  /** Used for the recap's call, then dropped: never stored, logged, or sent on. */
-  key: TurnKey,
+  /** Raw tool arguments or a fixed failure, with bounded usage counters. */
+  result: DeviceProviderResult,
   lens: RecapLensId.optional(),
 });
 export type RecapRequest = z.infer<typeof RecapRequest>;
@@ -421,10 +403,7 @@ const Followup = z.strictObject({
  * resending can help.
  */
 export const SessionErrorCode = z.enum([
-  /**
-   * Not a JSON text frame, an unknown `t`, a schema failure, or a key outside `turn_end.key` and
-   * `end.recap.key`.
-   */
+  /** Invalid frame, including a legacy credential-bearing message. */
   "bad_message",
   /** Over `MAX_MESSAGE_BYTES`. */
   "too_large",
@@ -574,7 +553,7 @@ const STRAY_KEY = "stray_key";
  * on their own, such as `ReviewInput` in the web route, so the guard goes wherever they do.
  */
 export function refuseStrayKeys(value: object, ctx: z.RefinementCtx): void {
-  const path = findStrayKey(value, undefined);
+  const path = findStrayKey(value);
   if (path) {
     ctx.addIssue({
       code: "custom",
@@ -585,11 +564,7 @@ export function refuseStrayKeys(value: object, ctx: z.RefinementCtx): void {
   }
 }
 
-/**
- * A message from the browser to `SessionDO`. Anything shaped like a provider key is refused
- * everywhere except `turn_end.key` and `end.recap.key` (Phase 5 WP10), and so is the message's
- * own key anywhere else in it, so a client bug can't put a key into a stored event.
- */
+/** Messages from the device. Key-shaped values are refused everywhere, including parsed model output. */
 export const ClientMessage = z
   .discriminatedUnion("t", [
     Hello,
@@ -607,12 +582,33 @@ export const ClientMessage = z
     Followup,
   ])
   .superRefine((message, ctx) => {
-    const path = findStrayKey(message, keySlotOf(message));
+    const report =
+      message.t === "turn_end"
+        ? message.result
+        : message.t === "end"
+          ? message.recap?.result
+          : undefined;
+    if (report?.status === "ok") {
+      try {
+        const decoded: unknown = JSON.parse(report.draftJson);
+        if (findStrayKey(decoded)) {
+          ctx.addIssue({
+            code: "custom",
+            message: "a draft cannot carry a credential",
+            params: { reason: STRAY_KEY },
+          });
+          return;
+        }
+      } catch {
+        /* Invalid JSON becomes invalid_output during materialization. */
+      }
+    }
+    const path = findStrayKey(message);
     if (path) {
       ctx.addIssue({
         code: "custom",
         path,
-        message: "a key-shaped string is allowed only in turn_end.key and end.recap.key",
+        message: "a session message cannot carry a provider credential",
         params: { reason: STRAY_KEY },
       });
     }
@@ -624,7 +620,7 @@ export type ClientMessageOf<T extends ClientMessage["t"]> = Extract<ClientMessag
 export const ServerMessage = z
   .discriminatedUnion("t", [Welcome, EventMessage, ServerAck, Working, ErrorMessage])
   .superRefine((message, ctx) => {
-    const path = findStrayKey(message, undefined);
+    const path = findStrayKey(message);
     if (path) {
       ctx.addIssue({
         code: "custom",
@@ -690,58 +686,15 @@ interface Visit {
   readonly key?: PropertyKey;
 }
 
-/**
- * Where a message may carry a key, and the key itself: `turn_end.key`, or `end.recap.key`
- * (Phase 5 WP10). Nowhere else, ever.
- */
-interface KeySlot {
-  /** The property path from the message to the key: `["key"]` or `["recap", "key"]`. */
-  readonly path: readonly string[];
-  readonly key: string;
-}
-
-/** The message's own key slot, if it has one and the key is there. */
-function keySlotOf(message: {
-  readonly t: string;
-  readonly key?: unknown;
-  readonly recap?: { readonly key?: unknown } | undefined;
-}): KeySlot | undefined {
-  if (message.t === "turn_end" && typeof message.key === "string") {
-    return { path: ["key"], key: message.key };
-  }
-  if (message.t === "end" && typeof message.recap?.key === "string") {
-    return { path: ["recap", "key"], key: message.recap.key };
-  }
-  return undefined;
-}
-
-/** Whether `visit` sits exactly at `path` from the root: the key slot itself, nothing deeper. */
-function isAt(visit: Visit, path: readonly string[]): boolean {
-  let at: Visit | undefined = visit;
-  for (let index = path.length - 1; index >= 0; index--) {
-    if (at === undefined || at.key !== path[index]) return false;
-    at = at.parent;
-  }
-  return at !== undefined && at.parent === undefined;
-}
-
-/**
- * The path to the first string that looks like a provider key, or that contains the message's own
- * key, anywhere in `message` except that key's slot itself (`turn_end.key` or `end.recap.key`). A
- * key-shaped property name reports the object holding it, so the path never quotes the key.
- * Iterative, so depth can't overflow.
- */
-function findStrayKey(message: object, slot: KeySlot | undefined): PropertyKey[] | undefined {
-  const own = slot?.key;
-  const looksLikeKey = (text: string) =>
-    containsKeyShape(text) || (own !== undefined && text.includes(own));
+/** Walk every key and value, including opaque event payloads. */
+function findStrayKey(message: unknown): PropertyKey[] | undefined {
+  const looksLikeKey = containsKeyShape;
   const root: Visit = { value: message };
   const stack: Visit[] = [root];
   for (let visit = stack.pop(); visit; visit = stack.pop()) {
     const { value } = visit;
     if (typeof value === "string") {
-      const isOwnKey = slot !== undefined && isAt(visit, slot.path);
-      if (!isOwnKey && looksLikeKey(value)) return pathTo(visit);
+      if (looksLikeKey(value)) return pathTo(visit);
     } else if (Array.isArray(value)) {
       for (let index = 0; index < value.length; index++) {
         stack.push({ value: value[index], parent: visit, key: index });

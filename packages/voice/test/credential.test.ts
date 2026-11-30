@@ -5,7 +5,7 @@ import { createDeepgramFluxAdapter } from "../src/stt/deepgram-flux";
 import { createDeepgramNova3Adapter } from "../src/stt/deepgram-nova3";
 import { FakeSocketServer } from "../src/testing/fake-socket";
 
-// The body POST /api/voice/token answers with (WP3): `url` is a base the adapter extends.
+// The device chooses the fixed provider origin before opening a speech socket.
 const deepgram: TempCredential = {
   provider: "deepgram",
   credential: "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJjcmVkIn0.c2lnLWNyZWQ",
@@ -20,35 +20,25 @@ describe("providerSocketUrl", () => {
     );
   });
 
-  it("appends it after a relay's own path, with or without a trailing slash", () => {
-    for (const url of [
-      "wss://edge.example.com/relay/deepgram",
-      "wss://edge.example.com/relay/deepgram/",
-    ]) {
-      expect(providerSocketUrl({ ...deepgram, url }, "deepgram", "/v2/listen").toString()).toBe(
-        "wss://edge.example.com/relay/deepgram/v2/listen",
-      );
-    }
+  it.each([
+    "ws://localhost",
+    "wss://earshot.example",
+    "wss://api.deepgram.com.evil.example",
+    "wss://user@api.deepgram.com",
+    "wss://api.deepgram.com/?route=other",
+  ])("rejects another credential endpoint %s", (url) => {
+    expect(() => providerSocketUrl({ ...deepgram, url }, "deepgram", "/v2/listen")).toThrow();
   });
-
+  it.each(["@other.example", "/v1/listen?key=wrong", "/../other"])(
+    "refuses an unexpected socket path %s",
+    (path) => {
+      expect(() => providerSocketUrl(deepgram, "deepgram", path)).toThrow();
+    },
+  );
   it("refuses a credential minted for another provider", () => {
     expect(() => providerSocketUrl(deepgram, "assemblyai", "/v3/ws")).toThrow(
       expect.objectContaining({ code: "bad_request", retryable: false }),
     );
-  });
-
-  it("refuses cleartext ws: except on loopback", () => {
-    expect(() =>
-      providerSocketUrl({ ...deepgram, url: "ws://api.deepgram.com" }, "deepgram", "/v1/listen"),
-    ).toThrow("must use wss:");
-    expect(() =>
-      providerSocketUrl({ ...deepgram, url: "https://api.deepgram.com" }, "deepgram", "/v1/listen"),
-    ).toThrow("must use wss:");
-    for (const host of ["localhost:8787", "127.0.0.1:8787", "[::1]:8787"]) {
-      expect(
-        providerSocketUrl({ ...deepgram, url: `ws://${host}` }, "deepgram", "/v1/listen").pathname,
-      ).toBe("/v1/listen");
-    }
   });
 
   it("refuses a url that isn't one, without quoting the credential", () => {
@@ -63,9 +53,9 @@ describe("providerSocketUrl", () => {
 });
 
 describe("one Deepgram credential", () => {
-  it("serves both Nova-3 (/v1/listen) and Flux (/v2/listen), as [bearer, jwt]", async () => {
+  it("serves both Nova-3 (/v1/listen) and Flux (/v2/listen), as [token, api key]", async () => {
     const server = new FakeSocketServer();
-    server.onConnection = (socket) => socket.accept("bearer");
+    server.onConnection = (socket) => socket.accept("token");
     await createDeepgramNova3Adapter({ socket: server.factory }).connect({
       credential: deepgram,
       keyterms: [],
@@ -81,6 +71,6 @@ describe("one Deepgram credential", () => {
       "/v2/listen",
     ]);
     for (const socket of server.sockets)
-      expect(socket.protocols).toEqual(["bearer", deepgram.credential]);
+      expect(socket.protocols).toEqual(["token", deepgram.credential]);
   });
 });

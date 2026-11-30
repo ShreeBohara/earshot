@@ -6,6 +6,9 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./device": "./src/device.ts",
+    "./browser": "./src/browser.ts",
+    "./testing/device": "./src/testing/device.ts",
     "./link-context": "./src/link-context.ts",
     "./recap": "./src/recap/index.ts",
     "./recap/lenses": "./src/recap/lenses.ts",

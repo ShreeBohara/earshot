@@ -177,10 +177,6 @@ export class FakeSessionServer {
   readonly received: ClientMessage[] = [];
   /** How many times each msgId's work was committed: always 1 if dedupe works. */
   readonly commits = new Map<string, number>();
-  /** Keys that arrived on `turn_end`, in order: one of the two places a key may go. */
-  readonly turnKeys: string[] = [];
-  /** Keys that arrived on `end.recap` (Phase 5 WP10), in order: the other. */
-  readonly recapKeys: string[] = [];
   /** Messages the token bucket refused (only with a `rateClock`). */
   rateRefusals = 0;
 
@@ -533,7 +529,6 @@ export class FakeSessionServer {
   }
 
   #turnEnd(message: ClientMessageOf<"turn_end">): void {
-    this.turnKeys.push(message.key);
     if (this.#answered(message.msgId) || this.#inflight.has(message.msgId)) return;
     const refusal = this.#speechRefusal();
     if (refusal) {
@@ -696,7 +691,6 @@ export class FakeSessionServer {
   }
 
   #end(message: ClientMessageOf<"end">): void {
-    if (message.recap) this.recapKeys.push(message.recap.key);
     if (this.#answered(message.msgId) || this.#inflight.has(message.msgId)) return;
     if (this.#startedSeq === undefined) {
       this.#refuse(message.msgId, "not_started", true);

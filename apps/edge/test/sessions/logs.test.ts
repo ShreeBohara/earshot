@@ -39,8 +39,9 @@ describe("logs", () => {
     const key = canaryKey();
     for (const utterance of turn.utterances)
       await socket.request(utteranceMessage(turn.turnId, utterance));
-    await socket.request(turnEndMessage(turn.turnId, key));
+    await socket.request(turnEndMessage(turn.turnId));
     await socket.request(usageMessage("assemblyai", "universal-streaming-english", 1_000, 2_000));
+    socket.sendRaw(JSON.stringify({ t: "turn_end", key }));
     socket.sendRaw("not json");
     await socket.waitFor((m) => m.t === "error");
     await socket.request(endMessage());

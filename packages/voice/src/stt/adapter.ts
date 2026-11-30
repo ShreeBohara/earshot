@@ -1,28 +1,27 @@
 // The speech-to-text adapter interface (spec §4.1). Adapters are thin, hand-written WebSocket
-// clients with no SDK: they connect with a temporary credential minted by `POST /api/voice/token`,
+// clients. The browser authenticates directly with the selected speech provider. They
 // send 16 kHz PCM16, and turn the provider's messages into partials and `utterance.final`
 // payloads on the session's audio clock.
 import type { UtteranceFinalV2 } from "@earshot/core";
 
 export type SttAdapterId = "assemblyai" | "deepgram-nova3" | "deepgram-flux" | "fake";
 
-/** The providers `POST /api/voice/token` mints for: its `x-earshot-provider` header values. */
+/** Speech providers supported by direct browser authentication. */
 export type TempCredentialProvider = "assemblyai" | "deepgram";
 
 /**
- * A short-lived provider credential: exactly the body `POST /api/voice/token` answers with, so the
- * route's response passes straight through. Mint a fresh one for every connect and reconnect; it
- * only has to be valid at the handshake. One Deepgram credential serves Nova-3 and Flux alike.
+ * Credentials for a single socket handshake. The browser mints an AssemblyAI token or reads
+ * the device's Deepgram key for each connection.
  */
 export interface TempCredential {
   readonly provider: TempCredentialProvider;
-  /** AssemblyAI's streaming token, or Deepgram's grant JWT. Never log it. */
+  /** AssemblyAI's streaming token or the device's Deepgram key. Never log it. */
   readonly credential: string;
-  /** When it stops opening sockets (ISO 8601). */
+  /** When to refresh the local handshake credential (ISO 8601). */
   readonly expiresAt: string;
   /**
    * The provider's base URL, such as `wss://streaming.assemblyai.com` or `wss://api.deepgram.com`
-   * (or a relay's). The adapter appends its own path and query: `/v3/ws`, `/v1/listen`, or
+   * The adapter selects a fixed path: `/v3/ws`, `/v1/listen`, or
    * `/v2/listen`.
    */
   readonly url: string;
