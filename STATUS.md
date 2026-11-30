@@ -2,7 +2,7 @@
 
 This file says where Earshot stands and what comes next. Any agent or person picking up the work starts here.
 
-**Handoff verified November 29, 2026 (Pacific). Last inspected main commit: `f57c958` (#72).** This file can lag behind the repo, and when they disagree, the repo wins. Check `git log origin/main`, `gh pr list`, and the branches before you rely on it.
+**Handoff verified November 29, 2026 (Pacific). Last inspected main commit: `b9690cf` (#75).** This file can lag behind the repo, and when they disagree, the repo wins. Check `git log origin/main`, `gh pr list`, and the branches before you rely on it.
 
 ## What Earshot is
 
@@ -51,7 +51,7 @@ The stack:
 | 3. Voice engine v2 and the capture experience | Built; the speech-to-speech engine was cut |
 | 4. Understanding: proposals, entity linking, two witnesses | Built |
 | 5. The trust layer: review inbox and approval policies | Built (#52 to #70); some checks wait on the owner (below) |
-| 6. Real CRM sync | **In progress**: contracts and SDK on main, outbox in #75, Twenty in this change |
+| 6. Real CRM sync | **In progress**: contracts, SDK and outbox on main, Twenty in this change |
 | 7 to 10 | Not started |
 
 Nothing is deployed yet. Each phase's status note in [ROADMAP.md](ROADMAP.md) says what shipped, what was cut or moved, and what's still to run.
@@ -70,7 +70,7 @@ Phase 6 makes approved changes land in real CRMs exactly once. It adds:
 |---|---|---|---|
 | 1 | Sync contracts: the four sync events, `proposal.reviewed` v3, `session.started` v2, `@earshot/crm`'s types, migration 0019 | Merged | #71 |
 | 2 | Adapter SDK: plans and their dry run, the error taxonomy, a reference CRM, the conformance suite, the demo CRM as an adapter, migration 0020 | Merged in #72. An explicit non-USD amount stops before planning a write. The original USD and historical amount paths pass. | `feat/p6-sdk`, #72 |
-| 3 | The outbox: sync jobs, `SyncWorkflow`, `ConnectionDO`, the sweep (migration 0021), a development runner, the chaos test | Jobs bind approval to destination and plan, preserve receipts across retries, and keep sample writes in the demo. PostgreSQL enforces read-only loading. | `codex/p6-outbox` |
+| 3 | The outbox: sync jobs, `SyncWorkflow`, `ConnectionDO`, the sweep (migration 0021), a development runner, the chaos test | Jobs bind approval to destination and plan, preserve receipts across retries, and keep sample writes in the demo. PostgreSQL enforces read-only loading. | [#75](https://github.com/ShreeBohara/earshot/pull/75) |
 | 4 | Twenty adapter, a Twenty fake, and a `crm` CI job with Twenty in Docker | Disposable Docker suite, real review-to-write and 200-job chaos checks. The `crm` CI job publishes the observed counts. | `codex/p6-twenty` |
 | 5 | Connections: Settings → CRM, the CRM keyring, automatic field mapping, migration 0022 | Settings, credential isolation and connection lifecycle in local verification | |
 | 6 | HubSpot adapter (the `2026-09` date-based API, Service Keys, a user-level OAuth app) | Offline adapter in development | |
@@ -101,7 +101,7 @@ The pinned Twenty v2.63.0 Docker run passes 48 applicable conformance cases. Fou
 At handoff, #72 was the only open PR. Its original head passed CI. The currency regression was found during independent integration review and fixed in `cc1e86c`; lint, typecheck and tests passed locally. [#74](https://github.com/ShreeBohara/earshot/pull/74) shipped the release plan. WP3 and WP4 still need integration PRs.
 
 - **The stack:** WP1 (`3740b55`, followed on main by the status-only #73) ← `feat/p6-sdk` (7c29ee6, #72, WP2) ← `feat/p6-outbox` (20f63c8, WP3) ← `feat/p6-twenty` (c642808, WP4, work in progress). Each branch is cut from the one before, and all three are pushed.
-- **Restacking:** record each child's actual fork point before its parent merges. Replay only the child's commits onto the verified squash on a fresh integration branch and compare the ranges. Keep the inherited branches as recovery points.
+- **Restacking:** record each child's actual fork point before its parent merges. Replay only the child's commits onto the verified squash on a fresh integration branch and compare the ranges. Keep the inherited branches as recovery points. For an already-reviewed dependent PR, an ancestry-only merge is safe once the previous parent and its main squash have the identical Git tree. The #75 parent and squash both had tree `1f9c941`.
 - **Migrations taken:** 0019 (WP1), 0020 (WP2), 0021 (WP3); 0022 to 0024 are reserved for WP5, WP7, and WP11. CI refuses edits to a merged migration. If a package is cut, the next one takes its number.
 - **The Twenty images** (`twentycrm/twenty:v2.63.0`, `postgres:16`, `redis:7.4`) are pulled on the owner's machine. WP4's compose file is `packages/crm/docker/twenty/compose.yml`.
 - **Hosted readiness:** the deploy workflows do not yet pass the audit signing key to both Workers. Production requires this wiring and an explicit owner-approved deploy. A home/health smoke pass alone cannot establish review readiness.
