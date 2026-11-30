@@ -51,6 +51,32 @@ describe("redact", () => {
     expect(performance.now() - started).toBeLessThan(500);
   });
 
+  it("stays fast on keys repeated without end, quoted or not (CodeQL's second witness, on #72)", () => {
+    const started = performance.now();
+    const bare = "authorization:!".repeat(20_000);
+    expect(redact(bare)).toBe(`authorization:${REDACTED}`);
+    const unclosed = `authorization:"${"authorization:!".repeat(20_000)}`;
+    expect(redact(unclosed)).toBe(`authorization:"${REDACTED}`);
+    const quotedOverAndOver = "authorization:'!".repeat(20_000);
+    expect(redact(quotedOverAndOver).startsWith(`authorization:'${REDACTED}'`)).toBe(true);
+    const keysOnly = "authorization".repeat(20_000);
+    expect(redact(keysOnly)).toBe(keysOnly);
+    expect(performance.now() - started).toBeLessThan(500);
+  });
+
+  it("masks every form of an Authorization value it did before the scan replaced its regex", () => {
+    expect(redact(`proxy-authorization=abc123secret`)).toBe(`proxy-authorization=${REDACTED}`);
+    expect(redact(`{"Authorization": "Bearer x9y8z7w6", "id": 1}`)).toBe(
+      `{"Authorization": "${REDACTED}", "id": 1}`,
+    );
+    expect(redact(`authorization:'Basic dXNlcjpwYXNz'`)).toBe(`authorization:'${REDACTED}'`);
+    expect(redact(`authorization: tok123456, next`)).toBe(`authorization: ${REDACTED}, next`);
+    expect(redact(`AUTHORIZATION=abcdefghij\nnext line`)).toBe(
+      `AUTHORIZATION=${REDACTED}\nnext line`,
+    );
+    expect(redact(`the authorization step`)).toBe(`the authorization step`);
+  });
+
   it("leaves ordinary words, ids, markers, and the preview's mask alone", () => {
     for (const text of [
       "HubSpot refused a value",

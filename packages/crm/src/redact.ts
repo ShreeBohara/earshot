@@ -32,13 +32,51 @@ const SHAPES: readonly RegExp[] = [
   ...CRM_TOKEN_SHAPES,
 ];
 
+/** Where a bare (unquoted) `Authorization` value ends. */
+const BARE_VALUE_ENDS = new Set(['"', "'", ",", "}", "\r", "\n"]);
+
+/** A space or a tab: what may sit between an `Authorization` key, its `:` or `=`, and its value. */
+function isBlank(char: string | undefined): boolean {
+  return char === " " || char === "\t";
+}
+
 /**
- * An `Authorization` header's value, as text or JSON: `Authorization: Bearer x`, `"authorization":"x"`.
- * The value starts with a character that isn't a space, so the spaces before it belong to `\s*`
- * alone and a long run of them can't backtrack polynomially (CodeQL's js/polynomial-redos, on #72).
+ * Masks the value after each `Authorization` key, as text or JSON (`Authorization: Bearer x`,
+ * `"authorization":"x"`, `proxy-authorization=x`), by a scan rather than one regex, which CodeQL
+ * found could backtrack polynomially on crafted input (js/polynomial-redos, twice on #72). The key
+ * is found with a literal search; then a closing quote of a JSON key, blanks, `:` or `=`, blanks,
+ * and the value: a quoted one to its closing quote or the end of the line; a bare one from a
+ * character that isn't blank to a quote, a comma, a closing brace, or the end of the line. Each
+ * character is read a bounded number of times, whatever the text.
  */
-const AUTHORIZATION =
-  /((?:["']?)(?:proxy-)?authorization(?:["']?)\s*[:=]\s*)(["']?)([^\s"',}][^"'\r\n,}]*)\2/gi;
+function maskAuthorization(text: string): string {
+  const key = /authorization/gi;
+  let out = "";
+  let copied = 0;
+  for (let found = key.exec(text); found !== null; found = key.exec(text)) {
+    let at = found.index + found[0].length;
+    if (text[at] === '"' || text[at] === "'") at += 1;
+    while (isBlank(text[at])) at += 1;
+    if (text[at] !== ":" && text[at] !== "=") continue;
+    at += 1;
+    while (isBlank(text[at])) at += 1;
+    const quote = text[at] === '"' || text[at] === "'" ? text[at] : null;
+    const start = quote === null ? at : at + 1;
+    let end = start;
+    if (quote !== null) {
+      while (end < text.length && text[end] !== quote && text[end] !== "\r" && text[end] !== "\n")
+        end += 1;
+    } else if (end < text.length && !isBlank(text[end]) && !BARE_VALUE_ENDS.has(text[end] ?? "")) {
+      while (end < text.length && !BARE_VALUE_ENDS.has(text[end] ?? "")) end += 1;
+    }
+    if (end > start) {
+      out += `${text.slice(copied, start)}${REDACTED}`;
+      copied = end;
+      key.lastIndex = Math.max(key.lastIndex, end);
+    }
+  }
+  return out + text.slice(copied);
+}
 /** A scheme and its credential: `Bearer x`, `Basic x`, `Token x`. The preview's `•••` isn't one. */
 const SCHEME_CREDENTIAL = /\b(Bearer|Basic|Token)(\s+)[A-Za-z0-9._~+/=-]{8,}/gi;
 /** A credential in a URL's query: `?hapikey=x`, `&access_token=x`. */
@@ -63,11 +101,7 @@ export function redact(text: string, secrets: Iterable<string> = []): string {
     const escaped = JSON.stringify(value).slice(1, -1);
     if (escaped !== value) out = out.split(escaped).join(REDACTED);
   }
-  out = out
-    .replace(
-      AUTHORIZATION,
-      (_all, key: string, quote: string) => `${key}${quote}${REDACTED}${quote}`,
-    )
+  out = maskAuthorization(out)
     .replace(
       SCHEME_CREDENTIAL,
       (_all, scheme: string, space: string) => `${scheme}${space}${REDACTED}`,
