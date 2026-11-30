@@ -60,7 +60,11 @@ export interface CaseWorld {
   readonly markers: readonly string[];
 }
 
-/** What a case's proposal says, by type and target. */
+/**
+ * What a case's proposal says, by type and target. Phone numbers are whole international numbers
+ * (E.164): a CRM that checks phones, as Twenty v2.63.0 does, refuses a 7-digit "555-0177", and
+ * Twenty answers a number it takes in parts that read back as E.164 (WP4).
+ */
 function fieldsOf(caseItem: Case, world: CaseWorld): Readonly<Record<string, FieldValue>> {
   switch (caseItem.type) {
     case "note":
@@ -73,13 +77,13 @@ function fieldsOf(caseItem: Case, world: CaseWorld): Readonly<Record<string, Fie
             name: world.contact.name,
             title: "Chief Operating Officer",
             email: world.email,
-            phone: "555-0177",
+            phone: "+13125550177",
           }
         : {
             name: "Priya Raman",
             title: "VP of Operations",
             email: world.email,
-            phone: "555-0142",
+            phone: "+13125550142",
             company: world.company.name,
           };
     case "deal_update":
