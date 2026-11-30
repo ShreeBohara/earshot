@@ -1,0 +1,1 @@
+export { attioAdapter } from "./adapter";

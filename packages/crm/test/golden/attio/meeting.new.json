@@ -1,0 +1,110 @@
+{
+  "result": {
+    "ok": true,
+    "plan": {
+      "v": 1,
+      "checks": [],
+      "writes": [
+        {
+          "index": 0,
+          "op": "create",
+          "object": "deal",
+          "marker": "es_lgltrurbxnztwbkyhts3",
+          "ref": null,
+          "properties": {
+            "earshot_write_id": "es_lgltrurbxnztwbkyhts3",
+            "name": "the Acme expansion",
+            "stage": "11223344-0000-4000-8000-000000000007",
+            "owner": [
+              {
+                "referenced_actor_type": "workspace-member",
+                "referenced_actor_id": "11223344-0000-4000-8000-000000000006"
+              }
+            ]
+          },
+          "associate": [
+            {
+              "to": {
+                "object": "company",
+                "id": "1001",
+                "url": null
+              },
+              "type": "associated_company"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "op": "create",
+          "object": "note",
+          "marker": "es_xd7arheicwbbcfmma4rp",
+          "ref": null,
+          "properties": {
+            "title": "Earshot debrief",
+            "format": "plaintext",
+            "content": "Meeting: Security review\nWhen: 2026-12-03 14:30 (America/Chicago)\nAttendees: Dana and their CISO\n\nvia Earshot · ref es_xd7arheicwbbcfmma4rp",
+            "created_at": "2026-11-24T21:15:00.000Z"
+          },
+          "associate": [
+            {
+              "to": {
+                "write": 0
+              },
+              "type": "11223344-0000-4000-8000-000000000005"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "requests": [
+    {
+      "method": "PUT",
+      "url": "https://api.attio.com/v2/objects/deals/records?matching_attribute=earshot_write_id",
+      "headers": {
+        "content-type": "application/json",
+        "authorization": "Bearer •••"
+      },
+      "body": {
+        "data": {
+          "values": {
+            "earshot_write_id": "es_lgltrurbxnztwbkyhts3",
+            "name": "the Acme expansion",
+            "stage": "11223344-0000-4000-8000-000000000007",
+            "owner": [
+              {
+                "referenced_actor_type": "workspace-member",
+                "referenced_actor_id": "11223344-0000-4000-8000-000000000006"
+              }
+            ],
+            "associated_company": [
+              {
+                "target_object": "companies",
+                "target_record_id": "1001"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "url": "https://api.attio.com/v2/notes",
+      "headers": {
+        "content-type": "application/json",
+        "authorization": "Bearer •••"
+      },
+      "body": {
+        "data": {
+          "title": "Earshot debrief",
+          "format": "plaintext",
+          "content": "Meeting: Security review\nWhen: 2026-12-03 14:30 (America/Chicago)\nAttendees: Dana and their CISO\n\nvia Earshot · ref es_xd7arheicwbbcfmma4rp",
+          "created_at": "2026-11-24T21:15:00.000Z",
+          "parent_object": "deals",
+          "parent_record_id": "(write-0)"
+        }
+      }
+    }
+  ],
+  "checks": []
+}

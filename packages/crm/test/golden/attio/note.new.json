@@ -1,0 +1,81 @@
+{
+  "result": {
+    "ok": true,
+    "plan": {
+      "v": 1,
+      "checks": [],
+      "writes": [
+        {
+          "index": 0,
+          "op": "create",
+          "object": "company",
+          "marker": "es_ageemlp52fimi5ec7rzu",
+          "ref": null,
+          "properties": {
+            "name": "Northwind Foods",
+            "earshot_write_id": "es_ageemlp52fimi5ec7rzu"
+          },
+          "associate": []
+        },
+        {
+          "index": 1,
+          "op": "create",
+          "object": "note",
+          "marker": "es_ll3pdqyc472c7wzbrwoa",
+          "ref": null,
+          "properties": {
+            "title": "Earshot debrief",
+            "format": "plaintext",
+            "content": "Dana wants the security review before legal signs.\n\nvia Earshot · ref es_ll3pdqyc472c7wzbrwoa",
+            "created_at": "2026-11-24T21:15:00.000Z"
+          },
+          "associate": [
+            {
+              "to": {
+                "write": 0
+              },
+              "type": "11223344-0000-4000-8000-000000000003"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "requests": [
+    {
+      "method": "PUT",
+      "url": "https://api.attio.com/v2/objects/companies/records?matching_attribute=earshot_write_id",
+      "headers": {
+        "content-type": "application/json",
+        "authorization": "Bearer •••"
+      },
+      "body": {
+        "data": {
+          "values": {
+            "name": "Northwind Foods",
+            "earshot_write_id": "es_ageemlp52fimi5ec7rzu"
+          }
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "url": "https://api.attio.com/v2/notes",
+      "headers": {
+        "content-type": "application/json",
+        "authorization": "Bearer •••"
+      },
+      "body": {
+        "data": {
+          "title": "Earshot debrief",
+          "format": "plaintext",
+          "content": "Dana wants the security review before legal signs.\n\nvia Earshot · ref es_ll3pdqyc472c7wzbrwoa",
+          "created_at": "2026-11-24T21:15:00.000Z",
+          "parent_object": "companies",
+          "parent_record_id": "(write-0)"
+        }
+      }
+    }
+  ],
+  "checks": []
+}

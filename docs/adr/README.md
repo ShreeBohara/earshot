@@ -52,3 +52,4 @@ Earshot records architectural decisions as short MADR files, one per decision. S
 | [0045](0045-crm-mirror.md) | Bounded CRM mirror backfill, polling and field history | Accepted |
 | [0046](0046-sync-review-surfaces.md) | Review previews, sync state, retry and conflict recovery | Accepted |
 | [0047](0047-beta-sync-release-gates.md) | Prove reviewed writes in Twenty and preserve the device-only AI-key boundary before hosted beta | Accepted (2026-11-29) |
+| [0049](0049-attio-adapter.md) | Attio unique record upserts, native activities and bounded polling | Offline verified |
