@@ -46,6 +46,7 @@ import {
   type CorrectionSink,
   correctionFailureLine,
 } from "@/lib/inbox/corrections";
+import { safeToReopen } from "@/lib/inbox/delivery";
 import { canAddMatching, simulatedField } from "@/lib/inbox/demo";
 import { editDiff } from "@/lib/inbox/edit";
 import {
@@ -79,6 +80,7 @@ import {
 import { type SnoozeOption, snoozeUntil, whenWords } from "@/lib/inbox/time";
 import type { InboxEntity, InboxProposal, InboxSession } from "@/lib/inbox/types";
 import type { CardActions, CardDemo } from "./proposal-card";
+import { type PreviewBinding, useWritePreview } from "./write-preview";
 
 export { followupStopId } from "@/lib/inbox/focus";
 
@@ -162,6 +164,7 @@ export interface FollowupBinding {
 
 /** What a card's component needs from the list, but its heading level. */
 export interface CardBinding {
+  readonly preview?: PreviewBinding;
   readonly proposal: InboxProposal;
   readonly model: CardModel;
   readonly quotes: Readonly<Record<string, string>>;
@@ -284,6 +287,7 @@ export interface ReviewList {
  */
 export function useReviewList(options: ReviewListOptions): ReviewList {
   const { entities, quotes, surface } = options;
+  const preview = useWritePreview();
   const reviewable = options.reviewable ?? isSealed;
   const [shortcuts] = useShortcutsSetting();
   const [helpOpen, setHelpOpen] = useState(false);
@@ -378,11 +382,16 @@ export function useReviewList(options: ReviewListOptions): ReviewList {
       const open = group.accounts.flatMap((account) => account.proposals);
       map.set(
         group.sessionId,
-        batchPlan(group.sessionId, open, (id) => pendingIds.has(id), entities),
+        batchPlan(
+          group.sessionId,
+          open,
+          (id) => pendingIds.has(id) || preview.draft?.proposalId === id,
+          entities,
+        ),
       );
     }
     return map;
-  }, [sections.review, pendingIds, entities]);
+  }, [sections.review, pendingIds, entities, preview.draft?.proposalId]);
   const nameOf = nameFinder(entities);
 
   const roving = useRovingFocus(order);
@@ -482,6 +491,7 @@ export function useReviewList(options: ReviewListOptions): ReviewList {
 
   const handleFailure = ({ change, reason, failed, landed }: Failure) => {
     const [review] = change.request.reviews;
+    if (change.request.preview && review) preview.open(review.proposalId);
     if (review?.mode === "batch") {
       const verb = review.decision === "reopened" ? "undo" : "accept";
       warn(batchFailureMessage(verb, change.items.length, landed.length, reason));
@@ -497,7 +507,11 @@ export function useReviewList(options: ReviewListOptions): ReviewList {
         : snooze?.until === null
           ? "wake"
           : "snooze";
-      warn(failureMessage(verb, what, reason));
+      warn(
+        change.request.preview && reason === "stale"
+          ? "The CRM write changed. Preview it again before approving."
+          : failureMessage(verb, what, reason),
+      );
     }
     // A refusal that emptied the list left focus on "All caught up", which goes as the cards come
     // back: focus the first of them then, rather than let it fall to <body>.
@@ -585,7 +599,6 @@ export function useReviewList(options: ReviewListOptions): ReviewList {
     const entry = found.get(proposalId);
     if (entry?.proposal.status !== "proposed") return;
     const { proposal, sessionId } = entry;
-    const timing = clock.commit(proposalId);
     const review = decisionReview({
       proposal,
       entities,
@@ -593,10 +606,15 @@ export function useReviewList(options: ReviewListOptions): ReviewList {
       target: how.target ?? null,
       ...(how.editDiff ? { editDiff: how.editDiff } : {}),
       ...(how.offered ? { offered: how.offered } : {}),
-      timing,
+      timing: { decisionMs: 0, handlingMs: 0 },
       input: inputOf(event),
       surface,
     });
+    const receipt = preview.decide(sessionId, review);
+    if (receipt === "wait") return;
+    review.timing = clock.commit(proposalId);
+    if (receipt) review.reviewId = receipt.reviewId;
+    if (preview.draft?.proposalId === proposalId) preview.close();
     const left = sections.openCount - 1;
     leave(proposalId);
     history.current.push({ kind: "review", proposalId, reviewId: review.reviewId });
@@ -605,7 +623,7 @@ export function useReviewList(options: ReviewListOptions): ReviewList {
         sessionId,
         proposalId,
         { previous: stateOf(proposal), next: after(proposal, review, new Date()) },
-        { reviews: [review], snoozes: [] },
+        { reviews: [review], snoozes: [], ...(receipt ? { preview: receipt } : {}) },
       ),
     );
     announce(actionMessage(how.message, left, shortcuts), (actions, undoEvent) =>
@@ -749,6 +767,7 @@ export function useReviewList(options: ReviewListOptions): ReviewList {
     }
     hint(proposalId, null);
     setCorrecting(null);
+    if (preview.draft?.proposalId === proposalId) preview.open(proposalId);
     setEditing(proposalId);
   }
 
@@ -794,6 +813,7 @@ export function useReviewList(options: ReviewListOptions): ReviewList {
     }
     setEditing(null);
     focusMoved.current = true;
+    if (preview.draft?.proposalId === proposalId) preview.open(proposalId);
     setCorrecting(proposalId);
     window.setTimeout(() => {
       focusMoved.current = false;
@@ -1119,7 +1139,7 @@ export function useReviewList(options: ReviewListOptions): ReviewList {
   function undoBatch(batchId: string, event: InputEventLike) {
     for (const session of sessions) {
       const items = batchItems(session.proposals, batchId);
-      if (items.length === 0) continue;
+      if (items.length === 0 || items.some((item) => !safeToReopen(item))) continue;
       const reopens = batchUndoReviews(items, {
         batchId,
         entities,
@@ -1162,7 +1182,7 @@ export function useReviewList(options: ReviewListOptions): ReviewList {
   function reopen(proposalId: string, event: InputEventLike) {
     const entry = found.get(proposalId);
     const latest = entry?.proposal.review;
-    if (!entry || !latest || !isDecided(entry.proposal)) return;
+    if (!entry || !latest || !isDecided(entry.proposal) || !safeToReopen(entry.proposal)) return;
     const { proposal, sessionId } = entry;
     const review = undoReview({
       proposal,
@@ -1383,6 +1403,22 @@ export function useReviewList(options: ReviewListOptions): ReviewList {
         }
       : undefined;
     return {
+      ...(surface !== "pilot" &&
+      sessions.some((session) => session.sessionId === sessionId && session.sealedAt)
+        ? {
+            preview: {
+              draft: preview.draft?.proposalId === proposalId ? preview.draft : null,
+              toggle: () => {
+                if (preview.draft?.proposalId === proposalId) {
+                  preview.close();
+                  return;
+                }
+                preview.open(proposalId);
+                if (!editing && !correcting) accept(proposalId, { type: "click" });
+              },
+            },
+          }
+        : {}),
       proposal: entry.proposal,
       model,
       quotes,
