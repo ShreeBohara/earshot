@@ -25,6 +25,8 @@ Earshot v2 is a pnpm + Turborepo monorepo with a Python lab. Read `ROADMAP.md` a
 
 `packages/crm/src/outbox/` runs an approved plan through Cloudflare Workflows or the local runner. `packages/db/src/sync-store.ts` writes jobs in the review or seal transaction. The narrow loader runs under PostgreSQL `READ ONLY`. Each external write records its intent and receipt. Keep uncertain or partial deliveries on their original job identity. Imported sample sessions sync only to the demo. See [ADR-0040](docs/adr/0040-the-sync-outbox.md) for replay rules and [ADR-0047](docs/adr/0047-beta-sync-release-gates.md) for the release gates.
 
+Run `pnpm --filter @earshot/crm test:twenty` for the Twenty conformance, approval and chaos suites. They share one disposable local stack. See [ADR-0042](docs/adr/0042-twenty-adapter.md) and the [fixture instructions](packages/crm/docker/twenty/README.md).
+
 ## Commands
 
 - `pnpm install`, then `pnpm dev`

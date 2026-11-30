@@ -2,7 +2,7 @@
   "name": "@earshot/crm",
   "version": "0.0.0",
   "private": true,
-  "description": "Earshot's CRM adapter SDK, pure TypeScript with no DOM or Node APIs, since the edge Worker imports it: the adapter's types, the error taxonomy (its HTTP mapping, retry advice, and redaction), the idempotency key and write markers, shared planning (§4.3's table, stage reading, times in the rep's zone, the activity line), and the dry run's renderer. Its subpaths: ./outbox (the sync outbox's orchestration over a step runner and the outside world, and the sweep), ./testing (the reference CRM, MemoryCrm, the harnesses, the Workflows engine simulator, and the outbox's world in memory), ./conformance (the suite every adapter passes, under Vitest), and ./demo (the demo CRM as an adapter).",
+  "description": "Earshot's CRM adapter SDK, pure TypeScript with no DOM or Node APIs, since the edge Worker imports it: the adapter's types, the error taxonomy (its HTTP mapping, retry advice, and redaction), the idempotency key and write markers, shared planning (\u00a74.3's table, stage reading, times in the rep's zone, the activity line), and the dry run's renderer. Its subpaths: ./outbox (the sync outbox's orchestration over a step runner and the outside world, and the sweep), ./testing (the reference CRM, MemoryCrm, the harnesses, the Workflows engine simulator, and the outbox's world in memory), ./conformance (the suite every adapter passes, under Vitest), and ./demo (the demo CRM as an adapter).",
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
@@ -14,7 +14,8 @@
   },
   "scripts": {
     "test": "vitest run",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.node.json"
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.node.json",
+    "test:twenty": "node scripts/twenty/run.ts"
   },
   "dependencies": {
     "@earshot/core": "workspace:*",

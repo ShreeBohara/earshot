@@ -2,8 +2,8 @@
 // them: an amount in micros, a close date in a date-time field, a phone in parts, a person's name
 // in two, and the record ids `client_id` mode chooses. Pure.
 import type { FieldValue } from "@earshot/core";
-import { ACTIVITY_LINE_PREFIX } from "../plan/line";
 import { markerUuid } from "../markers";
+import { ACTIVITY_LINE_PREFIX } from "../plan/line";
 
 /** What Twenty calls US dollars, the currency Earshot's amounts are in. */
 export const TWENTY_CURRENCY = "USD";
@@ -30,8 +30,16 @@ export function twentyAmount(amount: number): { amountMicros: number; currencyCo
   return { amountMicros: Math.round(amount * 1_000_000), currencyCode: TWENTY_CURRENCY };
 }
 
+/** Whether an existing amount has a currency Earshot cannot safely replace. */
+export function hasUnsupportedCurrency(value: unknown): boolean {
+  const amount = value as { amountMicros?: unknown; currencyCode?: unknown } | null;
+  const currency = amount?.currencyCode;
+  return currency !== TWENTY_CURRENCY && (currency != null || amount?.amountMicros != null);
+}
+
 /** A currency field's amount in dollars, as the mirror holds it; null when it holds none. */
 export function amountOf(value: unknown): number | null {
+  if (hasUnsupportedCurrency(value)) return null;
   const micros = (value as { amountMicros?: unknown } | null)?.amountMicros;
   if (typeof micros === "number" && Number.isFinite(micros)) return micros / 1_000_000;
   if (typeof micros === "string" && /^-?\d+$/.test(micros)) return Number(micros) / 1_000_000;
@@ -63,7 +71,10 @@ export function textOrNull(value: unknown): string | null {
  * since Twenty answers a number it took as its calling code and its national digits apart.
  */
 export function phoneOf(value: unknown): string | null {
-  const phones = value as { primaryPhoneNumber?: unknown; primaryPhoneCallingCode?: unknown } | null;
+  const phones = value as {
+    primaryPhoneNumber?: unknown;
+    primaryPhoneCallingCode?: unknown;
+  } | null;
   const number = textOrNull(phones?.primaryPhoneNumber);
   if (number === null) return null;
   if (number.startsWith("+")) return number;

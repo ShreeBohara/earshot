@@ -1,0 +1,82 @@
+{
+  "result": {
+    "ok": true,
+    "plan": {
+      "v": 1,
+      "checks": [],
+      "writes": [
+        {
+          "index": 0,
+          "op": "create",
+          "object": "task",
+          "marker": "es_zcgedpueneh2q4foldzm",
+          "ref": null,
+          "properties": {
+            "title": "Send the revised pricing",
+            "bodyV2": {
+              "markdown": "via Earshot · ref es_zcgedpueneh2q4foldzm"
+            },
+            "dueAt": "2026-12-04T15:00:00.000Z",
+            "status": "TODO",
+            "assigneeId": "1e0ce482-cb56-4dc1-b284-64b0a9aaf259"
+          },
+          "associate": []
+        },
+        {
+          "index": 1,
+          "op": "associate",
+          "object": "task",
+          "marker": "es_zsu6yegb44aclcxrz3xk",
+          "ref": {
+            "write": 0
+          },
+          "properties": {},
+          "associate": [
+            {
+              "to": {
+                "object": "contact",
+                "id": "10000000-0000-4000-8000-000000000002",
+                "url": null
+              },
+              "type": "targetPersonId"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "requests": [
+    {
+      "method": "POST",
+      "url": "https://twenty.fake.test/rest/tasks",
+      "headers": {
+        "content-type": "application/json",
+        "authorization": "Bearer •••"
+      },
+      "body": {
+        "title": "Send the revised pricing",
+        "bodyV2": {
+          "markdown": "via Earshot · ref es_zcgedpueneh2q4foldzm"
+        },
+        "dueAt": "2026-12-04T15:00:00.000Z",
+        "status": "TODO",
+        "assigneeId": "1e0ce482-cb56-4dc1-b284-64b0a9aaf259",
+        "id": "c88c41be-8469-40fa-a1c2-b963cb000000"
+      }
+    },
+    {
+      "method": "POST",
+      "url": "https://twenty.fake.test/rest/taskTargets",
+      "headers": {
+        "content-type": "application/json",
+        "authorization": "Bearer •••"
+      },
+      "body": {
+        "id": "cca9ec10-c1e7-4002-962b-c73bba800000",
+        "taskId": "(write-0)",
+        "targetPersonId": "10000000-0000-4000-8000-000000000002"
+      }
+    }
+  ],
+  "checks": []
+}

@@ -51,7 +51,7 @@ The stack:
 | 3. Voice engine v2 and the capture experience | Built; the speech-to-speech engine was cut |
 | 4. Understanding: proposals, entity linking, two witnesses | Built |
 | 5. The trust layer: review inbox and approval policies | Built (#52 to #70); some checks wait on the owner (below) |
-| 6. Real CRM sync | **In progress**: contracts and SDK on main, outbox in this change, Twenty under verification |
+| 6. Real CRM sync | **In progress**: contracts and SDK on main, outbox in #75, Twenty in this change |
 | 7 to 10 | Not started |
 
 Nothing is deployed yet. Each phase's status note in [ROADMAP.md](ROADMAP.md) says what shipped, what was cut or moved, and what's still to run.
@@ -71,7 +71,7 @@ Phase 6 makes approved changes land in real CRMs exactly once. It adds:
 | 1 | Sync contracts: the four sync events, `proposal.reviewed` v3, `session.started` v2, `@earshot/crm`'s types, migration 0019 | Merged | #71 |
 | 2 | Adapter SDK: plans and their dry run, the error taxonomy, a reference CRM, the conformance suite, the demo CRM as an adapter, migration 0020 | Merged in #72. An explicit non-USD amount stops before planning a write. The original USD and historical amount paths pass. | `feat/p6-sdk`, #72 |
 | 3 | The outbox: sync jobs, `SyncWorkflow`, `ConnectionDO`, the sweep (migration 0021), a development runner, the chaos test | Jobs bind approval to destination and plan, preserve receipts across retries, and keep sample writes in the demo. PostgreSQL enforces read-only loading. | `codex/p6-outbox` |
-| 4 | Twenty adapter, a Twenty fake, and a `crm` CI job with Twenty in Docker | Pinned Docker conformance and review/chaos fixtures in integration. Repeat on the merged outbox and in CI. | `codex/p6-twenty-integration` |
+| 4 | Twenty adapter, a Twenty fake, and a `crm` CI job with Twenty in Docker | Disposable Docker suite, real review-to-write and 200-job chaos checks. The `crm` CI job publishes the observed counts. | `codex/p6-twenty` |
 | 5 | Connections: Settings → CRM, the CRM keyring, automatic field mapping, migration 0022 | Settings, credential isolation and connection lifecycle in local verification | |
 | 6 | HubSpot adapter (the `2026-09` date-based API, Service Keys, a user-level OAuth app) | Offline adapter in development | |
 | 7 | The mirror: backfill, polling, history, migration 0023 | Not started | |
@@ -93,6 +93,8 @@ Phase 6 makes approved changes land in real CRMs exactly once. It adds:
   - G1: the full path lands in Twenty in CI, and in a HubSpot test account by the owner;
   - G2: zero duplicates under injected failures;
   - G3: all three adapters pass the conformance suite.
+
+The pinned Twenty v2.63.0 Docker run passes 48 applicable conformance cases. Fourteen cases use the fake or cover capabilities the server does not expose. A cassette debrief produces four proposals, and only its eligible approved note reaches the correct company. The fault test inspects the 100 notes, 100 tasks and 200 target rows the server actually stores. The full browser path, hosted CRM accounts and the release review are separate gates. [Twenty decision and limitations](docs/adr/0042-twenty-adapter.md)
 
 ### Inherited branches
 

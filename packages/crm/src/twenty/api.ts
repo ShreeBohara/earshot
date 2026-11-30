@@ -102,13 +102,19 @@ export function recordsOf(body: unknown): TwentyRecord[] {
   return Array.isArray(list)
     ? list.filter(
         (item): item is TwentyRecord =>
-          typeof item === "object" && item !== null && typeof (item as TwentyRecord).id === "string",
+          typeof item === "object" &&
+          item !== null &&
+          typeof (item as TwentyRecord).id === "string",
       )
     : [];
 }
 
 /** A record's link in Twenty's app: `/object/<singular>/<id>` on the connection's host. */
-export function recordUrl(ctx: Pick<CrmContext, "connection">, object: TwentyObject, id: string): string {
+export function recordUrl(
+  ctx: Pick<CrmContext, "connection">,
+  object: TwentyObject,
+  id: string,
+): string {
   let base = ctx.connection.apiBase;
   while (base.endsWith("/")) base = base.slice(0, -1);
   return `${base}/object/${TWENTY_NAMES[object].singular}/${encodeURIComponent(id)}`;
@@ -137,7 +143,11 @@ export function listPath(plural: string, filter: string, limit: number): string 
 export interface TwentyField {
   readonly name: string;
   readonly type: string | null;
-  readonly options: readonly { readonly value: string; readonly label: string; readonly position: number }[];
+  readonly options: readonly {
+    readonly value: string;
+    readonly label: string;
+    readonly position: number;
+  }[];
 }
 
 /** An object, as the metadata API lists it. */
@@ -186,7 +196,11 @@ export function parseMetadata(data: Record<string, unknown>): TwentyObjectMetada
               : [];
           })
         : [];
-      fields.push({ name: field.name, type: typeof field.type === "string" ? field.type : null, options });
+      fields.push({
+        name: field.name,
+        type: typeof field.type === "string" ? field.type : null,
+        options,
+      });
     }
     out.push({ id: node.id, nameSingular: node.nameSingular, fields });
   }

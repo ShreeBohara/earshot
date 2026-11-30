@@ -8,16 +8,13 @@
 // | A record's create, update, read | `POST /rest/<plural>`, `PATCH`/`GET /rest/<plural>/<id>` |
 // | A person's or an opportunity's company | `PATCH` of its `companyId` |
 // | A note's or a task's record | `POST /rest/noteTargets` or `/rest/taskTargets` |
-// | A write's first try | `GET /rest/<plural>/<id>` (`client_id`), or a list filtered by `earshotWriteId` (`readback`) |
+// | A write's first try | `GET /rest/<plural>/<id>` by its deterministic id |
 // | `verify` | one company, and the workspace (`currentWorkspace` on `/metadata`) |
-// | `schema` | stages and the marker field (metadata API), workspace members |
+// | `schema` | stages (metadata API), workspace members |
 // | `changes` | each kind by `updatedAt`, merged into one order, with a cursor per record (`/graphql`) |
 //
-// Two idempotency modes, both implemented and selectable (decision 7, §4.4): `client_id`, the
-// default, gives each create an id from its marker, so a retry's create collides (Twenty answers a
-// 400) and a read by that id finds the first try; `readback` puts the marker in the
-// `earshotWriteId` field made at connect and reads it back with a filtered list (a database query,
-// consistent at once) before creating. Pure: no Node APIs and no testing code.
+// Creates use a deterministic client id. Twenty enforces the primary key, so retrying after a
+// lost response can recover the original record by that id. Pure: no Node APIs or testing code.
 import type { CrmObject, ExternalRef, FieldValue } from "@earshot/core";
 import type {
   ChangePage,
@@ -39,7 +36,6 @@ import {
   graphql,
   listPath,
   metadataOf,
-  objectMetadata,
   ok,
   recordOf,
   recordsOf,
@@ -50,6 +46,7 @@ import {
 } from "./api";
 import {
   isDuplicateEntry,
+  messagesOf,
   TWENTY_CRM_NAME,
   type TwentyAnswer,
   twentyErrorOf,
@@ -60,13 +57,10 @@ import {
   TWENTY_CHANGES_OVERLAP_MS,
   TWENTY_CHANGES_PAGE,
   TWENTY_COMPANY_LINK,
-  TWENTY_DEFAULT_IDEMPOTENCY,
-  TWENTY_MARKER_FIELD,
   TWENTY_MAX_PAGE,
   TWENTY_NAMES,
   TWENTY_TARGET_FIELDS,
   TWENTY_TARGETS,
-  type TwentyIdempotency,
   type TwentyObject,
   twentyCapabilities,
 } from "./schema";
@@ -74,6 +68,7 @@ import {
   amountOf,
   dayOf,
   emailOf,
+  hasUnsupportedCurrency,
   noteTitle,
   personNameOf,
   phoneOf,
@@ -84,10 +79,10 @@ import {
   twentyRecordId,
 } from "./values";
 
-/** How a Twenty adapter is set up: its idempotency mode, and how `changes` pages. */
+/** The adapter options for deterministic ids and paging. */
 export interface TwentyAdapterOptions {
-  /** `client_id` by default (ADR-0042). */
-  readonly idempotency?: TwentyIdempotency;
+  /** Twenty must support client-selected ids. */
+  readonly idempotency?: "client_id";
   /** Records a page of `changes` holds, per kind and in all: 1 to 200, 60 by default. */
   readonly changesPageSize?: number;
   /** How far back each new pass of `changes` reads before its watermark, in ms (default 60 s). */
@@ -116,18 +111,16 @@ function defined(values: Readonly<Record<string, CrmValue | undefined>>): Record
  * Twenty's composite fields (a phone as said, which Twenty checks and splits), an opportunity's
  * stage by its value, its amount in micros, and its close date at noon UTC; a note's title from
  * its text and its body as markdown; a task's body, due time, status, and assignee (a workspace
- * member). In `readback` mode each record and activity carries its marker in `earshotWriteId`.
+ * member).
  */
-export function twentyColumn(idempotency: TwentyIdempotency): PlanColumn {
-  const marked = (marker: string): Record<string, CrmValue> =>
-    idempotency === "readback" ? { [TWENTY_MARKER_FIELD]: marker } : {};
+export function twentyColumn(): PlanColumn {
   return {
     crm: TWENTY_CRM_NAME,
-    capabilities: twentyCapabilities(idempotency),
-    properties(draft, marker) {
+    capabilities: twentyCapabilities(),
+    properties(draft): Readonly<Record<string, CrmValue>> {
       switch (draft.object) {
         case "company":
-          return { name: draft.values.name, ...marked(marker) };
+          return { name: draft.values.name };
         case "contact": {
           const { values } = draft;
           const details = defined({
@@ -137,9 +130,11 @@ export function twentyColumn(idempotency: TwentyIdempotency): PlanColumn {
           });
           if (draft.op === "update") return details;
           return {
-            name: { firstName: values.firstName ?? values.name ?? "", lastName: values.lastName ?? "" },
+            name: {
+              firstName: values.firstName ?? values.name ?? "",
+              lastName: values.lastName ?? "",
+            },
             ...details,
-            ...marked(marker),
           };
         }
         case "deal": {
@@ -147,16 +142,16 @@ export function twentyColumn(idempotency: TwentyIdempotency): PlanColumn {
           const changes = defined({
             stage: values.stage?.stageId,
             amount: values.amount === undefined ? undefined : twentyAmount(values.amount),
-            closeDate: values.closeDate === undefined ? undefined : twentyCloseDate(values.closeDate),
+            closeDate:
+              values.closeDate === undefined ? undefined : twentyCloseDate(values.closeDate),
           });
           if (draft.op === "update") return changes;
-          return { name: values.name ?? "", ...changes, ...marked(marker) };
+          return { name: values.name ?? "", ...changes };
         }
         case "note":
           return {
             title: noteTitle(draft.values.body),
             bodyV2: { markdown: draft.values.body },
-            ...marked(marker),
           };
         case "task":
           return defined({
@@ -165,7 +160,6 @@ export function twentyColumn(idempotency: TwentyIdempotency): PlanColumn {
             dueAt: draft.values.dueAt,
             status: "TODO",
             assigneeId: draft.values.ownerId ?? undefined,
-            ...marked(marker),
           });
         case "meeting":
           throw new TypeError("Twenty has no meetings: a meeting is planned as a note");
@@ -183,22 +177,17 @@ function namesOf(object: CrmObject): { plural: string; singular: string } {
 
 /**
  * A write's requests, from the refs it points at: what both `requests()` and `execute` build from.
- * A create posts the record (with its id from the marker in `client_id` mode); an update patches
- * it; an association patches a person's or an opportunity's `companyId`, or posts a note's or a
- * task's target (with its own id from the marker in `client_id` mode).
+ * A create posts the record with its id from the marker. An update patches it. An association
+ * patches a person's or an opportunity's `companyId`, or creates a target with its own id.
  */
 export function twentySpecs(
   write: PlannedWrite,
   refOf: (ref: WriteRef) => ExternalRef,
-  idempotency: TwentyIdempotency,
 ): RequestSpec[] {
   switch (write.op) {
     case "create": {
       const { plural } = namesOf(write.object);
-      const body: Record<string, CrmValue> =
-        idempotency === "client_id"
-          ? { id: twentyRecordId(write.marker), ...write.properties }
-          : { ...write.properties };
+      const body = { ...write.properties, id: twentyRecordId(write.marker) };
       return [{ method: "POST", path: `/rest/${plural}`, body }];
     }
     case "update": {
@@ -231,18 +220,38 @@ export function twentySpecs(
           throw new TypeError(`${String(link.type)} isn't one of Twenty's target fields`);
         }
         const target = TWENTY_TARGETS[from.object];
-        const body: Record<string, CrmValue> =
-          idempotency === "client_id" ? { id: twentyRecordId(write.marker, index) } : {};
-        body[target.parent] = from.id;
-        body[String(link.type)] = to.id;
+        const body = {
+          id: twentyRecordId(write.marker, index),
+          [target.parent]: from.id,
+          [String(link.type)]: to.id,
+        };
         return { method: "POST", path: `/rest/${target.plural}`, body };
       });
     }
   }
 }
 
+function unsupportedClientId(): CrmError {
+  return new CrmError("unsupported", "Twenty must honor client-selected record ids", {
+    code: "client_id_required",
+  });
+}
+
+function isClientIdRefusal(answer: TwentyAnswer): boolean {
+  return (
+    answer.status === 400 &&
+    messagesOf(answer.body).some((message) => message.includes('have any "id" field'))
+  );
+}
+
+function confirmedId(answer: TwentyAnswer, expected: string): string {
+  const id = recordOf(answer.body).id;
+  if (id !== expected) throw unsupportedClientId();
+  return id;
+}
+
 /** A field of a Twenty record in the form the mirror holds it, and a live check compares. */
-function valueOf(
+function fieldValueOf(
   object: CrmObject,
   field: string,
   record: TwentyRecord,
@@ -322,7 +331,9 @@ function decodeCursor(cursor: string | null): ChangeState | null {
   if (cursor === null || cursor === "") return null;
   try {
     const padded = cursor.replaceAll("-", "+").replaceAll("_", "/");
-    const state = JSON.parse(atob(padded + "=".repeat((4 - (padded.length % 4)) % 4))) as ChangeState;
+    const state = JSON.parse(
+      atob(padded + "=".repeat((4 - (padded.length % 4)) % 4)),
+    ) as ChangeState;
     return state?.v === 1 ? state : null;
   } catch {
     return null;
@@ -345,18 +356,19 @@ interface ChangeRow {
 }
 
 /**
- * The Twenty adapter, in the idempotency mode its options name (`client_id` by default). Its I/O
- * goes only through `ctx.fetch`; it reads a CRM's message only to tell errors apart, and never
- * quotes one.
+ * The Twenty adapter. Its I/O goes only through `ctx.fetch`. CRM error text is used to
+ * classify the failure.
  */
 export function twentyAdapter(options: TwentyAdapterOptions = {}): CrmAdapter {
-  const idempotency = options.idempotency ?? TWENTY_DEFAULT_IDEMPOTENCY;
+  if (options.idempotency !== undefined && options.idempotency !== "client_id") {
+    throw unsupportedClientId();
+  }
   const pageSize = options.changesPageSize ?? TWENTY_CHANGES_PAGE;
   if (!Number.isInteger(pageSize) || pageSize < 1 || pageSize > TWENTY_MAX_PAGE) {
     throw new RangeError(`a page of changes holds 1 to ${TWENTY_MAX_PAGE} records`);
   }
   const overlapMs = options.changesOverlapMs ?? TWENTY_CHANGES_OVERLAP_MS;
-  const column = twentyColumn(idempotency);
+  const column = twentyColumn();
   const capabilities = column.capabilities;
 
   /** Value → label for every opportunity stage, from the metadata API. */
@@ -364,31 +376,15 @@ export function twentyAdapter(options: TwentyAdapterOptions = {}): CrmAdapter {
     return new Map(stagesOf(await metadataOf(ctx)).map((stage) => [stage.value, stage.label]));
   }
 
-  /** A write's first try, found by its marker: by its id, or by a filtered list. */
+  /** The deterministic id a create carries, found after a lost response. */
   async function lookup(write: PlannedWrite, ctx: CrmContext): Promise<ExternalRef | null> {
     const object = write.object as TwentyObject;
     const { plural } = namesOf(object);
-    if (idempotency === "client_id") {
-      const answer = await send(
-        { method: "GET", path: `/rest/${plural}/${twentyRecordId(write.marker)}` },
-        ctx,
-        "read",
-      );
-      if (answer.status === 404) return null;
-      if (!ok(answer)) throw twentyErrorOf(answer, object);
-      return externalRef(ctx, object, recordOf(answer.body).id);
-    }
-    const answer = await send(
-      {
-        method: "GET",
-        path: listPath(plural, `${TWENTY_MARKER_FIELD}[eq]:${filterValue(write.marker)}`, 2),
-      },
-      ctx,
-      "read",
-    );
+    const id = twentyRecordId(write.marker);
+    const answer = await send({ method: "GET", path: `/rest/${plural}/${id}` }, ctx, "read");
+    if (answer.status === 404) return null;
     if (!ok(answer)) throw twentyErrorOf(answer, object);
-    const [found] = recordsOf(answer.body);
-    return found === undefined ? null : externalRef(ctx, object, found.id);
+    return externalRef(ctx, object, confirmedId(answer, id));
   }
 
   /** Whether a note or a task already links to a record: its target, by the pair (Twenty keeps one). */
@@ -400,7 +396,11 @@ export function twentyAdapter(options: TwentyAdapterOptions = {}): CrmAdapter {
   ): Promise<boolean> {
     const target = TWENTY_TARGETS[from.object as "note" | "task"];
     const filter = `and(${target.parent}[eq]:${filterValue(from.id)},${field}[eq]:${filterValue(to.id)})`;
-    const answer = await send({ method: "GET", path: listPath(target.plural, filter, 1) }, ctx, "read");
+    const answer = await send(
+      { method: "GET", path: listPath(target.plural, filter, 1) },
+      ctx,
+      "read",
+    );
     if (!ok(answer)) throw twentyErrorOf(answer, from.object);
     return recordsOf(answer.body).length > 0;
   }
@@ -415,13 +415,17 @@ export function twentyAdapter(options: TwentyAdapterOptions = {}): CrmAdapter {
     if (/["\\,()]/.test(email)) return null;
     for (const op of ["eq", "ilike"] as const) {
       const answer = await send(
-        { method: "GET", path: listPath("people", `emails.primaryEmail[${op}]:${filterValue(email)}`, 5) },
+        {
+          method: "GET",
+          path: listPath("people", `emails.primaryEmail[${op}]:${filterValue(email)}`, 5),
+        },
         ctx,
         "read",
       );
       if (!ok(answer)) return null;
       const holder = recordsOf(answer.body).find(
-        (person) => person.id !== self && emailOf(person.emails)?.toLowerCase() === email.toLowerCase(),
+        (person) =>
+          person.id !== self && emailOf(person.emails)?.toLowerCase() === email.toLowerCase(),
       );
       if (holder) return externalRef(ctx, "contact", holder.id);
     }
@@ -454,7 +458,7 @@ export function twentyAdapter(options: TwentyAdapterOptions = {}): CrmAdapter {
     plan: (input) => buildPlan(input, column),
     requests(plan, ctx) {
       return plan.writes.flatMap((write) =>
-        twentySpecs(write, (ref) => previewRef(ref, plan), idempotency).map((spec) =>
+        twentySpecs(write, (ref) => previewRef(ref, plan)).map((spec) =>
           previewOf(spec, ctx, { credential: true }),
         ),
       );
@@ -500,26 +504,26 @@ export function twentyAdapter(options: TwentyAdapterOptions = {}): CrmAdapter {
           name: personNameOf(member.name),
         })),
         associations: TWENTY_ASSOCIATIONS,
-        properties: (Object.keys(TWENTY_NAMES) as TwentyObject[]).flatMap((object) =>
-          objectMetadata(metadata, object)?.fields.some((field) => field.name === TWENTY_MARKER_FIELD)
-            ? [{ object, name: TWENTY_MARKER_FIELD, unique: false }]
-            : [],
-        ),
+        properties: [],
       };
     },
     async get(ref, fields, ctx) {
       if (!isTwentyObject(ref.object) || !UUID_SHAPE.test(ref.id)) return null;
       const answer = await send(
-        { method: "GET", path: `/rest/${namesOf(ref.object).plural}/${encodeURIComponent(ref.id)}` },
+        {
+          method: "GET",
+          path: `/rest/${namesOf(ref.object).plural}/${encodeURIComponent(ref.id)}`,
+        },
         ctx,
         "read",
       );
       if (answer.status === 404) return null;
       if (!ok(answer)) throw twentyErrorOf(answer, ref.object);
       const record = recordOf(answer.body);
-      const labels = ref.object === "deal" && fields.includes("stage") ? await stageLabels(ctx) : null;
+      const labels =
+        ref.object === "deal" && fields.includes("stage") ? await stageLabels(ctx) : null;
       const values: Record<string, FieldValue> = {};
-      for (const field of fields) values[field] = valueOf(ref.object, field, record, labels);
+      for (const field of fields) values[field] = fieldValueOf(ref.object, field, record, labels);
       return { ref: externalRef(ctx, ref.object, record.id), values };
     },
     async reconcile(write, _done, ctx) {
@@ -528,20 +532,18 @@ export function twentyAdapter(options: TwentyAdapterOptions = {}): CrmAdapter {
       return found === null ? null : { index: write.index, op: "found", ref: found };
     },
     async execute(write, done, ctx): Promise<WriteOutcome> {
-      const specs = twentySpecs(write, (ref) => outcomeRef(ref, done), idempotency);
+      const specs = twentySpecs(write, (ref) => outcomeRef(ref, done));
       switch (write.op) {
         case "create": {
-          if (idempotency === "readback") {
-            const found = await lookup(write, ctx);
-            if (found !== null) return { index: write.index, op: "found", ref: found };
-          }
           const answer = await send(specs[0] as RequestSpec, ctx, "write");
           if (ok(answer)) {
             const object = write.object as TwentyObject;
-            return { index: write.index, op: "created", ref: externalRef(ctx, object, recordOf(answer.body).id) };
+            const id = confirmedId(answer, twentyRecordId(write.marker));
+            return { index: write.index, op: "created", ref: externalRef(ctx, object, id) };
           }
           // A retry's create collides with its first try's id: read it, and report it found.
-          if (idempotency === "client_id" && (answer.status === 400 || answer.status === 409)) {
+          if (isClientIdRefusal(answer)) throw unsupportedClientId();
+          if (answer.status === 409 || (answer.status === 400 && isDuplicateEntry(answer.body))) {
             const found = await lookup(write, ctx);
             if (found !== null) return { index: write.index, op: "found", ref: found };
           }
@@ -551,6 +553,20 @@ export function twentyAdapter(options: TwentyAdapterOptions = {}): CrmAdapter {
           const ref = outcomeRef(write.ref as WriteRef, done);
           if (!UUID_SHAPE.test(ref.id)) {
             throw new CrmError("not_found", `${TWENTY_CRM_NAME} has no such record`);
+          }
+          if (ref.object === "deal" && "amount" in write.properties) {
+            const current = await send(
+              { method: "GET", path: `/rest/opportunities/${encodeURIComponent(ref.id)}` },
+              ctx,
+              "read",
+            );
+            if (!ok(current)) throw twentyErrorOf(current, ref.object);
+            if (hasUnsupportedCurrency(recordOf(current.body).amount)) {
+              throw new CrmError("unsupported", "Twenty's existing amount is not in US dollars", {
+                code: "unsupported_currency",
+                field: "amount",
+              });
+            }
           }
           const answer = await send(specs[0] as RequestSpec, ctx, "write");
           if (!ok(answer)) throw await writeError(answer, write, ref.id, ctx);
@@ -571,9 +587,12 @@ export function twentyAdapter(options: TwentyAdapterOptions = {}): CrmAdapter {
             }
             const to = outcomeRef(link.to, done);
             const field = String(link.type);
-            if (idempotency === "readback" && (await hasTarget(from, field, to, ctx))) continue;
             const answer = await send(spec, ctx, "write");
-            if (ok(answer)) continue;
+            if (ok(answer)) {
+              confirmedId(answer, twentyRecordId(write.marker, index));
+              continue;
+            }
+            if (isClientIdRefusal(answer)) throw unsupportedClientId();
             // A retry's target collides with its first try (by id or by the pair): it's there.
             if (
               (answer.status === 400 || answer.status === 409) &&
@@ -627,7 +646,10 @@ export function twentyAdapter(options: TwentyAdapterOptions = {}): CrmAdapter {
         read.set(kind, {
           more: list?.pageInfo?.hasNextPage === true,
           count: edges.length,
-          lastAt: edges.length === 0 ? Number.POSITIVE_INFINITY : Date.parse((edges.at(-1) as ChangeRow).node.updatedAt),
+          lastAt:
+            edges.length === 0
+              ? Number.POSITIVE_INFINITY
+              : Date.parse((edges.at(-1) as ChangeRow).node.updatedAt),
         });
       }
       // A kind with more to read holds back everything after its last record read, so the pass
@@ -654,12 +676,14 @@ export function twentyAdapter(options: TwentyAdapterOptions = {}): CrmAdapter {
         const last = mine.at(-1);
         if (last) after[kind] = last.cursor;
         const info = read.get(kind);
-        if (info && !info.more && mine.length === info.count && !done.includes(kind)) done.push(kind);
+        if (info && !info.more && mine.length === info.count && !done.includes(kind))
+          done.push(kind);
       }
       for (const row of emitted) mark = later(mark, row.node.updatedAt);
       const more = CHANGE_KINDS.some((kind) => !done.includes(kind));
-      const labels =
-        emitted.some((row) => row.kind === "deal") ? await stageLabels(ctx) : new Map<string, string>();
+      const labels = emitted.some((row) => row.kind === "deal")
+        ? await stageLabels(ctx)
+        : new Map<string, string>();
       const changes: CrmChange[] = emitted.map((row) => changeOf(ctx, row, labels));
       const next: ChangeState = more
         ? { v: 1, watermark: state.watermark, pass: { since: pass.since, mark, after, done } }
@@ -670,11 +694,7 @@ export function twentyAdapter(options: TwentyAdapterOptions = {}): CrmAdapter {
 }
 
 /** A record `changes` read, as the mirror takes it. */
-function changeOf(
-  ctx: CrmContext,
-  row: ChangeRow,
-  labels: ReadonlyMap<string, string>,
-): CrmChange {
+function changeOf(ctx: CrmContext, row: ChangeRow, labels: ReadonlyMap<string, string>): CrmChange {
   const { node } = row;
   const ref = externalRef(ctx, row.kind, node.id);
   switch (row.kind) {
@@ -698,7 +718,7 @@ function changeOf(
         kind: "changed",
         name: textOrNull(node.name),
         values: {
-          stage: valueOf("deal", "stage", node, labels),
+          stage: fieldValueOf("deal", "stage", node, labels),
           amount: amountOf(node.amount),
           closeDate: dayOf(node.closeDate),
         },

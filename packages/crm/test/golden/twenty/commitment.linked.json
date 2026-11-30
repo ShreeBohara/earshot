@@ -1,0 +1,82 @@
+{
+  "result": {
+    "ok": true,
+    "plan": {
+      "v": 1,
+      "checks": [],
+      "writes": [
+        {
+          "index": 0,
+          "op": "create",
+          "object": "task",
+          "marker": "es_kyuwoj6h2j5wdud4c6x2",
+          "ref": null,
+          "properties": {
+            "title": "Commitment: Share the SOC 2 report",
+            "bodyV2": {
+              "markdown": "Counterpart: Dana\n\nvia Earshot · ref es_kyuwoj6h2j5wdud4c6x2"
+            },
+            "dueAt": "2026-12-01T15:00:00.000Z",
+            "status": "TODO",
+            "assigneeId": "1e0ce482-cb56-4dc1-b284-64b0a9aaf259"
+          },
+          "associate": []
+        },
+        {
+          "index": 1,
+          "op": "associate",
+          "object": "task",
+          "marker": "es_n7gbft6kxefj6dc6usdt",
+          "ref": {
+            "write": 0
+          },
+          "properties": {},
+          "associate": [
+            {
+              "to": {
+                "object": "company",
+                "id": "10000000-0000-4000-8000-000000000001",
+                "url": null
+              },
+              "type": "targetCompanyId"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "requests": [
+    {
+      "method": "POST",
+      "url": "https://twenty.fake.test/rest/tasks",
+      "headers": {
+        "content-type": "application/json",
+        "authorization": "Bearer •••"
+      },
+      "body": {
+        "title": "Commitment: Share the SOC 2 report",
+        "bodyV2": {
+          "markdown": "Counterpart: Dana\n\nvia Earshot · ref es_kyuwoj6h2j5wdud4c6x2"
+        },
+        "dueAt": "2026-12-01T15:00:00.000Z",
+        "status": "TODO",
+        "assigneeId": "1e0ce482-cb56-4dc1-b284-64b0a9aaf259",
+        "id": "56296727-c7d2-47b6-8741-f05ebe800000"
+      }
+    },
+    {
+      "method": "POST",
+      "url": "https://twenty.fake.test/rest/taskTargets",
+      "headers": {
+        "content-type": "application/json",
+        "authorization": "Bearer •••"
+      },
+      "body": {
+        "id": "6fcc12cf-cab9-40a9-bc31-7a921cc00000",
+        "taskId": "(write-0)",
+        "targetCompanyId": "10000000-0000-4000-8000-000000000001"
+      }
+    }
+  ],
+  "checks": []
+}

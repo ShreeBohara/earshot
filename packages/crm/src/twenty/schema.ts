@@ -1,23 +1,8 @@
 // Twenty's shape, as the adapter uses it (Phase 6 spec §4.3's Twenty column, §4.4, §4.6; docs/adr/0042),
-// read against Twenty v2.63.0 in Docker: its objects and their REST names, the custom field a
-// write's marker lives in, how records link, its page and batch sizes, and the capabilities each
-// idempotency mode gives. Pure: the edge Worker imports it.
+// read against Twenty v2.63.0 in Docker: its objects and their REST names, how records link,
+// and its limits and capabilities. Pure: the edge Worker imports it.
 import type { CrmObject } from "@earshot/core";
 import type { Capabilities, CrmAssociationType } from "../adapter";
-
-/** The custom text field a write's marker lives in (`readback` mode), made at connect (`ensureTwentyMarkerFields`). */
-export const TWENTY_MARKER_FIELD = "earshotWriteId";
-
-/**
- * How a write is kept to one in Twenty: a record id the client chose from the marker, which a
- * retry's create collides with (`client_id`), or the marker in `earshotWriteId`, read back by a
- * filtered list before a create (`readback`). Twenty v2.63.0's creates take a client's `id`, so
- * `client_id` is the default (ADR-0042); both stay implemented and selectable.
- */
-export type TwentyIdempotency = "client_id" | "readback";
-
-/** The mode the adapter uses unless a connection says otherwise: what the first live run settled. */
-export const TWENTY_DEFAULT_IDEMPOTENCY: TwentyIdempotency = "client_id";
 
 /** The most records Twenty answers in one page of a list (larger `limit`s are cut to it). */
 export const TWENTY_MAX_PAGE = 200;
@@ -32,14 +17,13 @@ export const TWENTY_CHANGES_OVERLAP_MS = 60_000;
 export type TwentyObject = Extract<CrmObject, "company" | "contact" | "deal" | "note" | "task">;
 
 /** Each object's names in Twenty's API: its REST path (plural), and its singular. */
-export const TWENTY_NAMES: Readonly<Record<TwentyObject, { plural: string; singular: string }>> =
-  {
-    company: { plural: "companies", singular: "company" },
-    contact: { plural: "people", singular: "person" },
-    deal: { plural: "opportunities", singular: "opportunity" },
-    note: { plural: "notes", singular: "note" },
-    task: { plural: "tasks", singular: "task" },
-  };
+export const TWENTY_NAMES: Readonly<Record<TwentyObject, { plural: string; singular: string }>> = {
+  company: { plural: "companies", singular: "company" },
+  contact: { plural: "people", singular: "person" },
+  deal: { plural: "opportunities", singular: "opportunity" },
+  note: { plural: "notes", singular: "note" },
+  task: { plural: "tasks", singular: "task" },
+};
 
 /** Whether Twenty holds an object the adapter writes (it has no meetings: a meeting is a note). */
 export function isTwentyObject(object: CrmObject): object is TwentyObject {
@@ -86,10 +70,10 @@ export const TWENTY_ASSOCIATIONS: readonly CrmAssociationType[] = [
  * record by a target of its own); polling by `updatedAt`; no webhooks until WP12; tasks assigned
  * to workspace members; and writes carrying the API key's name.
  */
-export function twentyCapabilities(idempotency: TwentyIdempotency): Capabilities {
+export function twentyCapabilities(): Capabilities {
   return {
     objects: { company: true, contact: true, deal: true, note: true, task: true, meeting: false },
-    idempotency: { records: idempotency, activities: idempotency },
+    idempotency: { records: "client_id", activities: "client_id" },
     associations: "separate",
     changes: "modified_since",
     webhooks: false,

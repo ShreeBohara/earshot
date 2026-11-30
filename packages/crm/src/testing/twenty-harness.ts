@@ -2,8 +2,7 @@
 // own API, so the same harness drives the fake (`fakeTwenty().harness()`) and a live Twenty in
 // Docker (`liveTwentyHarness`): it makes fixtures as a CRM user would, reads records back raw (in
 // the form the adapter sends: a phone as E.164), edits and deletes behind the adapter's back, and
-// cleans up what it made and found. It makes the marker field before a run, so `readback` mode
-// finds what it writes. Worker-safe: fetch only.
+// cleans up what it made and found. Worker-safe: fetch only.
 import type { CrmObject, ExternalRef, FieldValue } from "@earshot/core";
 import type { CrmContext, CrmValue } from "../adapter";
 import { CrmError } from "../errors";
@@ -23,13 +22,11 @@ import {
 import { twentyErrorOf } from "../twenty/errors";
 import {
   isTwentyObject,
-  TWENTY_MARKER_FIELD,
   TWENTY_NAMES,
   TWENTY_TARGET_FIELDS,
   TWENTY_TARGETS,
   type TwentyObject,
 } from "../twenty/schema";
-import { ensureTwentyMarkerFields } from "../twenty/setup";
 import {
   amountOf,
   dayOf,
@@ -112,7 +109,12 @@ function editOf(object: CrmObject, edit: FixtureEdit): Record<string, CrmValue> 
     case "stage":
       return { stage: value as string };
     case "amount":
-      return { amount: typeof value === "number" ? twentyAmount(value) : { amountMicros: null, currencyCode: null } };
+      return {
+        amount:
+          typeof value === "number"
+            ? twentyAmount(value)
+            : { amountMicros: null, currencyCode: null },
+      };
     case "closeDate":
       return { closeDate: typeof value === "string" ? twentyCloseDate(value) : null };
     case "title":
@@ -137,7 +139,10 @@ export function twentyHarness(options: TwentyHarnessOptions): ConformanceHarness
   async function readRecord(ref: ExternalRef): Promise<TwentyRecord | null> {
     if (!isTwentyObject(ref.object)) return null;
     const answer = await send(
-      { method: "GET", path: `/rest/${TWENTY_NAMES[ref.object].plural}/${encodeURIComponent(ref.id)}` },
+      {
+        method: "GET",
+        path: `/rest/${TWENTY_NAMES[ref.object].plural}/${encodeURIComponent(ref.id)}`,
+      },
       context(),
       "read",
     );
@@ -147,14 +152,19 @@ export function twentyHarness(options: TwentyHarnessOptions): ConformanceHarness
   }
 
   async function list(plural: string, filter: string): Promise<TwentyRecord[]> {
-    const answer = await send({ method: "GET", path: listPath(plural, filter, 50) }, context(), "read");
-    // A filter on a field the workspace hasn't made answers 400: nothing holds it.
-    if (answer.status === 400) return [];
+    const answer = await send(
+      { method: "GET", path: listPath(plural, filter, 50) },
+      context(),
+      "read",
+    );
     if (!ok(answer)) return fail(`list ${plural}`, answer.status);
     return recordsOf(answer.body);
   }
 
-  async function create(object: TwentyObject, body: Record<string, CrmValue>): Promise<TwentyRecord> {
+  async function create(
+    object: TwentyObject,
+    body: Record<string, CrmValue>,
+  ): Promise<TwentyRecord> {
     const answer = await send(
       { method: "POST", path: `/rest/${TWENTY_NAMES[object].plural}`, body },
       context(),
@@ -169,7 +179,6 @@ export function twentyHarness(options: TwentyHarnessOptions): ConformanceHarness
   return {
     async setup() {
       const ctx = context();
-      await ensureTwentyMarkerFields(ctx);
       labels = new Map(stagesOf(await metadataOf(ctx)).map((stage) => [stage.value, stage.label]));
     },
     async teardown() {
@@ -182,7 +191,10 @@ export function twentyHarness(options: TwentyHarnessOptions): ConformanceHarness
           if (!isTwentyObject(ref.object) || seen.has(`${ref.object}:${ref.id}`)) continue;
           seen.add(`${ref.object}:${ref.id}`);
           await send(
-            { method: "DELETE", path: `/rest/${TWENTY_NAMES[ref.object].plural}/${encodeURIComponent(ref.id)}` },
+            {
+              method: "DELETE",
+              path: `/rest/${TWENTY_NAMES[ref.object].plural}/${encodeURIComponent(ref.id)}`,
+            },
             context(),
             "write",
           ).catch(() => undefined);
@@ -228,7 +240,12 @@ export function twentyHarness(options: TwentyHarnessOptions): ConformanceHarness
     },
     async read(ref): Promise<RawRecord | null> {
       const record = await readRecord(ref);
-      return record === null ? null : { ref: externalRef(context(), ref.object as TwentyObject, record.id), properties: rawProperties(record) };
+      return record === null
+        ? null
+        : {
+            ref: externalRef(context(), ref.object as TwentyObject, record.id),
+            properties: rawProperties(record),
+          };
     },
     async find(object, marker): Promise<RawRecord[]> {
       if (!isTwentyObject(object)) return [];
@@ -237,15 +254,15 @@ export function twentyHarness(options: TwentyHarnessOptions): ConformanceHarness
       // By the id `client_id` mode gives it.
       const byId = await readRecord({ object, id: twentyRecordId(marker), url: null });
       if (byId !== null) found.set(byId.id, byId);
-      // By the marker field `readback` mode fills.
-      for (const record of await list(plural, `${TWENTY_MARKER_FIELD}[eq]:${filterValue(marker)}`)) {
-        found.set(record.id, record);
-      }
       // By an activity's line, wherever it landed.
       if (object === "note" || object === "task") {
-        for (const record of await list(plural, `bodyV2.markdown[like]:${filterValue(`%ref ${marker}%`)}`)) {
+        for (const record of await list(
+          plural,
+          `bodyV2.markdown[like]:${filterValue(`%ref ${marker}%`)}`,
+        )) {
           const markdown = (record.bodyV2 as { markdown?: unknown } | null)?.markdown;
-          if (typeof markdown === "string" && hasActivityLine(markdown, marker)) found.set(record.id, record);
+          if (typeof markdown === "string" && hasActivityLine(markdown, marker))
+            found.set(record.id, record);
         }
       }
       const refs = [...found.values()].map((record) => externalRef(context(), object, record.id));
@@ -265,9 +282,12 @@ export function twentyHarness(options: TwentyHarnessOptions): ConformanceHarness
       const target = TWENTY_TARGETS[ref.object];
       const links = await list(target.plural, `${target.parent}[eq]:${filterValue(ref.id)}`);
       return links.flatMap((link) =>
-        (Object.entries(TWENTY_TARGET_FIELDS) as ["company" | "contact" | "deal", string][]).flatMap(
-          ([object, field]) =>
-            typeof link[field] === "string" ? [externalRef(context(), object, link[field] as string)] : [],
+        (
+          Object.entries(TWENTY_TARGET_FIELDS) as ["company" | "contact" | "deal", string][]
+        ).flatMap(([object, field]) =>
+          typeof link[field] === "string"
+            ? [externalRef(context(), object, link[field] as string)]
+            : [],
         ),
       );
     },
@@ -288,7 +308,10 @@ export function twentyHarness(options: TwentyHarnessOptions): ConformanceHarness
     async remove(ref) {
       if (!isTwentyObject(ref.object)) return;
       const answer = await send(
-        { method: "DELETE", path: `/rest/${TWENTY_NAMES[ref.object].plural}/${encodeURIComponent(ref.id)}` },
+        {
+          method: "DELETE",
+          path: `/rest/${TWENTY_NAMES[ref.object].plural}/${encodeURIComponent(ref.id)}`,
+        },
         context(),
         "write",
       );
@@ -342,10 +365,16 @@ export function twentyField(record: TwentyRecord, field: string): FieldValue {
 }
 
 /** Reads a record from a Twenty, by ref; null when it's gone. Throws `CrmError` on a refusal. */
-export async function readTwentyRecord(ctx: CrmContext, ref: ExternalRef): Promise<TwentyRecord | null> {
+export async function readTwentyRecord(
+  ctx: CrmContext,
+  ref: ExternalRef,
+): Promise<TwentyRecord | null> {
   if (!isTwentyObject(ref.object)) return null;
   const answer = await send(
-    { method: "GET", path: `/rest/${TWENTY_NAMES[ref.object].plural}/${encodeURIComponent(ref.id)}` },
+    {
+      method: "GET",
+      path: `/rest/${TWENTY_NAMES[ref.object].plural}/${encodeURIComponent(ref.id)}`,
+    },
     ctx,
     "read",
   );

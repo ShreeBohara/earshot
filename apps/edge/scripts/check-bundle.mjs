@@ -18,6 +18,7 @@ const forbidden = [
   "/v1/e2e/scenario",
   // @earshot/crm/testing: MemoryCrm's API, the engine simulator, and the outbox's world in memory.
   "https://memory-crm.test",
+  "https://twenty.fake.test",
   "the engine is stuck: no task can run",
   "the memory world has no CRM for connections",
   // @earshot/crm/conformance: the suite's own words.

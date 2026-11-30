@@ -1,0 +1,80 @@
+{
+  "result": {
+    "ok": true,
+    "plan": {
+      "v": 1,
+      "checks": [],
+      "writes": [
+        {
+          "index": 0,
+          "op": "create",
+          "object": "deal",
+          "marker": "es_3rniu4lodplgtvz2hkio",
+          "ref": null,
+          "properties": {
+            "name": "the Acme pilot",
+            "stage": "SCREENING",
+            "amount": {
+              "amountMicros": 25000000000,
+              "currencyCode": "USD"
+            },
+            "closeDate": "2027-01-15T12:00:00.000Z"
+          },
+          "associate": []
+        },
+        {
+          "index": 1,
+          "op": "associate",
+          "object": "deal",
+          "marker": "es_xsimzgx4w2gremqqwjo7",
+          "ref": {
+            "write": 0
+          },
+          "properties": {},
+          "associate": [
+            {
+              "to": {
+                "object": "company",
+                "id": "10000000-0000-4000-8000-000000000001",
+                "url": null
+              },
+              "type": "companyId"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "requests": [
+    {
+      "method": "POST",
+      "url": "https://twenty.fake.test/rest/opportunities",
+      "headers": {
+        "content-type": "application/json",
+        "authorization": "Bearer •••"
+      },
+      "body": {
+        "name": "the Acme pilot",
+        "stage": "SCREENING",
+        "amount": {
+          "amountMicros": 25000000000,
+          "currencyCode": "USD"
+        },
+        "closeDate": "2027-01-15T12:00:00.000Z",
+        "id": "dc5a8a71-6e1b-4d66-a75c-e8ea43800000"
+      }
+    },
+    {
+      "method": "PATCH",
+      "url": "https://twenty.fake.test/rest/opportunities/(write-0)",
+      "headers": {
+        "content-type": "application/json",
+        "authorization": "Bearer •••"
+      },
+      "body": {
+        "companyId": "10000000-0000-4000-8000-000000000001"
+      }
+    }
+  ],
+  "checks": []
+}

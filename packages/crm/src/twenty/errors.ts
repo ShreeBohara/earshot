@@ -57,7 +57,9 @@ export function isDuplicateEntry(body: unknown): boolean {
 
 /** A client id repeated: the primary key's unique constraint. */
 export function isPrimaryKeyTaken(body: unknown): boolean {
-  return messagesOf(body).some((message) => /duplicate entry/i.test(message) && /_pkey\b/.test(message));
+  return messagesOf(body).some(
+    (message) => /duplicate entry/i.test(message) && /_pkey\b/.test(message),
+  );
 }
 
 /** A linked record that isn't there: a foreign key the write broke. */

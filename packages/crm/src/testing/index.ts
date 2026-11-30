@@ -11,6 +11,14 @@ export {
   parkedIO,
   WorkflowEngine,
 } from "./engine";
+export {
+  FAKE_TWENTY_API,
+  FAKE_TWENTY_MEMBER,
+  FAKE_TWENTY_STAGES,
+  FakeTwenty,
+  type FakeTwentyOptions,
+  fakeTwenty,
+} from "./fake-twenty";
 export { type FaultPlan, type FaultPoint, faultSchedule, seeded } from "./faults";
 export type {
   ConformanceHarness,
@@ -69,3 +77,10 @@ export {
   type TargetSpec,
   testUuid,
 } from "./proposals";
+export {
+  type LiveTwentyOptions,
+  liveTwentyContext,
+  liveTwentyHarness,
+  readTwentyRecord,
+  twentyHarness,
+} from "./twenty-harness";

@@ -1,0 +1,87 @@
+{
+  "result": {
+    "ok": true,
+    "plan": {
+      "v": 1,
+      "checks": [
+        {
+          "ref": {
+            "object": "contact",
+            "id": "10000000-0000-4000-8000-000000000002",
+            "url": null
+          },
+          "field": "title",
+          "crmField": "jobTitle",
+          "seen": "Director"
+        },
+        {
+          "ref": {
+            "object": "contact",
+            "id": "10000000-0000-4000-8000-000000000002",
+            "url": null
+          },
+          "field": "email",
+          "crmField": "emails",
+          "seen": "dana.lee@acme.example"
+        },
+        {
+          "ref": {
+            "object": "contact",
+            "id": "10000000-0000-4000-8000-000000000002",
+            "url": null
+          },
+          "field": "phone",
+          "crmField": "phones",
+          "seen": "+13125550100"
+        }
+      ],
+      "writes": [
+        {
+          "index": 0,
+          "op": "update",
+          "object": "contact",
+          "marker": "es_my6fdk4paotmywizwwzf",
+          "ref": {
+            "object": "contact",
+            "id": "10000000-0000-4000-8000-000000000002",
+            "url": null
+          },
+          "properties": {
+            "jobTitle": "Chief Operating Officer",
+            "emails": {
+              "primaryEmail": "priya.raman@acme.example"
+            },
+            "phones": {
+              "primaryPhoneNumber": "+13125550177"
+            }
+          },
+          "associate": []
+        }
+      ]
+    }
+  },
+  "requests": [
+    {
+      "method": "PATCH",
+      "url": "https://twenty.fake.test/rest/people/10000000-0000-4000-8000-000000000002",
+      "headers": {
+        "content-type": "application/json",
+        "authorization": "Bearer •••"
+      },
+      "body": {
+        "jobTitle": "Chief Operating Officer",
+        "emails": {
+          "primaryEmail": "priya.raman@acme.example"
+        },
+        "phones": {
+          "primaryPhoneNumber": "+13125550177"
+        }
+      }
+    }
+  ],
+  "checks": [
+    "Checks that the title is still Director",
+    "Checks that the email is still dana.lee@acme.example",
+    "Checks that the phone number is still +13125550100"
+  ]
+}

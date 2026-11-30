@@ -1,16 +1,13 @@
 // A Twenty fake (Phase 6 spec §4.2's fakes, WP4; docs/adr/0042): a `fetch` handler for the subset of
 // Twenty v2.63.0's API the adapter and its harness use, with the shapes and errors Twenty answered
-// in Docker, and MemoryCrm's faults (./faults.ts). It defaults to the cautious reading of every
-// check (§4.2): creates don't take a client-chosen `id` (Twenty's do; `clientIds: true` says so),
-// so the marker lives in the `earshotWriteId` field, which the metadata API makes and a filtered
-// list reads back. Worker-safe: no Node APIs and no Vitest; no Worker's own code imports it.
+// in Docker and MemoryCrm's faults (./faults.ts). A test can opt out of client-selected ids to
+// exercise the adapter's refusal of an incompatible API. Worker-safe: no Node APIs or Vitest.
 //
 // | Request | Does |
 // |---|---|
 // | `GET /rest/<plural>?filter=&order_by=&limit=&starting_after=` | a list: Twenty's filter syntax (`field[op]:value`, `and(…)`, `or(…)`), pages of 60 by default and 200 at most, a cursor |
 // | `GET`, `PATCH`, `DELETE /rest/<plural>/<id>` | a record; a delete hides it |
 // | `POST /rest/<plural>`, `POST /rest/batch/<plural>` | a create (a client's `id` with `clientIds`), or up to 60 |
-// | `POST /rest/metadata/fields` | a custom text field |
 // | `POST /metadata` | `currentWorkspace`, and `objects` with their fields and stages |
 // | `POST /graphql` | lists of companies, people, and opportunities by `updatedAt`, a cursor per record |
 //
@@ -53,7 +50,7 @@ export const FAKE_TWENTY_MEMBER: FakeTwentyMember = {
 };
 
 export interface FakeTwentyOptions {
-  /** Whether creates take a client's `id` (Twenty v2.63.0's do); false by default, the cautious reading. */
+  /** Whether creates take a client's `id` (Twenty v2.63.0's do); true by default. */
   readonly clientIds?: boolean;
   /** The credential it takes; one made at runtime by default. */
   readonly token?: string;
@@ -163,7 +160,13 @@ const OBJECTS: Readonly<Record<Plural, ObjectSpec>> = {
       status: "select",
       assigneeId: { fk: "workspaceMembers" },
     },
-    defaults: { title: "", bodyV2: { blocknote: null, markdown: "" }, dueAt: null, status: "TODO", assigneeId: null },
+    defaults: {
+      title: "",
+      bodyV2: { blocknote: null, markdown: "" },
+      dueAt: null,
+      status: "TODO",
+      assigneeId: null,
+    },
     metadataId: "6a000000-0000-4000-8000-000000000005",
   },
   noteTargets: {
@@ -174,7 +177,12 @@ const OBJECTS: Readonly<Record<Plural, ObjectSpec>> = {
       targetPersonId: { fk: "people" },
       targetOpportunityId: { fk: "opportunities" },
     },
-    defaults: { noteId: null, targetCompanyId: null, targetPersonId: null, targetOpportunityId: null },
+    defaults: {
+      noteId: null,
+      targetCompanyId: null,
+      targetPersonId: null,
+      targetOpportunityId: null,
+    },
     metadataId: "6a000000-0000-4000-8000-000000000006",
   },
   taskTargets: {
@@ -185,7 +193,12 @@ const OBJECTS: Readonly<Record<Plural, ObjectSpec>> = {
       targetPersonId: { fk: "people" },
       targetOpportunityId: { fk: "opportunities" },
     },
-    defaults: { taskId: null, targetCompanyId: null, targetPersonId: null, targetOpportunityId: null },
+    defaults: {
+      taskId: null,
+      targetCompanyId: null,
+      targetPersonId: null,
+      targetOpportunityId: null,
+    },
     metadataId: "6a000000-0000-4000-8000-000000000007",
   },
   workspaceMembers: {
@@ -206,7 +219,11 @@ const DEFAULT_PAGE = 60;
 const MAX_PAGE = 200;
 const MAX_BATCH = 60;
 /** Calling codes the fake reads a phone's first digits by, longest first. */
-const CALLING_CODES: readonly { readonly code: string; readonly country: string; readonly digits: number }[] = [
+const CALLING_CODES: readonly {
+  readonly code: string;
+  readonly country: string;
+  readonly digits: number;
+}[] = [
   { code: "353", country: "IE", digits: 9 },
   { code: "44", country: "GB", digits: 10 },
   { code: "49", country: "DE", digits: 11 },
@@ -239,7 +256,11 @@ function isFaultPoint(injection: FakeTwentyInjection): injection is FaultPoint {
   return injection === "before" || injection === "after_commit" || injection === "after_response";
 }
 
-function json(status: number, body: unknown, headers: Readonly<Record<string, string>> = {}): Response {
+function json(
+  status: number,
+  body: unknown,
+  headers: Readonly<Record<string, string>> = {},
+): Response {
   return new Response(JSON.stringify(body), {
     status,
     headers: { "content-type": "application/json; charset=utf-8", ...headers },
@@ -247,13 +268,13 @@ function json(status: number, body: unknown, headers: Readonly<Record<string, st
 }
 
 /** Twenty's REST error body. */
-function restError(
-  status: number,
-  error: string,
-  message: string,
-  code?: string,
-): Response {
-  return json(status, { statusCode: status, error, messages: [message], ...(code ? { code } : {}) });
+function restError(status: number, error: string, message: string, code?: string): Response {
+  return json(status, {
+    statusCode: status,
+    error,
+    messages: [message],
+    ...(code ? { code } : {}),
+  });
 }
 
 const badRequest = (message: string) => restError(400, "BadRequestException", message);
@@ -267,14 +288,20 @@ function capitalized(text: string): string {
 function pathValue(row: Readonly<Row>, path: string): unknown {
   let value: unknown = row;
   for (const part of path.split(".")) {
-    value = typeof value === "object" && value !== null ? (value as Record<string, unknown>)[part] : undefined;
+    value =
+      typeof value === "object" && value !== null
+        ? (value as Record<string, unknown>)[part]
+        : undefined;
   }
   return value;
 }
 
 /** SQL's LIKE as a regular expression: `%` any run, `_` any one character. */
 function likeRegex(pattern: string, insensitive: boolean): RegExp {
-  const escaped = pattern.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replaceAll("%", ".*").replaceAll("_", ".");
+  const escaped = pattern
+    .replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+    .replaceAll("%", ".*")
+    .replaceAll("_", ".");
   return new RegExp(`^${escaped}$`, insensitive ? "is" : "s");
 }
 
@@ -316,7 +343,8 @@ function parseFilter(text: string): Filter {
   const leaf = /^([A-Za-z][\w.]*)\[(\w+)\]:(.*)$/s.exec(trimmed);
   if (!leaf) throw new Error(`can't read the filter ${trimmed}`);
   const [, path, op, rawValue] = leaf as unknown as [string, string, string, string];
-  const value = rawValue.startsWith('"') && rawValue.endsWith('"') ? rawValue.slice(1, -1) : rawValue;
+  const value =
+    rawValue.startsWith('"') && rawValue.endsWith('"') ? rawValue.slice(1, -1) : rawValue;
   const compare = (row: Readonly<Row>) => pathValue(row, path);
   switch (op) {
     case "eq":
@@ -371,7 +399,6 @@ export class FakeTwenty {
   readonly #options: FakeTwentyOptions;
   readonly #stages: readonly { readonly value: string; readonly label: string }[];
   readonly #rows = new Map<Plural, Map<string, Row>>();
-  readonly #custom = new Map<Plural, Set<string>>();
   readonly #injections: FakeTwentyInjection[] = [];
   readonly #fault: ((method: string) => FaultPoint | null) | null;
   #clock: number;
@@ -383,16 +410,16 @@ export class FakeTwenty {
 
   constructor(options: FakeTwentyOptions = {}) {
     this.#options = options;
-    this.clientIds = options.clientIds ?? false;
+    this.clientIds = options.clientIds ?? true;
     // Made at runtime, never a literal shaped like a real key.
-    this.token = options.token ?? ["fake", "twenty", crypto.randomUUID()].join("-");
+    // Use an opaque canary. The secret detector also examines fragments in stack paths.
+    this.token = options.token ?? crypto.randomUUID().replaceAll("-", "");
     this.#stages = options.stages ?? FAKE_TWENTY_STAGES;
     this.#fault = options.faults ? faultSchedule(options.faults) : null;
     this.#clock = Date.parse(options.start ?? "2026-11-30T12:00:00.000Z");
     this.#window.start = this.#clock;
     for (const plural of PLURALS) {
       this.#rows.set(plural, new Map());
-      this.#custom.set(plural, new Set());
     }
     for (const member of options.members ?? [FAKE_TWENTY_MEMBER]) {
       this.#insert("workspaceMembers", member.id, {
@@ -420,11 +447,6 @@ export class FakeTwenty {
   /** Every live (not deleted) record of an object, as stored. */
   rows(plural: Plural): readonly Readonly<Row>[] {
     return [...(this.#rows.get(plural)?.values() ?? [])].filter((row) => row.deletedAt === null);
-  }
-
-  /** Whether an object has a custom field (the marker field, once the metadata API made it). */
-  hasField(plural: Plural, name: string): boolean {
-    return this.#custom.get(plural)?.has(name) ?? false;
   }
 
   /** A context to call the fake through, adding `token` (its own by default) as the credential. */
@@ -461,7 +483,11 @@ export class FakeTwenty {
    */
   async fetch(request: Request): Promise<Response> {
     const url = new URL(request.url);
-    const call = { method: request.method, path: `${url.pathname}${url.search}`, fault: null as FaultPoint | null };
+    const call = {
+      method: request.method,
+      path: `${url.pathname}${url.search}`,
+      fault: null as FaultPoint | null,
+    };
     this.calls.push(call);
     const injected = this.#injections.shift();
     let fault: FaultPoint | null = null;
@@ -478,14 +504,20 @@ export class FakeTwenty {
     }
     if (authorization !== `Bearer ${this.token}`) {
       return graphql
-        ? json(200, { errors: [{ message: "Token invalid.", extensions: { code: "UNAUTHENTICATED" } }] })
+        ? json(200, {
+            errors: [{ message: "Token invalid.", extensions: { code: "UNAUTHENTICATED" } }],
+          })
         : json(401, { statusCode: 401, messages: ["Token invalid."], error: "UNAUTHENTICATED" });
     }
     const limit = this.#options.rateLimit;
     if (limit) {
-      if (this.#clock - this.#window.start >= limit.windowMs) this.#window = { start: this.#clock, count: 0 };
+      if (this.#clock - this.#window.start >= limit.windowMs)
+        this.#window = { start: this.#clock, count: 0 };
       if (this.#window.count >= limit.limit) {
-        const wait = Math.max(1, Math.ceil((this.#window.start + limit.windowMs - this.#clock) / 1000));
+        const wait = Math.max(
+          1,
+          Math.ceil((this.#window.start + limit.windowMs - this.#clock) / 1000),
+        );
         return graphql ? this.#graphqlLimited(limit.limit, wait) : this.#limited(limit.limit, wait);
       }
       this.#window.count += 1;
@@ -565,13 +597,10 @@ export class FakeTwenty {
     if (url.pathname === "/graphql" && method === "POST") return this.#coreGraphql(request);
     const parts = url.pathname.split("/").filter(Boolean).map(decodeURIComponent);
     if (parts[0] !== "rest") return restError(404, "NotFoundException", "Cannot find the route");
-    if (parts[1] === "metadata") {
-      if (parts[2] === "fields" && method === "POST") return this.#createField(await bodyOf(request));
-      return restError(404, "NotFoundException", "Cannot find the route");
-    }
     if (parts[1] === "batch") {
       const plural = parts[2] as Plural;
-      if (!(plural in OBJECTS) || method !== "POST") return restError(404, "NotFoundException", "Cannot find the route");
+      if (!(plural in OBJECTS) || method !== "POST")
+        return restError(404, "NotFoundException", "Cannot find the route");
       return this.#batch(plural, await bodyOf(request));
     }
     const plural = parts[1] as Plural;
@@ -586,7 +615,8 @@ export class FakeTwenty {
     const row = this.#rows.get(plural)?.get(id);
     if (row === undefined || row.deletedAt !== null) return notFound();
     const singular = capitalized(OBJECTS[plural].singular);
-    if (method === "GET") return json(200, { data: { [OBJECTS[plural].singular]: this.#public(plural, row) } });
+    if (method === "GET")
+      return json(200, { data: { [OBJECTS[plural].singular]: this.#public(plural, row) } });
     if (method === "PATCH") return this.#update(plural, row, await bodyOf(request));
     if (method === "DELETE") {
       this.#tick();
@@ -613,7 +643,6 @@ export class FakeTwenty {
     const at = new Date(this.#clock).toISOString();
     const row: Row = {
       ...structuredClone(OBJECTS[plural].defaults),
-      ...Object.fromEntries([...(this.#custom.get(plural) ?? [])].map((name) => [name, null])),
       ...structuredClone(values),
       id,
       createdAt: at,
@@ -639,8 +668,9 @@ export class FakeTwenty {
     const out: Record<string, unknown> = {};
     for (const [field, value] of Object.entries(body)) {
       if (field === "id") continue;
-      const kind = spec.fields[field] ?? (this.hasField(plural, field) ? ("text" as const) : undefined);
-      if (kind === undefined) return badRequest(`Object ${spec.singular} doesn't have any "${field}" field.`);
+      const kind = spec.fields[field];
+      if (kind === undefined)
+        return badRequest(`Object ${spec.singular} doesn't have any "${field}" field.`);
       if (value === null) {
         out[field] = null;
         continue;
@@ -660,7 +690,8 @@ export class FakeTwenty {
       }
       switch (kind) {
         case "text":
-          if (typeof value !== "string") return badRequest(`Invalid value "${String(value)}" for field "${field}"`);
+          if (typeof value !== "string")
+            return badRequest(`Invalid value "${String(value)}" for field "${field}"`);
           out[field] = value;
           break;
         case "fullName": {
@@ -674,8 +705,14 @@ export class FakeTwenty {
         case "emails": {
           const emails = value as { primaryEmail?: unknown; additionalEmails?: unknown };
           const primary = emails.primaryEmail;
-          if (primary !== undefined && primary !== "" && (typeof primary !== "string" || !EMAIL.test(primary))) {
-            return badRequest(`Invalid string value '${String(primary)}' for email field "${field}.primaryEmail"`);
+          if (
+            primary !== undefined &&
+            primary !== "" &&
+            (typeof primary !== "string" || !EMAIL.test(primary))
+          ) {
+            return badRequest(
+              `Invalid string value '${String(primary)}' for email field "${field}.primaryEmail"`,
+            );
           }
           // A patch of the primary email keeps the others (Twenty v2.63.0).
           const before = (existing?.[field] ?? EMPTY_EMAILS) as Record<string, unknown>;
@@ -696,14 +733,20 @@ export class FakeTwenty {
           }
           const parsed = typeof said === "string" ? parsePhone(said) : null;
           if (parsed === null) {
-            return restError(400, "Error", `Provided phone number is invalid ${String(said)}`, "INVALID_PHONE_NUMBER");
+            return restError(
+              400,
+              "Error",
+              `Provided phone number is invalid ${String(said)}`,
+              "INVALID_PHONE_NUMBER",
+            );
           }
           // A patch of the phones replaces them whole: Twenty v2.63.0 clears additional phones.
           out[field] = { ...parsed, additionalPhones: [] };
           break;
         }
         case "select": {
-          const options = field === "stage" ? this.#stages.map((stage) => stage.value) : TASK_STATUSES;
+          const options =
+            field === "stage" ? this.#stages.map((stage) => stage.value) : TASK_STATUSES;
           if (typeof value !== "string" || !options.includes(value)) {
             return badRequest(
               `Invalid value "${String(value)}" for field "${field}". Valid values are: ${options.join(", ")}`,
@@ -716,7 +759,9 @@ export class FakeTwenty {
           const amount = value as { amountMicros?: unknown; currencyCode?: unknown };
           const micros = amount.amountMicros;
           if (micros !== null && (typeof micros !== "number" || !Number.isFinite(micros))) {
-            return badRequest(`Invalid value "${String(micros)}" for field "${field}.amountMicros"`);
+            return badRequest(
+              `Invalid value "${String(micros)}" for field "${field}.amountMicros"`,
+            );
           }
           out[field] = {
             amountMicros: micros ?? null,
@@ -745,7 +790,11 @@ export class FakeTwenty {
   }
 
   /** A unique value another live row already holds: a person's email, or a target's pair. */
-  #taken(plural: Plural, values: Readonly<Record<string, unknown>>, self: string | null): string | null {
+  #taken(
+    plural: Plural,
+    values: Readonly<Record<string, unknown>>,
+    self: string | null,
+  ): string | null {
     if (plural === "people") {
       const email = (values.emails as { primaryEmail?: unknown } | undefined)?.primaryEmail;
       if (typeof email === "string" && email !== "") {
@@ -753,7 +802,8 @@ export class FakeTwenty {
         const holder = this.rows("people").find(
           (row) =>
             row.id !== self &&
-            String((row.emails as { primaryEmail?: unknown }).primaryEmail ?? "").toLowerCase() === wanted,
+            String((row.emails as { primaryEmail?: unknown }).primaryEmail ?? "").toLowerCase() ===
+              wanted,
         );
         if (holder) return "person.IDX_UNIQUE_person_primary_email";
       }
@@ -762,7 +812,9 @@ export class FakeTwenty {
       const parent = plural === "noteTargets" ? "noteId" : "taskId";
       const fields = [parent, "targetCompanyId", "targetPersonId", "targetOpportunityId"];
       const same = this.rows(plural).find(
-        (row) => row.id !== self && fields.every((field) => (row[field] ?? null) === (values[field] ?? null)),
+        (row) =>
+          row.id !== self &&
+          fields.every((field) => (row[field] ?? null) === (values[field] ?? null)),
       );
       if (same) return `${OBJECTS[plural].singular}.IDX_UNIQUE_${OBJECTS[plural].singular}_pair`;
     }
@@ -780,12 +832,18 @@ export class FakeTwenty {
     const spec = OBJECTS[plural];
     const clientId = body.id;
     if (clientId !== undefined) {
-      if (!this.clientIds) return badRequest(`Object ${spec.singular} doesn't have any "id" field.`);
+      if (!this.clientIds)
+        return badRequest(`Object ${spec.singular} doesn't have any "id" field.`);
       if (typeof clientId !== "string" || !TAKEN_UUID.test(clientId)) {
-        return restError(400, "Error", `Value "${String(clientId)}" is not a valid UUID`, "INVALID_QUERY_INPUT");
+        return restError(
+          400,
+          "Error",
+          `Value "${String(clientId)}" is not a valid UUID`,
+          "INVALID_QUERY_INPUT",
+        );
       }
       const existing = this.#rows.get(plural)?.get(clientId);
-      if (existing !== undefined && existing.deletedAt === null) {
+      if (existing !== undefined) {
         return badRequest(
           `A duplicate entry was detected: unique constraint ${spec.singular}.${spec.singular}_pkey was violated`,
         );
@@ -794,7 +852,8 @@ export class FakeTwenty {
     const values = this.#values(plural, body, null);
     if (values instanceof Response) return values;
     const taken = this.#taken(plural, values, null);
-    if (taken !== null) return badRequest(`A duplicate entry was detected: unique constraint ${taken} was violated`);
+    if (taken !== null)
+      return badRequest(`A duplicate entry was detected: unique constraint ${taken} was violated`);
     return this.#insert(plural, typeof clientId === "string" ? clientId : this.#nextId(), values);
   }
 
@@ -803,7 +862,8 @@ export class FakeTwenty {
     if (values instanceof Response) return values;
     const merged = { ...row, ...values };
     const taken = this.#taken(plural, merged, row.id);
-    if (taken !== null) return badRequest(`A duplicate entry was detected: unique constraint ${taken} was violated`);
+    if (taken !== null)
+      return badRequest(`A duplicate entry was detected: unique constraint ${taken} was violated`);
     this.#tick();
     Object.assign(row, values);
     row.updatedAt = new Date(this.#clock).toISOString();
@@ -837,7 +897,8 @@ export class FakeTwenty {
     }
     const limitText = url.searchParams.get("limit");
     const asked = limitText === null ? DEFAULT_PAGE : Number(limitText);
-    if (!Number.isInteger(asked) || asked < 1) return badRequest(`Invalid limit ${String(limitText)}`);
+    if (!Number.isInteger(asked) || asked < 1)
+      return badRequest(`Invalid limit ${String(limitText)}`);
     const size = Math.min(asked, MAX_PAGE);
     const order = (url.searchParams.get("order_by") ?? "id[AscNullsFirst]")
       .split(",")
@@ -845,8 +906,12 @@ export class FakeTwenty {
       .filter((match): match is RegExpExecArray => match !== null)
       .map((match) => ({ field: match[1] as string, desc: match[2] === "Desc" }));
     if (!order.some((item) => item.field === "id")) order.push({ field: "id", desc: false });
-    const keyOf = (row: Readonly<Row>) => Object.fromEntries(order.map((item) => [item.field, row[item.field] ?? null]));
-    const compare = (a: Readonly<Record<string, unknown>>, b: Readonly<Record<string, unknown>>) => {
+    const keyOf = (row: Readonly<Row>) =>
+      Object.fromEntries(order.map((item) => [item.field, row[item.field] ?? null]));
+    const compare = (
+      a: Readonly<Record<string, unknown>>,
+      b: Readonly<Record<string, unknown>>,
+    ) => {
       for (const item of order) {
         const left = String(a[item.field] ?? "");
         const right = String(b[item.field] ?? "");
@@ -876,47 +941,6 @@ export class FakeTwenty {
     });
   }
 
-  #createField(body: Readonly<Record<string, unknown>>): Response {
-    const plural = PLURALS.find((candidate) => OBJECTS[candidate].metadataId === body.objectMetadataId);
-    if (plural === undefined) return restError(400, "METADATA_VALIDATION_ERROR", "Object metadata not found");
-    const name = body.name;
-    if (typeof name !== "string" || !/^[a-z][A-Za-z0-9]*$/.test(name) || body.type !== "TEXT") {
-      return restError(400, "METADATA_VALIDATION_ERROR", "The fake makes text fields with camelCase names only");
-    }
-    if (name in OBJECTS[plural].fields || this.hasField(plural, name)) {
-      return json(400, {
-        statusCode: 400,
-        error: "METADATA_VALIDATION_ERROR",
-        message: "Multiple validation errors occurred while creating fields",
-        errors: {
-          fieldMetadata: [
-            {
-              status: "fail",
-              errors: [
-                {
-                  code: "NOT_AVAILABLE",
-                  value: name,
-                  message: `Name "${name}" is not available as it is already used by another field`,
-                },
-              ],
-            },
-          ],
-        },
-      });
-    }
-    this.#custom.get(plural)?.add(name);
-    for (const row of this.#rows.get(plural)?.values() ?? []) row[name] ??= null;
-    return json(201, {
-      id: crypto.randomUUID(),
-      name,
-      label: body.label ?? name,
-      type: "TEXT",
-      objectMetadataId: body.objectMetadataId,
-      isNullable: true,
-      isUnique: false,
-    });
-  }
-
   #metadataGraphql(request: Request): Promise<Response> {
     return graphqlBody(request).then(({ query }) => {
       if (/\bcurrentWorkspace\b/.test(query)) {
@@ -926,18 +950,25 @@ export class FakeTwenty {
         const edges = PLURALS.map((plural) => {
           const spec = OBJECTS[plural];
           const fields = [
-            ...["id", "createdAt", "updatedAt", "deletedAt"].map((name) => ({ name, type: "UUID", options: null })),
+            ...["id", "createdAt", "updatedAt", "deletedAt"].map((name) => ({
+              name,
+              type: "UUID",
+              options: null,
+            })),
             ...Object.entries(spec.fields).map(([name, kind]) => ({
               name,
               type: typeof kind === "object" ? "RELATION" : kind.toUpperCase(),
               options:
                 plural === "opportunities" && name === "stage"
-                  ? this.#stages.map((stage, position) => ({ ...stage, position, id: crypto.randomUUID() }))
+                  ? this.#stages.map((stage, position) => ({
+                      ...stage,
+                      position,
+                      id: crypto.randomUUID(),
+                    }))
                   : plural === "tasks" && name === "status"
                     ? TASK_STATUSES.map((value, position) => ({ value, label: value, position }))
                     : null,
             })),
-            ...[...(this.#custom.get(plural) ?? [])].map((name) => ({ name, type: "TEXT", options: null })),
           ];
           return {
             node: {
@@ -957,10 +988,10 @@ export class FakeTwenty {
     const { query, variables } = await graphqlBody(request);
     const root = /\b(companies|people|opportunities)\s*\(/.exec(query)?.[1] as Plural | undefined;
     if (root === undefined) return graphqlRefusal(query);
-    const since = ((variables.filter as { updatedAt?: { gte?: unknown } } | undefined)?.updatedAt?.gte ?? null) as
-      | string
-      | null;
-    const first = typeof variables.first === "number" ? Math.min(variables.first, MAX_PAGE) : DEFAULT_PAGE;
+    const since = ((variables.filter as { updatedAt?: { gte?: unknown } } | undefined)?.updatedAt
+      ?.gte ?? null) as string | null;
+    const first =
+      typeof variables.first === "number" ? Math.min(variables.first, MAX_PAGE) : DEFAULT_PAGE;
     const after = typeof variables.after === "string" ? decodeCursor(variables.after) : null;
     const key = (row: Readonly<Row>) => `${row.updatedAt}|${row.id}`;
     const all = this.rows(root)
@@ -1037,7 +1068,7 @@ function graphqlRefusal(query: string): Response {
   });
 }
 
-/** A Twenty fake: `clientIds` false by default, the cautious reading (ADR-0042). */
+/** A Twenty fake with the pinned version’s client id behavior. */
 export function fakeTwenty(options: FakeTwentyOptions = {}): FakeTwenty {
   return new FakeTwenty(options);
 }

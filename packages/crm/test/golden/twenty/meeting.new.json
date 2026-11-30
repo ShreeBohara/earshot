@@ -1,0 +1,130 @@
+{
+  "result": {
+    "ok": true,
+    "plan": {
+      "v": 1,
+      "checks": [],
+      "writes": [
+        {
+          "index": 0,
+          "op": "create",
+          "object": "deal",
+          "marker": "es_lgltrurbxnztwbkyhts3",
+          "ref": null,
+          "properties": {
+            "name": "the Acme expansion",
+            "stage": "NEW"
+          },
+          "associate": []
+        },
+        {
+          "index": 1,
+          "op": "associate",
+          "object": "deal",
+          "marker": "es_xd7arheicwbbcfmma4rp",
+          "ref": {
+            "write": 0
+          },
+          "properties": {},
+          "associate": [
+            {
+              "to": {
+                "object": "company",
+                "id": "10000000-0000-4000-8000-000000000001",
+                "url": null
+              },
+              "type": "companyId"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "op": "create",
+          "object": "note",
+          "marker": "es_5hfzh6dp26b7eiptgx4m",
+          "ref": null,
+          "properties": {
+            "title": "Meeting: Security review",
+            "bodyV2": {
+              "markdown": "Meeting: Security review\nWhen: 2026-12-03 14:30 (America/Chicago)\nAttendees: Dana and their CISO\n\nvia Earshot · ref es_5hfzh6dp26b7eiptgx4m"
+            }
+          },
+          "associate": []
+        },
+        {
+          "index": 3,
+          "op": "associate",
+          "object": "note",
+          "marker": "es_b5lcelanu3azl7yknc4f",
+          "ref": {
+            "write": 2
+          },
+          "properties": {},
+          "associate": [
+            {
+              "to": {
+                "write": 0
+              },
+              "type": "targetOpportunityId"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "requests": [
+    {
+      "method": "POST",
+      "url": "https://twenty.fake.test/rest/opportunities",
+      "headers": {
+        "content-type": "application/json",
+        "authorization": "Bearer •••"
+      },
+      "body": {
+        "name": "the Acme expansion",
+        "stage": "NEW",
+        "id": "599738d2-21bb-4733-ac15-60f396c00000"
+      }
+    },
+    {
+      "method": "PATCH",
+      "url": "https://twenty.fake.test/rest/opportunities/(write-0)",
+      "headers": {
+        "content-type": "application/json",
+        "authorization": "Bearer •••"
+      },
+      "body": {
+        "companyId": "10000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "method": "POST",
+      "url": "https://twenty.fake.test/rest/notes",
+      "headers": {
+        "content-type": "application/json",
+        "authorization": "Bearer •••"
+      },
+      "body": {
+        "title": "Meeting: Security review",
+        "bodyV2": {
+          "markdown": "Meeting: Security review\nWhen: 2026-12-03 14:30 (America/Chicago)\nAttendees: Dana and their CISO\n\nvia Earshot · ref es_5hfzh6dp26b7eiptgx4m"
+        },
+        "id": "e9cb93f8-6fd7-483f-8887-ccd7e3000000"
+      }
+    },
+    {
+      "method": "POST",
+      "url": "https://twenty.fake.test/rest/noteTargets",
+      "headers": {
+        "content-type": "application/json",
+        "authorization": "Bearer •••"
+      },
+      "body": {
+        "id": "0f56222c-0da6-4c19-97fc-29a2e1400000",
+        "noteId": "(write-2)",
+        "targetOpportunityId": "(write-0)"
+      }
+    }
+  ],
+  "checks": []
+}

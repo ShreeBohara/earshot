@@ -3,13 +3,13 @@
 # a bump is its own PR, with the bootstrap's snapshot regenerated.
 #
 # Secrets come from the environment at runtime and are never committed:
-# ENCRYPTION_KEY is generated per run (`openssl rand -base64 32`) by the CI
-# step or by `crm:twenty:up`.
+# The test:twenty runner generates ENCRYPTION_KEY and an isolated project name for each run.
 name: earshot-twenty
 
 services:
   server:
     image: twentycrm/twenty:v2.63.0
+    pull_policy: never
     stop_grace_period: 30s
     volumes:
       - server-local-data:/app/packages/twenty-server/.local-storage
@@ -18,7 +18,7 @@ services:
     environment:
       NODE_PORT: 3000
       PG_DATABASE_URL: postgres://postgres:postgres@db:5432/default
-      SERVER_URL: http://localhost:${EARSHOT_TWENTY_PORT:-3000}
+      SERVER_URL: http://127.0.0.1:${EARSHOT_TWENTY_PORT:-3000}
       REDIS_URL: redis://redis:6379
       ENCRYPTION_KEY: ${ENCRYPTION_KEY:?set ENCRYPTION_KEY (openssl rand -base64 32)}
       IS_MULTIWORKSPACE_ENABLED: "false"
@@ -38,12 +38,13 @@ services:
 
   worker:
     image: twentycrm/twenty:v2.63.0
+    pull_policy: never
     volumes:
       - server-local-data:/app/packages/twenty-server/.local-storage
     command: ["yarn", "worker:prod"]
     environment:
       PG_DATABASE_URL: postgres://postgres:postgres@db:5432/default
-      SERVER_URL: http://localhost:${EARSHOT_TWENTY_PORT:-3000}
+      SERVER_URL: http://127.0.0.1:${EARSHOT_TWENTY_PORT:-3000}
       REDIS_URL: redis://redis:6379
       ENCRYPTION_KEY: ${ENCRYPTION_KEY:?set ENCRYPTION_KEY (openssl rand -base64 32)}
       DISABLE_DB_MIGRATIONS: "true"
@@ -57,6 +58,7 @@ services:
 
   db:
     image: postgres:16
+    pull_policy: never
     volumes:
       - db-data:/var/lib/postgresql/data
     environment:
@@ -72,6 +74,7 @@ services:
 
   redis:
     image: redis:7.4
+    pull_policy: never
     command: ["--maxmemory-policy", "noeviction"]
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
@@ -83,3 +86,10 @@ services:
 volumes:
   db-data:
   server-local-data:
+
+networks:
+  default:
+    # Docker Desktop drops published ports on internal-only networks. Keep the host
+    # loopback publication and disable outbound IP masquerading for fixture containers.
+    driver_opts:
+      com.docker.network.bridge.enable_ip_masquerade: "false"
