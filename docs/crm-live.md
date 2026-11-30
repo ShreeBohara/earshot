@@ -46,7 +46,7 @@ Run this separately from the adapter CLI when the HubSpot connection and an owne
 1. In **Settings → CRM**, select **HubSpot** and use **Verify and connect** with the approved disposable sandbox credential. Confirm the verified connection is the intended sandbox account and its new synthetic company has synced into Earshot.
 2. In **Capture**, choose **Start debrief** and name the synthetic company in a short debrief that requests one note. Use only synthetic facts. Choose **End debrief**.
 3. Open **Inbox** and wait for the debrief to finish sealing. Open the note card and confirm its linked company and proposed text.
-4. Choose **Preview the write**, then select **Accept** to prepare the preview. Verify the sandbox destination, company and note text in the preview. Select **Accept** again to approve that same decision.
+4. Choose **Preview the write** on the linked note. Wait for the requests and “Review these requests, then confirm the same decision to approve.” Verify the HubSpot destination, intended company and note text. Select **Accept** once on that note to approve the reviewed requests. If the preview first asks for a record or edit, finish that choice and inspect the resulting requests before confirming.
 5. In **Reviewed**, wait for **Synced**. Independently reload the company in HubSpot and confirm it has exactly one new note with the approved text. Open the note to check that it is associated with that company.
 
 Record the exact revision, destination match, note and association counts, and observed sync status without IDs or CRM data.
