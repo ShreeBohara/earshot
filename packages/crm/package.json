@@ -9,7 +9,8 @@
     "./conformance": "./src/conformance/index.ts",
     "./demo": "./src/demo/index.ts",
     "./outbox": "./src/outbox/index.ts",
-    "./testing": "./src/testing/index.ts"
+    "./testing": "./src/testing/index.ts",
+    "./twenty": "./src/twenty/index.ts"
   },
   "scripts": {
     "test": "vitest run",
