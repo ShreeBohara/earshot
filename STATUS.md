@@ -2,7 +2,7 @@
 
 This file says where Earshot stands and what comes next. Any agent or person picking up the work starts here.
 
-**Handoff verified November 29, 2026 (Pacific). Last inspected main commit: `b9690cf` (#75).** This file can lag behind the repo, and when they disagree, the repo wins. Check `git log origin/main`, `gh pr list`, and the branches before you rely on it.
+**Handoff verified November 29, 2026 (Pacific). Last inspected main commit: `ea0bbb3` (#76).** This file can lag behind the repo, and when they disagree, the repo wins. Check `git log origin/main`, `gh pr list`, and the branches before you rely on it.
 
 ## What Earshot is
 
@@ -51,7 +51,7 @@ The stack:
 | 3. Voice engine v2 and the capture experience | Built; the speech-to-speech engine was cut |
 | 4. Understanding: proposals, entity linking, two witnesses | Built |
 | 5. The trust layer: review inbox and approval policies | Built (#52 to #70); some checks wait on the owner (below) |
-| 6. Real CRM sync | Contracts, SDK and outbox on main. Twenty and connection management are in review. |
+| 6. Real CRM sync | Contracts, SDK, outbox and Twenty on main. Connection management in this change. |
 | 7 to 10 | Not started |
 
 Nothing is deployed yet. Each phase's status note in [ROADMAP.md](ROADMAP.md) says what shipped, what was cut or moved, and what's still to run.
@@ -71,7 +71,7 @@ Phase 6 makes approved changes land in real CRMs exactly once. It adds:
 | 1 | Sync contracts: the four sync events, `proposal.reviewed` v3, `session.started` v2, `@earshot/crm`'s types, migration 0019 | Merged | #71 |
 | 2 | Adapter SDK: plans and their dry run, the error taxonomy, a reference CRM, the conformance suite, the demo CRM as an adapter, migration 0020 | Merged in #72. An explicit non-USD amount stops before planning a write. The original USD and historical amount paths pass. | `feat/p6-sdk`, #72 |
 | 3 | The outbox: sync jobs, `SyncWorkflow`, `ConnectionDO`, the sweep (migration 0021), a development runner, the chaos test | Jobs bind approval to destination and plan, preserve receipts across retries, and keep sample writes in the demo. PostgreSQL enforces read-only loading. | [#75](https://github.com/ShreeBohara/earshot/pull/75) |
-| 4 | Twenty adapter, a Twenty fake, and a `crm` CI job with Twenty in Docker | Disposable Docker suite, real review-to-write and 200-job chaos checks. The `crm` CI job publishes the observed counts. | `codex/p6-twenty` |
+| 4 | Twenty adapter, a Twenty fake, and a `crm` CI job with Twenty in Docker | Disposable Docker suite, real review-to-write and 200-job chaos checks. The `crm` CI job publishes the observed counts. | [#76](https://github.com/ShreeBohara/earshot/pull/76) |
 | 5 | Connections: Settings → CRM, the CRM keyring, automatic field mapping, migration 0022 | Twenty connect, verify, list and disconnect through Settings → CRM. The web and edge runners bind the encrypted credential to its workspace, connection, account and origin. | `codex/p6-crm-settings`
 | 6 | HubSpot adapter (the `2026-09` date-based API, Service Keys, a user-level OAuth app) | Offline adapter in development | |
 | 7 | The mirror: backfill, polling, history, migration 0023 | Not started | |
