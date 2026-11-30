@@ -1,0 +1,93 @@
+{
+  "result": {
+    "ok": true,
+    "plan": {
+      "v": 1,
+      "checks": [],
+      "writes": [
+        {
+          "index": 0,
+          "op": "create",
+          "object": "contact",
+          "marker": "es_zqbihm4w2zogl4m5km5z",
+          "ref": null,
+          "properties": {
+            "earshot_write_id": "es_zqbihm4w2zogl4m5km5z",
+            "name": [
+              {
+                "first_name": "Priya",
+                "last_name": "Raman",
+                "full_name": "Priya Raman"
+              }
+            ],
+            "email_addresses": [
+              {
+                "email_address": "priya.raman@acme.example"
+              }
+            ],
+            "phone_numbers": [
+              {
+                "original_phone_number": "+13125550142",
+                "country_code": null
+              }
+            ],
+            "job_title": "VP of Operations"
+          },
+          "associate": [
+            {
+              "to": {
+                "object": "company",
+                "id": "1001",
+                "url": null
+              },
+              "type": "company"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "requests": [
+    {
+      "method": "PUT",
+      "url": "https://api.attio.com/v2/objects/people/records?matching_attribute=earshot_write_id",
+      "headers": {
+        "content-type": "application/json",
+        "authorization": "Bearer •••"
+      },
+      "body": {
+        "data": {
+          "values": {
+            "earshot_write_id": "es_zqbihm4w2zogl4m5km5z",
+            "name": [
+              {
+                "first_name": "Priya",
+                "last_name": "Raman",
+                "full_name": "Priya Raman"
+              }
+            ],
+            "email_addresses": [
+              {
+                "email_address": "priya.raman@acme.example"
+              }
+            ],
+            "phone_numbers": [
+              {
+                "original_phone_number": "+13125550142",
+                "country_code": null
+              }
+            ],
+            "job_title": "VP of Operations",
+            "company": [
+              {
+                "target_object": "companies",
+                "target_record_id": "1001"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "checks": []
+}

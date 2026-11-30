@@ -75,7 +75,7 @@ Phase 6 makes approved changes land in real CRMs exactly once. It adds:
 | 5 | Connections: Settings → CRM, the CRM keyring, automatic field mapping, migration 0022 | Twenty connect, verify, list and disconnect through Settings → CRM. The web and edge runners bind the encrypted credential to its workspace, connection, account and origin. | `codex/p6-crm-settings`
 | 6 | HubSpot adapter (the `2026-09` date-based API, Service Keys, a user-level OAuth app) | Offline adapter verified against the dated API contract. User-facing Service Key and OAuth connection flow and the owner-run HubSpot G1 are pending. | |
 | 7 | The mirror: backfill, polling, history, migration 0023 | Verified connections backfill immediately and poll every five minutes. The inbox reads changes against the value when the rep spoke. | `codex/p6-mirror-polling` |
-| 8 | Attio adapter | Not started | |
+| 8 | Attio adapter | Native notes/tasks and record upserts verified on an offline HTTP fake. Requires a writable unique marker per created record type. Workspace credentials and live verification remain separate. | `codex/p6-attio-adapter` |
 | 9 | Inbox and capture tray | Sync status, safe retry and reopen, three-way conflicts and an exact write preview. Previewed approval checks its receipt in the review transaction. | `codex/p6-inbox-sync` |
 | 10 | Live kit for HubSpot and Attio (recorded cassettes, a `crm-live` workflow) | Not started | |
 | 11–14 | Cuttable: search past 250 records, webhooks, a mapping page with "Sync now", embeddings (cut first) | Not started | |

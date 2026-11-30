@@ -154,7 +154,7 @@ function recording(ctx: CrmContext, log: RunLog, drop: Drop): CrmContext {
       }
       const { authorization: _, ...headers } = lowerHeaders(request.headers);
       log.sent.push({ method: request.method, url: request.url, headers, body, cost: cost.kind });
-      if (drop.next && request.method !== "GET") {
+      if (drop.next && cost.kind === "write") {
         drop.next = false;
         // The CRM commits; its answer is lost on the way back.
         await ctx.fetch(request, cost);
@@ -604,7 +604,7 @@ export function conformanceSuite(
 
           const sent = log.sent
             .slice(from)
-            .filter((request) => request.method !== "GET")
+            .filter((request) => request.cost === "write")
             .map(withoutCredential);
           const previewed = previews
             .filter((preview) => preview.method !== "GET")
