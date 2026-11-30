@@ -12,6 +12,8 @@ import {
   eventLineSha256,
   instanceId,
   runSyncJob,
+  SWEEP_LIMIT,
+  type SyncInstances,
   type SyncIO,
   type SyncParams,
   sweepSync,
@@ -597,6 +599,75 @@ describe("the sweep on Postgres", () => {
     await run.engine.runUntilIdle();
     expect((await jobRows(db)).map((row) => row.state)).toEqual(["synced", "synced"]);
     for (const sessionId of SESSIONS.slice(0, 2)) await replays(db, sessionId);
+  });
+
+  it("rotates past a full batch of live instances, recovers later jobs, and revisits old ones", async () => {
+    const db = await fresh();
+    const { deal } = await demoTargets(db);
+    const minutesAfterStart = (minutes: number) => new Date(START.getTime() + minutes * 60_000);
+    const older = await seedSealed(
+      db,
+      SESSIONS[0] as string,
+      Array.from({ length: SWEEP_LIMIT + 2 }, () => note(deal)),
+    );
+    const [lost] = await seedSealed(db, SESSIONS[1] as string, [note(deal, "Lost.")], {
+      startedAt: minutesAfterStart(1),
+    });
+    const [missed] = await seedSealed(db, SESSIONS[2] as string, [note(deal, "Missed.")], {
+      startedAt: minutesAfterStart(2),
+    });
+    const [newer] = await seedSealed(db, SESSIONS[3] as string, [note(deal, "Newly due.")], {
+      startedAt: minutesAfterStart(7),
+    });
+    if (!lost || !missed || !newer) throw new Error("Expected three later jobs");
+    const missingRow = (await jobRows(db)).find((row) => row.id === missed.jobId);
+    if (!missingRow) throw new Error("No row for the missing job fixture");
+    await db.delete(syncJobs).where(eq(syncJobs.id, missed.jobId));
+
+    let now = minutesAfterStart(10);
+    let died: string | undefined;
+    const live = new Set(older.map((job) => job.jobId));
+    const checked: string[] = [];
+    const started: string[] = [];
+    const instances: SyncInstances = {
+      async status({ jobId }) {
+        checked.push(jobId);
+        if (jobId === died) return "terminated";
+        return live.has(jobId) ? "waiting" : "missing";
+      },
+      async start(jobs) {
+        for (const { jobId } of jobs) {
+          expect(live.has(jobId)).toBe(false);
+          live.add(jobId);
+          started.push(jobId);
+        }
+        return { started: jobs.length, existing: 0, failed: 0 };
+      },
+    };
+    const sweep = () =>
+      sweepSync({
+        io: postgresSyncIO({ db: () => db, signer: async () => signer, now: () => now, newId }),
+        candidates: (at, limit) => syncSweepCandidates(db, at, limit),
+        instances,
+      });
+
+    expect(await sweep()).toMatchObject({ candidates: SWEEP_LIMIT, started: 0, errors: 0 });
+    expect(new Set(checked).size).toBe(SWEEP_LIMIT);
+    expect(checked.every((id) => live.has(id))).toBe(true);
+    died = checked[0];
+
+    now = minutesAfterStart(12);
+    expect(await sweep()).toMatchObject({ candidates: 4, made: 1, started: 2, errors: 0 });
+    const recovered = (await jobRows(db)).find((row) => row.reviewId === missingRow.reviewId);
+    expect(recovered?.id).toBeDefined();
+    expect(started).toEqual([lost.jobId, recovered?.id]);
+    expect(checked).not.toContain(newer.jobId);
+
+    now = minutesAfterStart(13);
+    expect(await sweep()).toMatchObject({ candidates: SWEEP_LIMIT, failed: 1, errors: 0 });
+    expect((await jobRows(db)).find((row) => row.id === died)).toMatchObject({ state: "failed" });
+    expect(await sweep()).toMatchObject({ started: 1, errors: 0 });
+    expect(started).toEqual([lost.jobId, recovered?.id, newer.jobId]);
   });
 
   it("fails a syncing job whose instance vanished, in the log as well as the row", async () => {
