@@ -28,3 +28,9 @@ Use the third option. A disposable local Twenty instance can demonstrate the ext
 ## Consequences
 
 The local suite can establish Twenty behavior and exercise failure recovery without provider accounts. A provider without an enforceable key can leave an operation awaiting verification. The UI and the release report must make incomplete delivery visible. Hosted HubSpot G1 and the Attio live check still require owner authorization. No release tag or deployment follows from an offline pass alone.
+
+## WP10 verification kit
+
+Synthetic HTTP scenarios verify at zero cost that each adapter sends the approved note to the selected company and reads back the exact text and link. A lost acknowledgment tests recovery without a second create. HubSpot and Attio also hide the committed note from reconciliation before returning it, to verify that an empty read leaves delivery unresolved. Capturing a live exchange requires separate owner authorization and sanitization of credentials, record data and identifiers before retaining a fixture.
+
+The owner-run sandbox smoke verifies the adapter's note write and readback. Full HubSpot G1 still requires the capture, review, approval and outbox path through the product, with the note confirmed on the intended sandbox record. [WP10 runbook](../crm-live.md)
