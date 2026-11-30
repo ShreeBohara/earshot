@@ -68,7 +68,11 @@ export function stayReason(
 ): StayReason | null {
   const tier = tierOf(proposal);
   if (tier.tier === "loud" || proposal.target.decision === "ask") return "loud";
-  if (reviewTimeMark(proposal, entities)) return "loud";
+  if (
+    reviewTimeMark(proposal, entities) ||
+    (proposal.sync?.state === "conflicted" && proposal.review?.undoes === proposal.sync.reviewId)
+  )
+    return "loud";
   if (proposal.target.decision === "none") return "no_record";
   if (tier.tier === "quiet") {
     return tier.reasons.some((reason) => reason.tier === "quiet") ? "quiet" : "name_note";

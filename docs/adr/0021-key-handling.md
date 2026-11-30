@@ -4,7 +4,7 @@
 
 Accepted (2026-11-15). This implements ADR-0009 in `packages/keys`, and the vault's storage in `packages/db`. The web app's routes and Settings → Keys followed in Phase 2 (2026-11-16); see "In the web app" below. Amended for Phase 4 (2026-11-20): the second witness uses the Groq key from the page; see "Amendment: Phase 4" below. Amended for Phase 5 (2026-11-25): a server-side signing key for the audit chain, on both Workers; the evidence clips' own key on the device; and the recap's key, a second slot on the socket. See "Amendment: Phase 5" below.
 
-For hosted beta, [ADR-0047](0047-beta-sync-release-gates.md) supersedes the permission for Earshot to receive or store user AI keys. The implementation described here is still in the capture path.
+For hosted beta, [ADR-0047](0047-beta-sync-release-gates.md) supersedes the permission for Earshot to receive or store user AI keys. The browser now calls the selected provider directly. The original server paths described below are historical. [Device provider calls](0048-device-provider-calls.md)
 
 ## Context and problem
 

@@ -4,6 +4,8 @@
 
 Accepted (2026-11-15). Amended (2026-11-20) by Phase 4 WP8: the prompt sends no CRM list, the tool schema is v2, and the understanding step (ADR-0027) replaces the exact matcher and the risk patterns. See "Amendment: Phase 4" below. Amended (2026-11-20) by Phase 5 WP10: a second call on the same adapters, the session's recap (ADR-0037), on a key that rides on `end`. See "Amendment: Phase 5" below.
 
+The browser now makes authenticated provider calls. SessionDO receives typed results and independently checks their evidence. The credential transport described below is historical. [Device provider calls](0048-device-provider-calls.md)
+
 ## Context and problem
 
 Phase 3's gate needs a proposal card within 2.5 s of the rep releasing push-to-talk. `SessionDO` turns each turn's final utterances into `proposal.created` events, on the user's own LLM key, which rides on that turn's `turn_end` message and is used for one call (Phase 3 spec, decision 2; ADR-0021). The extraction has to:

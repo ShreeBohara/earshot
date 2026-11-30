@@ -1,0 +1,60 @@
+name: crm-live
+
+on:
+  workflow_dispatch:
+    inputs:
+      provider:
+        description: Disposable CRM provider
+        type: choice
+        required: true
+        options:
+          - hubspot
+          - attio
+      confirm:
+        description: I prepared an empty synthetic company in a disposable sandbox and authorized one note write
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: crm-live-${{ inputs.provider }}
+  cancel-in-progress: false
+
+jobs:
+  live:
+    if: >-
+      github.event_name == 'workflow_dispatch' &&
+      github.actor == github.repository_owner &&
+      github.triggering_actor == github.repository_owner &&
+      github.run_attempt == '1' &&
+      github.ref_name == github.event.repository.default_branch &&
+      github.ref_type == 'branch' &&
+      vars.CRM_LIVE_ENABLED == 'true' &&
+      inputs.confirm &&
+      (inputs.provider == 'hubspot' || inputs.provider == 'attio')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: crm-live-${{ inputs.provider }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Verify the offline fixture
+        run: pnpm --filter @earshot/crm crm:gate --dry
+      - name: Verify one synthetic note in the sandbox
+        shell: bash
+        env:
+          CRM_LIVE_PROVIDER: ${{ inputs.provider }}
+          EARSHOT_CRM_LIVE: disposable-sandbox-only
+          EARSHOT_CRM_LIVE_TOKEN: ${{ secrets.CRM_LIVE_TOKEN }}
+          EARSHOT_CRM_LIVE_ACCOUNT_ID: ${{ secrets.CRM_LIVE_ACCOUNT_ID }}
+          EARSHOT_CRM_LIVE_COMPANY_ID: ${{ secrets.CRM_LIVE_COMPANY_ID }}
+        run: pnpm --filter @earshot/crm crm:gate --live "$CRM_LIVE_PROVIDER" | tee -a "$GITHUB_STEP_SUMMARY"

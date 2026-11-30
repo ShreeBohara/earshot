@@ -3,7 +3,7 @@
 // Wire format, from Deepgram's live audio reference (research note stt_providers.md §2–§5):
 // - Connect: ${url}/v1/listen?model=nova-3&encoding=linear16&sample_rate=16000&interim_results=true,
 //   where `url` is the token route's base (wss://api.deepgram.com), one `keyterm` per term, with
-//   the subprotocols ["bearer", jwt].
+//   the subprotocols ["token", deviceKey].
 // - Send: binary PCM16; {"type":"Configure","keyterms":[…]}; {"type":"Finalize"};
 //   {"type":"KeepAlive"}; {"type":"CloseStream"}.
 // - Receive: Results (is_final, speech_final, from_finalize, and channel.alternatives[0] with

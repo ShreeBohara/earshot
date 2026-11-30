@@ -20,7 +20,7 @@ let clock: ManualClock;
 
 beforeEach(() => {
   server = new FakeSocketServer();
-  server.onConnection = (socket) => socket.accept("bearer");
+  server.onConnection = (socket) => socket.accept("token");
   clock = new ManualClock();
 });
 
@@ -48,9 +48,9 @@ const finals = (events: SttEvent[]) =>
   events.flatMap((event) => (event.type === "final" ? [event.utterance] : []));
 
 describe("connecting", () => {
-  it("presents the JWT as the subprotocol pair [bearer, jwt], never in the URL", async () => {
+  it("presents the JWT as the subprotocol pair [token, api key], never in the URL", async () => {
     const { socket } = await connect();
-    expect(socket.protocols).toEqual(["bearer", JWT]);
+    expect(socket.protocols).toEqual(["token", JWT]);
     expect(socket.url.toString()).not.toContain(JWT);
   });
 

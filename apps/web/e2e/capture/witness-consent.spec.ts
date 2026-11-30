@@ -11,23 +11,27 @@ test.skip(
 );
 test.setTimeout(180_000);
 
-/** Not a real key: /api/keys/validate is answered here and never reaches a provider. */
+/** Synthetic credential. Playwright handles the device’s provider check locally. */
 const GROQ_KEY = "gsk_E2EwitnessCanaryNotARealKey0123456789abcd";
 const QUESTION = "Check names with a second witness?";
 
 async function addGroqKey(page: Page): Promise<void> {
-  await page.route("**/api/keys/validate", (route) =>
-    route.fulfill({
-      json: { ok: true, provider: "groq", last4: GROQ_KEY.slice(-4) },
-      headers: { "cache-control": "no-store" },
-    }),
-  );
+  let checks = 0;
+  await page.route("https://api.groq.com/**", async (route) => {
+    const request = route.request();
+    expect(request.url()).toBe("https://api.groq.com/openai/v1/models");
+    expect(request.method()).toBe("GET");
+    expect(request.headers().authorization).toBe(`Bearer ${GROQ_KEY}`);
+    checks++;
+    await route.fulfill({ json: { data: [] }, headers: { "cache-control": "no-store" } });
+  });
   await page.goto("/settings/keys");
   await page.getByLabel("Provider", { exact: true }).selectOption("groq");
   await page.getByLabel("Label", { exact: true }).fill("e2e");
   await page.getByLabel("Key", { exact: true }).fill(GROQ_KEY);
   await page.getByRole("button", { name: "Check and save" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Saved on this device" })).toBeVisible();
+  expect(checks).toBe(1);
 }
 
 test("with a Groq key, the capture screen asks once, yes preselected, and Settings → Capture changes the answer", async ({

@@ -600,6 +600,9 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.6
+      tsx:
+        specifier: 'catalog:'
+        version: 4.23.15
       typescript:
         specifier: 'catalog:'
         version: 6.0.3

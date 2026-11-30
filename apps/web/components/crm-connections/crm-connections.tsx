@@ -6,9 +6,9 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { reauthHref } from "@/components/account/reauth-note";
 import { linkButton } from "@/components/link-button";
-import { ConnectForm } from "./connect-form";
 import { type ConnectionSettings, type Refusal, readConnections } from "./connection-api";
 import { ConnectionRow } from "./connection-row";
+import { ProviderForm } from "./provider-form";
 
 export function CrmConnections() {
   const [data, setData] = useState<ConnectionSettings | null>(null);
@@ -78,6 +78,20 @@ export function CrmConnections() {
     }
   }
 
+  useEffect(() => {
+    const url = new URL(window.location.href),
+      status = url.searchParams.get("hubspot");
+    if (status !== "connected" && status !== "failed" && status !== "revoke_pending") return;
+    setNotice(
+      status === "revoke_pending"
+        ? "Personal access is connected. HubSpot could not confirm revocation of the previous grant."
+        : status === "connected"
+          ? "Personal HubSpot access is connected. Shared polling is paused."
+          : "Personal HubSpot access could not be confirmed. Restart the switch from this account.",
+    );
+    url.searchParams.delete("hubspot");
+    window.history.replaceState(window.history.state, "", url.pathname + url.search);
+  }, []);
   const connected = Boolean(data?.connections.length);
   const canChange = Boolean(data?.canManage && data.steppedUp);
   const needsSignIn = data?.canManage && !data.steppedUp && (connected || data.ready);
@@ -85,7 +99,7 @@ export function CrmConnections() {
   return (
     <section
       ref={panel}
-      aria-labelledby="twenty-heading"
+      aria-labelledby="crm-connections-heading"
       className="grid gap-5 rounded-xl border bg-card px-5 py-5 text-card-foreground sm:px-6 sm:py-6"
     >
       <div className="flex flex-wrap items-center justify-between gap-3 border-b pb-4">
@@ -96,10 +110,10 @@ export function CrmConnections() {
           <h2
             ref={heading}
             tabIndex={-1}
-            id="twenty-heading"
+            id="crm-connections-heading"
             className="rounded-sm font-medium text-xl tracking-tight outline-none focus-visible:focus-ring"
           >
-            Twenty
+            CRM connections
           </h2>
         </div>
         {data && !connected && <span className="text-muted-foreground text-sm">Not connected</span>}
@@ -130,9 +144,11 @@ export function CrmConnections() {
                 <ConnectionRow
                   key={connection.id}
                   connection={connection}
+                  oauth={Boolean(data.providers?.oauth)}
+                  onUpdated={reload}
                   canChange={canChange}
                   onRefusal={refused}
-                  onDisconnected={() => {
+                  onDisconnected={(revoked) => {
                     heading.current?.focus();
                     setData(
                       (current) =>
@@ -143,7 +159,11 @@ export function CrmConnections() {
                           ),
                         },
                     );
-                    setNotice("Disconnected. Earshot removed the stored key.");
+                    setNotice(
+                      revoked === false
+                        ? "Disconnected locally. Remove the Earshot authorization in HubSpot; its revocation could not be confirmed."
+                        : "Disconnected. Earshot removed the stored key.",
+                    );
                   }}
                 />
               ))}
@@ -196,7 +216,8 @@ export function CrmConnections() {
                   knows where to send it.
                 </p>
               )}
-              <ConnectForm
+              <ProviderForm
+                available={data.providers}
                 onRefusal={refused}
                 onConnected={(connection) => {
                   heading.current?.focus();

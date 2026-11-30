@@ -4,8 +4,8 @@
 // sweep on a cron trigger, and the `dispatchSync` and `retrySync` RPCs.
 import { WorkerEntrypoint } from "cloudflare:workers";
 import { PRICE_TABLE_DATE, priceStt } from "@earshot/voice/prices";
-import { productionAgent } from "./agent";
 import { createApp } from "./app";
+import { runMirrorCron } from "./mirror/cron";
 import {
   handleFlushQueue,
   type PurgeResult,
@@ -25,7 +25,6 @@ export { SyncWorkflow } from "./sync/workflow";
 export class SessionDO extends SessionRuntime {
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env, {
-      agent: productionAgent,
       sink: queueSink(env.FLUSH),
       priceStt,
       priceTableDate: PRICE_TABLE_DATE,
@@ -51,7 +50,8 @@ export default class EdgeWorker extends WorkerEntrypoint<Env> {
 
   /** The sync sweep, every minute (wrangler.jsonc's cron trigger; docs/adr/0040). */
   override async scheduled(_controller: ScheduledController): Promise<void> {
-    await runSweep(this.env, this.ctx);
+    const jobs = await Promise.allSettled([runSweep(this.env, this.ctx), runMirrorCron(this.env)]);
+    if (jobs.some((job) => job.status === "rejected")) throw new Error("Scheduled CRM work failed");
   }
 
   /**

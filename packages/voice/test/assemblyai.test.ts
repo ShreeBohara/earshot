@@ -83,18 +83,18 @@ describe("connecting", () => {
     expect(socket.url.searchParams.get("max_turn_silence")).toBe("900");
   });
 
-  it("appends /v3/ws to the base URL the token route answers with (a regional host here)", () => {
+  it("opens the fixed provider’s streaming endpoint", () => {
     const url = new URL(
       assemblyAiUrl(
         {
-          credential: { ...credential, url: "wss://streaming.eu.assemblyai.com" },
+          credential: { ...credential, url: "wss://streaming.assemblyai.com" },
           keyterms: [],
           baseOffsetMs: 0,
         },
         {},
       ),
     );
-    expect(`${url.origin}${url.pathname}`).toBe("wss://streaming.eu.assemblyai.com/v3/ws");
+    expect(`${url.origin}${url.pathname}`).toBe("wss://streaming.assemblyai.com/v3/ws");
     expect(url.searchParams.get("token")).toBe(TOKEN);
   });
 

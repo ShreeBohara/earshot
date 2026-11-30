@@ -8,47 +8,18 @@
 //    microphone, and `POST /api/sessions` at once.
 // 2. `createSessionClient` with the route's ticket, then `sendStart` with the providers, the
 //    start time, the route's entities, and the rep's time zone.
-// 3. A Debrief engine whose `getCredential` mints through `/api/voice/token` with the device's
-//    speech-to-text key, and `connectEngine` with the device's LLM key, so finals go out as
-//    `utterance` and each turn end as `turn_end`.
-// 4. The session's events fold into a `SessionStore` (the screen subscribes), and every turn's
-//    latency marks (release, last final, first proposal, its paint) go out with `sendMetric`.
-//
-// Keys: the speech-to-text key is decrypted for each mint and dropped; the LLM key is decrypted
-// once at the start (connectEngine reads it synchronously at each turn end), held in memory for
-// this session only, and dropped when it ends. Neither reaches the store, a log, or storage.
-//
-// The second witness (Phase 4 WP9; ADR-0029): with the device's consent and a Groq key here, each
-// turn's audio goes from this browser to Groq Whisper, the Groq key decrypted for each request
-// and dropped, and the transcript goes to SessionDO as `witness`. Otherwise each turn's `witness`
-// says why there's none (off, or no key). `end` waits a little for the last turn's witness.
-//
-// The tray's reviews (Phase 5 WP6; ADR-0032, ADR-0035): the session client is the tray's writer
-// (`reviews`). After `end` it stays open until SessionDO seals the session (its `session.sealed`
-// arrives), or the rep leaves the capture screen, so the tray keeps reviewing over the socket in
-// the grace before the seal. A review the socket refuses with `sealed`, and every review once the
-// client has closed, goes to the web route (`createReviewRoute`) with the same review id.
-//
-// The recap (Phase 5 WP10; ADR-0037): `end` carries the session's LLM and its key, so SessionDO
-// writes the debrief's recap right after the end, and the device's lens. The key rides in the
-// outbox until the end's ack, as each turn's does, and the controller drops it then.
-//
-// Corrections (Phase 5 WP13; ADR-0038): a tray card's typed correction rides on `correct` over the
-// socket (the corrections route after the seal). Its microphone, in push-to-talk, arms the next
-// turn as the correction (`spokenCorrections`): the bridge sends that turn as `correct`, so its
-// words are read by `correctProposal` and never extracted, and the turn's clip stays on the device.
-//
-// Evidence clips (Phase 5 WP9; ADR-0036): with clips on for this device, the engine records each
-// turn's audio even without a witness, and each turn's `turn_audio` goes to `clips.keep`, which
-// encrypts it into this browser's clip store for 24 hours. It never goes anywhere else. While a
-// clip plays on this page, a hands-free engine takes no microphone audio, so the clip's sound
-// can't come back as a turn; pressing push-to-talk stops the clip instead.
+// 3. The browser opens the speech provider socket, calls the selected LLM directly and
+// sends the session a transcript-bound draft. SessionDO verifies evidence and prices usage.
+
+import { deviceModelCall, recapProposals } from "@earshot/agent/browser";
 import {
+  DEVICE_CALL_LIMITS,
   type EntityRef,
   type LlmProvider,
   type RecapLensId,
   type RecapRequest,
   type SessionProviders,
+  type UtteranceFinalV2,
   uuidv7,
 } from "@earshot/core";
 import type { ProviderId, StoredKeyMeta } from "@earshot/keys";
@@ -201,6 +172,7 @@ export interface CaptureClips {
 
 /** Everything the controller touches outside itself, so tests can swap any of it. */
 export interface CaptureDeps {
+  readonly modelCall?: typeof deviceModelCall;
   readonly fetch: typeof fetch;
   readonly keys: DeviceKeySource;
   readonly openMicrophone: () => Promise<Microphone>;
@@ -254,7 +226,7 @@ export interface StartInput {
 interface SessionPlan {
   readonly providers: SessionProviders;
   readonly llm: { readonly provider: LlmProvider; readonly model: string };
-  readonly turnKey: string;
+  readonly getModelKey: () => Promise<string | undefined>;
   readonly createAdapter: (fromTurn: number) => SttAdapter;
   readonly getCredential: (sessionId: string) => (signal: AbortSignal) => Promise<TempCredential>;
   readonly keyterms: (created: CreateSessionResponse) => readonly string[];
@@ -287,8 +259,13 @@ interface LiveSession {
    */
   engine: CaptureEngine | null;
   unsubscribe: () => void;
-  /** This session's LLM key, until it ends. */
-  turnKey: string | undefined;
+  /** The context used to start the session and construct device prompts. */
+  readonly begin: ReturnType<SessionPlan["start"]>;
+  readonly modelAbort: AbortController;
+  readonly modelFetch: { turn: typeof fetch; recap: typeof fetch };
+  modelQueue: Promise<void>;
+  readonly openedAt: number;
+  callStarts: number[];
   /** Events already looked at. */
   seen: number;
   connection: ConnectionState;
@@ -518,7 +495,7 @@ export class CaptureController {
       return {
         providers: fake.providers,
         llm: scenario.llm,
-        turnKey: fake.turnKey,
+        getModelKey: async () => fake.turnKey,
         createAdapter: (fromTurn) => fake.createAdapter(fromTurn),
         getCredential: () => async () => fake.credential(),
         keyterms: () => scenario.entities.map((entity) => entity.name),
@@ -565,13 +542,12 @@ export class CaptureController {
         llm: { provider: llm.option.id, model: llm.option.model },
       },
       llm: { provider: llm.option.id, model: llm.option.model },
-      turnKey,
+      getModelKey: () => this.#deps.keys.reveal(llm.option.keyProvider, llm.keyLabel),
       createAdapter: () => this.#deps.createAdapter(stt.option),
-      getCredential: (sessionId) => async (signal) => {
+      getCredential: (_sessionId) => async (signal) => {
         const key = await this.#deps.keys.reveal(sttKey.provider, sttKey.label);
         if (!key) throw new VoiceError("provider_rejected", "the key is no longer on this device");
         return mintCredential(this.#deps.fetch, {
-          sessionId,
           provider: stt.option.keyProvider,
           key,
           signal,
@@ -675,7 +651,15 @@ export class CaptureController {
           : null,
         engine: null,
         unsubscribe: () => {},
-        turnKey: plan.turnKey,
+        begin,
+        modelAbort: new AbortController(),
+        modelFetch: {
+          turn: this.#modelFetch(plan, "turn"),
+          recap: this.#modelFetch(plan, "recap"),
+        },
+        modelQueue: Promise.resolve(),
+        openedAt: this.#deps.clock(),
+        callStarts: [],
         seen: 0,
         connection: store.getState().connection.state,
         everOpen: false,
@@ -797,7 +781,48 @@ export class CaptureController {
     this.#detachEngine = engine.on((event) => this.#onEngineEvent(live, engine, event));
     this.#detachBridge = connectEngine(engine, live.client, {
       llm: () => live.plan.llm,
-      key: () => live.turnKey,
+      extract: (turnId, utterances, deliver) => {
+        live.modelQueue = live.modelQueue
+          .then(async () => {
+            if (this.#live !== live || live.modelAbort.signal.aborted) return;
+            const now = this.#deps.clock();
+            live.callStarts = live.callStarts.filter(
+              (at) => now - at < DEVICE_CALL_LIMITS.turnWindowMs,
+            );
+            if (
+              now - live.openedAt >= DEVICE_CALL_LIMITS.captureMs ||
+              live.callStarts.length >= DEVICE_CALL_LIMITS.turnsPerWindow
+            ) {
+              live.client.reportIssue({
+                code:
+                  now - live.openedAt >= DEVICE_CALL_LIMITS.captureMs
+                    ? "duration_limit"
+                    : "turn_limit",
+                retryable: false,
+              });
+              live.witness?.turnDropped(turnId);
+              return;
+            }
+            live.callStarts.push(now);
+            const { begin, plan } = live;
+            const result = await (this.#deps.modelCall ?? deviceModelCall)({
+              turnId,
+              utterances,
+              sessionId: live.sessionId,
+              llm: plan.llm,
+              callTime: begin.startedAt,
+              timeZone: begin.timeZone,
+              openAccount: begin.entities.find((e) => e.id === begin.focusEntityId)?.name ?? null,
+              key: plan.getModelKey,
+              fetch: live.modelFetch.turn,
+              signal: AbortSignal.any([live.modelAbort.signal, AbortSignal.timeout(15_000)]),
+            });
+            if (this.#live === live && !live.modelAbort.signal.aborted) deliver(result);
+          })
+          .catch(() => {
+            live.client.reportIssue({ code: "bad_message", retryable: false });
+          });
+      },
       ...(live.witness ? { witness: live.witness } : {}),
       takeCorrection: () => this.#takeCorrection(),
     });
@@ -1111,14 +1136,21 @@ export class CaptureController {
     this.#capture({ type: "disarm" });
     await this.#releasing;
     // The last turn's witness goes out ahead of `end`, which SessionDO would refuse it after.
+    await live.modelQueue;
     await this.#witnessSent(live);
+    let recap: RecapRequest | undefined;
+    try {
+      recap = await this.#recapRequest(live);
+    } catch {
+      this.#log("connection", "The recap could not be prepared on this device.");
+    }
     try {
       await new Promise<void>((resolve, reject) => {
         const timer = this.#timers.setTimeout(
           () => reject(new Error("timeout")),
           END_ACK_TIMEOUT_MS,
         );
-        live.client.end(this.#deps.now().toISOString(), this.#recapRequest(live)).then(
+        live.client.end(this.#deps.now().toISOString(), recap).then(
           () => {
             this.#timers.clearTimeout(timer);
             resolve();
@@ -1133,23 +1165,65 @@ export class CaptureController {
       this.#log("connection", "The session didn’t confirm the end yet; it keeps trying.");
     }
     if (this.#live !== live) return;
-    live.turnKey = undefined;
+    live.modelAbort.abort();
     this.#update({ phase: "ended" });
     this.#awaitSeal(live);
   }
 
-  /**
-   * What `end` asks of the recap (Phase 5 WP10): the session's LLM and its key, and the device's
-   * lens. None without a key: SessionDO then records the recap as skipped, `no_key`.
-   */
-  #recapRequest(live: LiveSession): RecapRequest | undefined {
-    if (!live.turnKey) return undefined;
+  #modelFetch(plan: SessionPlan, operation: "turn" | "recap"): typeof fetch {
+    if (plan.fake)
+      return (
+        plan.fake.modelFetch?.(operation) ??
+        (async () => {
+          throw Error("No offline cassette");
+        })
+      );
+    return this.#deps.fetch;
+  }
+  async #recapRequest(live: LiveSession): Promise<RecapRequest | undefined> {
+    const { llm } = live.plan;
+    // The server broadcasts committed events before acknowledging them. Give the final turn
+    // time to arrive so the recap quotes the transcript the server will verify.
+    if (live.store.getState().pending > 0) {
+      const delivered = await new Promise<boolean>((resolve) => {
+        const unsubscribe = live.store.subscribe(() => {
+          if (live.store.getState().pending === 0) {
+            unsubscribe();
+            this.#timers.clearTimeout(timer);
+            resolve(true);
+          }
+        });
+        const timer = this.#timers.setTimeout(() => {
+          unsubscribe();
+          resolve(false);
+        }, 1_500);
+      });
+      if (!delivered) return undefined;
+    }
+    const state = live.store.getState();
+    const utterances = state.events.flatMap((event): UtteranceFinalV2[] =>
+      event.type === "utterance.final" && event.payload.witness !== "unbiased"
+        ? [event.payload]
+        : [],
+    );
+
     const lens = this.#deps.recapLens?.() ?? null;
-    return {
-      llm: { provider: live.plan.llm.provider, model: live.plan.llm.model },
-      key: live.turnKey,
-      ...(lens ? { lens } : {}),
-    };
+    const proposals = recapProposals(
+      state.projections.proposals,
+      (id) => live.begin.entities.find((e) => e.id === id)?.name,
+    );
+    const result = await (this.#deps.modelCall ?? deviceModelCall)({
+      sessionId: live.sessionId,
+      turnId: null,
+      utterances,
+      llm,
+      lens,
+      proposals,
+      key: live.plan.getModelKey,
+      fetch: live.modelFetch.recap,
+      signal: AbortSignal.any([live.modelAbort.signal, AbortSignal.timeout(15_000)]),
+    });
+    return { llm, result, ...(lens ? { lens } : {}) };
   }
 
   /**
@@ -1272,7 +1346,7 @@ export class CaptureController {
     if (!live) return;
     this.#live = null;
     live.unsubscribe();
-    live.turnKey = undefined;
+    live.modelAbort.abort();
     live.witness?.dispose();
     if (live.silentTimer) this.#timers.clearTimeout(live.silentTimer);
     if (live.stopTimer) this.#timers.clearTimeout(live.stopTimer);

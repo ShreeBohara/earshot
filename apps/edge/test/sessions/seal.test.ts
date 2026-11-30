@@ -12,7 +12,6 @@ import { parseRange } from "../../src/flush-message";
 import { FLUSH_TIMING, SEAL_TIMING } from "../../src/session/limits";
 import {
   armAlarm,
-  canaryKey,
   endMessage,
   flushes,
   freezeClock,
@@ -182,7 +181,7 @@ describe("after the seal", () => {
     const messages: ClientMessage[] = [
       startMessage(),
       utteranceMessage(turnId, utteranceOf("After the seal.")),
-      turnEndMessage(turnId, canaryKey()),
+      turnEndMessage(turnId),
       usage(),
       {
         t: "witness",

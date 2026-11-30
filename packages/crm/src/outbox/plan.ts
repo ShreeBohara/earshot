@@ -120,6 +120,10 @@ export async function planJob(
       connection.status !== "active" ||
       (connection.workspaceId !== undefined && connection.workspaceId !== job.workspaceId) ||
       connection.id !== job.connectionId ||
+      (connection.privateGrant &&
+        (connection.privateGrant.ownerId !== userId ||
+          review.by?.userId !== userId ||
+          review.mode === "policy")) ||
       connection.provider !== job.provider
     )
       return { ok: false, reason: "connection" };
@@ -153,13 +157,25 @@ export async function planJob(
     key: job.idempotencyKey,
     markers: await markersOf(job.idempotencyKey),
   };
-  const result = adapter.plan(input);
+  let result = adapter.plan(input);
+  if (
+    connection?.privateGrant &&
+    result.ok &&
+    (result.plan.checks.length || result.plan.writes.some((write) => write.op === "update"))
+  )
+    result = {
+      ok: false,
+      kind: "unsupported",
+      field: null,
+      reason: "Field updates and comparisons require a HubSpot workspace credential",
+    };
   const hash = result.ok
     ? await fingerprint({
         v: 1,
         approved,
         plan: result.plan,
         idempotency: adapter.capabilities.idempotency,
+        ...(connection?.privateGrant ? { privateGrant: connection.privateGrant } : {}),
       })
     : null;
   return { ok: true, input, result, hash, connection };

@@ -6,13 +6,9 @@
 // - Every client message that changes state carries a msgId: its events and its `client_msgs` row
 //   commit together, so a resend gets the same answer and changes nothing.
 // - A client resumes from its last seq after any drop: `hello` replays what it missed.
-// - `turn_end` runs extraction through `@earshot/agent`'s `runTurn`, one turn at a time, with the
-//   turn's LLM key used for that call and referenced nowhere else. From Phase 4 (WP8) the turn
-//   runs the understanding step too (spec §4.3): the extractor quotes the words that named each
-//   record, and the entity linker resolves them against `start`'s records, with the account open
-//   in Earshot and the session's earlier links as context. The link index is built lazily, once
-//   per instance: after every wake, from the stored entities. Extraction reads only the biased
-//   witness's utterances.
+// - A turn's device result is bound to this session, its configured LLM and its exact biased
+//   transcript. The Worker validates tool arguments, finds evidence, links records, applies policy
+//   and prices the reported token counts. The provider call takes place on the device (ADR-0048).
 // - `witness` (Phase 4 WP9) brings a turn's second, unbiased transcript, which the browser made on
 //   its own provider key. It's compared with the turn's proposals as soon as both exist, with the
 //   link context the turn kept (`turns`): right away for a finished turn, or right after
@@ -31,12 +27,8 @@
 //   none of the rule's held-back fields) is approved in the turn's own transaction, as a
 //   `proposal.reviewed` v3 with `mode: "policy"`, by the session's user with no sign-in. Without a
 //   usable audit key no policy applies, and a later flag reopens an auto-approval as any other.
-// - The recap (Phase 5 spec §4.9, WP10): right after `session.ended`, in the serial queue, one
-//   forced tool call on the session's provider, on the key `end.recap` carried, within a 15 s
-//   deadline (target), appends `recap.created` and its `usage.recorded`. No key, no speech, a
-//   failure, or the deadline gives a `recap.created` that says so, so every ended session gets
-//   exactly one. The key lives in the call's closure only, never in storage or a log. The tray
-//   keeps working meanwhile: reviews don't wait in the serial queue.
+// - After the end, the serial queue checks the device recap against stored utterances, writes
+//   the evidenced sentences and their usage, and ensures the seal follows the recap.
 // - The seal (Phase 5 spec §4.3): a minute after `end`, or after the last write that followed it,
 //   capped at 30 minutes, the alarm appends `session.sealed`, the last event this object ever
 //   writes, and flushes it. It runs in the serial queue, so after the recap; a recap still owed
@@ -61,21 +53,24 @@
 import { DurableObject } from "cloudflare:workers";
 import {
   failedRecap,
+  findLlmPrice,
+  LLM_PRICES,
   type ProposalLink,
-  RECAP_RETRY_POLICY,
   type RecapResult,
-  type RetryPolicy,
-  recapProposals,
+  recapUtterances,
   skippedRecap,
   TARGET_KINDS,
+  type TurnResult,
   type WitnessTurnResult,
   withRecentLinks,
   witnessTurn,
 } from "@earshot/agent";
+import { materializeDeviceRecap, materializeDeviceTurn } from "@earshot/agent/device";
 import {
   type ClientMessage,
   type ClientMessageOf,
   correctionProposalId,
+  deviceInputHash,
   type EntityRef,
   type FollowupAskedV1,
   HEARTBEAT_PING,
@@ -97,6 +92,7 @@ import {
   type ServerMessage,
   type SessionCloseName,
   type SessionErrorCode,
+  type SessionStartedV1,
   type SignInMethod,
   type TicketClaims,
   UNDO_WINDOW_MS,
@@ -129,7 +125,6 @@ import { followupsFor } from "@earshot/understanding/followups";
 import { buildLinkIndex, type LinkIndex } from "@earshot/understanding/link";
 import { tierOf } from "@earshot/understanding/tiers";
 import type { PriceResult, SttUsageInput } from "@earshot/voice/prices";
-import type { TurnAgent, TurnResult } from "./agent";
 import { readAuditSigning, readTicketKey } from "./config";
 import { type FlushSink, packFlushMessages, type SessionIdentity } from "./flush-message";
 import { createLogger, type Logger } from "./log";
@@ -138,7 +133,6 @@ import {
   FLUSH_TIMING,
   newBucket,
   type RateBucket,
-  RECAP_TIMING,
   recentStarts,
   recentTurnStarts,
   resendDueMs,
@@ -160,8 +154,6 @@ import {
 
 /** What an entry module plugs into the runtime. */
 export interface SessionDeps {
-  /** Turn extraction: `@earshot/agent`, with a cassette `fetch` in tests. */
-  readonly agent: TurnAgent;
   /** Where flush messages go: the `FLUSH` Queue in production. */
   readonly sink: FlushSink;
   /** Prices a client's speech-to-text usage: `priceStt` from `@earshot/voice/prices`. */
@@ -175,11 +167,6 @@ export interface SessionDeps {
    * a usable key). Defaults to `readAuditSigning` on the Worker's environment; tests stub it.
    */
   readonly auditSigning?: (env: Env) => Promise<AuditSigningState>;
-  /**
-   * The recap's retries and deadline (Phase 5 WP10): `@earshot/agent`'s, two attempts within
-   * 15 s, unless a test passes a shorter deadline.
-   */
-  readonly recapPolicy?: RetryPolicy;
 }
 
 /** The tag on every client socket, for `getWebSockets`. */
@@ -401,7 +388,7 @@ export class SessionRuntime extends DurableObject<Env> {
   readonly #runningTurns = new Set<string>();
   /** Turns with a witness waiting for them here: turn id to the witness's msgId. */
   readonly #witnessing = new Map<string, string>();
-  readonly #controllers = new Set<AbortController>();
+
   readonly #buckets = new Map<string, RateBucket>();
   #flushing: Promise<void> | null = null;
   /** The pending alarm, as last set or read. */
@@ -780,6 +767,10 @@ export class SessionRuntime extends DurableObject<Env> {
       this.#ackExisting(message.msgId, existing);
       return;
     }
+    if (this.#runningTurns.has(message.turnId) || store.turn(message.turnId)) {
+      this.#refuse(message.msgId, "bad_message", false);
+      return;
+    }
     const payload: UtteranceFinalV3 = { ...message.utterance, input: "speech" };
     this.#commit(
       message.msgId,
@@ -836,76 +827,42 @@ export class SessionRuntime extends DurableObject<Env> {
       this.#refuse(message.msgId, "already_ended", false);
       return;
     }
-    const { agent } = this.#deps;
-    let gateway: ReturnType<TurnAgent["aiGatewayFromEnv"]>;
-    try {
-      gateway = agent.aiGatewayFromEnv(this.env);
-    } catch {
-      // AI_GATEWAY_ACCOUNT_ID or AI_GATEWAY_ID can't be part of a URL: fail closed, not direct.
-      this.#log.error("turn refused", { reason: "ai_gateway_misconfigured" });
-      this.#refuse(message.msgId, "llm_unavailable", false);
-      return;
-    }
-    let extractor: ReturnType<TurnAgent["createProposalExtractor"]>;
-    try {
-      extractor = agent.createProposalExtractor({
-        provider: message.llm.provider,
-        model: message.llm.model,
-        gateway,
-      });
-    } catch (error) {
-      if (!(error instanceof RangeError)) throw error;
-      // A model the agent has no adapter or price for.
-      this.#log.warn("turn refused", { reason: "unsupported_model" });
+    const utterances = (
+      store.turnUtterances(message.turnId) as unknown as UtteranceFinalV2[]
+    ).filter((utterance) => utterance.witness !== "unbiased");
+    if (!(await this.#boundResult(message, utterances, message.turnId))) {
       this.#refuse(message.msgId, "bad_message", false);
       return;
     }
-
+    const earlier = store.turn(message.turnId);
+    if (earlier) {
+      this.#ackExisting(message.msgId, earlier.completedSeq);
+      return;
+    }
     // The session's approval policy (Phase 5 WP11), and whether its approvals can be recorded:
     // without a usable audit key the flush couldn't store them with their audit rows, so none is
-    // made (fail closed). Read before the call, so everything after it runs in one go.
+    // made. Finish this check before deriving and recording proposals.
     const policy = this.#policy();
     const applyPolicy = policy !== null && (await this.#auditReady());
     if (policy !== null && !applyPolicy) {
       this.#log.warn("policy not applied", { reason: "audit_unavailable" });
     }
 
-    const controller = new AbortController();
-    this.#controllers.add(controller);
-    let result: TurnResult;
-    try {
-      // Validated as `utterance.final` v2 when they arrived. Extraction never reads the second
-      // witness's words (spec §4.2): only the biased stream's are the turn's transcript.
-      const utterances = (
-        store.turnUtterances(message.turnId) as unknown as UtteranceFinalV2[]
-      ).filter((utterance) => utterance.witness !== "unbiased");
-      result = await agent.runTurn({
-        extractor,
-        turnId: message.turnId,
-        utterances,
-        session: {
-          index: this.#index(),
-          focusEntityId: store.get("focus_entity_id") ?? null,
-          recent: readRecent(store.get("link_recent")),
-        },
-        callTime:
-          store.get("call_time") ??
-          new Date(store.getNumber("capture_started_ms", this.#now())).toISOString(),
-        timeZone: store.get("time_zone") ?? "UTC",
-        // The turn's key: used for this call and referenced nowhere else.
-        apiKey: message.key,
-        signal: controller.signal,
-        onWorking: (state) => this.#broadcast({ t: "working", turnId: message.turnId, ...state }),
-      });
-    } catch (error) {
-      // runTurn turns every provider and validation failure into an outcome, so this is a bug.
-      // Record the answer, so a resend can't run the call again and again.
-      this.#log.error("turn failed", { cause: errorName(error) });
-      this.#commit(message.msgId, [], { error: { code: "internal", retryable: false } });
-      return;
-    } finally {
-      this.#controllers.delete(controller);
-    }
+    const result = materializeDeviceTurn({
+      turnId: message.turnId,
+      llm: message.llm,
+      result: message.result,
+      utterances,
+      session: {
+        index: this.#index(),
+        focusEntityId: store.get("focus_entity_id") ?? null,
+        recent: readRecent(store.get("link_recent")),
+      },
+      callTime:
+        store.get("call_time") ??
+        new Date(store.getNumber("capture_started_ms", this.#now())).toISOString(),
+      timeZone: store.get("time_zone") ?? "UTC",
+    });
     if (this.#isPurged()) {
       this.#log.info("turn discarded", { reason: "purged" });
       return;
@@ -1847,12 +1804,7 @@ export class SessionRuntime extends DurableObject<Env> {
     };
   }
 
-  /**
-   * `session.ended`, after any turn still running, then an immediate flush; then, in the same turn
-   * of the serial queue, the recap (Phase 5 WP10), so the seal comes after it. The ack comes with
-   * `session.ended`: the client drops the recap's key then, and this object holds it only in the
-   * closure below until the recap's call returns.
-   */
+  /** Finish after pending turns; validate and store the device recap before the seal. */
   async #end(message: ClientMessageOf<"end">): Promise<void> {
     if (this.#answered(message.msgId) || this.#inflight.has(message.msgId)) return;
     if (this.#store.getNumber("started_seq") === undefined) {
@@ -1907,13 +1859,7 @@ export class SessionRuntime extends DurableObject<Env> {
 
   // ─── The recap ───────────────────────────────────────────────────────────────────────────────
 
-  /**
-   * The session's recap (Phase 5 spec §4.9, WP10), right after `session.ended`: `recap.created`,
-   * and `usage.recorded` for its calls, in one transaction, then a flush. Without a request (no
-   * key came with `end`, or the session ended itself after idling) it's skipped, `no_key`; with
-   * no speech, skipped, `no_speech`, with no call; a provider or validation failure, or the 15 s
-   * deadline, is failed with its reason. Runs in the serial queue, which the seal waits on.
-   */
+  /** Store one recap after the end. Abandoned sessions retain the historical no_key outcome. */
   async #recap(request: RecapRequest | null): Promise<void> {
     if (this.#isPurged() || this.#store.get("recap_due") === undefined) return;
     const result: RecapResult =
@@ -1934,54 +1880,45 @@ export class SessionRuntime extends DurableObject<Env> {
     this.#recordRecap(result);
   }
 
-  /** The recap's call, on the request's provider and key. Never throws: failures are outcomes. */
+  /** Bind device results to the immutable session configuration and the stored words. */
+  async #boundResult(
+    request: Pick<RecapRequest, "llm" | "result" | "lens">,
+    utterances: readonly UtteranceFinalV2[],
+    turnId: string | null,
+  ): Promise<boolean> {
+    const sid = this.#store.get("sid") ?? "";
+    const seq = this.#store.getNumber("started_seq");
+    if (seq === undefined || !findLlmPrice(LLM_PRICES, request.llm.provider, request.llm.model))
+      return false;
+    const started = this.#store.events(sid, seq, seq).next().value;
+    if (started?.type !== "session.started") return false;
+    const llm = (started.payload as Partial<SessionStartedV1>).providers?.llm;
+    if (llm?.model !== request.llm.model || llm.provider !== request.llm.provider) return false;
+    return (
+      request.result.inputHash ===
+      (await deviceInputHash({
+        sessionId: sid,
+        turnId,
+        llm: request.llm,
+        lens: request.lens,
+        utterances,
+      }))
+    );
+  }
+
   async #writeRecap(request: RecapRequest): Promise<RecapResult> {
-    const { agent } = this.#deps;
-    const failed = (llm: RecapCreatedV1["llm"]): RecapResult => ({
-      recap: failedRecap("provider_error", { llm }),
-      usage: null,
-      failure: null,
-      trace: [],
-      attempts: 0,
-      latencyMs: 0,
-    });
-    let recapper: ReturnType<TurnAgent["createRecapper"]>;
-    try {
-      recapper = agent.createRecapper({
-        provider: request.llm.provider,
-        model: request.llm.model,
-        gateway: agent.aiGatewayFromEnv(this.env),
-      });
-    } catch (error) {
-      if (!(error instanceof RangeError)) throw error;
-      // A model with no adapter or price, or an AI Gateway id that can't be part of a URL: fail
-      // closed, never direct, and never refuse the end itself.
-      this.#log.warn("recap refused", { reason: "unsupported_model_or_gateway" });
-      return failed(null);
+    const utterances = recapUtterances(this.#sessionUtterances());
+    if (!(await this.#boundResult(request, utterances, null))) {
+      return {
+        recap: failedRecap("invalid_output", { llm: null }),
+        usage: null,
+        failure: null,
+        trace: [],
+        attempts: 0,
+        latencyMs: 0,
+      };
     }
-    const controller = new AbortController();
-    this.#controllers.add(controller);
-    try {
-      return await agent.runRecap({
-        recapper,
-        utterances: this.#sessionUtterances(),
-        proposals: recapProposals(this.#proposals(), this.#entityNames()),
-        lens: request.lens ?? null,
-        // The recap's key: used for this call and referenced nowhere else.
-        apiKey: request.key,
-        signal: controller.signal,
-        policy: this.#deps.recapPolicy ?? {
-          ...RECAP_RETRY_POLICY,
-          deadlineMs: RECAP_TIMING.deadlineMs,
-        },
-      });
-    } catch (error) {
-      // runRecap turns every provider and validation failure into an outcome, so this is a bug.
-      this.#log.error("recap failed", { cause: errorName(error) });
-      return failed({ provider: recapper.provider, model: recapper.model });
-    } finally {
-      this.#controllers.delete(controller);
-    }
+    return materializeDeviceRecap(request, utterances);
   }
 
   /** Appends the recap and its usage, and flushes them at once. */
@@ -2050,14 +1987,6 @@ export class SessionRuntime extends DurableObject<Env> {
       }
     }
     return utterances;
-  }
-
-  /** The CRM's name for each of the session's records, from `start`. */
-  #entityNames(): (entityId: string) => string | undefined {
-    const names = new Map(
-      readEntities(this.#store.get("entities")).map((entity) => [entity.id, entity.name]),
-    );
-    return (entityId) => names.get(entityId);
   }
 
   // ─── Answers ─────────────────────────────────────────────────────────────────────────────────
@@ -2328,7 +2257,7 @@ export class SessionRuntime extends DurableObject<Env> {
     const store = this.#store;
     const now = this.#now();
     // The serial queue ran any recap this object started before getting here, so a recap still
-    // owed was lost with the memory that held its key (a restart mid-call): say so, then seal.
+    // owed was interrupted after the end (for example, a restart): record it, then seal.
     const owed = store.get("recap_due") !== undefined;
     const lost: NewEvent[] = owed
       ? [
@@ -2541,9 +2470,6 @@ export class SessionRuntime extends DurableObject<Env> {
    */
   async purge(): Promise<void> {
     this.#purged = true;
-    for (const controller of this.#controllers) {
-      controller.abort(new DOMException("the session was deleted", "AbortError"));
-    }
     for (const ws of this.ctx.getWebSockets()) closeWith(ws, "session_ended");
     await this.ctx.storage.deleteAll();
     this.#store.forget();

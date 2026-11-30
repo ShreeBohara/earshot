@@ -1,0 +1,90 @@
+{
+  "result": {
+    "ok": true,
+    "plan": {
+      "v": 1,
+      "checks": [],
+      "writes": [
+        {
+          "index": 0,
+          "op": "create",
+          "object": "deal",
+          "marker": "es_3rniu4lodplgtvz2hkio",
+          "ref": null,
+          "properties": {
+            "earshot_write_id": "es_3rniu4lodplgtvz2hkio",
+            "dealname": "the Acme pilot",
+            "pipeline": "default",
+            "dealstage": "qualifiedtobuy",
+            "amount": "25000",
+            "deal_currency_code": "USD",
+            "closedate": "2027-01-15"
+          },
+          "associate": []
+        },
+        {
+          "index": 1,
+          "op": "associate",
+          "object": "deal",
+          "marker": "es_xsimzgx4w2gremqqwjo7",
+          "ref": {
+            "write": 0
+          },
+          "properties": {},
+          "associate": [
+            {
+              "to": {
+                "object": "company",
+                "id": "1001",
+                "url": null
+              },
+              "type": 341
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "requests": [
+    {
+      "method": "POST",
+      "url": "https://api.hubapi.com/crm/objects/2026-09/deals/batch/upsert",
+      "headers": {
+        "content-type": "application/json",
+        "authorization": "Bearer •••"
+      },
+      "body": {
+        "inputs": [
+          {
+            "idProperty": "earshot_write_id",
+            "id": "es_3rniu4lodplgtvz2hkio",
+            "properties": {
+              "earshot_write_id": "es_3rniu4lodplgtvz2hkio",
+              "dealname": "the Acme pilot",
+              "pipeline": "default",
+              "dealstage": "qualifiedtobuy",
+              "amount": "25000",
+              "deal_currency_code": "USD",
+              "closedate": "2027-01-15"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "method": "PUT",
+      "url": "https://api.hubapi.com/crm/objects/2026-09/deals/(write-0)/associations/companies/1001",
+      "headers": {
+        "content-type": "application/json",
+        "authorization": "Bearer •••"
+      },
+      "body": [
+        {
+          "associationCategory": "HUBSPOT_DEFINED",
+          "associationTypeId": 341
+        }
+      ]
+    }
+  ],
+  "checks": []
+}

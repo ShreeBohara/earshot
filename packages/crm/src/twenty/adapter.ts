@@ -291,12 +291,12 @@ const CHANGE_LISTS: Readonly<Record<ChangeKind, { root: string; type: string; se
     root: "people",
     type: "Person",
     select:
-      "id name { firstName lastName } emails { primaryEmail } phones { primaryPhoneNumber primaryPhoneCallingCode } jobTitle updatedAt",
+      "id name { firstName lastName } emails { primaryEmail } phones { primaryPhoneNumber primaryPhoneCallingCode } jobTitle companyId updatedAt",
   },
   deal: {
     root: "opportunities",
     type: "Opportunity",
-    select: "id name stage amount { amountMicros currencyCode } closeDate updatedAt",
+    select: "id name stage amount { amountMicros currencyCode } closeDate companyId updatedAt",
   },
 };
 
@@ -706,6 +706,7 @@ function changeOf(ctx: CrmContext, row: ChangeRow, labels: ReadonlyMap<string, s
         kind: "changed",
         name: personNameOf(node.name),
         values: {
+          companyId: textOrNull(node.companyId),
           title: textOrNull(node.jobTitle),
           email: emailOf(node.emails),
           phone: phoneOf(node.phones),
@@ -718,6 +719,7 @@ function changeOf(ctx: CrmContext, row: ChangeRow, labels: ReadonlyMap<string, s
         kind: "changed",
         name: textOrNull(node.name),
         values: {
+          companyId: textOrNull(node.companyId),
           stage: fieldValueOf("deal", "stage", node, labels),
           amount: amountOf(node.amount),
           closeDate: dayOf(node.closeDate),

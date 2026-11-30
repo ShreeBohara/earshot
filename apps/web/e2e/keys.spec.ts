@@ -12,7 +12,7 @@ test.skip(
 // next dev compiles each page on its first visit.
 test.setTimeout(120_000);
 
-/** Not a real key: /api/keys/validate is answered here and never reaches a provider. */
+/** Not a real key: Playwright intercepts this device's request to the provider. */
 const KEY = "sk-proj-E2EcanaryNotARealKeyQz7Xw2Lp9Rt4abcd";
 
 type CheckRequest = { key: string | undefined; body: string | null; url: string };
@@ -20,15 +20,15 @@ type CheckRequest = { key: string | undefined; body: string | null; url: string 
 /** Answers every key check as the provider accepting the key, and records what was sent. */
 async function stubKeyChecks(page: Page): Promise<CheckRequest[]> {
   const checks: CheckRequest[] = [];
-  await page.route("**/api/keys/validate", async (route) => {
+  await page.route("https://api.openai.com/v1/models", async (route) => {
     const request = route.request();
     checks.push({
-      key: request.headers()["x-earshot-provider-key"],
+      key: request.headers().authorization?.replace(/^Bearer /, ""),
       body: request.postData(),
       url: request.url(),
     });
     await route.fulfill({
-      json: { ok: true, provider: "openai", last4: KEY.slice(-4) },
+      json: { data: [] },
       headers: { "cache-control": "no-store" },
     });
   });
@@ -40,6 +40,16 @@ for (const colorScheme of ["light", "dark"] as const) {
     page,
   }) => {
     await page.emulateMedia({ colorScheme });
+    const leaks: string[] = [];
+    page.on("request", (req) => {
+      if (
+        new URL(req.url()).hostname === "127.0.0.1" ||
+        new URL(req.url()).hostname === "localhost"
+      ) {
+        if (JSON.stringify([req.headers(), req.postData(), req.url()]).includes(KEY))
+          leaks.push(req.method());
+      }
+    });
     const checks = await stubKeyChecks(page);
     await signInAsNewUser(page);
 
@@ -75,10 +85,9 @@ for (const colorScheme of ["light", "dark"] as const) {
     expect(await seriousViolations(page)).toEqual([]);
 
     // The key went out in the header, never in the body or the URL.
-    expect(checks).toEqual([
-      { key: KEY, body: JSON.stringify({ provider: "openai" }), url: expect.any(String) },
-    ]);
+    expect(checks).toEqual([{ key: KEY, body: null, url: "https://api.openai.com/v1/models" }]);
     expect(checks[0]?.url).not.toContain(KEY.slice(8));
+    expect(leaks).toEqual([]);
 
     // It's stored on this device: a reload reads it back from IndexedDB, and checking it again
     // decrypts it for that one request.
@@ -119,4 +128,26 @@ test("onboarding offers the demo CRM, and Settings → Data loads and removes it
     await page.emulateMedia({ colorScheme });
     expect(await seriousViolations(page)).toEqual([]);
   }
+});
+
+test("a blocked direct check can be saved locally as unchecked only after an explicit choice", async ({
+  page,
+}) => {
+  await signInAsNewUser(page);
+  await page.goto("/settings/keys");
+  await page.route("https://api.openai.com/v1/models", (route) => route.abort("failed"));
+  const key = page.getByLabel("Key", { exact: true });
+  await key.fill(KEY);
+  await page.getByRole("button", { name: "Check and save" }).click();
+  const allow = page.getByRole("checkbox", { name: /save its key on this device as unchecked/ });
+  await expect(allow).toBeVisible();
+  await expect(key).toHaveValue("");
+  await allow.check();
+  await key.fill(KEY);
+  await page.getByRole("button", { name: "Check and save" }).click();
+  await expect(page.getByRole("status").filter({ hasText: /as unchecked/ })).toBeVisible();
+  await page.reload();
+  const record = page.getByRole("list", { name: "Keys on this device" }).getByRole("listitem");
+  await expect(record).toContainText(KEY.slice(-4));
+  await expect(record.getByText("Checked", { exact: true })).toHaveCount(0);
 });

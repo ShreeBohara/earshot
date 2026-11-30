@@ -25,6 +25,7 @@ import {
 import type { EntityRef, LlmProvider } from "@earshot/core";
 import { DEBRIEFS, sessionContext, turnTranscript } from "@earshot/evals";
 
+import { turnCassette } from "./e2e-cassette";
 export const E2E_SCENARIO_PATH = "/v1/e2e/scenario";
 
 /** `GET /v1/e2e/scenario`: a scripted session the cassettes answer, turn by turn. */
@@ -38,7 +39,7 @@ export interface E2eScenario {
   readonly entities: readonly EntityRef[];
   /** The account open in Earshot, one of `entities`, or null for none. */
   readonly focusEntityId: string | null;
-  /** The LLM to name in `turn_end`, whose cassettes answer. Any well-formed key will do. */
+  /** The LLM to name in `turn_end`, whose cassettes answer. The fixture returns recorded tool arguments. */
   readonly llm: { readonly provider: LlmProvider; readonly model: string };
   /** What the rep says, one line per push-to-talk press, in order. */
   readonly turns: readonly { readonly text: string }[];
@@ -89,7 +90,8 @@ const json = (body: unknown, status = 200) =>
 /** Answers the e2e-only routes, or returns undefined for the production Worker to handle. */
 export function handleE2eRequest(request: Request): Response | undefined {
   const url = new URL(request.url);
-  if (url.pathname !== E2E_SCENARIO_PATH) return undefined;
+  const servesCassette = url.pathname === "/v1/e2e/cassette";
+  if (!servesCassette && url.pathname !== E2E_SCENARIO_PATH) return undefined;
   if (request.method !== "GET") {
     return new Response(null, { status: 405, headers: { allow: "GET" } });
   }
@@ -98,7 +100,8 @@ export function handleE2eRequest(request: Request): Response | undefined {
     return json({ error: "llm must be anthropic or groq" }, 400);
   }
   const script = url.searchParams.get("script");
-  if (script === null) return json(e2eScenario(llm));
-  const scenario = evalScenario(script, llm);
+  const scenario =
+    script === null || script === "demo-session" ? e2eScenario(llm) : evalScenario(script, llm);
+  if (scenario && servesCassette) return json(turnCassette(llm, scenario.startedAt));
   return scenario ? json(scenario) : json({ error: `no eval script ${script}` }, 404);
 }

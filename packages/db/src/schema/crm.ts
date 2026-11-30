@@ -6,6 +6,7 @@ import {
   foreignKey,
   halfvec,
   index,
+  integer,
   jsonb,
   pgTable,
   text,
@@ -15,7 +16,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 import { envelopeColumns, timestamps } from "./columns";
-import { workspaceId } from "./workspaces";
+import { workspaceId, workspaceMembers } from "./workspaces";
 
 /** A connected CRM. Its tokens are envelope-encrypted like `credentials`. */
 export const crmConnections = pgTable(
@@ -26,11 +27,19 @@ export const crmConnections = pgTable(
     provider: text().notNull(),
     /** For example `oauth` or `service_key`. */
     authType: text("auth_type").notNull(),
+    grantOwnerId: text("grant_owner_id"),
+    grantActorId: text("grant_actor_id"),
+    credentialRevision: integer("credential_revision").notNull().default(1),
     ...envelopeColumns(),
     accountId: text("account_id"),
     accountName: text("account_name"),
     apiBase: text("api_base"),
     cachedSchema: jsonb("cached_schema").$type<CrmSchema>(),
+    mirrorCursor: text("mirror_cursor"),
+    mirrorDueAt: timestamp("mirror_due_at", { withTimezone: true }).notNull().defaultNow(),
+    mirrorLeaseUntil: timestamp("mirror_lease_until", { withTimezone: true }),
+    mirrorGeneration: integer("mirror_generation").notNull().default(0),
+    mirrorFailures: integer("mirror_failures").notNull().default(0),
     fieldMapping: jsonb("field_mapping").$type<SyncConnection["mapping"]>(),
     /** The provider API version the adapter targets, for example HubSpot's `2026-09`. */
     apiVersion: text("api_version"),
@@ -38,6 +47,14 @@ export const crmConnections = pgTable(
     ...timestamps(),
   },
   (t) => [
+    index("crm_connections_mirror_due")
+      .on(t.mirrorDueAt, t.id)
+      .where(sql`${t.status} = 'active' and ${t.accountId} is not null`),
+    check(
+      "crm_grant_binding",
+      sql`(${t.authType} <> 'oauth_user' and ${t.grantOwnerId} is null and ${t.grantActorId} is null) or (${t.provider} = 'hubspot' and ${t.authType} = 'oauth_user' and ${t.grantOwnerId} is not null and ${t.grantActorId} is not null)`,
+    ),
+    check("crm_connections_mirror_cursor_size", sql`octet_length(${t.mirrorCursor}) <= 8192`),
     uniqueIndex("crm_connections_active_account")
       .on(t.workspaceId, t.provider, t.apiBase, t.accountId)
       .where(sql`${t.status} <> 'disconnected'`),
@@ -64,6 +81,7 @@ export const crmEntities = pgTable(
     aliases: text().array().notNull().default(sql`'{}'::text[]`),
     /** Double Metaphone codes of the name and aliases, for sound-alike matching. */
     phoneticKeys: text("phonetic_keys").array().notNull().default(sql`'{}'::text[]`),
+    sourceUpdatedAt: timestamp("source_updated_at", { withTimezone: true }),
     /** Half precision keeps a 512-dimension embedding at about 1 KB. */
     embedding: halfvec({ dimensions: 512 }),
     properties: jsonb().$type<Record<string, unknown>>().notNull().default({}),
@@ -200,5 +218,31 @@ export const crmDemoActivities = pgTable(
       "crm_demo_activities_starts_at_check",
       sql`${t.startsAt} is null or ${t.kind} = 'meeting'`,
     ),
+  ],
+);
+
+/** One-time OAuth state bound to the initiating Earshot session and the exact connection revision. */
+export const crmOAuthStates = pgTable(
+  "crm_oauth_states",
+  {
+    digest: text().primaryKey(),
+    workspaceId: workspaceId(),
+    userId: text("user_id").notNull(),
+    sessionId: text("session_id").notNull(),
+    connectionId: uuid("connection_id").notNull(),
+    revision: integer().notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  },
+  (t) => [
+    foreignKey({
+      name: "crm_oauth_owner_fk",
+      columns: [t.workspaceId, t.userId],
+      foreignColumns: [workspaceMembers.workspaceId, workspaceMembers.userId],
+    }).onDelete("cascade"),
+    foreignKey({
+      name: "crm_oauth_connection_fk",
+      columns: [t.workspaceId, t.connectionId],
+      foreignColumns: [crmConnections.workspaceId, crmConnections.id],
+    }).onDelete("cascade"),
   ],
 );

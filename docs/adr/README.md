@@ -48,5 +48,11 @@ Earshot records architectural decisions as short MADR files, one per decision. S
 | [0041](0041-the-crm-adapter-sdk.md) | CRM adapter plans, dry runs, error mapping and conformance | Implemented in #72 |
 | [0042](0042-twenty-adapter.md) | Twenty client IDs, write recovery and Docker release gates | Accepted |
 | [0043](0043-crm-connections.md) | Verified CRM connections, scoped credential storage and egress | Accepted |
+| [0044](0044-hubspot-adapter.md) | HubSpot dated API, unique record upserts and activity reconciliation | Offline verified |
+| [0045](0045-crm-mirror.md) | Bounded CRM mirror backfill, polling and field history | Accepted |
+| [0046](0046-sync-review-surfaces.md) | Review previews, sync state, retry and conflict recovery | Accepted |
 | [0047](0047-beta-sync-release-gates.md) | Prove reviewed writes in Twenty and preserve the device-only AI-key boundary before hosted beta | Accepted (2026-11-29) |
+| [0048](0048-device-provider-calls.md) | Browser-direct AI calls and bounded, evidence-checked session results | Accepted (2026-11-29) |
+| [0049](0049-attio-adapter.md) | Attio unique record upserts, native activities and bounded polling | Offline verified |
+| [0051](0051-provider-connections.md) | HubSpot Service Keys, owner-bound personal OAuth, and Attio workspace tokens | Implemented and verified with synthetic provider HTTP |
 | [0052](0052-beta-deployment-readiness.md) | Validate both Workers before enabling a beta deployment | Accepted |

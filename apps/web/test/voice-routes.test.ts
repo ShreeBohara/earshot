@@ -10,7 +10,7 @@ import {
 } from "@earshot/core";
 import { loadDemoCrm, schema, type TenantContext, withTenant } from "@earshot/db";
 import { contacts as demoContacts, deals as demoDeals } from "@earshot/demo-crm";
-import { type FetchLike, PROVIDER_ID_HEADER, PROVIDER_KEY_HEADER } from "@earshot/keys/server";
+import { PROVIDER_ID_HEADER, PROVIDER_KEY_HEADER } from "@earshot/keys/server";
 import type { PGlite } from "@electric-sql/pglite";
 import { eq, like } from "drizzle-orm";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, type Mock, vi } from "vitest";
@@ -20,12 +20,7 @@ import { loadViewer, type Viewer } from "@/lib/auth/viewer-core";
 import type { AppDb } from "@/lib/db/types";
 import { utf8Length } from "@/lib/voice/entities";
 import { estimateKeytermTokens, KEYTERM_LIMITS } from "@/lib/voice/keyterms";
-import {
-  sessionTicketRoute,
-  VOICE_LIMITS,
-  type VoiceRouteDeps,
-  voiceTokenRoute,
-} from "@/lib/voice/routes";
+import { sessionTicketRoute, VOICE_LIMITS, type VoiceRouteDeps } from "@/lib/voice/routes";
 import type { SessionKeyterms } from "@/lib/voice/types";
 import {
   cloneDb,
@@ -106,7 +101,6 @@ let auth: Auth;
 let outbox: MagicLinkMessage[];
 let log: ReturnType<typeof memoryLogger>;
 let consoleSpies: Mock[];
-let provider: Mock<FetchLike>;
 let deps: VoiceRouteDeps;
 let clock: number;
 /** Every response a test received: as received, and with its ticket and credential fields blanked. */
@@ -125,7 +119,6 @@ beforeEach(async () => {
   log = memoryLogger();
   auth = testAuth({ db, outbox, log });
   consoleSpies = spyOnConsole();
-  provider = fakeProvider(200);
   seen = [];
   tickets = [];
   credentials = [];
@@ -135,7 +128,6 @@ beforeEach(async () => {
     withViewerTenant,
     env: { EARSHOT_SESSION_TICKET_SECRET: TICKET_SECRET, EDGE_PUBLIC_URL: EDGE_ORIGIN },
     log,
-    fetch: (url, init) => provider(url, init),
     now: () => new Date(clock),
     mode: "production",
     rateLimit: true,
@@ -147,33 +139,6 @@ afterEach(async () => {
   vi.restoreAllMocks();
   await db.$client.close();
 });
-
-/**
- * A provider that answers `status`, mints the canary credential when it succeeds, and quotes the
- * key it was sent, and the credential, in its body and its headers, as careless providers do.
- */
-function fakeProvider(status: number, answer?: unknown): Mock<FetchLike> {
-  return vi.fn<FetchLike>(async (url, init) => {
-    const sent = Object.values(init.headers as Record<string, string>).join(" ");
-    const credential = url.includes("assemblyai") ? AAI_CREDENTIAL : DG_CREDENTIAL;
-    const body = answer ?? {
-      token: credential,
-      access_token: credential,
-      expires_in: 30,
-      echo: sent,
-      error: { message: `Invalid key: ${sent}`, credential },
-    };
-    return new Response(JSON.stringify(body), {
-      status,
-      headers: {
-        "content-type": "application/json",
-        "x-request-key": sent,
-        "x-credential": credential,
-        "www-authenticate": `Bearer error="invalid_token", error_description="${sent}"`,
-      },
-    });
-  });
-}
 
 /** Signs a user in for real and makes them the requests' viewer. */
 async function signIn(email: string): Promise<Viewer> {
@@ -725,14 +690,11 @@ describe("POST /api/sessions", () => {
         throw failure;
       },
     } as unknown as AppDb;
-    expect(await mint(uuidv7())).toMatchObject({ status: 500, body: { error: "server_error" } });
+    expect(await mint(uuidv7())).toMatchObject({ status: 410, body: { error: "device_only" } });
     expect(logged()).not.toContain("detail that must stay private");
     expectNoTrace(logged(), KEYS, "the log or the console");
     expect(log.lines.join("\n")).toContain(
       'session create failed {"error":{"name":"Error","code":"XX000"}}',
-    );
-    expect(log.lines.join("\n")).toContain(
-      'voice token failed {"error":{"name":"Error","code":"XX000"}}',
     );
   });
 });
@@ -854,240 +816,17 @@ describe("POST /api/sessions/:id/ticket", () => {
   });
 });
 
-describe("POST /api/voice/token", () => {
-  it("answers 401 to a signed-out request, without asking the provider", async () => {
-    const result = await mint(uuidv7());
-    expect(result).toMatchObject({ status: 401, body: { error: "unauthorized" } });
-    expect(provider).not.toHaveBeenCalled();
-    expect(await counters("voice-token|")).toEqual([]);
-  });
-
-  it("mints an AssemblyAI token with the key from the header, and answers with the credential alone", async () => {
-    await signIn("ana@acme.example");
-    const sessionId = await newSession();
-
-    const result = await mint(sessionId);
-    expect(result.status).toBe(200);
-    expect(result.body).toEqual({
-      provider: "assemblyai",
-      credential: AAI_CREDENTIAL,
-      expiresAt: new Date(START + 60_000).toISOString(),
-      url: "wss://streaming.assemblyai.com",
-    });
-    expect(provider).toHaveBeenCalledTimes(1);
-    expect(provider).toHaveBeenCalledWith("https://token.assemblyai.com/v1/token", {
-      method: "POST",
-      headers: {
-        authorization: AAI_KEY,
-        "content-type": "application/json",
-        accept: "application/json",
-      },
-      body: JSON.stringify({
-        product: "streaming",
-        expires_in_seconds: 60,
-        max_session_duration_seconds: 1800,
-      }),
-      signal: expect.any(AbortSignal),
-    });
-    expect(log.lines.join("\n")).toContain(
-      'voice token minted {"provider":"assemblyai","status":200}',
-    );
-    expectNoTrace(logged(), [AAI_CREDENTIAL, AAI_KEY], "the log or the console");
-  });
-
-  it("mints a Deepgram grant", async () => {
-    await signIn("ana@acme.example");
-    const sessionId = await newSession();
-
-    const result = await mint(sessionId, { provider: "deepgram", key: DG_KEY });
-    expect(result.body).toEqual({
-      provider: "deepgram",
-      credential: DG_CREDENTIAL,
-      expiresAt: new Date(START + 30_000).toISOString(),
-      url: "wss://api.deepgram.com",
-    });
-    expect(provider).toHaveBeenCalledWith("https://api.deepgram.com/v1/auth/grant", {
-      method: "POST",
-      headers: {
-        authorization: `Token ${DG_KEY}`,
-        "content-type": "application/json",
-        accept: "application/json",
-      },
-      body: JSON.stringify({ ttl_seconds: 30 }),
-      signal: expect.any(AbortSignal),
-    });
-  });
-
-  it("answers the provider's failures with fixed codes, and nothing the provider sent", async () => {
-    await signIn("ana@acme.example");
-    const sessionId = await newSession();
-    const cases: Array<[Mock<FetchLike>, number, string]> = [
-      [fakeProvider(401), 422, "rejected"],
-      [fakeProvider(403), 422, "rejected"],
-      [fakeProvider(429), 503, "rate_limited"],
-      [fakeProvider(500), 502, "upstream_error"],
-      [fakeProvider(200, { error: "no token here" }), 502, "upstream_error"],
-      [fakeProvider(200, { token: `${AAI_KEY}-as-a-token` }), 502, "upstream_error"],
-      [fakeProvider(200, { token: "has spaces in it" }), 502, "upstream_error"],
-      [
-        vi.fn<FetchLike>(async () => {
-          throw new DOMException(`timed out sending ${AAI_KEY}`, "TimeoutError");
-        }),
-        504,
-        "unreachable",
-      ],
-    ];
-    for (const [fake, status, error] of cases) {
-      provider = fake;
-      const result = await mint(sessionId);
-      expect(result, error).toMatchObject({ status, body: { error } });
-      expect(Object.keys(result.body).sort()).toEqual(["error", "message"]);
-    }
-    expect(log.lines.join("\n")).toContain(
-      'voice token not minted {"provider":"assemblyai","reason":"rejected","status":401}',
-    );
-    expectNoTrace(seen.map((s) => s.raw).join("\n"), [...KEYS, ...CREDENTIALS], "a response");
-    expectNoTrace(logged(), [...KEYS, ...CREDENTIALS], "the log or the console");
-  });
-
-  it("takes the key only from the header, and refuses a key in the body or the URL", async () => {
-    await signIn("ana@acme.example");
-    const sessionId = await newSession();
-    const attempts: Array<[RequestOptions, string]> = [
-      [{ key: null, body: { sessionId, key: AAI_KEY } }, "missing_key"],
-      [{ key: null, url: `${ORIGIN}/api/voice/token?key=${AAI_KEY}` }, "missing_key"],
-      [{ body: { sessionId, key: DG_KEY } }, "invalid_request"],
-      [{ url: `${ORIGIN}/api/voice/token?sessionId=${sessionId}` }, "invalid_request"],
-      [{ key: `${AAI_KEY} ${AAI_KEY}` }, "invalid_request"],
-      [{ key: "k".repeat(513) }, "invalid_request"],
-      [{ body: "not json" }, "invalid_request"],
-      [{ body: { sessionId: "not-a-uuid" } }, "invalid_request"],
-      [{ body: {} }, "invalid_request"],
-      [{ provider: null }, "unknown_provider"],
-      [{ provider: "openai" }, "unknown_provider"],
-      [{ provider: "anthropic" }, "unknown_provider"],
-    ];
-    for (const [options, error] of attempts) {
-      const result = await mint(sessionId, options);
-      expect(result, JSON.stringify(options).slice(0, 80)).toMatchObject({
-        status: 400,
-        body: { error },
-      });
-    }
-    expect(provider).not.toHaveBeenCalled();
-    expect(await counters("voice-token|")).toEqual([]);
-    expectNoTrace([...seen.map((s) => s.raw), logged()].join("\n"), KEYS, "a response or the log");
-  });
-
-  it("mints only for the viewer's own open session", async () => {
-    await signIn("ana@acme.example");
-    const anas = await newSession();
-    const bo = await signIn("bo@globex.example");
-    for (const sessionId of [anas, uuidv7()]) {
-      expect(await mint(sessionId)).toMatchObject({ status: 404, body: { error: "not_found" } });
-    }
-
-    const [anaRow] = await sessionRows();
-    if (!anaRow) throw new Error("no session");
-    await db
-      .insert(workspaceMembers)
-      .values({ workspaceId: anaRow.workspaceId, userId: bo.user.id, role: "owner" });
-    const boInAnas = { ...bo, workspaceId: anaRow.workspaceId };
-    const request = post("/api/voice/token", {
-      provider: "assemblyai",
-      key: AAI_KEY,
-      body: { sessionId: anas },
-    });
-    expect(await record(voiceTokenRoute(boInAnas, request, deps))).toMatchObject({
-      status: 404,
-      body: { error: "not_found" },
-    });
-
-    const bos = await newSession();
-    await db
-      .update(sessions)
-      .set({ endedAt: new Date(clock) })
-      .where(eq(sessions.id, bos));
-    expect(await mint(bos)).toMatchObject({ status: 409, body: { error: "session_ended" } });
-    expect(provider).not.toHaveBeenCalled();
-  });
-
-  it("refuses requests from other sites", async () => {
-    await signIn("ana@acme.example");
-    const sessionId = await newSession();
-    for (const site of ["cross-site", "same-site"]) {
-      const result = await mint(sessionId, { headers: { "sec-fetch-site": site } });
-      expect(result).toMatchObject({ status: 403, body: { error: "forbidden" } });
-    }
-    expect(provider).not.toHaveBeenCalled();
-  });
-
-  it("answers 429 past 60 mints per user, on a counter apart from key checks", async () => {
-    const viewer = await signIn("ana@acme.example");
-    const sessionId = await newSession();
-    const { max, windowMs } = VOICE_LIMITS.tokensPerUser;
-    for (let i = 0; i < max; i++) expect((await mint(sessionId)).status).toBe(200);
-    const limited = await mint(sessionId);
-
-    expect(limited).toMatchObject({ status: 429, body: { error: "too_many_requests" } });
-    expect(limited.body.retryAfterSeconds).toBe(
-      Number(limited.response.headers.get("retry-after")),
-    );
-    expect(provider).toHaveBeenCalledTimes(max);
-    expect(log.lines.join("\n")).toContain(
-      'voice token refused: too many requests {"scope":"user"}',
-    );
-    expect(await counters("voice-token|")).toEqual([
-      { key: `voice-token|user:${viewer.user.id}`, count: max + 1 },
-    ]);
-    expect(await counters("key-check|")).toEqual([]);
-
-    clock += windowMs + 1000;
-    expect((await mint(sessionId)).status).toBe(200);
-  });
-
-  it("answers 429 past 120 mints per IP, whoever is signed in", async () => {
-    const ip = { "cf-connecting-ip": "203.0.113.9" };
-    const perUser = VOICE_LIMITS.tokensPerUser.max;
-    const users = Math.ceil(VOICE_LIMITS.tokensPerIp.max / perUser);
-    for (let u = 0; u < users; u++) {
-      await signIn(`rep${u}@acme.example`);
-      const sessionId = await newSession();
-      for (let i = 0; i < perUser; i++) {
-        expect((await mint(sessionId, { headers: ip })).status).toBe(200);
-      }
-    }
-    await signIn("late@acme.example");
-    const sessionId = await newSession();
-    const limited = await mint(sessionId, { headers: ip });
-    expect(limited).toMatchObject({ status: 429, body: { error: "too_many_requests" } });
-    expect(log.lines.join("\n")).toContain('voice token refused: too many requests {"scope":"ip"}');
-
-    // The same user from another address is fine.
-    expect(
-      (await mint(sessionId, { headers: { "cf-connecting-ip": "198.51.100.7" } })).status,
-    ).toBe(200);
-    // The counters key on user ids and addresses: no key, no email.
-    const keys = (await counters("voice-token|")).map((counter) => counter.key);
-    expect(keys).toEqual(
-      expect.arrayContaining(["voice-token|ip:203.0.113.9", "voice-token|ip:198.51.100.7"]),
-    );
-    expect(JSON.stringify(keys)).not.toContain("acme.example");
-    expectNoTrace(JSON.stringify(keys), KEYS, "the rate-limit counters");
-  });
+it("retires the token relay without consulting a provider", async () => {
+  const answer = await mint("00000000-0000-4000-8000-000000000001");
+  expect(answer.status).toBe(410);
 });
-
 describe("the gate: keys, credentials, and tickets go only where they belong", () => {
-  /** Sessions, tickets, and mints of every kind, against providers that quote every secret. */
+  /** Exercise current session routes and stale clients posting to the retired token relay. */
   async function everything(): Promise<void> {
     const sessionId = await newSession();
     await freshTicket(sessionId);
-    for (const status of [200, 401, 429, 503]) {
-      provider = fakeProvider(status);
-      await mint(sessionId);
-      await mint(sessionId, { provider: "deepgram", key: DG_KEY });
-    }
-    provider = fakeProvider(200);
+    await mint(sessionId);
+    await mint(sessionId, { provider: "deepgram", key: DG_KEY });
     await mint(sessionId, { key: null, body: { sessionId, key: AAI_KEY } });
     await mint(sessionId, { key: null, url: `${ORIGIN}/api/voice/token?key=${DG_KEY}` });
     await mint(sessionId, { body: { sessionId, key: DG_KEY } });
@@ -1120,7 +859,7 @@ describe("the gate: keys, credentials, and tickets go only where they belong", (
     await everything();
 
     // What was issued, and where it went.
-    expect(credentials.sort()).toEqual([AAI_CREDENTIAL, DG_CREDENTIAL, DG_CREDENTIAL].sort());
+    expect(credentials).toEqual([]);
     expect(tickets).toHaveLength(3);
     const issued = [...CREDENTIALS, ...tickets];
 

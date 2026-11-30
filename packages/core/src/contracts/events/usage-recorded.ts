@@ -12,6 +12,8 @@ export const UsageRecordedV1 = z
     /** UUIDv7, minted by `SessionDO`. */
     usageId: z.uuid(),
     kind: UsageKind,
+    /** Device-reported counters priced by Earshot. Absent in historical events. */
+    measurement: z.literal("device_reported").optional(),
     /** The provider and model billed, for example `assemblyai` and `universal-streaming-english`. */
     provider: z.string().min(1),
     model: z.string().min(1),

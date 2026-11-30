@@ -6,8 +6,9 @@
 // With a second witness (Phase 4 WP9), each turn whose `turn_end` went out is handed to it with
 // the turn's audio (`turn_audio`, which never leaves the browser but for the witness's provider)
 // and the span of its finals, and it sends the turn's `witness` message itself.
-import type { LlmProvider } from "@earshot/core";
+import type { DeviceProviderResult, LlmProvider, UtteranceFinalV2 } from "@earshot/core";
 import type { VoiceEngine } from "../engine";
+import { fitUtterance } from "../stt/normalize";
 import type { CorrectionDelivery, SendCorrectionInput, SessionClient } from "./client";
 import type { SessionWitness } from "./witness";
 
@@ -23,11 +24,12 @@ export interface ArmedCorrection extends Omit<SendCorrectionInput, "turnId" | "t
 export interface EngineBridgeOptions {
   /** The LLM the turn's extraction uses. */
   readonly llm: () => { readonly provider: LlmProvider; readonly model: string };
-  /**
-   * This turn's LLM key, read from the device when the turn ends (ADR-0009). Undefined when the
-   * device holds none: the turn isn't sent, and the screen gets a `missing_key` issue.
-   */
-  readonly key: () => string | undefined;
+  /** Runs the turn’s on-device provider call and delivers its bound result in turn order. */
+  readonly extract: (
+    turnId: string,
+    utterances: readonly UtteranceFinalV2[],
+    deliver: (result: DeviceProviderResult) => void,
+  ) => void;
   /**
    * The session's second witness, shared by every engine the session runs. Without one, no turn
    * gets a `witness` message.
@@ -50,14 +52,23 @@ export function connectEngine(
   options: EngineBridgeOptions,
 ): () => void {
   const { witness } = options;
+  const finals = new Map<string, UtteranceFinalV2[]>();
   return engine.on((event) => {
     switch (event.type) {
       case "final":
-        client.sendUtterance(event.turnId, event.utterance);
+        for (const part of fitUtterance(event.utterance)) {
+          if (client.sendUtterance(event.turnId, part) !== null) {
+            const parts = finals.get(event.turnId) ?? [];
+            parts.push(part);
+            finals.set(event.turnId, parts);
+          }
+        }
         witness?.finalHeard(event.turnId, event.utterance);
         return;
       case "turn_end": {
         // A spoken correction's words: `correct` instead of `turn_end`, with no key and no witness.
+        const utterances = finals.get(event.turnId) ?? [];
+        finals.delete(event.turnId);
         const correction = options.takeCorrection?.();
         if (correction) {
           witness?.turnDropped(event.turnId);
@@ -65,21 +76,17 @@ export function connectEngine(
           void client.sendCorrection({ ...fields, turnId: event.turnId }).then(settled);
           return;
         }
-        const key = options.key();
-        if (!key) {
-          client.reportIssue({ code: "missing_key", retryable: false });
-          witness?.turnDropped(event.turnId);
-          return;
-        }
-        const msgId = client.sendTurnEnd({
-          turnId: event.turnId,
-          trigger: event.trigger,
-          llm: options.llm(),
-          key,
+        const llm = options.llm();
+        options.extract(event.turnId, utterances, (result) => {
+          const id = client.sendTurnEnd({
+            turnId: event.turnId,
+            trigger: event.trigger,
+            llm,
+            result,
+          });
+          if (id === null) witness?.turnDropped(event.turnId);
+          else witness?.turnEnded(event.turnId);
         });
-        // The witness follows its turn's `turn_end` into the outbox, never ahead of it.
-        if (msgId === null) witness?.turnDropped(event.turnId);
-        else witness?.turnEnded(event.turnId);
         return;
       }
       case "turn_audio":

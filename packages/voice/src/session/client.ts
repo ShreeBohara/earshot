@@ -5,8 +5,7 @@
 // - On open it says `hello` with the last seq it folded; SessionDO answers `welcome` and replays
 //   everything after, in order. A gap in seqs asks again (`hello` on the same socket).
 // - Messages that change the session go through an in-memory outbox with UUIDv7 msgIds and are
-//   resent, in order, until acknowledged. A `turn_end` key, and the recap's on `end` (Phase 5
-//   WP10), live only there, and only until their ack: never in the store, a log, or any storage.
+//   resent, in order, until acknowledged. Provider results can be retried without a provider credential.
 // - Events are upcast, validated, and folded by `SessionStore` with the server's projections.
 // - A `ping` heartbeat finds dead sockets. Drops reconnect with backoff and jitter, as each close
 //   code's `reconnect` flag says. `online`, `offline`, and `visibilitychange` steer it, and on
@@ -18,6 +17,7 @@
 // The connection machine (`@earshot/voice/machines`) decides; this class performs its effects.
 import {
   ClientMessage,
+  type DeviceProviderResult,
   type EntityRef,
   HEARTBEAT_PING,
   HEARTBEAT_PONG,
@@ -196,8 +196,7 @@ export interface SendTurnEndInput {
   readonly turnId: string;
   readonly trigger: TurnTrigger;
   readonly llm: { readonly provider: LlmProvider; readonly model: string };
-  /** This turn's LLM key, from the device: held until the ack, then dropped. */
-  readonly key: string;
+  readonly result: DeviceProviderResult;
 }
 
 export interface SendUsageInput {
@@ -394,7 +393,7 @@ export class SessionClient {
     this.#dispatch({ type: "start" });
   }
 
-  /** Closes for good. Unacknowledged messages are dropped, turn keys with them. */
+  /** Closes for good. Unacknowledged messages are dropped. */
   stop(): void {
     this.#dispatch({ type: "stop" });
   }
@@ -434,7 +433,7 @@ export class SessionClient {
     return msgId;
   }
 
-  /** The turn is over: SessionDO runs its extraction with this key, once. */
+  /** The turn is over: SessionDO checks this device result against its copy of the transcript. */
   sendTurnEnd(input: SendTurnEndInput): string | null {
     return this.#enqueue({
       t: "turn_end",
@@ -442,7 +441,7 @@ export class SessionClient {
       turnId: input.turnId,
       trigger: input.trigger,
       llm: { provider: input.llm.provider, model: input.llm.model },
-      key: input.key,
+      result: input.result,
     });
   }
 
@@ -644,8 +643,7 @@ export class SessionClient {
 
   /**
    * Ends the session. Resolves once SessionDO has acknowledged it. With `recap` (Phase 5 WP10),
-   * SessionDO writes the debrief's recap right after, on that LLM and key: the key is held apart in
-   * the outbox, as a turn's is, and dropped on the ack.
+   * The device’s tool arguments and usage are checked again against the sealed transcript.
    */
   end(endedAt: string = new Date().toISOString(), recap?: RecapRequest): Promise<MessageAck> {
     const msgId = this.#enqueue({
@@ -968,7 +966,7 @@ export class SessionClient {
       if (!this.#outbox.has(msgId)) return;
       const refusals = (this.#refusals.get(msgId) ?? 0) + 1;
       if (!retryable || refusals > MAX_REFUSALS) {
-        this.#outbox.remove(msgId); // a turn key goes with it
+        this.#outbox.remove(msgId);
         this.#settle(msgId, (waiter) => waiter.reject(new MessageRefusedError(code)));
         return;
       }
@@ -1161,7 +1159,7 @@ export class SessionClient {
     }
     this.#waiters.clear();
     this.#refusals.clear();
-    // Nothing more can be delivered: drop the messages, and every turn key with them.
+    // Nothing more can be delivered: drop the undelivered messages.
     this.#outbox.clear();
     this.#pendingChanged();
   }

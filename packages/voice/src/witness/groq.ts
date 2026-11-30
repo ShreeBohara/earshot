@@ -204,6 +204,7 @@ class GroqWitness implements WitnessRunner {
         body: requestBody(wav),
         signal: controller.signal,
         // The key is the only credential: no cookies, and the page's URL stays out of Groq's logs.
+        redirect: "error",
         credentials: "omit",
         referrerPolicy: "no-referrer",
         cache: "no-store",

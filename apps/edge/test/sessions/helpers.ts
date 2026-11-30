@@ -26,6 +26,7 @@ import {
   uuidv7,
 } from "@earshot/core";
 import type { FlushMessage } from "../../src/flush-message";
+import { deviceFor, fixtureFrame, fixtureResult } from "./device-fixture";
 import { recordedFlushes, setTestSetting } from "./worker";
 
 export const ORIGIN = "http://localhost:3000";
@@ -91,7 +92,9 @@ export class TestSocket {
   readonly #ws: WebSocket;
   readonly #listeners = new Set<() => void>();
 
-  constructor(ws: WebSocket) {
+  readonly #sid: string;
+  constructor(ws: WebSocket, sid: string) {
+    this.#sid = sid;
     this.#ws = ws;
     ws.accept();
     this.closed = new Promise((resolve) => {
@@ -112,20 +115,30 @@ export class TestSocket {
     });
   }
 
+  #pending = Promise.resolve();
   send(message: object): void {
-    this.#ws.send(JSON.stringify(message));
+    this.#pending = this.#pending.then(async () => {
+      const frame = await fixtureFrame(
+        this.#sid,
+        deviceFor(sessionStub(this.#sid).id.toString()),
+        message,
+      );
+      this.#ws.send(JSON.stringify(frame));
+    });
   }
 
   sendRaw(frame: string | ArrayBuffer): void {
-    this.#ws.send(frame);
+    this.#pending = this.#pending.then(() => this.#ws.send(frame));
   }
 
   close(code = 1000): void {
-    try {
-      this.#ws.close(code, "test closed it");
-    } catch {
-      // Already closed.
-    }
+    this.#pending = this.#pending.then(() => {
+      try {
+        this.#ws.close(code, "test closed it");
+      } catch {
+        // Already closed.
+      }
+    });
   }
 
   /** The first message (old or new) that matches, within `timeoutMs`. */
@@ -222,7 +235,7 @@ export async function connect(
   return {
     status: response.status,
     protocol: response.headers.get("Sec-WebSocket-Protocol"),
-    socket: response.webSocket ? new TestSocket(response.webSocket) : undefined,
+    socket: response.webSocket ? new TestSocket(response.webSocket, sid) : undefined,
   };
 }
 
@@ -284,10 +297,16 @@ export function utteranceOf(text: string, startMs = 0): UtteranceFinalV2 {
 
 export function turnEndMessage(
   turnId: string,
-  key: string,
   llm: { provider: "anthropic" | "groq"; model: string } = ANTHROPIC,
 ): ClientMessageOf<"turn_end"> {
-  return { t: "turn_end", msgId: uuidv7(), turnId, trigger: "ptt_release", llm, key };
+  return {
+    t: "turn_end",
+    msgId: uuidv7(),
+    turnId,
+    trigger: "ptt_release",
+    llm,
+    result: fixtureResult,
+  };
 }
 
 export function usageMessage(
@@ -323,15 +342,18 @@ export function endMessage(recap?: ClientMessageOf<"end">["recap"]): ClientMessa
   };
 }
 
-/** What `end` asks of the recap (Phase 5 WP10): the LLM, its key, and maybe a lens. */
+/** An already computed device recap, optionally with a methodology lens. */
 export function recapRequest(
-  key: string,
   options: {
     lens?: "meddic" | "spiced" | "bant";
     llm?: { provider: "anthropic" | "groq"; model: string };
   } = {},
 ): NonNullable<ClientMessageOf<"end">["recap"]> {
-  return { llm: options.llm ?? ANTHROPIC, key, ...(options.lens ? { lens: options.lens } : {}) };
+  return {
+    llm: options.llm ?? ANTHROPIC,
+    result: fixtureResult,
+    ...(options.lens ? { lens: options.lens } : {}),
+  };
 }
 
 /** A review as the tray sends it: a single approval by keyboard, of an unmarked card. */
@@ -442,9 +464,10 @@ export function flushes(stub: Stub): Promise<FlushMessage[]> {
   return withSql(stub, (sql) => recordedFlushes(sql));
 }
 
-/** Picks the cassette the session's next turns replay (see worker.ts). */
+/** Picks the cassette that supplies raw tool arguments on the synthetic device. */
 export function useCassette(stub: Stub, name: string | null): Promise<void> {
-  return withSql(stub, (sql) => setTestSetting(sql, "cassette", name));
+  deviceFor(stub.id.toString()).cassette = name;
+  return Promise.resolve();
 }
 
 /** Stops the session's clock at `at` (ms since the epoch), or restarts it with `null`. */
@@ -461,27 +484,11 @@ export function breakAuditKey(stub: Stub, broken: boolean): Promise<void> {
   return withSql(stub, (sql) => setTestSetting(sql, "audit", broken ? "missing" : null));
 }
 
-/**
- * How the scripted recap model answers this session's recap (worker.ts): its mode, how long a
- * slow one waits, and the recap's deadline, all in ms.
- */
-export function scriptRecap(
+/** Select a synthetic device failure for the recap. */
+export async function scriptRecap(
   stub: Stub,
-  options: { mode?: string; delayMs?: number; deadlineMs?: number },
+  mode: "error" | "invalid" | "timeout",
 ): Promise<void> {
-  return withSql(stub, (sql) => {
-    setTestSetting(sql, "recap_mode", options.mode ?? null);
-    setTestSetting(
-      sql,
-      "recap_delay",
-      options.delayMs === undefined ? null : String(options.delayMs),
-    );
-    setTestSetting(
-      sql,
-      "recap_deadline",
-      options.deadlineMs === undefined ? null : String(options.deadlineMs),
-    );
-  });
+  deviceFor(stub.id.toString()).recapMode = mode;
 }
-
 export const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));

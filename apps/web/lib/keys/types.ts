@@ -1,6 +1,6 @@
 // The JSON the key routes answer with, shared by the route handlers and the Settings → Keys page.
 // Pure types: no server or browser imports.
-import type { ProviderId, ValidateKeyReason, ValidationFailure } from "@earshot/keys";
+import type { ValidateKeyReason } from "@earshot/keys";
 
 /** A key in the server vault, as the routes describe it: metadata only, never the key. */
 export type VaultCredential = {
@@ -16,20 +16,9 @@ export type VaultCredential = {
 
 /** `GET /api/vault/credentials`. */
 export type VaultListResponse = {
-  /** True when this deployment has a vault master key, so keys can be stored. */
+  /** Legacy compatibility field. Server-side AI key storage is retired. */
   vaultAvailable: boolean;
   credentials: VaultCredential[];
-};
-
-/** `PUT /api/vault/credentials`, 200: the key passed validation and is stored. */
-export type VaultStoredResponse = { ok: true; credential: VaultCredential };
-
-/** `PUT /api/vault/credentials`, 422: the provider didn't accept the key, so nothing was stored. */
-export type VaultNotAcceptedResponse = {
-  ok: false;
-  provider: ProviderId;
-  last4: string;
-  reason: ValidationFailure;
 };
 
 /** `DELETE /api/vault/credentials`. `deleted` is false when the slot was already empty. */

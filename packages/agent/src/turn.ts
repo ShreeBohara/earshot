@@ -14,7 +14,7 @@ import {
 import { ExtractionError, type ExtractionFailure } from "./errors";
 import type { ProposalExtractor } from "./extractor";
 import { roundUsd } from "./prices";
-import { DEFAULT_RETRY_POLICY, nextRetryDelay, type RetryPolicy } from "./retry";
+import { abortableSleep, DEFAULT_RETRY_POLICY, nextRetryDelay, type RetryPolicy } from "./retry";
 import { type LinkSession, understandTurn } from "./understand";
 import { addUsage, hasTokens, type TokenUsage, ZERO_USAGE } from "./usage";
 import type { ProposalLink } from "./witness";
@@ -103,21 +103,6 @@ export function sessionErrorFor(
       // invalid_output and cancelled: turn.completed says enough.
       return null;
   }
-}
-
-function abortableSleep(ms: number, signal: AbortSignal): Promise<void> {
-  return new Promise((resolve, reject) => {
-    if (signal.aborted) return reject(signal.reason);
-    const onAbort = () => {
-      clearTimeout(timer);
-      reject(signal.reason);
-    };
-    const timer = setTimeout(() => {
-      signal.removeEventListener("abort", onAbort);
-      resolve();
-    }, ms);
-    signal.addEventListener("abort", onAbort, { once: true });
-  });
 }
 
 /**

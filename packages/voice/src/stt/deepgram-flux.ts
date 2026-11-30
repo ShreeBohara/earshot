@@ -3,7 +3,7 @@
 // Wire format, from Deepgram's Flux reference (research note stt_providers.md §3–§5):
 // - Connect: ${url}/v2/listen?model=flux-general-en&encoding=linear16&sample_rate=16000, where
 //   `url` is the token route's base (wss://api.deepgram.com), one `keyterm` per term, with the
-//   subprotocols ["bearer", jwt] (untested on /v2 until WP1). The same credential as Nova-3's.
+//   subprotocols ["token", deviceKey] (untested on /v2 until WP1). The same credential as Nova-3's.
 // - Send: binary PCM16; {"type":"Configure","keyterms":[…]} (thresholds too);
 //   {"type":"ForceEndTurn"}; {"type":"CloseStream"}.
 // - Receive: Connected; TurnInfo with `event` StartOfTurn, Update, EagerEndOfTurn, TurnResumed,

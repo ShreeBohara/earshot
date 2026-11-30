@@ -26,8 +26,6 @@ import {
   ServerMessage,
   SessionErrorCode,
   sessionCloseFor,
-  TURN_KEY_MAX_LENGTH,
-  TURN_KEY_MIN_LENGTH,
   uuidv7,
 } from "../src";
 
@@ -41,6 +39,20 @@ const FAKE_KEYS = {
   jwt: `eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ0ZXN0In0.${"Sg9".repeat(14)}x`,
 } as const;
 
+const report = {
+  status: "ok",
+  inputHash: "0".repeat(64),
+  attempts: 1,
+  latencyMs: 100,
+  usage: {
+    inputTokens: 20,
+    cachedInputTokens: 0,
+    cacheWriteTokens: 0,
+    outputTokens: 5,
+    reasoningTokens: 0,
+  },
+  draftJson: '{"proposals":[]}',
+};
 const SESSION_ID = "01a1c6e2-9320-7deb-a57a-ba62dc02df02";
 const TURN_ID = "01a1c6e2-c1a0-7d2e-8f31-6b4a9c0d2e1f";
 const UTTERANCE_ID = "01a1c6e2-af90-75b5-a79c-eb5ca2f0a104";
@@ -94,7 +106,7 @@ function clientMessages() {
       turnId: TURN_ID,
       trigger: "ptt_release",
       llm: { provider: "anthropic", model: "claude-haiku-5-5" },
-      key: FAKE_KEYS.anthropic,
+      result: report,
     },
     usage: {
       t: "usage",
@@ -143,7 +155,7 @@ function clientMessages() {
       endedAt: "2026-11-15T19:15:40.000Z",
       recap: {
         llm: { provider: "anthropic", model: "claude-haiku-5-5" },
-        key: FAKE_KEYS.anthropic,
+        result: report,
         lens: "meddic",
       },
     },
@@ -295,7 +307,7 @@ describe("client messages", () => {
     const openai = { ...turn_end, llm: { provider: "openai", model: "gpt-6-luna" } };
     expect(parseClientMessage(frame(openai)).ok).toBe(false);
     const groq = { ...turn_end, llm: { provider: "groq", model: "openai/gpt-oss-20b" } };
-    expect(parseClientMessage(frame({ ...groq, key: FAKE_KEYS.groq })).ok).toBe(true);
+    expect(parseClientMessage(frame(groq)).ok).toBe(true);
   });
 
   it("refuses negative or fractional usage and metric numbers", () => {
@@ -513,7 +525,6 @@ describe("keys", () => {
         ...end_recap,
         recap: {
           ...end_recap.recap,
-          key: "0123456789abcdef0123456789abcdef",
           llm: { provider: "groq", model: key },
         },
       }),
@@ -528,89 +539,35 @@ describe("keys", () => {
     expect(parseClientMessage(frame(message))).toEqual({ ok: false, reason: "stray_key" });
   });
 
-  it("accepts a key in turn_end.key, the one place it belongs", () => {
-    const { turn_end } = clientMessages();
-    for (const key of Object.values(FAKE_KEYS)) {
-      expect(parseClientMessage(frame({ ...turn_end, key })).ok).toBe(true);
+  it("rejects both legacy credential slots, including an unrecognized key format", () => {
+    const { turn_end, end_recap } = clientMessages();
+    for (const key of [...Object.values(FAKE_KEYS), "a-private-unshaped-token"]) {
+      expect(parseClientMessage(frame({ ...turn_end, key })).ok).toBe(false);
+      expect(
+        parseClientMessage(frame({ ...end_recap, recap: { ...end_recap.recap, key } })).ok,
+      ).toBe(false);
     }
   });
-
-  it("accepts a key in end.recap.key, the one other place it belongs (Phase 5 WP10)", () => {
-    const { end_recap } = clientMessages();
-    for (const key of Object.values(FAKE_KEYS)) {
-      const message = { ...end_recap, recap: { ...end_recap.recap, key } };
-      expect(parseClientMessage(frame(message)).ok).toBe(true);
-    }
-    const { lens: _, ...noLens } = end_recap.recap;
-    expect(parseClientMessage(frame({ ...end_recap, recap: noLens })).ok).toBe(true);
-  });
-
-  it("refuses the recap's own key anywhere else in end, whatever its shape", () => {
-    const { end_recap } = clientMessages();
-    const unshaped = "0123456789abcdef0123456789abcdef";
-    const recap = { ...end_recap.recap, key: unshaped };
-    expect(parseClientMessage(frame({ ...end_recap, recap })).ok).toBe(true);
-    const inModel = { ...recap, llm: { provider: "groq", model: unshaped } };
-    expect(parseClientMessage(frame({ ...end_recap, recap: inModel }))).toEqual({
-      ok: false,
-      reason: "stray_key",
-    });
-  });
-
-  it("allows a key only at end.recap.key itself: not beside the recap, nor deeper in it", () => {
-    const { end_recap, end, turn_end } = clientMessages();
-    // `key` beside `recap` on end, or `recap` on turn_end, are unknown fields: invalid.
-    expect(parseClientMessage(frame({ ...end, key: FAKE_KEYS.anthropic }))).toMatchObject({
-      ok: false,
-    });
-    expect(parseClientMessage(frame({ ...turn_end, recap: end_recap.recap }))).toMatchObject({
-      ok: false,
-    });
-    // A key-shaped property inside the recap is refused too (an unknown field, before the guard).
-    const nested = { ...end_recap, recap: { ...end_recap.recap, [FAKE_KEYS.groq]: "x" } };
-    expect(parseClientMessage(frame(nested))).toMatchObject({ ok: false });
-  });
-
-  it("checks end.recap.key's length and characters, as turn_end.key's, and the lens and provider", () => {
-    const { end_recap } = clientMessages();
-    const withKey = (key: string) =>
-      parseClientMessage(frame({ ...end_recap, recap: { ...end_recap.recap, key } })).ok;
-    expect(withKey("k".repeat(TURN_KEY_MIN_LENGTH))).toBe(true);
-    expect(withKey("k".repeat(TURN_KEY_MAX_LENGTH))).toBe(true);
-    expect(withKey("k".repeat(TURN_KEY_MIN_LENGTH - 1))).toBe(false);
-    expect(withKey("k".repeat(TURN_KEY_MAX_LENGTH + 1))).toBe(false);
-    expect(withKey(`${FAKE_KEYS.groq} `)).toBe(false);
-    expect(withKey(`Bearer ${FAKE_KEYS.anthropic}`)).toBe(false);
-    const lens = (value: string) =>
-      parseClientMessage(frame({ ...end_recap, recap: { ...end_recap.recap, lens: value } })).ok;
-    expect(lens("spiced")).toBe(true);
-    expect(lens("bant")).toBe(true);
-    expect(lens("challenger")).toBe(false);
-    const openai = { ...end_recap.recap, llm: { provider: "openai", model: "gpt-6-luna" } };
-    expect(parseClientMessage(frame({ ...end_recap, recap: openai })).ok).toBe(false);
-  });
-
-  it("never quotes the recap's key in an issue", () => {
-    const { end_recap } = clientMessages();
-    const key = FAKE_KEYS.anthropic;
-    const message = {
-      ...end_recap,
-      recap: { ...end_recap.recap, llm: { provider: "anthropic", model: key } },
-    };
-    const result = ClientMessage.safeParse(message);
-    expect(result.success).toBe(false);
-    expect(JSON.stringify(result.error?.issues)).not.toContain(key);
-    expect(result.error?.issues[0]?.path).toEqual(["recap", "llm", "model"]);
-  });
-
-  it("refuses the turn's own key anywhere else in turn_end, whatever its shape", () => {
+  it("bounds device reports and rejects credentials inside decoded draft arguments", () => {
     const { turn_end } = clientMessages();
-    const unshaped = "0123456789abcdef0123456789abcdef"; // no known prefix, like a Deepgram key
-    const message = { ...turn_end, key: unshaped, llm: { provider: "groq", model: unshaped } };
-    expect(parseClientMessage(frame({ ...turn_end, key: unshaped })).ok).toBe(true);
-    expect(parseClientMessage(frame(message))).toEqual({ ok: false, reason: "stray_key" });
+    const accepts = (result: unknown) => parseClientMessage(frame({ ...turn_end, result })).ok;
+    expect(accepts({ ...report, attempts: 7 })).toBe(false);
+    expect(accepts({ ...report, latencyMs: 120001 })).toBe(false);
+    expect(accepts({ ...report, draftJson: "中".repeat(17000) })).toBe(false);
+    expect(
+      accepts({
+        ...report,
+        usage: { ...report.usage, cachedInputTokens: 20, cacheWriteTokens: 1 },
+      }),
+    ).toBe(false);
+    expect(accepts({ ...report, usage: { ...report.usage, costUsd: 0 } })).toBe(false);
+    expect(
+      accepts({
+        ...report,
+        draftJson: JSON.stringify({ title: FAKE_KEYS.groq }).replace("gsk_", "\\u0067sk_"),
+      }),
+    ).toBe(false);
   });
-
   it("points at the field, and never quotes the key in the issue", () => {
     const { utterance } = clientMessages();
     const key = FAKE_KEYS.openai;
@@ -626,19 +583,6 @@ describe("keys", () => {
     const { start } = clientMessages();
     const result = parseClientMessage(frame({ ...start, [FAKE_KEYS.anthropic]: true }));
     expect(result).toEqual({ ok: false, reason: "invalid" });
-  });
-
-  it("checks turn_end.key's length and characters, but not its prefix", () => {
-    const { turn_end } = clientMessages();
-    const withKey = (key: string) => parseClientMessage(frame({ ...turn_end, key })).ok;
-    expect(withKey("k".repeat(TURN_KEY_MIN_LENGTH))).toBe(true);
-    expect(withKey("k".repeat(TURN_KEY_MAX_LENGTH))).toBe(true);
-    expect(withKey("k".repeat(TURN_KEY_MIN_LENGTH - 1))).toBe(false);
-    expect(withKey("k".repeat(TURN_KEY_MAX_LENGTH + 1))).toBe(false);
-    expect(withKey(`${FAKE_KEYS.groq} `)).toBe(false);
-    expect(withKey(`${FAKE_KEYS.groq}\n`)).toBe(false);
-    expect(withKey(`${FAKE_KEYS.groq}é`)).toBe(false);
-    expect(withKey(`Bearer ${FAKE_KEYS.anthropic}`)).toBe(false);
   });
 
   it("refuses a key as a field name in a review, where field names can't hold one", () => {

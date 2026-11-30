@@ -1,7 +1,6 @@
 // The e2e entry's scenario route (src/e2e-scenario.ts), which the capture screen's fake mode
 // reads: it must describe exactly the session the cassettes were recorded for, the demo
 // session's or an eval script's. And the e2e entry must answer each turn from that cassette.
-import type { ExtractorOptions, ProposalExtractor, RunTurnInput, TurnResult } from "@earshot/agent";
 import {
   DEMO_CALL_TIME,
   DEMO_ENTITIES,
@@ -12,7 +11,6 @@ import {
 import { DEBRIEFS, debrief, sessionContext, turnTranscript } from "@earshot/evals";
 import { evalCassette } from "@earshot/evals/cassettes";
 import { describe, expect, it } from "vitest";
-import { type TurnAgent, withTurnFetch } from "../src/agent";
 import { demoCassette, turnCassette } from "../src/e2e";
 import {
   E2E_SCENARIO_PATH,
@@ -100,49 +98,9 @@ describe("the eval scenarios", () => {
   });
 });
 
-describe("withTurnFetch", () => {
-  it("rebuilds each turn's extractor with the fetch its session context picks", async () => {
-    const built: ExtractorOptions[] = [];
-    const ran: RunTurnInput[] = [];
-    const agent = {
-      createProposalExtractor: (options: ExtractorOptions) => {
-        built.push(options);
-        return { provider: options.provider, model: options.model } as ProposalExtractor;
-      },
-      runTurn: async (input: RunTurnInput) => {
-        ran.push(input);
-        return {} as TurnResult;
-      },
-      aiGatewayFromEnv: () => undefined,
-    } as unknown as TurnAgent;
-    const fetches = new Map<string, typeof fetch>();
-    const wrapped = withTurnFetch(agent, (provider, turn) => {
-      const chosen = (() => Promise.reject(new Error("unused"))) as unknown as typeof fetch;
-      fetches.set(`${provider} ${turn.callTime} ${turn.timeZone}`, chosen);
-      return chosen;
-    });
-    const extractor = wrapped.createProposalExtractor({
-      provider: "groq",
-      model: "openai/gpt-oss-20b",
-    });
-    await wrapped.runTurn({
-      extractor,
-      turnId: "t1",
-      utterances: [],
-      entities: [],
-      callTime: "2026-11-17T22:20:00.000Z",
-      timeZone: "America/Los_Angeles",
-      apiKey: "k",
-    } as unknown as RunTurnInput);
-    const chosen = fetches.get("groq 2026-11-17T22:20:00.000Z America/Los_Angeles");
-    expect(chosen).toBeDefined();
-    expect(built).toHaveLength(2);
-    expect(built[1]).toMatchObject({
-      provider: "groq",
-      model: "openai/gpt-oss-20b",
-      fetch: chosen,
-    });
-    expect(ran[0]?.extractor).not.toBe(extractor);
-    expect(ran[0]?.extractor).toMatchObject({ provider: "groq" });
-  });
+it("serves the pinned development cassette by provider and script", async () => {
+  const response = handleE2eRequest(
+    new Request("https://fixture.test/v1/e2e/cassette?script=d001&llm=groq"),
+  );
+  expect(await response?.json()).toEqual(evalCassette("groq", "d001"));
 });

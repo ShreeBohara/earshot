@@ -37,7 +37,7 @@ import {
 import { ADAPTERS, type ExtractorOptions, LLM_MODELS } from "../extractor";
 import { providerEndpoint } from "../gateway";
 import { findLlmPrice, LLM_PRICES, type LlmPriceRow, llmCostUsd, roundUsd } from "../prices";
-import { nextRetryDelay, type RetryPolicy } from "../retry";
+import { abortableSleep, nextRetryDelay, type RetryPolicy } from "../retry";
 import { describeIssues } from "../schema";
 import { addUsage, fromSdkUsage, hasTokens, type TokenUsage, ZERO_USAGE } from "../usage";
 import { type CheckedRecap, checkRecap, type SentenceTrace } from "./checks";
@@ -392,21 +392,6 @@ export function recapReason(
       // A rejected key, a refusal, or a cancel: the provider didn't write one.
       return "provider_error";
   }
-}
-
-function abortableSleep(ms: number, signal: AbortSignal): Promise<void> {
-  return new Promise((resolve, reject) => {
-    if (signal.aborted) return reject(signal.reason);
-    const onAbort = () => {
-      clearTimeout(timer);
-      reject(signal.reason);
-    };
-    const timer = setTimeout(() => {
-      signal.removeEventListener("abort", onAbort);
-      resolve();
-    }, ms);
-    signal.addEventListener("abort", onAbort, { once: true });
-  });
 }
 
 /** Utterances with words to recap: the biased stream's, in order. */

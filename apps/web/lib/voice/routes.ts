@@ -1,17 +1,4 @@
-// The session and voice-token routes' logic (spec WP3, docs/adr/0023), with every dependency
-// passed in, as lib/keys/routes.ts does: app/api/sessions, app/api/sessions/[id]/ticket, and
-// app/api/voice/token wire it to the request (lib/voice/deps.ts), and tests pass their own
-// database, tenant transaction, environment, logger, provider fetch, and clock. Callers have
-// already checked the sign-in (withViewer), so every function here receives the viewer.
-//
-// The rules:
-// - A session's row is written in the viewer's tenant transaction before anything can flush
-//   events for it, and a ticket is issued only for an open session that is the viewer's own.
-// - A provider key arrives only in the x-earshot-provider-key header, serves one mint request,
-//   and goes nowhere else: no response, log line, or table holds it. The credential minted with
-//   it goes to the response and nowhere else.
-// - Keys, credentials, and tickets join the request logger's secrets as soon as they exist.
-// - Every answer is `cache-control: no-store` and quotes nothing from the request.
+// Authenticated session creation and ticket renewal. User provider credentials are device-only.
 import {
   containsKeyShape,
   type PolicySnapshot,
@@ -21,12 +8,6 @@ import {
   signPolicySnapshot,
 } from "@earshot/core";
 import { readApprovalPolicy, schema } from "@earshot/db";
-import {
-  type FetchLike,
-  PROVIDER_ID_HEADER,
-  PROVIDER_KEY_HEADER,
-  type ValidationFailure,
-} from "@earshot/keys/server";
 import { and, eq } from "drizzle-orm";
 import type { Mode } from "../auth/config";
 import { consumeRateLimit, type RateLimitRule } from "../auth/throttle";
@@ -42,16 +23,10 @@ import {
 } from "./config";
 import { loadCrmEntities } from "./crm-rows";
 import { sessionEntities, startEntityBudget } from "./entities";
-import { clientIp, noStoreJson, readJsonBody, refusal, refuseCrossSite, serverError } from "./http";
+import { noStoreJson, readJsonBody, refusal, refuseCrossSite, serverError } from "./http";
 import { accountFamilyCount, rankEntities, sessionKeyterms } from "./keyterms";
-import { isMintProvider, mintCredential } from "./mint";
 import { issueTicket, sessionSocketUrl } from "./tickets";
-import type {
-  CreateSessionResponse,
-  SessionKeyterms,
-  SessionTicketResponse,
-  VoiceTokenResponse,
-} from "./types";
+import type { CreateSessionResponse, SessionKeyterms, SessionTicketResponse } from "./types";
 
 export type VoiceRouteDeps = {
   /** The owner connection, for the rate-limit counters. */
@@ -62,8 +37,6 @@ export type VoiceRouteDeps = {
   env: SessionEnv;
   /** A redacting logger (lib/log.ts). Each request wraps it to redact its own secrets too. */
   log: Logger;
-  /** Reaches the providers' mint endpoints; the global `fetch` in the app. */
-  fetch: FetchLike;
   now: () => Date;
   /** `development` under `next dev` only. Outside it, the session configuration is required. */
   mode: Mode;
@@ -85,19 +58,10 @@ export const VOICE_LIMITS = {
    * asks for one on every reconnect, but each ticket is a signed credential, so there is one.
    */
   ticketsPerUser: { max: 120, windowMs: TEN_MINUTES },
-  /** Provider credentials per user and per client IP, so the route can't test stolen keys. */
-  tokensPerUser: { max: 60, windowMs: TEN_MINUTES },
-  tokensPerIp: { max: 120, windowMs: TEN_MINUTES },
 } as const satisfies Record<string, RateLimitRule>;
 
 /** `{ mode, engine, providers, selectedAccountId }` needs well under this. */
 const MAX_SESSION_BODY_BYTES = 2048;
-/** `{ "sessionId": … }` needs about 60 bytes. */
-const MAX_TOKEN_BODY_BYTES = 256;
-/** Real keys are 32 to 200 characters; anything longer is refused before it goes anywhere. */
-const MAX_KEY_LENGTH = 512;
-/** What a key can hold: printable ASCII and no spaces, as an HTTP header value needs. */
-const KEY_CHARACTERS = /^[\x21-\x7e]+$/;
 /** Provider ids as the session records them, for example `assemblyai` or `anthropic`. */
 const PROVIDER_NAME = /^[a-z0-9][a-z0-9._-]{0,63}$/;
 /** Model ids, for example `universal-streaming-english` or `openai/gpt-oss-20b`. */
@@ -268,116 +232,6 @@ export async function sessionTicketRoute(
   }
 }
 
-/** How each mint failure is answered: 422 for a refused key, the 50x family for the rest. */
-const MINT_FAILURES: Record<ValidationFailure, { status: number; message: string }> = {
-  rejected: {
-    status: 422,
-    message: "The provider rejected this key. Check it in Settings → Keys.",
-  },
-  rate_limited: {
-    status: 503,
-    message: "The provider is limiting requests right now. Try again in a minute.",
-  },
-  upstream_error: {
-    status: 502,
-    message: "The provider couldn't answer just now. Try again in a minute.",
-  },
-  unreachable: {
-    status: 504,
-    message: "Earshot couldn't reach the provider. Try again in a minute.",
-  },
-};
-
-/**
- * `POST /api/voice/token`: mints a speech-to-text provider's temporary credential from the
- * user's own key, for one of the viewer's open sessions. The provider comes in
- * `x-earshot-provider`, the key in `x-earshot-provider-key`, and the body is `{ sessionId }`.
- * In order: same-site only (403); a provider Earshot can mint for (400 `unknown_provider`), a key
- * in the header (400 `missing_key`, also when one was sent in the body or the URL instead), no
- * query string and nothing else in the body (400); at most 60 mints per user and 120 per client
- * IP in 10 minutes (429); an open session of the viewer's (404, 409). Then one request to the
- * provider, with a 10-second timeout. Answers `VoiceTokenResponse`, or the provider's failure as
- * a fixed code. Never anything the provider sent besides the credential.
- */
-export async function voiceTokenRoute(
-  viewer: Viewer,
-  request: Request,
-  deps: VoiceRouteDeps,
-): Promise<Response> {
-  const log = requestLogger(deps.log);
-  // Redacted from every line this request writes, from the first.
-  const key = request.headers.get(PROVIDER_KEY_HEADER)?.trim() ?? "";
-  log.addSecret(key);
-  try {
-    const refused = refuseCrossSite(request);
-    if (refused) return refused;
-    const provider = request.headers.get(PROVIDER_ID_HEADER)?.trim() ?? "";
-    if (!isMintProvider(provider)) {
-      return refusal(
-        400,
-        "unknown_provider",
-        "Name assemblyai or deepgram in the x-earshot-provider header.",
-      );
-    }
-    if (!key) {
-      return refusal(400, "missing_key", "Send the key in the x-earshot-provider-key header.");
-    }
-    if (key.length > MAX_KEY_LENGTH || !KEY_CHARACTERS.test(key)) {
-      return refusal(400, "invalid_request", "That key isn't valid.");
-    }
-    if (new URL(request.url).search) {
-      return refusal(
-        400,
-        "invalid_request",
-        "Send nothing in the URL: the session goes in the body.",
-      );
-    }
-    const sessionId = await readTokenBody(request);
-    if (sessionId instanceof Response) return sessionId;
-
-    const buckets: LimitBucket[] = [
-      {
-        scope: "user",
-        key: `voice-token|user:${viewer.user.id}`,
-        rule: VOICE_LIMITS.tokensPerUser,
-      },
-    ];
-    const ip = clientIp(request);
-    if (ip)
-      buckets.push({ scope: "ip", key: `voice-token|ip:${ip}`, rule: VOICE_LIMITS.tokensPerIp });
-    const limited = await checkLimits(deps, log, "voice token", "voice token requests", buckets);
-    if (limited) return limited;
-
-    const state = await deps.withViewerTenant((tx) => sessionState(tx, viewer, sessionId), viewer);
-    if (state === "missing") return notFound();
-    // No new speech after the end: a credential is for capture, and capture is over.
-    if (state !== "open") return sessionEnded();
-
-    const minted = await mintCredential(provider, key, { fetch: deps.fetch, now: deps.now });
-    if (!minted.ok) {
-      log[minted.code === "rejected" ? "info" : "warn"]("voice token not minted", {
-        provider,
-        reason: minted.code,
-        status: minted.status,
-      });
-      const { status, message } = MINT_FAILURES[minted.code];
-      return refusal(status, minted.code, message);
-    }
-    log.addSecret(minted.credential);
-    log.info("voice token minted", { provider, status: minted.status });
-    const answer: VoiceTokenResponse = {
-      provider,
-      credential: minted.credential,
-      expiresAt: minted.expiresAt.toISOString(),
-      url: minted.url,
-    };
-    return noStoreJson(200, answer);
-  } catch (error) {
-    log.error("voice token failed", { error });
-    return serverError();
-  }
-}
-
 /** The session configuration, or undefined after logging why it can't be used. */
 function readConfig(deps: VoiceRouteDeps, log: Logger): SessionConfig | undefined {
   try {
@@ -440,23 +294,6 @@ function readProviderModel(value: unknown): ProviderModel | undefined {
 
 function looksLikeToken(id: string): boolean {
   return (id.match(LONG_RUN) ?? []).some((run) => /[0-9]/.test(run) && /[A-Za-z]/.test(run));
-}
-
-/** The `sessionId` in `POST /api/voice/token`'s body, or the 400 to answer. */
-async function readTokenBody(request: Request): Promise<string | Response> {
-  const body = await readJsonBody(request, MAX_TOKEN_BODY_BYTES);
-  const sessionId =
-    isRecord(body) && hasOnlyKeys(body, ["sessionId"]) && typeof body.sessionId === "string"
-      ? canonicalUuid(body.sessionId)
-      : null;
-  return (
-    sessionId ??
-    refusal(
-      400,
-      "invalid_request",
-      'Send { "sessionId": … } as JSON, and the key only in the x-earshot-provider-key header.',
-    )
-  );
 }
 
 /**

@@ -9,13 +9,11 @@ import { describe, expect, it } from "vitest";
 import { parseRange } from "../../src/flush-message";
 import {
   armAlarm,
-  canaryKey,
   connect,
   meta,
   newSession,
   open,
   setMeta,
-  sleep,
   startMessage,
   tableNames,
   ticketFor,
@@ -51,16 +49,14 @@ describe("purgeSessions", () => {
 
   it("drops a turn still running, so nothing is written after the purge", async () => {
     const { socket, stub, ids } = await open();
-    await useCassette(stub, "demo-turn-4:slow");
+    await useCassette(stub, "demo-turn-4");
     await socket.request(startMessage());
     const turnId = demoTurnId(4);
     const utterance = DEMO_UTTERANCES[3];
     if (!utterance) throw new Error("no demo utterance");
     await socket.request(utteranceMessage(turnId, utterance));
-    socket.send(turnEndMessage(turnId, canaryKey()));
-    await socket.waitFor((m) => m.t === "working");
+    socket.send(turnEndMessage(turnId));
     await exports.default.purgeSessions([ids.sid]);
-    await sleep(600); // past the slow cassette's answer
     expect(Object.keys(await meta(stub))).toEqual(["purged_ms"]);
     expect(await withSql(stub, (sql) => sql.exec("SELECT count(*) AS n FROM events").one().n)).toBe(
       0,

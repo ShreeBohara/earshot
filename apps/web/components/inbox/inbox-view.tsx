@@ -8,7 +8,8 @@ import type { InboxDemoInput, InboxDemoResult } from "@/app/actions/inbox-demo";
 import { CAUGHT_UP_COPY, SECTION_TITLES } from "@/lib/inbox/copy";
 import { type CorrectionSink, routeCorrectionSink } from "@/lib/inbox/corrections";
 import { publishInboxCount } from "@/lib/inbox/count-store";
-import { readPageOf, withFirstPage, withOlderPage } from "@/lib/inbox/pages";
+import { needsSyncRead } from "@/lib/inbox/delivery";
+import { readPageOf, withFirstPage, withOlderPage, withSessionsRead } from "@/lib/inbox/pages";
 import { type ReviewSink, routeSink } from "@/lib/inbox/sinks";
 import type { InboxData } from "@/lib/inbox/types";
 import { wordsFrom } from "@/lib/recap/view";
@@ -26,6 +27,7 @@ import {
 } from "./inbox-sections";
 import { InboxShortcutsDialog } from "./shortcuts-dialog";
 import { type DemoControls, useReviewList } from "./use-review-list";
+import { readSyncSession, useSyncFocus, useSyncRefresh } from "./use-sync-refresh";
 
 /** How often a finishing debrief is checked again (target). */
 export const FINISHING_POLL_MS = 10_000;
@@ -109,6 +111,21 @@ export function InboxView({
   });
   const { sections, store, refreshNow, batch, shortcuts } = list;
 
+  const preserveSyncFocus = useSyncFocus();
+  function acceptSync(data: InboxData) {
+    preserveSyncFocus(data);
+    setData((current) => withSessionsRead(current, data));
+    store.reconcile(data.sessions.flatMap((s) => s.proposals));
+    refreshNow();
+  }
+  const watching = sections.reviewed
+    .filter((item) => needsSyncRead(item.proposal))
+    .map((item) => item.sessionId);
+  useSyncRefresh(watching, acceptSync);
+  async function syncRefresh(id: string) {
+    const data = await readSyncSession(id);
+    if (data) acceptSync(data);
+  }
   useEffect(() => {
     readAgain.current = async (sessionId) => {
       // The page holding the corrected card's debrief, which "Load older" may have brought in.
@@ -345,6 +362,7 @@ export function InboxView({
         undoWindowMs={UNDO_WINDOW_MS}
         onReopen={list.reopen}
         onUndoBatch={batch.undo}
+        syncRefresh={syncRefresh}
       />
       <SnoozedSection
         items={sections.snoozed}

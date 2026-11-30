@@ -6,7 +6,6 @@ import { DEMO_UTTERANCES, demoTurnId } from "@earshot/agent/testing";
 import { type EventEnvelope, uuidv7 } from "@earshot/core";
 import { describe, expect, it } from "vitest";
 import {
-  canaryKey,
   endMessage,
   meta,
   newSession,
@@ -113,16 +112,15 @@ describe("resume", () => {
   it("runs a turn exactly once when its turn_end is resent across a drop", async () => {
     const ids = newSession();
     const first = await open(ids);
-    await useCassette(first.stub, "demo-turn-4:slow");
+    await useCassette(first.stub, "demo-turn-4");
     await first.socket.request(startMessage());
     const turnId = demoTurnId(4);
     const taskUtterance = DEMO_UTTERANCES[3];
     if (!taskUtterance) throw new Error("no demo utterance 4");
     await first.socket.request(utteranceMessage(turnId, taskUtterance));
-    const turnEnd = turnEndMessage(turnId, canaryKey());
+    const turnEnd = turnEndMessage(turnId);
     first.socket.send(turnEnd);
-    await first.socket.waitFor((m) => m.t === "working");
-    first.socket.close(); // the call is still running
+    first.socket.close(); // the client has not received the ack
 
     const second = await open(ids, first.socket.events().at(-1)?.seq ?? -1);
     const ack = await second.socket.request(turnEnd, 10_000);

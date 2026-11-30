@@ -43,12 +43,18 @@ export {
   writeSessionCorrection,
 } from "./corrections";
 export {
+  activateCrmOAuth,
   ConnectionOwnerRequired,
+  consumeCrmOAuth,
+  crmAuthorization,
   crmBearer,
   crmNeedsReauth,
   disconnectCrmConnection,
   listCrmConnections,
+  priorUserGrant,
+  rotateCrmConnection,
   saveCrmConnection,
+  startCrmOAuth,
   storedConnection,
 } from "./crm-connections";
 export {
@@ -95,6 +101,14 @@ export {
   type ImportSessionOptions,
   importSessionLog,
 } from "./import-session";
+export {
+  dueMirrors,
+  MIRROR_INTERVAL_MS,
+  type MirrorPollOptions,
+  type MirrorTarget,
+  pollDueMirrors,
+  pollMirror,
+} from "./mirror/poll";
 export {
   type ApprovalPolicyVersion,
   POLICY_CHANGED_ACTION,

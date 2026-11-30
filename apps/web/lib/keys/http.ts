@@ -110,3 +110,11 @@ export async function readJsonBody(
     return undefined;
   }
 }
+
+/** Legacy credential submission routes return before reading headers or the request body. */
+export async function deviceKeysOnly(_request?: Request, _context?: unknown): Promise<Response> {
+  return noStoreJson(410, {
+    error: "device_only",
+    message: "This browser sends AI credentials directly to the provider.",
+  });
+}

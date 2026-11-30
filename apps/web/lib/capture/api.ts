@@ -1,7 +1,5 @@
-// The browser's side of WP3's session and token routes. A provider key goes out only in the
-// x-earshot-provider-key header of the one mint request that needs it, and nothing here keeps it.
+// Session creation and direct browser speech credentials.
 import type { SessionProviders } from "@earshot/core";
-import { PROVIDER_ID_HEADER, PROVIDER_KEY_HEADER } from "@earshot/keys";
 import { type TempCredential, VoiceError } from "@earshot/voice";
 import type {
   CreateSessionResponse,
@@ -57,50 +55,55 @@ export async function createSession(
   };
 }
 
-/**
- * `POST /api/voice/token`: one temporary credential for one speech socket, minted from the
- * device's key. Failures throw a `VoiceError` whose code tells the engine whether to retry.
- */
+/** Credentials are obtained on the device. Only a single-use AssemblyAI token enters a socket URL. */
 export async function mintCredential(
   fetchImpl: typeof fetch,
-  input: {
-    readonly sessionId: string;
-    readonly provider: MintProvider;
-    readonly key: string;
-    readonly signal: AbortSignal;
-  },
+  input: { provider: MintProvider; key: string; signal: AbortSignal },
 ): Promise<TempCredential> {
+  const expiresAt = new Date(Date.now() + 60_000).toISOString();
+  if (input.provider === "deepgram")
+    return {
+      provider: "deepgram",
+      url: "wss://api.deepgram.com",
+      credential: input.key,
+      expiresAt,
+    };
   let response: Response;
   try {
-    response = await fetchImpl("/api/voice/token", {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        [PROVIDER_ID_HEADER]: input.provider,
-        [PROVIDER_KEY_HEADER]: input.key,
-      },
-      body: JSON.stringify({ sessionId: input.sessionId }),
-      credentials: "same-origin",
+    response = await fetchImpl("https://streaming.assemblyai.com/v3/token?expires_in_seconds=60", {
+      headers: { authorization: input.key },
+      credentials: "omit",
+      mode: "cors",
+      redirect: "error",
+      referrerPolicy: "no-referrer",
       cache: "no-store",
       signal: input.signal,
     });
-  } catch (error) {
-    if (input.signal.aborted) throw error;
-    throw new VoiceError("credential_failed", "the token route couldn't be reached", {
-      retryable: true,
+  } catch {
+    throw new VoiceError("credential_failed", "This browser could not reach AssemblyAI directly.", {
+      retryable: !input.signal.aborted,
     });
   }
-  const body = await readJson(response);
-  if (response.ok && body && typeof body === "object") return body as TempCredential;
-  const { error } = refusal(body);
-  if (error === "rejected" || error === "missing_key") {
-    throw new VoiceError("provider_rejected", "the provider refused the key");
-  }
-  if (response.status === 429 || error === "rate_limited") {
-    throw new VoiceError("rate_limited", "minting is rate limited", { retryable: true });
-  }
-  const retryable = response.status >= 500 || response.status === 408;
-  throw new VoiceError("credential_failed", `the token route answered ${response.status}`, {
-    retryable,
-  });
+  if (response.status === 401 || response.status === 403)
+    throw new VoiceError("provider_rejected", "AssemblyAI refused this credential.");
+  if (response.status === 429)
+    throw new VoiceError("rate_limited", "AssemblyAI is limiting requests.", { retryable: true });
+  const body = response.ok ? await readJson(response) : null;
+  if (
+    !body ||
+    typeof body !== "object" ||
+    !("token" in body) ||
+    typeof body.token !== "string" ||
+    !body.token ||
+    body.token === input.key
+  )
+    throw new VoiceError("credential_failed", "AssemblyAI did not provide a streaming token.", {
+      retryable: response.status >= 500,
+    });
+  return {
+    provider: "assemblyai",
+    url: "wss://streaming.assemblyai.com",
+    credential: body.token,
+    expiresAt,
+  };
 }

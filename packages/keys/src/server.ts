@@ -32,13 +32,27 @@ export {
   verifyCheckpoint,
 } from "./audit-signing";
 export {
+  approvedCrmOrigin,
   type CrmEnvironment,
   type CrmIdentity,
   crmKeyContext,
   crmMasterKey,
   fetchBoundCrm,
   twentyOrigin,
+  userGrantPermits,
 } from "./crm";
+export {
+  authorizationUrl,
+  CALLBACK,
+  exchangeGrant,
+  GrantRejected,
+  grantResolvers,
+  HUBSPOT_SCOPES,
+  revokeGrant,
+  type UserGrant,
+  userOAuth,
+  verifyUserToken,
+} from "./hubspot-oauth";
 export {
   type FetchLike,
   isProviderId,

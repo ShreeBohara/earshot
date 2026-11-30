@@ -1,6 +1,4 @@
-// The turn flow (spec WP6 steps 4–5): extraction through `@earshot/agent`'s runTurn, answered from
-// its cassettes, one turn at a time, with the per-turn key used once and stored nowhere.
-
+// Keyless device reports through the real session socket and deterministic server checks.
 import { evictDurableObject } from "cloudflare:test";
 import {
   DEMO_COMPANY_ID,
@@ -43,17 +41,12 @@ function demoUtterance(index: number): UtteranceFinalV2 {
 }
 
 /** Sends a scenario turn's utterances and its turn_end; resolves with the turn_end's ack. */
-async function runScenarioTurn(
-  socket: TestSocket,
-  provider: "anthropic" | "groq",
-  name: string,
-  key: string,
-) {
+async function runScenarioTurn(socket: TestSocket, provider: "anthropic" | "groq", name: string) {
   const { turn } = scenario(provider, name);
   for (const utterance of turn.utterances) {
     await socket.request(utteranceMessage(turn.turnId, utterance));
   }
-  const message = turnEndMessage(turn.turnId, key, provider === "anthropic" ? ANTHROPIC : GROQ);
+  const message = turnEndMessage(turn.turnId, provider === "anthropic" ? ANTHROPIC : GROQ);
   const ack = await socket.request(message, 15_000);
   return { message, ack, turnId: turn.turnId };
 }
@@ -62,13 +55,13 @@ const completedFor = (socket: TestSocket, turnId: string) =>
   socket.eventsOf("turn.completed").filter((event) => event.payload.turnId === turnId);
 
 describe("a turn", () => {
-  it("drafts proposals, then usage, then turn.completed, after a working message", async () => {
+  it("records checked proposals, usage, then turn.completed", async () => {
     const { socket } = await open();
     await socket.request(startMessage());
-    const { ack, turnId } = await runScenarioTurn(socket, "anthropic", "demo-turn-4", canaryKey());
+    const { ack, turnId } = await runScenarioTurn(socket, "anthropic", "demo-turn-4");
 
     const working = socket.received.filter((m) => m.t === "working");
-    expect(working).toEqual([{ t: "working", turnId, state: "thinking" }]);
+    expect(working).toEqual([]);
     const events = socket.events().slice(2); // after session.started and the utterance
     expect(events.map((event) => event.type)).toEqual([
       "proposal.created",
@@ -105,12 +98,12 @@ describe("a turn", () => {
   it("runs on Groq too, and records nothing_to_propose when the turn has nothing", async () => {
     const { socket } = await open();
     await socket.request(startMessage({ providers: { llm: { ...GROQ } } }));
-    const nothing = await runScenarioTurn(socket, "groq", "demo-turn-2", canaryKey("plain"));
+    const nothing = await runScenarioTurn(socket, "groq", "demo-turn-2");
     expect(completedFor(socket, nothing.turnId)[0]?.payload).toMatchObject({
       outcome: "nothing_to_propose",
       proposalIds: [],
     });
-    const deal = await runScenarioTurn(socket, "groq", "demo-turn-3", canaryKey("plain"));
+    const deal = await runScenarioTurn(socket, "groq", "demo-turn-3");
     expect(completedFor(socket, deal.turnId)[0]?.payload).toMatchObject({ outcome: "proposals" });
     expect(socket.eventsOf("proposal.created")).toHaveLength(1);
     socket.close();
@@ -120,7 +113,7 @@ describe("a turn", () => {
     const { socket } = await open();
     await socket.request(startMessage());
     const turnId = uuidv7();
-    await socket.request(turnEndMessage(turnId, canaryKey()));
+    await socket.request(turnEndMessage(turnId));
     expect(completedFor(socket, turnId)[0]?.payload).toEqual({
       turnId,
       utteranceIds: [],
@@ -133,21 +126,13 @@ describe("a turn", () => {
     socket.close();
   });
 
-  it("waits out a 429's Retry-After, telling the client it's retrying", async () => {
+  it("records the device-reported retry count after a 429", async () => {
     const { socket, stub } = await open();
     await useCassette(stub, "rate-limited-then-ok");
     await socket.request(startMessage());
-    const { turnId } = await runScenarioTurn(
-      socket,
-      "anthropic",
-      "rate-limited-then-ok",
-      canaryKey(),
-    );
+    const { turnId } = await runScenarioTurn(socket, "anthropic", "rate-limited-then-ok");
     const working = socket.received.filter((m) => m.t === "working");
-    expect(working).toEqual([
-      { t: "working", turnId, state: "thinking" },
-      { t: "working", turnId, state: "retrying", retryInMs: 1_000 },
-    ]);
+    expect(working).toEqual([]);
     expect(completedFor(socket, turnId)[0]?.payload).toMatchObject({
       outcome: "proposals",
       attempts: 2,
@@ -159,12 +144,7 @@ describe("a turn", () => {
     const { socket, stub } = await open();
     await useCassette(stub, "key-rejected");
     await socket.request(startMessage({ providers: { llm: { ...GROQ } } }));
-    const { message, ack, turnId } = await runScenarioTurn(
-      socket,
-      "groq",
-      "key-rejected",
-      canaryKey("plain"),
-    );
+    const { message, ack, turnId } = await runScenarioTurn(socket, "groq", "key-rejected");
     expect(await socket.error(message.msgId)).toEqual({
       t: "error",
       code: "llm_key_rejected",
@@ -192,12 +172,7 @@ describe("a turn", () => {
     const { socket, stub } = await open();
     await useCassette(stub, "invalid-twice");
     await socket.request(startMessage({ providers: { llm: { ...GROQ } } }));
-    const { message, turnId } = await runScenarioTurn(
-      socket,
-      "groq",
-      "invalid-twice",
-      canaryKey("plain"),
-    );
+    const { message, turnId } = await runScenarioTurn(socket, "groq", "invalid-twice");
     expect(completedFor(socket, turnId)[0]?.payload).toMatchObject({
       outcome: "invalid_output",
       attempts: 2,
@@ -212,7 +187,7 @@ describe("a turn", () => {
     await socket.request(startMessage());
     const turnId = demoTurnId(1);
     await socket.request(utteranceMessage(turnId, demoUtterance(0)));
-    const message = turnEndMessage(turnId, canaryKey(), {
+    const message = turnEndMessage(turnId, {
       provider: "anthropic",
       model: "claude-opus-9",
     });
@@ -242,7 +217,7 @@ describe("the understanding step in SessionDO (Phase 4 WP8)", () => {
     await socket.request(startMessage());
     expect((await meta(stub)).focus_entity_id).toBe(DEMO_COMPANY_ID);
     // Turn 1: "Dana Lee" asks, and "Acme Corp", the company said beside her, links.
-    const { turnId } = await runScenarioTurn(socket, "anthropic", "demo-turn-1", canaryKey());
+    const { turnId } = await runScenarioTurn(socket, "anthropic", "demo-turn-1");
     expect(proposalOf(socket, turnId)).toMatchObject({
       type: "contact",
       target: { decision: "ask", company: { quote: "Acme Corp", entityId: DEMO_COMPANY_ID } },
@@ -257,11 +232,10 @@ describe("the understanding step in SessionDO (Phase 4 WP8)", () => {
     const { focusEntityId: _focus, ...start } = startMessage();
     await socket.request(start);
     expect((await meta(stub)).focus_entity_id).toBeUndefined();
-    // The recorded request named Acme Corp as open: without it, the request isn't the recorded
-    // one, so the cassette refuses and the turn fails. That's the prompt carrying the account.
-    const { turnId } = await runScenarioTurn(socket, "anthropic", "demo-turn-5", canaryKey());
-    expect(completedFor(socket, turnId)[0]?.payload).toMatchObject({ proposalIds: [] });
-    expect(socket.eventsOf("proposal.created")).toEqual([]);
+    const { turnId } = await runScenarioTurn(socket, "anthropic", "demo-turn-5");
+    expect(proposalOf(socket, turnId)).toMatchObject({
+      target: expect.not.objectContaining({ basis: "focus" }),
+    });
     socket.close();
   });
 
@@ -270,7 +244,7 @@ describe("the understanding step in SessionDO (Phase 4 WP8)", () => {
     await socket.request(startMessage());
     // An earlier link to Dana Li, as a woken object would find it in meta.
     await setMeta(stub, { link_recent: JSON.stringify(["ct_145"]) });
-    const { turnId } = await runScenarioTurn(socket, "anthropic", "demo-turn-1", canaryKey());
+    const { turnId } = await runScenarioTurn(socket, "anthropic", "demo-turn-1");
     expect(proposalOf(socket, turnId)).toMatchObject({
       target: { decision: "linked", entityId: "ct_145", basis: "context" },
     });
@@ -280,7 +254,7 @@ describe("the understanding step in SessionDO (Phase 4 WP8)", () => {
     ]);
     // Evicted again: the open account's only deal still comes from a rebuilt index.
     await evictDurableObject(stub, { webSockets: "hibernate" });
-    const deal = await runScenarioTurn(socket, "anthropic", "demo-turn-3", canaryKey());
+    const deal = await runScenarioTurn(socket, "anthropic", "demo-turn-3");
     expect(proposalOf(socket, deal.turnId)).toMatchObject({
       type: "deal_update",
       target: { decision: "linked", entityId: DEMO_DEAL_ID, basis: "focus" },
@@ -301,7 +275,7 @@ describe("the understanding step in SessionDO (Phase 4 WP8)", () => {
     };
     await socket.request(utteranceMessage(turn.turnId, unbiased));
     // The biased utterance alone makes the recorded request, so the cassette answers.
-    const { turnId } = await runScenarioTurn(socket, "anthropic", "demo-turn-4", canaryKey());
+    const { turnId } = await runScenarioTurn(socket, "anthropic", "demo-turn-4");
     expect(completedFor(socket, turnId)[0]?.payload).toMatchObject({
       outcome: "proposals",
       utteranceIds: [demoUtterance(3).utteranceId],
@@ -313,13 +287,13 @@ describe("the understanding step in SessionDO (Phase 4 WP8)", () => {
 describe("turns in flight", () => {
   it("run one at a time, in order", async () => {
     const { socket, stub } = await open();
-    await useCassette(stub, "demo-turn-4:slow");
+    await useCassette(stub, "demo-turn-4");
     await socket.request(startMessage());
     const firstTurn = demoTurnId(4);
     const secondTurn = uuidv7();
     await socket.request(utteranceMessage(firstTurn, demoUtterance(3)));
-    const first = turnEndMessage(firstTurn, canaryKey());
-    const second = turnEndMessage(secondTurn, canaryKey()); // no speech: no call
+    const first = turnEndMessage(firstTurn);
+    const second = turnEndMessage(secondTurn); // no speech: no call
     socket.send(first);
     socket.send(second);
     await socket.ack(second.msgId, 10_000);
@@ -331,21 +305,20 @@ describe("turns in flight", () => {
     socket.close();
   });
 
-  it("starts nothing for a turn_end resent while its call is still running", async () => {
+  it("records one completion for a burst of duplicate turn results", async () => {
     const { socket, stub } = await open();
-    await useCassette(stub, "demo-turn-4:slow");
+    await useCassette(stub, "demo-turn-4");
     await socket.request(startMessage());
     const turnId = demoTurnId(4);
     await socket.request(utteranceMessage(turnId, demoUtterance(3)));
-    const message = turnEndMessage(turnId, canaryKey());
+    const message = turnEndMessage(turnId);
     socket.send(message);
-    await socket.waitFor((m) => m.t === "working");
     socket.send(message);
     socket.send(message);
     await socket.ack(message.msgId, 10_000);
     expect(completedFor(socket, turnId)).toHaveLength(1);
     expect(socket.eventsOf("proposal.created")).toHaveLength(1);
-    expect(socket.received.filter((m) => m.t === "working")).toHaveLength(1);
+    expect(socket.received.filter((m) => m.t === "working")).toHaveLength(0);
     socket.close();
   });
 });
@@ -368,9 +341,30 @@ describe("the turn's key", () => {
     const { socket, stub } = await open();
     await socket.request(startMessage());
     const keys = [canaryKey("anthropic"), canaryKey("plain"), canaryKey("anthropic")];
-    await runScenarioTurn(socket, "anthropic", "demo-turn-4", keys[0] as string);
-    await runScenarioTurn(socket, "anthropic", "demo-turn-1", keys[1] as string);
-    await runScenarioTurn(socket, "anthropic", "demo-turn-5", keys[2] as string);
+    for (const key of keys) {
+      socket.sendRaw(
+        JSON.stringify({
+          t: "turn_end",
+          msgId: uuidv7(),
+          turnId: uuidv7(),
+          trigger: "manual",
+          llm: ANTHROPIC,
+          key,
+        }),
+      );
+      socket.sendRaw(
+        JSON.stringify({
+          t: "end",
+          msgId: uuidv7(),
+          endedAt: new Date().toISOString(),
+          recap: { llm: ANTHROPIC, key },
+        }),
+      );
+    }
+    await socket.waitForCount((m) => m.t === "error" && m.code === "bad_message", keys.length * 2);
+    await runScenarioTurn(socket, "anthropic", "demo-turn-4");
+    await runScenarioTurn(socket, "anthropic", "demo-turn-1");
+    await runScenarioTurn(socket, "anthropic", "demo-turn-5");
     await socket.request(endMessage());
 
     const storage = await dumpStorage(stub);
