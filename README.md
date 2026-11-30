@@ -4,7 +4,7 @@ Earshot is the open-source, verifiable voice layer for your CRM. Say it once, ch
 
 ## Status
 
-**Earshot v2 is a rebuild in progress, at the end of Phase 5** (the trust layer). What's built:
+**Earshot v2 is a rebuild in progress: Phases 1–5 are built, and Phase 6 (real CRM sync) is under way.** [STATUS.md](STATUS.md) has the current state and what's next. What's built:
 
 - **Foundations (Phases 1–2):** the monorepo, CI, per-PR environments, a design system, sign-in, workspaces under row-level security, the event store, and BYOK key handling with an optional vault.
 - **Capture (Phase 3):** push-to-talk and hands-free capture in the browser, speech-to-text streamed straight to AssemblyAI or Deepgram on your key, a Durable Object per session, and proposals extracted by Claude or Groq on your key.
@@ -36,6 +36,7 @@ A rep walks out of a meeting and talks for under a minute. Earshot turns that in
 
 ## Documentation
 
+- [STATUS.md](STATUS.md): where the project stands, the work in progress, and what's next
 - [ROADMAP.md](ROADMAP.md): the ten phases, their gates, and the release plan
 - [docs/architecture.md](docs/architecture.md): the system, the Phase 1 deployment, the understanding pipeline, and the trust layer
 - [docs/adr/](docs/adr/README.md): architecture decision records
