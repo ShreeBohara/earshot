@@ -56,3 +56,4 @@ Earshot records architectural decisions as short MADR files, one per decision. S
 | [0049](0049-attio-adapter.md) | Attio unique record upserts, native activities and bounded polling | Offline verified |
 | [0050](0050-local-session-flush-and-twenty-browser.md) | Deliver local capture sessions to PGlite and verify the full Twenty path in Chromium | Accepted |
 | [0051](0051-provider-connections.md) | HubSpot Service Keys, owner-bound personal OAuth, and Attio workspace tokens | Implemented and verified with synthetic provider HTTP |
+| [0052](0052-beta-deployment-readiness.md) | Validate both Workers before enabling a beta deployment | Accepted |

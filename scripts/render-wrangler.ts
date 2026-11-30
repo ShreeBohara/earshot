@@ -41,6 +41,11 @@ export type WranglerConfig = {
   [key: string]: unknown;
 };
 
+type RenderOptions = {
+  workersSubdomain?: string | undefined;
+  twentyOrigins?: string | undefined;
+};
+
 const MAX_WORKER_NAME = 63;
 
 export function parseTarget(value: string): Target {
@@ -65,8 +70,21 @@ export function workerNames(target: Target): { web: string; edge: string } {
   return names;
 }
 
-function withVars(config: WranglerConfig, target: Target, sha: string): WranglerConfig {
-  return { ...config, vars: { ...config.vars, DEPLOY_ENV: targetLabel(target), GIT_SHA: sha } };
+function withVars(
+  config: WranglerConfig,
+  target: Target,
+  sha: string,
+  { twentyOrigins }: RenderOptions,
+): WranglerConfig {
+  return {
+    ...config,
+    vars: {
+      ...config.vars,
+      DEPLOY_ENV: targetLabel(target),
+      GIT_SHA: sha,
+      ...(twentyOrigins === undefined ? {} : { EARSHOT_TWENTY_ORIGINS: twentyOrigins }),
+    },
+  };
 }
 
 /**
@@ -135,7 +153,7 @@ export function renderEdge(
   template: WranglerConfig,
   target: Target,
   sha: string,
-  options: { workersSubdomain?: string | undefined } = {},
+  options: RenderOptions = {},
 ): WranglerConfig {
   const rendered = withVars(
     {
@@ -146,6 +164,7 @@ export function renderEdge(
     },
     target,
     sha,
+    options,
   );
   if (options.workersSubdomain) {
     rendered.vars = { ...rendered.vars, WEB_ORIGIN: webOrigin(target, options.workersSubdomain) };
@@ -180,7 +199,7 @@ export function renderWeb(
   template: WranglerConfig,
   target: Target,
   sha: string,
-  options: { workersSubdomain?: string | undefined } = {},
+  options: RenderOptions = {},
 ): WranglerConfig {
   const names = workerNames(target);
   const services = (template.services ?? []).map((binding) => {
@@ -193,7 +212,7 @@ export function renderWeb(
       throw new Error(`web template is missing the ${required} service binding`);
     }
   }
-  const rendered = withVars({ ...template, name: names.web, services }, target, sha);
+  const rendered = withVars({ ...template, name: names.web, services }, target, sha, options);
   if (options.workersSubdomain) {
     rendered.vars = {
       ...rendered.vars,
@@ -226,25 +245,23 @@ function main(): void {
   }
   const workersSubdomain = values["workers-subdomain"];
   const target = parseTarget(values.target);
-  const label = targetLabel(target);
-  const root = fileURLToPath(new URL("..", import.meta.url));
+  renderDeployment(target, values.sha, { workersSubdomain });
+}
 
-  const outputs = [
-    {
-      app: "edge",
-      render: (template: WranglerConfig, t: Target, sha: string) =>
-        renderEdge(template, t, sha, { workersSubdomain }),
-    },
-    {
-      app: "web",
-      render: (template: WranglerConfig, t: Target, sha: string) =>
-        renderWeb(template, t, sha, { workersSubdomain }),
-    },
-  ] as const;
-  for (const { app, render } of outputs) {
-    const config = render(readTemplate(`${root}apps/${app}/wrangler.jsonc`), target, values.sha);
+export function renderDeployment(target: Target, sha: string, options: RenderOptions): void {
+  const root = fileURLToPath(new URL("..", import.meta.url));
+  const label = targetLabel(target);
+  for (const [app, render] of [
+    ["edge", renderEdge],
+    ["web", renderWeb],
+  ] as const) {
+    const config = render(readTemplate(`${root}apps/${app}/wrangler.jsonc`), target, sha, options);
     const out = `${root}apps/${app}/wrangler.${label}.jsonc`;
-    writeFileSync(out, `${JSON.stringify(config, null, 2)}\n`);
+    writeFileSync(
+      out,
+      `${JSON.stringify(config, null, 2)}
+`,
+    );
     console.log(`wrote apps/${app}/wrangler.${label}.jsonc (${config.name})`);
   }
 }
