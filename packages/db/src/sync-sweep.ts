@@ -14,8 +14,8 @@ const STATES: ReadonlySet<string> = new Set(["pending", "syncing", "missing"]);
 
 /**
  * Due and stuck jobs, and users with approvals missing their jobs, across workspaces, at most
- * `limit` (`sync_sweep_candidates`, migration 0021), as of `now`. Runs in a transaction of its own
- * as the app's role, on the owner connection.
+ * `limit` (`sync_sweep_candidates`, migration 0021), as of `now`. Advances the database cursor in
+ * its own transaction as the app's role, before any candidate is handled.
  */
 export async function syncSweepCandidates<
   TQueryResult extends PgQueryResultHKT,

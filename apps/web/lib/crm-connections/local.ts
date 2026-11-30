@@ -32,8 +32,11 @@ export function localConnections(options: LocalCrmOptions) {
         return new Response(null, { status: 403 });
       const limiter = limits.get(connection.id) ?? new Limiter(PROVIDER_LIMITS.twenty);
       limits.set(connection.id, limiter);
-      const wait = limiter.reserve(cost.kind, Date.now());
-      if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
+      await limiter.waitForTurn(
+        cost.kind,
+        Date.now,
+        (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+      );
       const master = await crmMasterKey(env);
       if (!master) return new Response(null, { status: 503 });
       const tenant = { userId: "earshot:crm-worker", workspaceId };
