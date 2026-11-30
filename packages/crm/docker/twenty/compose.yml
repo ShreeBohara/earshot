@@ -1,0 +1,85 @@
+# Twenty in Docker, for the `crm` CI job and local live runs (ADR-0042).
+# Pinned on purpose: Twenty releases almost daily with breaking changes, so
+# a bump is its own PR, with the bootstrap's snapshot regenerated.
+#
+# Secrets come from the environment at runtime and are never committed:
+# ENCRYPTION_KEY is generated per run (`openssl rand -base64 32`) by the CI
+# step or by `crm:twenty:up`.
+name: earshot-twenty
+
+services:
+  server:
+    image: twentycrm/twenty:v2.63.0
+    stop_grace_period: 30s
+    volumes:
+      - server-local-data:/app/packages/twenty-server/.local-storage
+    ports:
+      - "127.0.0.1:${EARSHOT_TWENTY_PORT:-3000}:3000"
+    environment:
+      NODE_PORT: 3000
+      PG_DATABASE_URL: postgres://postgres:postgres@db:5432/default
+      SERVER_URL: http://localhost:${EARSHOT_TWENTY_PORT:-3000}
+      REDIS_URL: redis://redis:6379
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:?set ENCRYPTION_KEY (openssl rand -base64 32)}
+      IS_MULTIWORKSPACE_ENABLED: "false"
+      API_RATE_LIMITING_SHORT_LIMIT: ${EARSHOT_TWENTY_RATE_LIMIT_SHORT:-100}
+      API_RATE_LIMITING_LONG_LIMIT: ${EARSHOT_TWENTY_RATE_LIMIT:-100}
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: curl --fail http://localhost:3000/healthz
+      interval: 5s
+      timeout: 5s
+      retries: 40
+    restart: unless-stopped
+
+  worker:
+    image: twentycrm/twenty:v2.63.0
+    volumes:
+      - server-local-data:/app/packages/twenty-server/.local-storage
+    command: ["yarn", "worker:prod"]
+    environment:
+      PG_DATABASE_URL: postgres://postgres:postgres@db:5432/default
+      SERVER_URL: http://localhost:${EARSHOT_TWENTY_PORT:-3000}
+      REDIS_URL: redis://redis:6379
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:?set ENCRYPTION_KEY (openssl rand -base64 32)}
+      DISABLE_DB_MIGRATIONS: "true"
+      DISABLE_CRON_JOBS_REGISTRATION: "true"
+    depends_on:
+      db:
+        condition: service_healthy
+      server:
+        condition: service_healthy
+    restart: unless-stopped
+
+  db:
+    image: postgres:16
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    environment:
+      POSTGRES_DB: default
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    healthcheck:
+      test: pg_isready -U postgres -h localhost -d postgres
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  redis:
+    image: redis:7.4
+    command: ["--maxmemory-policy", "noeviction"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  db-data:
+  server-local-data:
