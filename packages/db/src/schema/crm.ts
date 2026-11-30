@@ -6,6 +6,7 @@ import {
   foreignKey,
   halfvec,
   index,
+  integer,
   jsonb,
   pgTable,
   text,
@@ -31,6 +32,11 @@ export const crmConnections = pgTable(
     accountName: text("account_name"),
     apiBase: text("api_base"),
     cachedSchema: jsonb("cached_schema").$type<CrmSchema>(),
+    mirrorCursor: text("mirror_cursor"),
+    mirrorDueAt: timestamp("mirror_due_at", { withTimezone: true }).notNull().defaultNow(),
+    mirrorLeaseUntil: timestamp("mirror_lease_until", { withTimezone: true }),
+    mirrorGeneration: integer("mirror_generation").notNull().default(0),
+    mirrorFailures: integer("mirror_failures").notNull().default(0),
     fieldMapping: jsonb("field_mapping").$type<SyncConnection["mapping"]>(),
     /** The provider API version the adapter targets, for example HubSpot's `2026-09`. */
     apiVersion: text("api_version"),
@@ -38,6 +44,10 @@ export const crmConnections = pgTable(
     ...timestamps(),
   },
   (t) => [
+    index("crm_connections_mirror_due")
+      .on(t.mirrorDueAt, t.id)
+      .where(sql`${t.status} = 'active' and ${t.accountId} is not null`),
+    check("crm_connections_mirror_cursor_size", sql`octet_length(${t.mirrorCursor}) <= 8192`),
     uniqueIndex("crm_connections_active_account")
       .on(t.workspaceId, t.provider, t.apiBase, t.accountId)
       .where(sql`${t.status} <> 'disconnected'`),
@@ -64,6 +74,7 @@ export const crmEntities = pgTable(
     aliases: text().array().notNull().default(sql`'{}'::text[]`),
     /** Double Metaphone codes of the name and aliases, for sound-alike matching. */
     phoneticKeys: text("phonetic_keys").array().notNull().default(sql`'{}'::text[]`),
+    sourceUpdatedAt: timestamp("source_updated_at", { withTimezone: true }),
     /** Half precision keeps a 512-dimension embedding at about 1 KB. */
     embedding: halfvec({ dimensions: 512 }),
     properties: jsonb().$type<Record<string, unknown>>().notNull().default({}),

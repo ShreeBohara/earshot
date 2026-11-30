@@ -74,7 +74,7 @@ Phase 6 makes approved changes land in real CRMs exactly once. It adds:
 | 4 | Twenty adapter, a Twenty fake, and a `crm` CI job with Twenty in Docker | Disposable Docker suite, real review-to-write and 200-job chaos checks. The `crm` CI job publishes the observed counts. | `codex/p6-twenty` |
 | 5 | Connections: Settings → CRM, the CRM keyring, automatic field mapping, migration 0022 | Twenty connect, verify, list and disconnect through Settings → CRM. The web and edge runners bind the encrypted credential to its workspace, connection, account and origin. | `codex/p6-crm-settings`
 | 6 | HubSpot adapter (the `2026-09` date-based API, Service Keys, a user-level OAuth app) | Offline adapter in development | |
-| 7 | The mirror: backfill, polling, history, migration 0023 | Not started | |
+| 7 | The mirror: backfill, polling, history, migration 0023 | Verified connections backfill immediately and poll every five minutes. The inbox reads changes against the value when the rep spoke. | `codex/p6-mirror-polling` |
 | 8 | Attio adapter | Not started | |
 | 9 | Inbox and tray: sync states, Retry, conflicts, "Preview the write" | Not started | |
 | 10 | Live kit for HubSpot and Attio (recorded cassettes, a `crm-live` workflow) | Not started | |
@@ -97,6 +97,8 @@ Phase 6 makes approved changes land in real CRMs exactly once. It adds:
 The pinned Twenty v2.63.0 Docker run passes 48 applicable conformance cases. Fourteen cases use the fake or cover capabilities the server does not expose. A cassette debrief produces four proposals, and only its eligible approved note reaches the correct company. The fault test inspects the 100 notes, 100 tasks and 200 target rows the server actually stores. The full browser path, hosted CRM accounts and the release review are separate gates. [Twenty decision and limitations](docs/adr/0042-twenty-adapter.md)
 
 Settings → CRM supports multiple Twenty destinations. Owners confirm recent sign-in before connecting or disconnecting. Tests cover a fresh login returning to CRM, five-minute expiry, credential removal, a real review through the local runner, and signed audit checkpoints. Chromium exercised the settings interaction in two themes and at a narrow width. Hosted use requires `EARSHOT_CRM_MASTER_KEY` and the exact `EARSHOT_TWENTY_ORIGINS` on both Workers. [CRM connection configuration](docs/adr/0043-crm-connections.md)
+
+The mirror commits each bounded page and cursor together. The local inbox regression shows Manager at speech time and Director after a provider edit. A resumed poll reads the next change without losing the original comparison. [Mirror decisions and supported changes](docs/adr/0045-crm-mirror.md)
 
 ### Inherited branches
 

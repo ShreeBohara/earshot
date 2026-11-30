@@ -162,6 +162,13 @@
       "when": 1795641388578,
       "tag": "0022_crm_connections",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1795641389578,
+      "tag": "0023_crm_mirror",
+      "breakpoints": true
     }
   ]
 }
