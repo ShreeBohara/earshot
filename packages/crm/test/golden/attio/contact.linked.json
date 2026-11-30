@@ -1,0 +1,101 @@
+{
+  "result": {
+    "ok": true,
+    "plan": {
+      "v": 1,
+      "checks": [
+        {
+          "ref": {
+            "object": "contact",
+            "id": "2001",
+            "url": null
+          },
+          "field": "title",
+          "crmField": "job_title",
+          "seen": "Director"
+        },
+        {
+          "ref": {
+            "object": "contact",
+            "id": "2001",
+            "url": null
+          },
+          "field": "email",
+          "crmField": "email_addresses",
+          "seen": "dana.lee@acme.example"
+        },
+        {
+          "ref": {
+            "object": "contact",
+            "id": "2001",
+            "url": null
+          },
+          "field": "phone",
+          "crmField": "phone_numbers",
+          "seen": "+13125550100"
+        }
+      ],
+      "writes": [
+        {
+          "index": 0,
+          "op": "update",
+          "object": "contact",
+          "marker": "es_my6fdk4paotmywizwwzf",
+          "ref": {
+            "object": "contact",
+            "id": "2001",
+            "url": null
+          },
+          "properties": {
+            "email_addresses": [
+              {
+                "email_address": "priya.raman@acme.example"
+              }
+            ],
+            "phone_numbers": [
+              {
+                "original_phone_number": "+13125550177",
+                "country_code": null
+              }
+            ],
+            "job_title": "Chief Operating Officer"
+          },
+          "associate": []
+        }
+      ]
+    }
+  },
+  "requests": [
+    {
+      "method": "PUT",
+      "url": "https://api.attio.com/v2/objects/people/records/2001",
+      "headers": {
+        "content-type": "application/json",
+        "authorization": "Bearer •••"
+      },
+      "body": {
+        "data": {
+          "values": {
+            "email_addresses": [
+              {
+                "email_address": "priya.raman@acme.example"
+              }
+            ],
+            "phone_numbers": [
+              {
+                "original_phone_number": "+13125550177",
+                "country_code": null
+              }
+            ],
+            "job_title": "Chief Operating Officer"
+          }
+        }
+      }
+    }
+  ],
+  "checks": [
+    "Checks that the title is still Director",
+    "Checks that the email is still dana.lee@acme.example",
+    "Checks that the phone number is still +13125550100"
+  ]
+}
