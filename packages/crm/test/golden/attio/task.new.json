@@ -1,0 +1,124 @@
+{
+  "result": {
+    "ok": true,
+    "plan": {
+      "v": 1,
+      "checks": [],
+      "writes": [
+        {
+          "index": 0,
+          "op": "create",
+          "object": "contact",
+          "marker": "es_dlc2igwlvhl6o5rc4fyf",
+          "ref": null,
+          "properties": {
+            "earshot_write_id": "es_dlc2igwlvhl6o5rc4fyf",
+            "name": [
+              {
+                "first_name": "Sam",
+                "last_name": "Ortiz",
+                "full_name": "Sam Ortiz"
+              }
+            ]
+          },
+          "associate": [
+            {
+              "to": {
+                "object": "company",
+                "id": "1001",
+                "url": null
+              },
+              "type": "company"
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "op": "create",
+          "object": "task",
+          "marker": "es_hrzwospzcvkaa442fc7c",
+          "ref": null,
+          "properties": {
+            "content": "Send the revised pricing\n\nvia Earshot · ref es_hrzwospzcvkaa442fc7c",
+            "format": "plaintext",
+            "deadline_at": "2026-12-04T15:00:00.000Z",
+            "is_completed": false,
+            "assignees": [
+              {
+                "referenced_actor_type": "workspace-member",
+                "referenced_actor_id": "11223344-0000-4000-8000-000000000006"
+              }
+            ]
+          },
+          "associate": [
+            {
+              "to": {
+                "write": 0
+              },
+              "type": "11223344-0000-4000-8000-000000000004"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "requests": [
+    {
+      "method": "PUT",
+      "url": "https://api.attio.com/v2/objects/people/records?matching_attribute=earshot_write_id",
+      "headers": {
+        "content-type": "application/json",
+        "authorization": "Bearer •••"
+      },
+      "body": {
+        "data": {
+          "values": {
+            "earshot_write_id": "es_dlc2igwlvhl6o5rc4fyf",
+            "name": [
+              {
+                "first_name": "Sam",
+                "last_name": "Ortiz",
+                "full_name": "Sam Ortiz"
+              }
+            ],
+            "company": [
+              {
+                "target_object": "companies",
+                "target_record_id": "1001"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "url": "https://api.attio.com/v2/tasks",
+      "headers": {
+        "content-type": "application/json",
+        "authorization": "Bearer •••"
+      },
+      "body": {
+        "data": {
+          "content": "Send the revised pricing\n\nvia Earshot · ref es_hrzwospzcvkaa442fc7c",
+          "format": "plaintext",
+          "deadline_at": "2026-12-04T15:00:00.000Z",
+          "is_completed": false,
+          "assignees": [
+            {
+              "referenced_actor_type": "workspace-member",
+              "referenced_actor_id": "11223344-0000-4000-8000-000000000006"
+            }
+          ],
+          "linked_records": [
+            {
+              "target_object": "people",
+              "target_record_id": "(write-0)"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "checks": []
+}

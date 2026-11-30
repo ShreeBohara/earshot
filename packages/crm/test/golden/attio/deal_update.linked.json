@@ -1,0 +1,83 @@
+{
+  "result": {
+    "ok": true,
+    "plan": {
+      "v": 1,
+      "checks": [
+        {
+          "ref": {
+            "object": "deal",
+            "id": "3001",
+            "url": null
+          },
+          "field": "stage",
+          "crmField": "stage",
+          "seen": "11223344-0000-4000-8000-000000000007"
+        },
+        {
+          "ref": {
+            "object": "deal",
+            "id": "3001",
+            "url": null
+          },
+          "field": "amount",
+          "crmField": "value",
+          "seen": 30000
+        },
+        {
+          "ref": {
+            "object": "deal",
+            "id": "3001",
+            "url": null
+          },
+          "field": "closeDate",
+          "crmField": "close_date",
+          "seen": "2026-12-31"
+        }
+      ],
+      "writes": [
+        {
+          "index": 0,
+          "op": "update",
+          "object": "deal",
+          "marker": "es_gscpw5nvl37vchjlfog6",
+          "ref": {
+            "object": "deal",
+            "id": "3001",
+            "url": null
+          },
+          "properties": {
+            "stage": "11223344-0000-4000-8000-000000000008",
+            "value": 48000,
+            "close_date": "2026-12-15"
+          },
+          "associate": []
+        }
+      ]
+    }
+  },
+  "requests": [
+    {
+      "method": "PUT",
+      "url": "https://api.attio.com/v2/objects/deals/records/3001",
+      "headers": {
+        "content-type": "application/json",
+        "authorization": "Bearer •••"
+      },
+      "body": {
+        "data": {
+          "values": {
+            "stage": "11223344-0000-4000-8000-000000000008",
+            "value": 48000,
+            "close_date": "2026-12-15"
+          }
+        }
+      }
+    }
+  ],
+  "checks": [
+    "Checks that the stage is still Lead",
+    "Checks that the amount is still $30,000",
+    "Checks that the close date is still 2026-12-31"
+  ]
+}

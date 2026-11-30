@@ -1,0 +1,75 @@
+{
+  "result": {
+    "ok": true,
+    "plan": {
+      "v": 1,
+      "checks": [],
+      "writes": [
+        {
+          "index": 0,
+          "op": "create",
+          "object": "deal",
+          "marker": "es_3rniu4lodplgtvz2hkio",
+          "ref": null,
+          "properties": {
+            "earshot_write_id": "es_3rniu4lodplgtvz2hkio",
+            "name": "the Acme pilot",
+            "stage": "11223344-0000-4000-8000-000000000008",
+            "value": 25000,
+            "close_date": "2027-01-15",
+            "owner": [
+              {
+                "referenced_actor_type": "workspace-member",
+                "referenced_actor_id": "11223344-0000-4000-8000-000000000006"
+              }
+            ]
+          },
+          "associate": [
+            {
+              "to": {
+                "object": "company",
+                "id": "1001",
+                "url": null
+              },
+              "type": "associated_company"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "requests": [
+    {
+      "method": "PUT",
+      "url": "https://api.attio.com/v2/objects/deals/records?matching_attribute=earshot_write_id",
+      "headers": {
+        "content-type": "application/json",
+        "authorization": "Bearer •••"
+      },
+      "body": {
+        "data": {
+          "values": {
+            "earshot_write_id": "es_3rniu4lodplgtvz2hkio",
+            "name": "the Acme pilot",
+            "stage": "11223344-0000-4000-8000-000000000008",
+            "value": 25000,
+            "close_date": "2027-01-15",
+            "owner": [
+              {
+                "referenced_actor_type": "workspace-member",
+                "referenced_actor_id": "11223344-0000-4000-8000-000000000006"
+              }
+            ],
+            "associated_company": [
+              {
+                "target_object": "companies",
+                "target_record_id": "1001"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "checks": []
+}

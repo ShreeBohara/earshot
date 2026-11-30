@@ -49,3 +49,4 @@ Earshot records architectural decisions as short MADR files, one per decision. S
 | [0042](0042-twenty-adapter.md) | Twenty client IDs, write recovery and Docker release gates | Accepted |
 | [0043](0043-crm-connections.md) | Verified CRM connections, scoped credential storage and egress | Accepted |
 | [0047](0047-beta-sync-release-gates.md) | Prove reviewed writes in Twenty and preserve the device-only AI-key boundary before hosted beta | Accepted (2026-11-29) |
+| [0049](0049-attio-adapter.md) | Attio unique record upserts, native activities and bounded polling | Offline verified |
