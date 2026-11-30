@@ -72,7 +72,9 @@ function activityMatches(
       ? row.parent_record_id === target.id &&
         (row.parent_object === kind || row.parent_object === type)
       : list(row.linked_records).some(
-          (r) => r.target_object_id === type && r.target_record_id === target.id,
+          (r) =>
+            (r.target_object_id === type || r.target_object_id === kind) &&
+            r.target_record_id === target.id,
         );
   const body = row.content_plaintext;
   return (
@@ -101,18 +103,19 @@ async function reconcile(
   if (!link) return invalid();
   const target = outcomeRef(link.to, done),
     prefix = w.object === "note" ? "parent" : "linked";
-  for (let offset = 0; offset < 1000; offset += 100) {
+  const pageSize = w.object === "note" ? 50 : 100;
+  for (let offset = 0; offset < 1000; offset += pageSize) {
     const params = new URLSearchParams({
       [`${prefix}_object`]: slug[target.object as Kind],
       [`${prefix}_record_id`]: target.id,
-      limit: "100",
+      limit: String(pageSize),
       offset: String(offset),
     });
     const rows = list(
       (await call(ctx, { method: "GET", path: `/v2/${w.object}s?${params}` })).data,
     );
     for (const r of rows) if (activityMatches(w, r, target)) return found(r);
-    if (rows.length < 100) return null;
+    if (rows.length < pageSize) return null;
   }
   throw new CrmError("unsupported", "Attio activity reconciliation exceeded its page budget");
 }

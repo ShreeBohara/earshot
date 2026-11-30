@@ -88,6 +88,14 @@ export class FakeAttio implements ConformanceHarness {
     this.rows.set(ref.id, row);
     return row;
   }
+  seedNote(parent: ExternalRef) {
+    this.add(
+      "note",
+      { parent_record_id: parent.id, parent_object: "companies", content: "Earlier activity" },
+      [parent],
+    );
+  }
+  readonly activityReads: { kind: string; offset: number; limit: number }[] = [];
   async make(f: Fixture) {
     let p: Data,
       seen: Record<string, FieldValue> = {};
@@ -158,7 +166,7 @@ export class FakeAttio implements ConformanceHarness {
         ...p,
         content_plaintext: p.content,
         linked_records: (p.linked_records as Data[]).map((a) => ({
-          target_object_id: objectId[a.target_object as Slug],
+          target_object_id: a.target_object,
           target_record_id: a.target_record_id,
         })),
       };
@@ -270,7 +278,10 @@ export class FakeAttio implements ConformanceHarness {
                 r.ref.object === kind &&
                 r.links.some((l) => l.id === u.searchParams.get(`${prefix}_record_id`)),
             );
-        const offset = Number(u.searchParams.get("offset"));
+        const offset = Number(u.searchParams.get("offset")),
+          limit = Number(u.searchParams.get("limit"));
+        this.activityReads.push({ kind, offset, limit });
+        if (kind === "note" && limit > 50) return json({ code: "validation_type" }, 400);
         return json({
           data: rows
             .slice(offset, offset + Number(u.searchParams.get("limit")))

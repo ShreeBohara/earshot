@@ -76,17 +76,23 @@ describe("Attio contract boundaries", () => {
           offset = u.searchParams.get("offset") ?? "";
         offsets.push(offset);
         expect(u.searchParams.get("linked_record_id")).toBe(target.id);
-        const item = (k: number, record: string, body: string) => ({
+        const item = (k: number, record: string, body: string, object = id(3)) => ({
           id: { workspace_id: connection.accountId, task_id: id(k) },
           content_plaintext: body,
-          linked_records: [{ target_object_id: id(3), target_record_id: record }],
+          linked_records: [{ target_object_id: object, target_record_id: record }],
         });
         const line = `via Earshot · ref ${marker}`;
         return Response.json({
           data:
             offset === "0"
               ? Array.from({ length: 100 }, (_, i) =>
-                  item(70 + i, i % 2 ? other : target.id, i % 2 ? line : `quoted ref ${marker}`),
+                  i === 0
+                    ? item(70, target.id, line, "people")
+                    : item(
+                        70 + i,
+                        i % 2 ? other : target.id,
+                        i % 2 ? line : `quoted ref ${marker}`,
+                      ),
                 )
               : [item(175, target.id, line)],
         });

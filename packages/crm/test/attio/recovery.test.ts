@@ -54,6 +54,7 @@ describe("Attio delivery through the durable outbox", () => {
       const name = "Review company",
         entityId = world.newId(),
         company = await crm.make({ object: "company", name });
+      if (kind === "note") for (let i = 0; i < 50; i++) crm.seedNote(company.ref);
       world.addMirror(
         workspaceId,
         [
@@ -123,7 +124,14 @@ describe("Attio delivery through the durable outbox", () => {
       expect(
         crm.calls.filter((r) => r.method === "POST" && r.path === `/v2/${kind}s`),
       ).toHaveLength(1);
-      expect([...crm.rows.values()].filter((r) => r.ref.object === kind)).toHaveLength(1);
+      expect(
+        [...crm.rows.values()].filter(
+          (r) =>
+            r.ref.object === kind && String(r.properties.content).includes("via Earshot · ref "),
+        ),
+      ).toHaveLength(1);
+      if (kind === "note")
+        expect(crm.activityReads).toContainEqual({ kind: "note", offset: 50, limit: 50 });
     },
   );
 });
