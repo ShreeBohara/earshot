@@ -77,7 +77,7 @@ Phase 6 makes approved changes land in real CRMs exactly once. It adds:
 | 7 | The mirror: backfill, polling, history, migration 0023 | Verified connections backfill immediately and poll every five minutes. The inbox reads changes against the value when the rep spoke. | `codex/p6-mirror-polling` |
 | 8 | Attio adapter | Native notes/tasks and record upserts verified on an offline HTTP fake. Requires a writable unique marker per created record type. Workspace credentials and live verification remain separate. | `codex/p6-attio-adapter` |
 | 9 | Inbox and capture tray | Sync status, safe retry and reopen, three-way conflicts and an exact write preview. Previewed approval checks its receipt in the review transaction. | `codex/p6-inbox-sync` |
-| 10 | Live kit for HubSpot and Attio (recorded cassettes, a `crm-live` workflow) | Not started | |
+| 10 | CRM owner verification kit | Synthetic HTTP cases prove the $0 dry gate for all three adapters, including recovery after delayed readback. The owner-run sandbox smoke verifies an adapter note and its target. Full HubSpot product G1 remains pending. | [Dry command and owner instructions](docs/crm-live.md) |
 | 11–14 | Cuttable: search past 250 records, webhooks, a mapping page with "Sync now", embeddings (cut first) | Not started | |
 | 15 | Docs: ADRs 0040–0046, threat model v1.4, and the gate | Not started | |
 | 16 | Live runs in a HubSpot test account and an Attio workspace | The owner's | |
