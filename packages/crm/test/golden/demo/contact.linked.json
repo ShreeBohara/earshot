@@ -32,7 +32,7 @@
           },
           "field": "phone",
           "crmField": "phone",
-          "seen": "555-0100"
+          "seen": "+13125550100"
         }
       ],
       "writes": [
@@ -49,7 +49,7 @@
           "properties": {
             "title": "Chief Operating Officer",
             "email": "priya.raman@acme.example",
-            "phone": "555-0177"
+            "phone": "+13125550177"
           },
           "associate": []
         }
@@ -67,7 +67,7 @@
         "properties": {
           "title": "Chief Operating Officer",
           "email": "priya.raman@acme.example",
-          "phone": "555-0177"
+          "phone": "+13125550177"
         }
       }
     }
@@ -75,6 +75,6 @@
   "checks": [
     "Checks that the title is still Director",
     "Checks that the email is still dana.lee@acme.example",
-    "Checks that the phone number is still 555-0100"
+    "Checks that the phone number is still +13125550100"
   ]
 }

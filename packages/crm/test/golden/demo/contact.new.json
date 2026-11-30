@@ -17,7 +17,7 @@
             "lastName": "Raman",
             "title": "VP of Operations",
             "email": "priya.raman@acme.example",
-            "phone": "555-0142",
+            "phone": "+13125550142",
             "writeId": "es_zqbihm4w2zogl4m5km5z"
           },
           "associate": [
@@ -48,7 +48,7 @@
           "lastName": "Raman",
           "title": "VP of Operations",
           "email": "priya.raman@acme.example",
-          "phone": "555-0142",
+          "phone": "+13125550142",
           "writeId": "es_zqbihm4w2zogl4m5km5z"
         },
         "associations": [

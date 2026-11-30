@@ -350,7 +350,7 @@ export function conformanceSuite(
       contact: { entityId: testUuid(0x6102), ref: refs.contact, name: "Dana Lee" },
       deal: { entityId: testUuid(0x6103), ref: refs.deal, name: "Acme renewal" },
       seen: {
-        contact: { title: "Director", email: "dana.lee@acme.example", phone: "555-0100" },
+        contact: { title: "Director", email: "dana.lee@acme.example", phone: "+13125550100" },
         deal: { stage: stageSeen(stages.from), amount: 30_000, closeDate: "2026-12-31" },
       },
       stage: stages.to,
@@ -374,7 +374,7 @@ export function conformanceSuite(
       name: `Dana Lee${run}`,
       title: "Director",
       email: `dana.lee.${run}@example.test`,
-      phone: "555-0100",
+      phone: "+13125550100",
       company: company.ref,
     });
     const deal = capabilities.objects.deal
@@ -474,7 +474,7 @@ export function conformanceSuite(
     } else if (write.object === "contact" && caseItem.type === "contact") {
       fields.title = linked ? "Chief Operating Officer" : "VP of Operations";
       fields.email = world.email;
-      fields.phone = linked ? "555-0177" : "555-0142";
+      fields.phone = linked ? "+13125550177" : "+13125550142";
     }
     return fields;
   }
@@ -758,7 +758,7 @@ export function conformanceSuite(
       closeDate: () => "2027-02-26",
       title: () => "Chief of Staff",
       email: (world) => world.email.replace("priya.raman", "moved"),
-      phone: () => "555-0199",
+      phone: () => "+13125550199",
     };
 
   const liveCases = CASES.filter(
@@ -887,7 +887,7 @@ export function conformanceSuite(
             name: "Dana Holder",
             title: "Director",
             email: world.email,
-            phone: "555-0101",
+            phone: "+13125550101",
             company: world.company.ref,
           });
           const plan = planOf(adapter().plan(caseInput(newContact, world)), newContact);
