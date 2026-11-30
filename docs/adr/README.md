@@ -49,6 +49,7 @@ Earshot records architectural decisions as short MADR files, one per decision. S
 | [0042](0042-twenty-adapter.md) | Twenty client IDs, write recovery and Docker release gates | Accepted |
 | [0043](0043-crm-connections.md) | Verified CRM connections, scoped credential storage and egress | Accepted |
 | [0044](0044-hubspot-adapter.md) | HubSpot dated API, unique record upserts and activity reconciliation | Offline verified |
+| [0045](0045-crm-mirror.md) | Bounded CRM mirror backfill, polling and field history | Accepted |
 | [0046](0046-sync-review-surfaces.md) | Review previews, sync state, retry and conflict recovery | Accepted |
 | [0047](0047-beta-sync-release-gates.md) | Prove reviewed writes in Twenty and preserve the device-only AI-key boundary before hosted beta | Accepted (2026-11-29) |
 | [0048](0048-device-provider-calls.md) | Browser-direct AI calls and bounded, evidence-checked session results | Accepted (2026-11-29) |

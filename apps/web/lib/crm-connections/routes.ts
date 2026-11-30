@@ -45,6 +45,7 @@ function connectInput(
   );
 }
 export interface CrmConnectionDeps {
+  readonly connected?: () => void;
   readonly withViewerTenant: typeof withViewerTenant;
   readonly env: CrmEnvironment;
   readonly development: boolean;
@@ -173,7 +174,9 @@ export async function crmConnectionsRoute(
         ),
       viewer,
     );
-    return connection ? noStoreJson(201, { connection }) : fail("already_connected");
+    if (!connection) return fail("already_connected");
+    deps.connected?.();
+    return noStoreJson(201, { connection });
   } catch (e) {
     return fail(e instanceof ConnectionOwnerRequired ? "forbidden" : "server_error");
   }

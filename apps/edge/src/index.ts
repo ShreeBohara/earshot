@@ -5,6 +5,7 @@
 import { WorkerEntrypoint } from "cloudflare:workers";
 import { PRICE_TABLE_DATE, priceStt } from "@earshot/voice/prices";
 import { createApp } from "./app";
+import { runMirrorCron } from "./mirror/cron";
 import {
   handleFlushQueue,
   type PurgeResult,
@@ -49,7 +50,8 @@ export default class EdgeWorker extends WorkerEntrypoint<Env> {
 
   /** The sync sweep, every minute (wrangler.jsonc's cron trigger; docs/adr/0040). */
   override async scheduled(_controller: ScheduledController): Promise<void> {
-    await runSweep(this.env, this.ctx);
+    const jobs = await Promise.allSettled([runSweep(this.env, this.ctx), runMirrorCron(this.env)]);
+    if (jobs.some((job) => job.status === "rejected")) throw new Error("Scheduled CRM work failed");
   }
 
   /**
