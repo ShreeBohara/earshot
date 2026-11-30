@@ -275,9 +275,6 @@ export {
   SessionErrorCode,
   SnoozeInput,
   sessionCloseFor,
-  TURN_KEY_MAX_LENGTH,
-  TURN_KEY_MIN_LENGTH,
-  TurnKey,
   TurnMarks,
   TurnTrigger,
 } from "./session-protocol";

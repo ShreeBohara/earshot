@@ -1,3 +1,4 @@
+import { DEVICE_CALL_LIMITS } from "@earshot/core";
 // SessionDO's limits and timings (spec WP6 steps 6, 8, and 9). All are targets; the spec marks
 // them so, and tests pin these values.
 
@@ -6,12 +7,7 @@ export const SESSION_LIMITS = Object.freeze({
   messagesPerSecond: 20,
   /** Messages one socket may send at once (a reconnect's resends), before the rate applies. */
   messageBurst: 20,
-  /** Turns per window. */
-  turnsPerWindow: 30,
-  /** The turn limit's window. */
-  turnWindowMs: 10 * 60_000,
-  /** How long after `start` the session accepts speech (`utterance`, `turn_end`). */
-  captureMs: 30 * 60_000,
+  ...DEVICE_CALL_LIMITS,
   /**
    * How far a second witness's utterance may run outside its turn's own words, the span of the
    * turn's biased utterances (Phase 4 spec §4.2). Past it, the witness is refused.

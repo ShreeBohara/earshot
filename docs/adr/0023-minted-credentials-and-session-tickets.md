@@ -4,6 +4,8 @@
 
 Accepted (2026-11-15). Phase 3 WP3 builds the web app's half: the session, ticket, and token routes in `apps/web`. The edge Worker's half, checking tickets before a socket opens and pinning them in `SessionDO`, follows in WP6. WP1's spike confirms the provider mint requests against the live APIs. Amended for Phase 5 (2026-11-25): tickets carry how and when the viewer signed in (`am`, `sat`), a ticket can be had for an ended session until it's sealed, and the ticket secret also signs each session's approval policy. See "Amendment: Phase 5" below.
 
+The browser now makes authenticated provider calls. SessionDO receives typed results and independently checks their evidence. The credential transport described below is historical. [Device provider calls](0048-device-provider-calls.md)
+
 ## Context and problem
 
 In Phase 3 the browser streams audio straight to AssemblyAI or Deepgram (ADR-0002), and talks to the session's Durable Object over a WebSocket on the edge Worker (ADR-0003). Both connections need credentials, and neither may cost the user their key:

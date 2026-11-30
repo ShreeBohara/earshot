@@ -3,7 +3,6 @@ import { SESSION_CLOSE_CODES, uuidv7 } from "@earshot/core";
 import { describe, expect, it } from "vitest";
 import { FLUSH_TIMING, SESSION_LIMITS } from "../../src/session/limits";
 import {
-  canaryKey,
   freezeClock,
   meta,
   open,
@@ -50,7 +49,7 @@ describe("messages a second", () => {
       utteranceMessage(turnId, utteranceOf(`Line ${n}.`)),
     );
     for (const message of burst) socket.send(message);
-    socket.send(turnEndMessage(turnId, canaryKey()));
+    socket.send(turnEndMessage(turnId));
 
     expect((await socket.closed).code).toBe(SESSION_CLOSE_CODES.rate_limited.code);
     expect(socket.received.some((m) => m.t === "error" && m.code === "rate_limited")).toBe(false);
@@ -72,7 +71,7 @@ describe("turns per window", () => {
     const starts = Array.from({ length: SESSION_LIMITS.turnsPerWindow }, (_, n) => now - n * 1_000);
     await setMeta(stub, { turn_starts: JSON.stringify(starts) });
 
-    const turn = turnEndMessage(uuidv7(), canaryKey());
+    const turn = turnEndMessage(uuidv7());
     socket.send(turn);
     expect(await socket.error(turn.msgId)).toEqual({
       t: "error",
@@ -85,7 +84,7 @@ describe("turns per window", () => {
 
     // Turns older than the window don't count.
     await setMeta(stub, { turn_starts: JSON.stringify(starts.map((s) => s - 11 * 60_000)) });
-    const later = turnEndMessage(uuidv7(), canaryKey());
+    const later = turnEndMessage(uuidv7());
     expect((await socket.request(later)).seq).toBeDefined();
     expect(JSON.parse((await meta(stub)).turn_starts ?? "[]")).toHaveLength(1);
     socket.close();
@@ -100,7 +99,7 @@ describe("capture time", () => {
     const turnId = uuidv7();
     for (const message of [
       utteranceMessage(turnId, utteranceOf("One more thing.")),
-      turnEndMessage(turnId, canaryKey()),
+      turnEndMessage(turnId),
     ]) {
       socket.send(message);
       expect(await socket.error(message.msgId)).toMatchObject({

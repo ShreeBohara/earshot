@@ -1,25 +1,7 @@
-// The sessions project's Worker entry: the real Worker and SessionDO, with two test seams.
-//
-// - Extraction is the real `@earshot/agent`, answering from its committed cassettes, so no test
-//   reaches a provider. A test picks a cassette per session with `useCassette`; by default every
-//   turn of the demo session has its recorded answer.
-// - Flush messages go to a recorder instead of the Queue, since the test APIs can't observe a
-//   producer: each session's messages land in its own SQLite (`test_outbox`), where tests read
-//   them and scan them for leaks. `failSink` makes the recorder throw.
-import { RECAP_RETRY_POLICY } from "@earshot/agent";
-import {
-  type Cassette,
-  cassette,
-  createCassetteFetch,
-  type ScriptedRecapMode,
-  scriptedRecapFetch,
-} from "@earshot/agent/testing";
-import type { LlmProvider } from "@earshot/core";
-import { evalCassette } from "@earshot/evals/cassettes";
+// The real session Worker, with a recording flush sink and a controllable clock and audit signer.
+// Provider results come from the synthetic device in the test client.
 import { PRICE_TABLE_DATE, priceStt } from "@earshot/voice/prices";
-import { productionAgent, withFetch } from "../../src/agent";
 import { readAuditSigning } from "../../src/config";
-import { demoCassette } from "../../src/e2e";
 import type { FlushMessage, FlushSink } from "../../src/flush-message";
 import { SessionRuntime } from "../../src/session-do";
 
@@ -57,26 +39,6 @@ export function recordedFlushes(sql: SqlStorage): FlushMessage[] {
     .map((row) => JSON.parse(row.body) as FlushMessage);
 }
 
-/**
- * The cassette a session's next turn replays: `<scenario>` for one of `@earshot/agent`'s
- * scenarios, or `d001`–`d030` for an eval script's (`@earshot/evals`); `:slow` for the same
- * answers 400 ms late; or every demo turn by default.
- */
-function sessionCassette(sql: SqlStorage, provider: LlmProvider): Cassette {
-  const choice = testSetting(sql, "cassette");
-  if (!choice) return demoCassette(provider);
-  const [name = "", mode] = choice.split(":");
-  const chosen = /^d\d{3}$/.test(name) ? evalCassette(provider, name) : cassette(provider, name);
-  if (mode !== "slow") return chosen;
-  return {
-    ...chosen,
-    interactions: chosen.interactions.map((interaction) => ({
-      ...interaction,
-      response: { ...interaction.response, delayMs: 400 },
-    })),
-  };
-}
-
 function recordingSink(sql: SqlStorage): FlushSink {
   return {
     async send(messages) {
@@ -89,36 +51,9 @@ function recordingSink(sql: SqlStorage): FlushSink {
   };
 }
 
-/**
- * How the scripted recap model answers this session's recap (`recap_mode`, `quotes` by default),
- * and how long a `slow` one waits (`recap_delay`, ms).
- */
-function recapFetch(sql: SqlStorage, provider: LlmProvider): typeof fetch {
-  const mode = (testSetting(sql, "recap_mode") ?? "quotes") as ScriptedRecapMode;
-  const delay = testSetting(sql, "recap_delay");
-  return scriptedRecapFetch({
-    provider,
-    mode,
-    ...(delay === undefined ? {} : { delayMs: Number(delay) }),
-  }) as typeof fetch;
-}
-
 export class SessionDO extends SessionRuntime {
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env, {
-      agent: withFetch(
-        productionAgent,
-        (provider) => createCassetteFetch(sessionCassette(ctx.storage.sql, provider)),
-        // The recap's requests go to the scripted recap model, which answers any session's.
-        (provider) => recapFetch(ctx.storage.sql, provider),
-      ),
-      // A test can shorten the recap's deadline (`recap_deadline`, ms), to see it pass quickly.
-      get recapPolicy() {
-        const deadline = testSetting(ctx.storage.sql, "recap_deadline");
-        return deadline === undefined
-          ? undefined
-          : { ...RECAP_RETRY_POLICY, deadlineMs: Number(deadline) };
-      },
       sink: recordingSink(ctx.storage.sql),
       priceStt,
       priceTableDate: PRICE_TABLE_DATE,

@@ -27,14 +27,14 @@ afterEach(async () => {
   server = undefined;
 });
 
-/** A loopback server that chooses "bearer" when offered, and hands over each connection. */
+/** A loopback server that chooses "token" when offered, and hands over each connection. */
 async function listen(): Promise<{ base: string; next: () => Promise<Accepted> }> {
   const queue: Accepted[] = [];
   const waiting: ((accepted: Accepted) => void)[] = [];
   server = new WebSocketServer({
     host: "127.0.0.1",
     port: 0,
-    handleProtocols: (protocols) => (protocols.has("bearer") ? "bearer" : false),
+    handleProtocols: (protocols) => (protocols.has("token") ? "token" : false),
   });
   server.on("connection", (socket, request) => {
     const accepted: Accepted = { socket, request, messages: [] };
@@ -70,12 +70,15 @@ const until = async (check: () => boolean, ms = 2_000) => {
 describe("over a real WebSocket", () => {
   it("AssemblyAI: token and JSON keyterms in the query, binary PCM, a final, and provider usage", async () => {
     const { base, next } = await listen();
-    const connecting = createAssemblyAiAdapter({ socket: createBrowserSocket }).connect({
+    const connecting = createAssemblyAiAdapter({
+      socket: (url, protocols) =>
+        createBrowserSocket(base + new URL(url).pathname + new URL(url).search, protocols),
+    }).connect({
       credential: {
         provider: "assemblyai",
         credential: "tok-abc.123",
         expiresAt: "2026-11-15T12:01:00Z",
-        url: base,
+        url: "wss://streaming.assemblyai.com",
       },
       keyterms: ["Acme Corp", "Zoë's Café & Bar"],
       baseOffsetMs: 1_000,
@@ -115,15 +118,18 @@ describe("over a real WebSocket", () => {
     expect(usage).toMatchObject({ audioMs: 12_480, socketMs: 15_020, source: "provider" });
   });
 
-  it("Deepgram Nova-3: the JWT rides as [bearer, jwt], the server chooses bearer, keyterms repeat", async () => {
+  it("Deepgram Nova-3: the JWT rides as [token, api key], the server chooses token, keyterms repeat", async () => {
     const { base, next } = await listen();
     const jwt = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJyZWFsIn0.c2lnbmF0dXJlLXJlYWw";
-    const connecting = createDeepgramNova3Adapter({ socket: createBrowserSocket }).connect({
+    const connecting = createDeepgramNova3Adapter({
+      socket: (url, protocols) =>
+        createBrowserSocket(base + new URL(url).pathname + new URL(url).search, protocols),
+    }).connect({
       credential: {
         provider: "deepgram",
         credential: jwt,
         expiresAt: "2026-11-15T12:00:30Z",
-        url: base,
+        url: "wss://api.deepgram.com",
       },
       keyterms: ["Acme Corp", "Initech"],
       baseOffsetMs: 0,
@@ -133,8 +139,8 @@ describe("over a real WebSocket", () => {
     const events: SttEvent[] = [];
     connection.on((event) => events.push(event));
 
-    expect(peer.request.headers["sec-websocket-protocol"]).toBe(`bearer, ${jwt}`);
-    expect(peer.socket.protocol).toBe("bearer");
+    expect(peer.request.headers["sec-websocket-protocol"]).toBe(`token, ${jwt}`);
+    expect(peer.socket.protocol).toBe("token");
     const url = new URL(peer.request.url ?? "", base);
     expect(url.pathname).toBe("/v1/listen");
     expect(url.searchParams.getAll("keyterm")).toEqual(["Acme Corp", "Initech"]);
@@ -154,12 +160,15 @@ describe("over a real WebSocket", () => {
   it("Deepgram Flux: the same credential on /v2/listen, a Configure round trip, and a drop", async () => {
     const { base, next } = await listen();
     const jwt = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJmbHV4In0.c2lnLWZsdXgtcmVhbA";
-    const connecting = createDeepgramFluxAdapter({ socket: createBrowserSocket }).connect({
+    const connecting = createDeepgramFluxAdapter({
+      socket: (url, protocols) =>
+        createBrowserSocket(base + new URL(url).pathname + new URL(url).search, protocols),
+    }).connect({
       credential: {
         provider: "deepgram",
         credential: jwt,
         expiresAt: "2026-11-15T12:00:30Z",
-        url: base,
+        url: "wss://api.deepgram.com",
       },
       keyterms: [],
       baseOffsetMs: 0,

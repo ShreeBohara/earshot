@@ -4,7 +4,7 @@
 
 Accepted (2026-11-15)
 
-For hosted beta, [ADR-0047](0047-beta-sync-release-gates.md) supersedes the permission for Earshot to receive or store user AI keys. The implementation described here is still in the capture path.
+For hosted beta, [ADR-0047](0047-beta-sync-release-gates.md) supersedes the permission for Earshot to receive or store user AI keys. The browser now calls the selected provider directly. The original server paths described below are historical. [Device provider calls](0048-device-provider-calls.md)
 
 ## Context and problem
 

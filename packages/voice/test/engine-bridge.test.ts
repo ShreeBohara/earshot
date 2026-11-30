@@ -14,6 +14,20 @@ import { createFakeWitness } from "../src/testing/fake-witness";
 import { counterIds } from "./support/ids";
 import { ManualClock } from "./support/manual-clock";
 
+const RESULT = {
+  status: "ok",
+  draftJson: '{"proposals":[]}',
+  inputHash: "1".repeat(64),
+  attempts: 1,
+  latencyMs: 3,
+  usage: {
+    inputTokens: 10,
+    cachedInputTokens: 0,
+    cacheWriteTokens: 0,
+    outputTokens: 1,
+    reasoningTokens: 0,
+  },
+} as const;
 const KEY = "gsk_canary0123456789abcdefghijklmnop";
 const LLM = { provider: "groq", model: "openai/gpt-oss-20b" } as const;
 
@@ -50,9 +64,14 @@ function fakeClient() {
       calls.push(`utterance ${turnId} ${utterance.text}`);
       return "id";
     },
-    sendTurnEnd: (input: { turnId: string; trigger: string; key: string; llm: unknown }) => {
+    sendTurnEnd: (input: {
+      turnId: string;
+      trigger: string;
+      result: { status: string };
+      llm: unknown;
+    }) => {
       calls.push(
-        `turn_end ${input.turnId} ${input.trigger} ${input.key} ${JSON.stringify(input.llm)}`,
+        `turn_end ${input.turnId} ${input.trigger} ${input.result.status} ${JSON.stringify(input.llm)}`,
       );
       return "id";
     },
@@ -84,7 +103,7 @@ describe("connectEngine: a spoken correction (Phase 5 WP13)", () => {
     };
     connectEngine(engine, client, {
       llm: () => LLM,
-      key: () => KEY,
+      extract: (_id, _utterances, deliver) => deliver(RESULT),
       witness: {
         finalHeard: () => {},
         turnEnded: () => {},
@@ -102,7 +121,7 @@ describe("connectEngine: a spoken correction (Phase 5 WP13)", () => {
     await Promise.resolve();
     expect(client.calls).toEqual([
       "correct t1 p1 dueDate",
-      `turn_end t2 ptt_release ${KEY} ${JSON.stringify(LLM)}`,
+      `turn_end t2 ptt_release ok ${JSON.stringify(LLM)}`,
     ]);
     expect(dropped).toEqual(["t1"]);
     expect(settled).toEqual([{ ok: true, via: "socket" }]);
@@ -114,7 +133,11 @@ describe("connectEngine", () => {
     const engine = fakeEngine();
     const client = fakeClient();
     let key: string | undefined = KEY;
-    const stop = connectEngine(engine, client, { llm: () => LLM, key: () => key });
+    const stop = connectEngine(engine, client, {
+      llm: () => LLM,
+      extract: (_id, _utterances, deliver) =>
+        deliver(key ? RESULT : { ...RESULT, status: "error", error: "key_rejected" }),
+    });
     engine.emit({ type: "state", state: "recording" });
     engine.emit({ type: "level", mic: 0.4, agent: 0 });
     engine.emit({ type: "partial", text: "Acme ren", startMs: 1_000, endMs: 1_400 });
@@ -132,9 +155,9 @@ describe("connectEngine", () => {
     engine.emit({ type: "turn_end", turnId: "t2", trigger: "ptt_release" });
     expect(client.calls).toEqual([
       "utterance t1 Acme renewed for two years",
-      `turn_end t1 ptt_release ${KEY} ${JSON.stringify(LLM)}`,
+      `turn_end t1 ptt_release ok ${JSON.stringify(LLM)}`,
       "usage fake 1800 2400",
-      "issue missing_key",
+      `turn_end t2 ptt_release error ${JSON.stringify(LLM)}`,
     ]);
     stop();
     expect(engine.listeners).toBe(0);
@@ -153,7 +176,12 @@ describe("connectEngine", () => {
         void calls.push(`audio ${turnId} ${audio?.durationMs ?? "none"}`),
     };
     let key: string | undefined = KEY;
-    connectEngine(engine, client, { llm: () => LLM, key: () => key, witness });
+    connectEngine(engine, client, {
+      llm: () => LLM,
+      extract: (_id, _utterances, deliver) =>
+        deliver(key ? RESULT : { ...RESULT, status: "error", error: "key_rejected" }),
+      witness,
+    });
     engine.emit({ type: "final", turnId: "t1", utterance: said });
     engine.emit({ type: "turn_end", turnId: "t1", trigger: "ptt_release" });
     engine.emit({
@@ -168,7 +196,7 @@ describe("connectEngine", () => {
       "final t1 1000-2600",
       "ended t1",
       "audio t1 2000",
-      "dropped t2",
+      "ended t2",
       "audio t2 none",
     ]);
     // The audio never reaches SessionDO.
@@ -231,7 +259,10 @@ describe("the Debrief engine through SessionClient to SessionDO (fakes end to en
       clock,
       random: () => 0.5,
     });
-    const disconnect = connectEngine(engine, client, { llm: () => LLM, key: () => KEY });
+    const disconnect = connectEngine(engine, client, {
+      llm: () => LLM,
+      extract: (_id, _utterances, deliver) => deliver(RESULT),
+    });
     await engine.start({
       stream: {} as MediaStream,
       keyterms: ["Acme"],
@@ -265,9 +296,7 @@ describe("the Debrief engine through SessionClient to SessionDO (fakes end to en
       "utterance",
     ]);
     const frames = server.sockets.flatMap((socket) => socket.received).map(String);
-    for (const frame of frames.filter((f) => f.includes(KEY))) {
-      expect(JSON.parse(frame).t).toBe("turn_end");
-    }
+    expect(JSON.stringify(frames)).not.toContain(KEY);
     expect(JSON.stringify(state)).not.toContain(KEY);
     disconnect();
     client.stop();
@@ -344,7 +373,11 @@ describe("the Debrief engine through SessionClient to SessionDO (fakes end to en
       random: () => 0.5,
       turnAudio: witness.recordsAudio,
     });
-    const disconnect = connectEngine(engine, client, { llm: () => LLM, key: () => KEY, witness });
+    const disconnect = connectEngine(engine, client, {
+      llm: () => LLM,
+      extract: (_id, _utterances, deliver) => deliver(RESULT),
+      witness,
+    });
     await engine.start({
       stream: {} as MediaStream,
       keyterms: ["Acme"],
@@ -399,9 +432,7 @@ describe("the Debrief engine through SessionClient to SessionDO (fakes end to en
     expect(state.pending).toBe(0);
     // The turn's key rode on turn_end alone.
     const frames = server.sockets.flatMap((socket) => socket.received).map(String);
-    for (const frame of frames.filter((f) => f.includes(KEY))) {
-      expect(JSON.parse(frame).t).toBe("turn_end");
-    }
+    expect(JSON.stringify(frames)).not.toContain(KEY);
     disconnect();
     client.stop();
   });

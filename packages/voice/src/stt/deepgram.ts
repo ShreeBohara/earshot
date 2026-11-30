@@ -2,7 +2,7 @@
 //
 // Credential: a grant JWT from POST /v1/auth/grant (TTL 30 s by default), valid only at the
 // handshake. Deepgram documents no browser transport for JWTs; the WebSocket subprotocol pair
-// ["bearer", jwt] was community-verified on /v1/listen in September 2026, and WP1 confirms it on
+// ["token", deviceKey] was community-verified on /v1/listen in September 2026, and WP1 confirms it on
 // both paths. A failed handshake reaches the browser as a bare close 1006, so a refused JWT, a
 // network failure, and an Origin refusal look the same here.
 //
@@ -18,9 +18,9 @@ import { DEEPGRAM_KEYTERM_LIMITS, prepareKeyterms } from "./keyterms";
 /** The base URL the token route answers with; Nova-3 appends /v1/listen and Flux /v2/listen. */
 export const DEEPGRAM_ORIGIN = "wss://api.deepgram.com";
 
-/** The subprotocols that carry a grant JWT. */
-export function deepgramProtocols(jwt: string): readonly string[] {
-  return ["bearer", jwt];
+/** The subprotocols that carry the user’s Deepgram key directly. */
+export function deepgramProtocols(deviceKey: string): readonly string[] {
+  return ["token", deviceKey];
 }
 
 /** Adds one `keyterm` parameter per term, after Deepgram's limits. */

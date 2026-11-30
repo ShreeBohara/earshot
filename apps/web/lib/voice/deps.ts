@@ -17,7 +17,6 @@ export async function voiceRouteDeps(): Promise<VoiceRouteDeps> {
     withViewerTenant,
     env: getCloudflareContext().env,
     log,
-    fetch: (url, init) => fetch(url, init),
     now: () => new Date(),
     mode: MODE,
     rateLimit: MODE === "production",

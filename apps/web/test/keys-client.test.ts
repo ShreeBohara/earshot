@@ -1,6 +1,5 @@
-import { PROVIDER_KEY_HEADER } from "@earshot/keys";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { checkKey, removeFromVault, storeInVault } from "@/lib/keys/client";
+import { checkKey, removeFromVault } from "@/lib/keys/client";
 import { cleanKeyLabel, MAX_KEY_LABEL_LENGTH } from "@/lib/keys/labels";
 import { describeProblem } from "@/lib/keys/reasons";
 import type { KeyProblem } from "@/lib/keys/types";
@@ -21,85 +20,39 @@ function answer(status: number, body: unknown) {
   return spy;
 }
 
-describe("the browser client", () => {
-  it("sends the key only in the header, and the provider in the body", async () => {
-    const spy = answer(200, { ok: true, provider: "openai", last4: "s5Hg" });
-    expect(await checkKey("openai", KEY)).toEqual({ ok: true, last4: "s5Hg" });
-
-    const [url, init] = spy.mock.calls[0] ?? [];
-    expect(url).toBe("/api/keys/validate");
-    expect(init).toMatchObject({ method: "POST", credentials: "same-origin", cache: "no-store" });
-    expect(new Headers(init?.headers).get(PROVIDER_KEY_HEADER)).toBe(KEY);
-    expect(init?.body).toBe(JSON.stringify({ provider: "openai" }));
-    expect(url).not.toContain(KEY);
-  });
-
-  it("turns every kind of answer into a problem code", async () => {
-    const cases: Array<[number, unknown, unknown]> = [
-      [200, { ok: false, provider: "openai", last4: "s5Hg", reason: "rejected" }, "rejected"],
-      [400, { ok: false, provider: "openai", reason: "missing_key" }, "missing_key"],
-      [401, { error: "unauthorized", message: "Sign in to continue." }, "unauthorized"],
-      [403, { error: "forbidden", message: "…" }, "forbidden"],
-      [500, "not json", "server_error"],
-      [502, { unexpected: true }, "server_error"],
-    ];
-    for (const [status, body, problem] of cases) {
-      answer(status, body);
-      expect(await checkKey("openai", KEY)).toEqual({ ok: false, problem });
+describe("direct device checks", () => {
+  it("sends a key exclusively to its provider, refuses redirects and ignores provider bodies", async () => {
+    const spy = answer(200, { echo: KEY });
+    expect(await checkKey("anthropic", KEY)).toEqual({ ok: true, last4: KEY.slice(-4) });
+    const call = spy.mock.calls[0];
+    if (!call) throw Error("Missing provider request");
+    const [url, init] = call;
+    expect(url).toBe("https://api.anthropic.com/v1/models");
+    expect(new Headers(init.headers).get("x-api-key")).toBe(KEY);
+    expect(init).toMatchObject({
+      redirect: "error",
+      credentials: "omit",
+      referrerPolicy: "no-referrer",
+    });
+    for (const [status, problem] of [
+      [401, "rejected"],
+      [429, "rate_limited"],
+      [503, "upstream_error"],
+    ] as const) {
+      answer(status, { echo: KEY });
+      expect(await checkKey("anthropic", KEY)).toEqual({ ok: false, problem });
     }
-
-    answer(429, { error: "too_many_requests", message: "…", retryAfterSeconds: 420 });
-    expect(await checkKey("openai", KEY)).toEqual({
-      ok: false,
-      problem: "too_many_requests",
-      retryAfterSeconds: 420,
-    });
-
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async () => {
-        throw new TypeError("Failed to fetch");
-      }),
-    );
-    expect(await checkKey("openai", KEY)).toEqual({ ok: false, problem: "network" });
   });
-
-  it("stores in and removes from the vault, reading each answer", async () => {
-    const credential = {
-      provider: "openai",
-      label: "work",
-      last4: "s5Hg",
-      validatedAt: "2026-11-15T12:00:00.000Z",
-      createdAt: "2026-11-15T12:00:00.000Z",
-    };
-    const spy = answer(200, { ok: true, credential });
-    expect(await storeInVault("openai", "work", KEY)).toEqual({ ok: true, credential });
-    const [, init] = spy.mock.calls[0] ?? [];
-    expect(init?.method).toBe("PUT");
-    expect(new Headers(init?.headers).get(PROVIDER_KEY_HEADER)).toBe(KEY);
-    expect(init?.body).toBe(JSON.stringify({ provider: "openai", label: "work" }));
-
-    answer(422, { ok: false, provider: "openai", last4: "s5Hg", reason: "rate_limited" });
-    expect(await storeInVault("openai", "work", KEY)).toEqual({
-      ok: false,
-      problem: "rate_limited",
-    });
-    answer(403, { error: "reauth_required", message: "…" });
-    expect(await storeInVault("openai", "work", KEY)).toEqual({
-      ok: false,
-      problem: "reauth_required",
-    });
-    answer(409, { error: "vault_off", message: "…" });
-    expect(await storeInVault("openai", "work", KEY)).toEqual({ ok: false, problem: "vault_off" });
-
-    const removal = answer(200, { ok: true, deleted: true });
-    expect(await removeFromVault("openai", "work")).toEqual({ ok: true, deleted: true });
-    const [, removeInit] = removal.mock.calls[0] ?? [];
-    expect(removeInit?.method).toBe("DELETE");
-    expect(new Headers(removeInit?.headers).has(PROVIDER_KEY_HEADER)).toBe(false);
+  it("returns an unavailable result if the provider blocks browser requests", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("Blocked by CORS")));
+    expect(await checkKey("groq", KEY)).toEqual({ ok: false, problem: "unreachable" });
+  });
+  it("removes legacy vault metadata by slot", async () => {
+    const spy = answer(200, { ok: true, deleted: true });
+    expect(await removeFromVault("groq", "work")).toEqual({ ok: true, deleted: true });
+    expect(spy.mock.calls[0]?.[1].body).toBe(JSON.stringify({ provider: "groq", label: "work" }));
   });
 });
-
 describe("copy for every problem", () => {
   // A record, so adding a code to KeyProblem without copy fails to compile.
   const EVERY: Record<KeyProblem, true> = {

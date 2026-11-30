@@ -60,7 +60,7 @@ type DeviceKeys =
 type DeviceKeysApi = {
   state: DeviceKeys;
   /** Saves a key that just passed a check, replacing any key in the same slot. */
-  saveChecked(provider: ProviderId, label: string, key: string): Promise<boolean>;
+  save(provider: ProviderId, label: string, key: string, checked: boolean): Promise<boolean>;
   remove(provider: ProviderId, label: string): Promise<boolean>;
   /** Decrypts a key in memory for one request. Never keep the result. */
   reveal(provider: ProviderId, label: string): Promise<string | undefined>;
@@ -103,13 +103,13 @@ export function DeviceKeysProvider({ children }: { children: ReactNode }) {
   const api = useMemo<DeviceKeysApi>(
     () => ({
       state,
-      async saveChecked(provider, label, key) {
+      async save(provider, label, key, checked) {
         if (!store) return false;
         try {
           await store.put(provider, label, key);
           // A key is kept on this device now: ask the browser, once, to keep the site's storage.
           void requestPersistenceOnce();
-          await store.markValidated(provider, label);
+          if (checked) await store.markValidated(provider, label);
           await refresh(store);
           return true;
         } catch {
@@ -164,6 +164,7 @@ function metaLine(addedAt: string, checkedAt: string | undefined, now: Date): st
 /** The keys in this browser: list, check again, remove, and add (checked first, then saved). */
 export function DeviceKeysPanel() {
   const device = useDeviceKeys();
+  const [unreachable, setUnreachable] = useState<string | null>(null);
   const [statuses, setStatuses] = useState<Record<string, KeyStatus>>({});
   const [busyId, setBusyId] = useState<string | null>(null);
   const [announcement, setAnnouncement] = useState("");
@@ -249,23 +250,28 @@ export function DeviceKeysPanel() {
     );
   }
 
-  async function add(values: AddKeyValues): Promise<AddKeyOutcome> {
+  async function add(values: AddKeyValues, form: FormData): Promise<AddKeyOutcome> {
     const { provider, label } = values;
     const name = providerName(provider);
-    if (!isProviderId(provider)) {
+    if (!isProviderId(provider))
       return { ok: false, message: problemMessage("unknown_provider", name) };
-    }
     const result = await checkKey(provider, values.key);
-    if (!result.ok) {
+    const unavailable = !result.ok && result.problem === "unreachable";
+    const allowUnchecked =
+      unavailable && unreachable === provider && form.get("allow-unchecked") === "on";
+    if (!result.ok && !allowUnchecked) {
+      setUnreachable(unavailable ? provider : null);
       return { ok: false, message: problemMessage(result.problem, name, result.retryAfterSeconds) };
     }
-    if (!(await device.saveChecked(provider, label, values.key))) {
+    if (!(await device.save(provider, label, values.key, result.ok)))
       return { ok: false, message: problemMessage("storage", name) };
-    }
+    setUnreachable(null);
     setStatus(slotId(provider, label), undefined);
     return {
       ok: true,
-      message: `Saved on this device: your ${name} key ending in ${result.last4}.`,
+      message: result.ok
+        ? `Saved on this device: your ${name} key ending in ${result.last4}.`
+        : `Saved your ${name} key on this device as unchecked.`,
     };
   }
 
@@ -291,6 +297,15 @@ export function DeviceKeysPanel() {
           workingLabel={(name) => `Checking the key with ${name}…`}
           keyHint={(name) =>
             `Earshot checks it with ${name} once, then encrypts it in this browser. It isn't shown again.`
+          }
+          extraFields={
+            unreachable && (
+              <label className="flex items-start gap-2 text-sm">
+                <input type="checkbox" name="allow-unchecked" className="mt-1" />
+                If {providerName(unreachable)} still cannot be reached, save its key on this device
+                as unchecked. Paste the key again to continue.
+              </label>
+            )
           }
           existing={keys}
           onSubmit={add}

@@ -5,11 +5,10 @@ import {
   ticketSubprotocol,
   verifyTicket,
 } from "@earshot/core";
-import type { FetchLike } from "@earshot/keys/server";
 import { describe, expect, it, vi } from "vitest";
+import { mintCredential } from "@/lib/capture/api";
 import { requestLogger } from "@/lib/log";
 import { readSessionConfig, SessionConfigError } from "@/lib/voice/config";
-import { MINT_REQUESTS, mintCredential } from "@/lib/voice/mint";
 import { issueTicket, sessionSocketUrl } from "@/lib/voice/tickets";
 import { memoryLogger } from "./support/harness";
 
@@ -166,114 +165,44 @@ describe("issueTicket", () => {
   });
 });
 
-describe("mintCredential", () => {
-  const KEY = "mintKq8Rv3Lz6Wx1Np4Ty7Hs2Jd5Fg9Bc0";
-  const JWT = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJtaW50In0.c2lnbmF0dXJlLWZvci1taW50aW5n";
-  const answering = (status: number, body: unknown) =>
-    vi.fn<FetchLike>(async () => Response.json(body, { status }));
-  const now = () => NOW;
-
-  it("asks each provider for a short-lived credential, with the key as that provider expects it", async () => {
-    const fetch = answering(200, { token: "opaqueToken123", access_token: JWT, expires_in: 30 });
-    expect(await mintCredential("assemblyai", KEY, { fetch, now })).toEqual({
-      ok: true,
-      status: 200,
-      credential: "opaqueToken123",
-      expiresAt: new Date(NOW.getTime() + 60_000),
+describe("direct speech credentials", () => {
+  const key = "synthetic-device-only-speech";
+  const signal = new AbortController().signal;
+  it("mints only at AssemblyAI and ignores provider-controlled destinations", async () => {
+    const fetch = vi.fn(async () =>
+      Response.json({ token: "temporary", url: "wss://unexpected.example" }),
+    );
+    expect(await mintCredential(fetch, { provider: "assemblyai", key, signal })).toMatchObject({
+      credential: "temporary",
       url: "wss://streaming.assemblyai.com",
     });
-    expect(await mintCredential("deepgram", KEY, { fetch, now })).toEqual({
-      ok: true,
-      status: 200,
-      credential: JWT,
-      expiresAt: new Date(NOW.getTime() + 30_000),
+    expect(fetch).toHaveBeenCalledWith(
+      "https://streaming.assemblyai.com/v3/token?expires_in_seconds=60",
+      expect.objectContaining({
+        headers: { authorization: key },
+        redirect: "error",
+        credentials: "omit",
+      }),
+    );
+  });
+  it("hands Deepgram's browser key to the fixed socket without an HTTP mint", async () => {
+    const fetch = vi.fn();
+    expect(await mintCredential(fetch, { provider: "deepgram", key, signal })).toMatchObject({
+      credential: key,
       url: "wss://api.deepgram.com",
     });
-    const [[aaiUrl, aaiInit], [dgUrl, dgInit]] = fetch.mock.calls as [
-      [string, RequestInit],
-      [string, RequestInit],
-    ];
-    expect(aaiUrl).toBe(MINT_REQUESTS.assemblyai.url);
-    expect(aaiInit).toMatchObject({ method: "POST", headers: { authorization: KEY } });
-    expect(JSON.parse(aaiInit.body as string)).toEqual({
-      product: "streaming",
-      expires_in_seconds: 60,
-      max_session_duration_seconds: 1800,
-    });
-    expect(dgUrl).toBe("https://api.deepgram.com/v1/auth/grant");
-    expect(dgInit).toMatchObject({ method: "POST", headers: { authorization: `Token ${KEY}` } });
-    expect(JSON.parse(dgInit.body as string)).toEqual({ ttl_seconds: 30 });
+    expect(fetch).not.toHaveBeenCalled();
   });
-
-  it("takes a shorter life the provider states, and ignores a longer or nonsensical one", async () => {
-    const expiry = async (lifetime: unknown) => {
-      const result = await mintCredential("deepgram", KEY, {
-        fetch: answering(200, { access_token: JWT, expires_in: lifetime }),
-        now,
-      });
-      return result.ok ? (result.expiresAt.getTime() - NOW.getTime()) / 1000 : undefined;
-    };
-    expect(await expiry(10)).toBe(10);
-    expect(await expiry(3600)).toBe(30);
-    expect(await expiry(-5)).toBe(30);
-    expect(await expiry("20")).toBe(30);
-  });
-
-  it("maps failures to the key routes' fixed codes", async () => {
-    const cases: Array<[FetchLike, string, number | undefined]> = [
-      [answering(401, {}), "rejected", 401],
-      [answering(403, {}), "rejected", 403],
-      [answering(429, {}), "rate_limited", 429],
-      [answering(500, {}), "upstream_error", 500],
-      [answering(404, {}), "upstream_error", 404],
-      [answering(200, []), "upstream_error", 200],
-      [answering(200, { token: 42 }), "upstream_error", 200],
-      [answering(200, { token: "" }), "upstream_error", 200],
-      [answering(200, { token: "a b" }), "upstream_error", 200],
-      [answering(200, { token: "t".repeat(4097) }), "upstream_error", 200],
-      [answering(200, { token: `prefix${KEY.slice(4, 12)}suffix` }), "upstream_error", 200],
-      [async () => new Response("not json", { status: 200 }), "upstream_error", 200],
-      [async () => new Response("x".repeat(20_000), { status: 200 }), "upstream_error", 200],
-      [
-        async () => {
-          throw new TypeError(`fetch failed for ${KEY}`);
-        },
-        "unreachable",
-        undefined,
-      ],
-    ];
-    for (const [fetch, code, status] of cases) {
-      const result = await mintCredential("assemblyai", KEY, { fetch, now });
-      expect(result, code).toEqual(
-        status === undefined ? { ok: false, code } : { ok: false, status, code },
-      );
-    }
-  });
-
-  it("gives up after the timeout, as unreachable", async () => {
-    const hanging: FetchLike = (_url, init) =>
-      new Promise((_resolve, reject) => {
-        init.signal?.addEventListener("abort", () => reject(init.signal?.reason));
-      });
-    expect(await mintCredential("deepgram", KEY, { fetch: hanging, now, timeoutMs: 20 })).toEqual({
-      ok: false,
-      code: "unreachable",
-    });
-  });
-
-  it("never reads an error answer's body, only releases it", async () => {
-    const pull = vi.fn();
-    const cancel = vi.fn();
-    const body = new ReadableStream({ pull, cancel }, { highWaterMark: 0 });
-    await mintCredential("assemblyai", KEY, {
-      fetch: async () => new Response(body, { status: 401 }),
-      now,
-    });
-    expect(pull).not.toHaveBeenCalled();
-    expect(cancel).toHaveBeenCalledOnce();
+  it("rejects an upstream that echoes the device key as the streaming token", async () => {
+    await expect(
+      mintCredential(async () => Response.json({ token: key }), {
+        provider: "assemblyai",
+        key,
+        signal,
+      }),
+    ).rejects.toMatchObject({ code: "credential_failed" });
   });
 });
-
 describe("requestLogger", () => {
   it("redacts this request's own secrets from messages and details, on top of the app's", () => {
     const base = memoryLogger(["app-wide-secret-value"]);

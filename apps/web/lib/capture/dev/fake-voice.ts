@@ -1,6 +1,7 @@
 // Development and end-to-end runs only. lib/capture imports this module only behind
 // `process.env.NODE_ENV === "development"`, so it never reaches a production bundle; the Worker
 // bundle check looks for FAKE_STT_MARKER to make sure.
+import { createCassetteFetch, scriptedRecapFetch } from "@earshot/agent/testing/device";
 import {
   createFakeSttAdapter,
   createFakeWitness,
@@ -76,6 +77,14 @@ export function createFakeVoice(scenario: FakeScenario): FakeVoice {
   const longest = Math.max(LINE_MS, ...turns.map((turn) => turn.endMs - turn.startMs));
   return {
     scenario,
+    modelFetch: (operation) =>
+      operation === "recap"
+        ? scriptedRecapFetch({ provider: scenario.llm.provider })
+        : scenario.cassette
+          ? createCassetteFetch(scenario.cassette)
+          : async () => {
+              throw Error("Missing fixture");
+            },
     providers: { speechToText: { provider: "fake", model: "fake" }, llm: scenario.llm },
     turnKey: `${FAKE_STT_MARKER}.placeholder-turn-key`,
     holdMs: longest + 400,

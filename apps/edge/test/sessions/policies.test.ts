@@ -25,7 +25,6 @@ import { evalScenario } from "../../src/e2e-scenario";
 import { parseRange } from "../../src/flush-message";
 import {
   breakAuditKey,
-  canaryKey,
   dumpStorage,
   flushes,
   freezeClock,
@@ -112,7 +111,7 @@ async function sayTurn(socket: TestSocket, text: string, startMs = 2_000) {
   const turnId = uuidv7();
   await socket.request(utteranceMessage(turnId, timed(text, "biased", startMs)));
   const before = socket.events().length;
-  const ack = await socket.request(turnEndMessage(turnId, canaryKey()), 15_000);
+  const ack = await socket.request(turnEndMessage(turnId), 15_000);
   // The ack comes after the events it appended, which arrive as they're broadcast.
   await socket.waitFor(() => (socket.events().at(-1)?.seq ?? -1) >= (ack.seq ?? 0));
   return { turnId, ack, events: socket.events().slice(before) };

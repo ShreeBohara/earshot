@@ -29,7 +29,7 @@ describe("a session from start to end", () => {
     const utterance = utteranceMessage(turnId, firstUtterance);
     expect((await socket.request(utterance)).seq).toBe(1);
 
-    const turnEnd = turnEndMessage(turnId, canaryKey());
+    const turnEnd = turnEndMessage(turnId);
     const turnAck = await socket.request(turnEnd);
     const usage = usageMessage("assemblyai", "universal-streaming-english", 9_000, 12_000);
     const usageAck = await socket.request(usage);
@@ -153,7 +153,7 @@ describe("refusals", () => {
     const turnId = uuidv7();
     for (const message of [
       utteranceMessage(turnId, utteranceOf("Too early.")),
-      turnEndMessage(turnId, canaryKey()),
+      turnEndMessage(turnId),
       usageMessage("assemblyai", "universal-streaming-english", 1, 1),
       metricMessage(turnId),
       endMessage(),
@@ -176,7 +176,7 @@ describe("refusals", () => {
     await socket.request(endMessage());
     for (const message of [
       utteranceMessage(uuidv7(), utteranceOf("Too late.")),
-      turnEndMessage(uuidv7(), canaryKey()),
+      turnEndMessage(uuidv7()),
       startMessage(),
     ]) {
       socket.send(message);

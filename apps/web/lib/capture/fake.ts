@@ -3,6 +3,7 @@
 // with no keys and no provider calls. The fake code itself lives in ./dev/ and is imported only
 // behind `process.env.NODE_ENV === "development"`, which production builds replace with false;
 // the Worker bundle check fails if it ever reaches a bundle (scripts/check-worker-bundle.mjs).
+import type { Cassette } from "@earshot/agent/testing/device";
 import type { EntityRef, LlmProvider, SessionProviders } from "@earshot/core";
 import type { SttAdapter, TempCredential, WitnessRunner } from "@earshot/voice";
 
@@ -13,6 +14,7 @@ import type { SttAdapter, TempCredential, WitnessRunner } from "@earshot/voice";
  * do the entities the linker reads.
  */
 export interface FakeScenario {
+  readonly cassette?: Cassette;
   readonly version: 1;
   readonly name: string;
   readonly startedAt: string;
@@ -38,6 +40,7 @@ export interface FakeVoice {
   readonly providers: SessionProviders;
   /** Not a key: a well-formed placeholder for `turn_end`, which the cassettes never read. */
   readonly turnKey: string;
+  readonly modelFetch?: (operation: "turn" | "recap") => typeof fetch;
   /** A fake adapter that says the scenario's lines from `fromTurn` on, one per press. */
   createAdapter(fromTurn: number): SttAdapter;
   credential(): TempCredential;

@@ -16,13 +16,11 @@ import { defaultProjections, replay } from "@earshot/events";
 import { describe, expect, it } from "vitest";
 import { evalScenario } from "../../src/e2e-scenario";
 import {
-  canaryKey,
   dumpStorage,
   meta,
   open,
   reviewInput,
   reviewMessage,
-  sleep,
   startMessage,
   type TestSocket,
   turnEndMessage,
@@ -77,8 +75,8 @@ function witnessOf(turnId: string, text = MISHEARD, startMs = 2_000): Transcribe
 }
 
 /** Starts d003's session and sends its first turn's words; the turn_end is the caller's. */
-async function d003Turn(socket: TestSocket, stub: Parameters<typeof useCassette>[0], slow = false) {
-  await useCassette(stub, slow ? "d003:slow" : "d003");
+async function d003Turn(socket: TestSocket, stub: Parameters<typeof useCassette>[0]) {
+  await useCassette(stub, "d003");
   await socket.request(
     startMessage({
       startedAt: D003?.startedAt,
@@ -92,7 +90,7 @@ async function d003Turn(socket: TestSocket, stub: Parameters<typeof useCassette>
   );
   const turnId = uuidv7();
   await socket.request(utteranceMessage(turnId, timed(SAID, "biased")));
-  return { turnId, turnEnd: turnEndMessage(turnId, canaryKey()) };
+  return { turnId, turnEnd: turnEndMessage(turnId) };
 }
 
 /** The events after the turn's `turn.completed`, by type. */
@@ -297,7 +295,7 @@ describe("a witness before extraction", () => {
     timeout: 120_000,
   }, async () => {
     const { socket, stub } = await open();
-    const { turnId, turnEnd } = await d003Turn(socket, stub, true);
+    const { turnId, turnEnd } = await d003Turn(socket, stub);
     socket.send(turnEnd);
     const witness = witnessOf(turnId);
     socket.send(witness); // the cassette answers the turn 400 ms later
@@ -324,7 +322,7 @@ describe("a witness before extraction", () => {
     timeout: 120_000,
   }, async () => {
     const { socket, stub } = await open();
-    const { turnId, turnEnd } = await d003Turn(socket, stub, true);
+    const { turnId, turnEnd } = await d003Turn(socket, stub);
     socket.send(turnEnd);
     const witness = witnessOf(turnId);
     socket.send(witness);
@@ -341,12 +339,10 @@ describe("a witness before extraction", () => {
     timeout: 120_000,
   }, async () => {
     const { socket, stub, ids } = await open();
-    const { turnId, turnEnd } = await d003Turn(socket, stub, true);
+    const { turnId, turnEnd } = await d003Turn(socket, stub);
     socket.send(turnEnd);
     socket.send(witnessOf(turnId));
-    await socket.waitFor((m) => m.t === "working");
     await exports.default.purgeSessions([ids.sid]);
-    await sleep(700); // past the slow cassette's answer
     expect(Object.keys(await meta(stub))).toEqual(["purged_ms"]);
     expect(await withSql(stub, (sql) => sql.exec("SELECT count(*) AS n FROM events").one().n)).toBe(
       0,

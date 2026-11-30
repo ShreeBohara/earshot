@@ -67,7 +67,7 @@ const SAMPLES_PER_MS = TARGET_SAMPLE_RATE / 1000;
 export interface DebriefEngineOptions {
   readonly adapter: SttAdapter;
   /**
-   * Mints a temporary credential for every connect (`POST /api/voice/token`). Throw a
+   * Prepares a provider credential on the device for every connection. Throw a
    * `VoiceError` to choose the code: `provider_rejected` stops retrying; `credential_failed` and
    * `rate_limited` retry with backoff.
    */

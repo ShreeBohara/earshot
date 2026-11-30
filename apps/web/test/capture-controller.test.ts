@@ -16,7 +16,6 @@ import {
   FakePageLifecycle,
   FakeSessionServer,
   type FakeSessionServerOptions,
-  fakeCredential,
   NO_TARGET,
   settle,
 } from "@earshot/voice/testing";
@@ -57,6 +56,7 @@ const THREE_LINES: FakeScenario = {
 function setup(
   options: {
     keys?: StoredKeyMeta[];
+    clockOffset?: () => number;
     revealed?: string;
     sessionStatus?: number;
     /** Hold the microphone prompt open until `grantMicrophone()`. */
@@ -153,7 +153,8 @@ function setup(
         lastSeq: 300,
       });
     }
-    if (url === "/api/voice/token") return Response.json(fakeCredential("assemblyai"));
+    if (url.startsWith("https://streaming.assemblyai.com/v3/token?"))
+      return Response.json({ token: "synthetic-temporary-token" });
     throw new Error(`unexpected request ${url}`);
   }) as typeof fetch;
 
@@ -162,6 +163,20 @@ function setup(
   const chimes: number[] = [];
   const deps: CaptureDeps = {
     fetch: fetchStub,
+    modelCall: async () => ({
+      status: "ok",
+      inputHash: "1".repeat(64),
+      attempts: 1,
+      latencyMs: 1,
+      usage: {
+        inputTokens: 1,
+        outputTokens: 1,
+        cachedInputTokens: 0,
+        cacheWriteTokens: 0,
+        reasoningTokens: 0,
+      },
+      draftJson: '{"proposals":[]}',
+    }),
     keys: {
       list: async () => options.keys ?? [],
       reveal: async () => options.revealed,
@@ -192,7 +207,7 @@ function setup(
     ...(options.createWitness ? { createWitness: options.createWitness } : {}),
     ...(options.clips ? { clips: options.clips } : {}),
     ...(options.recapLens !== undefined ? { recapLens: () => options.recapLens ?? null } : {}),
-    clock: () => clock.now(),
+    clock: () => clock.now() + (options.clockOffset?.() ?? 0),
     now: () => new Date("2026-11-19T12:00:00.000Z"),
     timeZone: () => "Europe/Lisbon",
     online: () => true,
@@ -261,6 +276,22 @@ async function talk(t: ReturnType<typeof setup>, ms: number): Promise<number> {
 }
 
 describe("CaptureController in fake mode", () => {
+  it("stops a turn before calling the model when the session time budget expires", async () => {
+    let offset = 0;
+    const t = setup({ clockOffset: () => offset });
+    const fake = createFakeVoice(SCENARIO);
+    t.controller.start({ selection: null, fake });
+    await settle(100);
+    await t.clock.advance(200);
+    offset = 30 * 60_000;
+    await talk(t, fake.holdMs);
+    expect(t.server.received.filter((m) => m.t === "turn_end")).toHaveLength(0);
+    expect(t.controller.getState().store?.getState().issues).toContainEqual(
+      expect.objectContaining({ code: "duration_limit" }),
+    );
+    t.controller.dispose();
+  });
+
   it("runs a debrief: start with the scenario's context, a turn per press, marks, and the end", async () => {
     const t = setup();
     const fake = createFakeVoice(SCENARIO);
@@ -300,7 +331,7 @@ describe("CaptureController in fake mode", () => {
     const turnEnds = t.server.received.filter((m) => m.t === "turn_end");
     expect(turnEnds).toHaveLength(1);
     expect(turnEnds[0]).toMatchObject({
-      key: fake.turnKey,
+      result: expect.objectContaining({ inputHash: expect.any(String) }),
       llm: SCENARIO.llm,
       trigger: "ptt_release",
     });
@@ -335,20 +366,7 @@ describe("CaptureController in fake mode", () => {
     expect(t.controller.getState().phase).toBe("ended");
     expect(t.micOpen()).toBe(false);
     expect(t.server.received.some((m) => m.t === "end")).toBe(true);
-    // The placeholder key went out only inside turn_end, and inside end.recap for the recap
-    // (Phase 5 WP10): nowhere else in any message, and never into the store.
-    for (const message of t.server.received) {
-      if (message.t === "turn_end") continue;
-      if (message.t === "end") {
-        expect(message.recap?.key).toBe(fake.turnKey);
-        const { recap, ...rest } = message;
-        const { key: _key, ...request } = recap ?? { key: "" };
-        expect(JSON.stringify({ ...rest, recap: request })).not.toContain(fake.turnKey);
-        continue;
-      }
-      expect(JSON.stringify(message)).not.toContain(fake.turnKey);
-    }
-    expect(t.server.recapKeys).toEqual([fake.turnKey]);
+    expect(JSON.stringify(t.server.received)).not.toContain(fake.turnKey);
     expect(JSON.stringify(t.controller.getState().store?.getState())).not.toContain(fake.turnKey);
     t.controller.dispose();
   });
@@ -367,7 +385,11 @@ describe("CaptureController in fake mode", () => {
     const end = t.server.received.find((m) => m.t === "end");
     expect(end).toMatchObject({
       t: "end",
-      recap: { llm: SCENARIO.llm, key: fake.turnKey, lens: "spiced" },
+      recap: {
+        llm: SCENARIO.llm,
+        result: expect.objectContaining({ inputHash: expect.any(String) }),
+        lens: "spiced",
+      },
     });
     await settle(50);
     const recap = t.controller.getState().store?.getState().projections.session?.recap;
