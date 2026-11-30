@@ -1,0 +1,88 @@
+{
+  "result": {
+    "ok": true,
+    "plan": {
+      "v": 1,
+      "checks": [],
+      "writes": [
+        {
+          "index": 0,
+          "op": "create",
+          "object": "contact",
+          "marker": "es_zqbihm4w2zogl4m5km5z",
+          "ref": null,
+          "properties": {
+            "earshot_write_id": "es_zqbihm4w2zogl4m5km5z",
+            "firstname": "Priya",
+            "lastname": "Raman",
+            "email": "priya.raman@acme.example",
+            "phone": "+13125550142",
+            "jobtitle": "VP of Operations"
+          },
+          "associate": []
+        },
+        {
+          "index": 1,
+          "op": "associate",
+          "object": "contact",
+          "marker": "es_cdrymitamudkxo3sdtly",
+          "ref": {
+            "write": 0
+          },
+          "properties": {},
+          "associate": [
+            {
+              "to": {
+                "object": "company",
+                "id": "1001",
+                "url": null
+              },
+              "type": 279
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "requests": [
+    {
+      "method": "POST",
+      "url": "https://api.hubapi.com/crm/objects/2026-09/contacts/batch/upsert",
+      "headers": {
+        "content-type": "application/json",
+        "authorization": "Bearer •••"
+      },
+      "body": {
+        "inputs": [
+          {
+            "idProperty": "earshot_write_id",
+            "id": "es_zqbihm4w2zogl4m5km5z",
+            "properties": {
+              "earshot_write_id": "es_zqbihm4w2zogl4m5km5z",
+              "firstname": "Priya",
+              "lastname": "Raman",
+              "email": "priya.raman@acme.example",
+              "phone": "+13125550142",
+              "jobtitle": "VP of Operations"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "method": "PUT",
+      "url": "https://api.hubapi.com/crm/objects/2026-09/contacts/(write-0)/associations/companies/1001",
+      "headers": {
+        "content-type": "application/json",
+        "authorization": "Bearer •••"
+      },
+      "body": [
+        {
+          "associationCategory": "HUBSPOT_DEFINED",
+          "associationTypeId": 279
+        }
+      ]
+    }
+  ],
+  "checks": []
+}

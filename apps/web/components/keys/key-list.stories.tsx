@@ -77,7 +77,7 @@ export const Statuses: Story = {
     for (const word of ["Checked", "Not checked", "Checking…", "Rejected"]) {
       await expect(canvas.getAllByText(word, { exact: true }).length).toBeGreaterThan(0);
     }
-    await expect(canvas.getByText(/Anthropic rejected this key/)).toBeVisible();
+    await expect(canvas.getByText(/Anthropic declined the check/)).toBeVisible();
     await expect(canvas.getByText(/Try again in 7 minutes/)).toBeVisible();
     // Only the last four characters, read out as such.
     await expect(list).toHaveTextContent("ending in ••••s5Hg");

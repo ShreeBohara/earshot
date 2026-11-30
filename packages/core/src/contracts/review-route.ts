@@ -19,13 +19,24 @@ export const MAX_REVIEW_REQUEST_BYTES = 65_536;
  */
 export const ReviewRouteRequest = z
   .strictObject({
+    preview: z
+      .strictObject({ reviewId: z.uuid(), hash: z.string().regex(/^[a-f0-9]{64}$/) })
+      .optional(),
     reviews: z.array(ReviewInput).max(MAX_REVIEW_REQUEST_ITEMS).default([]),
     snoozes: z.array(SnoozeInput).max(MAX_REVIEW_REQUEST_ITEMS).default([]),
   })
   .refine(
     (request) => {
       const items = request.reviews.length + request.snoozes.length;
-      return items >= 1 && items <= MAX_REVIEW_REQUEST_ITEMS;
+      return (
+        items >= 1 &&
+        items <= MAX_REVIEW_REQUEST_ITEMS &&
+        (!request.preview ||
+          (items === 1 &&
+            request.reviews[0]?.reviewId === request.preview.reviewId &&
+            (request.reviews[0]?.decision === "approved" ||
+              request.reviews[0]?.decision === "edited")))
+      );
     },
     { message: `send 1 to ${MAX_REVIEW_REQUEST_ITEMS} reviews and snoozes in all` },
   )

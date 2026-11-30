@@ -59,6 +59,53 @@ describe("fixed device destinations", () => {
       expect(fetch).toHaveBeenCalledTimes(1);
     },
   );
+  it.each(["turn", "recap"] as const)(
+    "retries a recoverable %s before reporting the result",
+    async (kind) => {
+      const llm = { provider: "anthropic" as const, model: LLM_MODELS.anthropic };
+      const recap = {
+        sentences: [{ kind: "headline", text: "Done", quotes: ["Done"] }],
+        lens: null,
+      };
+      const response = anthropicToolUse(
+        kind === "turn" ? { proposals: [] } : recap,
+        { input: 12, output: 5 },
+        "recovered",
+        kind === "turn" ? "submit_proposals" : "submit_recap",
+      );
+      const fetch = vi
+        .fn<typeof globalThis.fetch>()
+        .mockResolvedValueOnce(
+          Response.json({}, { status: 429, headers: { "retry-after-ms": "35" } }),
+        )
+        .mockResolvedValueOnce(Response.json(response.body));
+      const started = performance.now();
+      const args = kind === "turn" ? input : { ...input, turnId: null, lens: null, proposals: [] };
+      const result = await deviceModelCall({ ...args, llm, fetch });
+      expect(result).toMatchObject({
+        status: "ok",
+        attempts: 2,
+        usage: { inputTokens: 12, outputTokens: 5 },
+      });
+      expect(performance.now() - started).toBeGreaterThanOrEqual(30);
+      expect(fetch).toHaveBeenCalledTimes(2);
+    },
+  );
+  it.each([
+    [429, "rate_limited"],
+    [401, "key_rejected"],
+  ] as const)("stops after a %s whose retry is disallowed", async (status, error) => {
+    const fetch = vi.fn<typeof globalThis.fetch>(async () =>
+      Response.json({}, { status, headers: { "retry-after": "300" } }),
+    );
+    const result = await deviceModelCall({
+      ...input,
+      llm: { provider: "anthropic", model: LLM_MODELS.anthropic },
+      fetch,
+    });
+    expect(result).toMatchObject({ status: "error", error, attempts: 1 });
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
   it("reduces a failed browser call to a fixed error and sends no provider response text", async () => {
     const fetch = vi.fn(async () => {
       throw Error(secret);

@@ -2,6 +2,7 @@
 // client view renders. Plain JSON, since it crosses from the server component to the page, and
 // from `GET /api/inbox` when the page polls a finishing debrief or loads older ones.
 import type { EntityKind, FieldValue } from "@earshot/core";
+import type { SyncJobState } from "@earshot/crm/outbox";
 import type { ProposalView, ReviewView, SessionRecap } from "@earshot/events";
 
 /**
@@ -51,6 +52,11 @@ export interface InboxCrm {
 /** A proposal as the inbox holds it: the projection's view, with a trimmed latest review. */
 export type InboxProposal = Omit<ProposalView, "review"> & {
   review: InboxReview | null;
+  /** The job of the exact review last read from Postgres. Optimistic and live reviews may precede it. */
+  delivery?: {
+    readonly reviewId: string;
+    readonly job: { readonly id: string; readonly state: SyncJobState } | null;
+  };
   /** What the CRM's mirror says about it now; absent when nothing moved and nothing re-links. */
   crm?: InboxCrm;
 };

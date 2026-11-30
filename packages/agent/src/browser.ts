@@ -10,8 +10,9 @@ import {
 import { ExtractionError } from "./errors";
 import { createProposalExtractor } from "./extractor";
 import { type RecapProposal, recapProposals } from "./recap/prompt";
-import { createRecapper } from "./recap/run";
-import { ZERO_USAGE } from "./usage";
+import { createRecapper, RECAP_RETRY_POLICY } from "./recap/run";
+import { abortableSleep, DEFAULT_RETRY_POLICY, nextRetryDelay } from "./retry";
+import { addUsage, ZERO_USAGE } from "./usage";
 
 export { recapProposals };
 export type DeviceCall = {
@@ -31,12 +32,18 @@ export async function deviceModelCall(input: DeviceCall): Promise<DeviceProvider
     input.turnId === null ? input.utterances.filter((u) => u.text.trim() !== "") : input.utterances;
   const inputHash = await deviceInputHash({ ...input, utterances });
   const empty = { inputHash, usage: ZERO_USAGE, attempts: 0, latencyMs: 0 };
+  const policy = input.turnId === null ? RECAP_RETRY_POLICY : DEFAULT_RETRY_POLICY;
+  const started = performance.now();
+  const signal = AbortSignal.any([input.signal, AbortSignal.timeout(policy.deadlineMs)]);
+  let usage = ZERO_USAGE;
+  let attempts = 0;
+  let latencyMs = 0;
   try {
-    if (input.signal.aborted)
+    if (signal.aborted)
       return {
         ...empty,
         status: "error",
-        error: input.signal.reason?.name === "TimeoutError" ? "timeout" : "cancelled",
+        error: signal.reason?.name === "TimeoutError" ? "timeout" : "cancelled",
       };
     if (!utterances.length) return { ...empty, status: "error", error: "invalid_output" };
     const apiKey = await input.key();
@@ -59,21 +66,46 @@ export async function deviceModelCall(input: DeviceCall): Promise<DeviceProvider
       });
     };
     const options = { ...input.llm, fetch: direct };
-    const common = { utterances, apiKey, signal: input.signal };
-    const call =
+    const common = { utterances, apiKey, signal };
+    const invoke =
       input.turnId === null
-        ? await createRecapper(options).write({
-            ...common,
-            proposals: input.proposals,
-            lens: input.lens,
-          })
-        : await createProposalExtractor(options).extract({
-            ...common,
-            callTime: input.callTime,
-            timeZone: input.timeZone,
-            openAccount: input.openAccount,
-          });
-    const { attempts, latencyMs, usage } = call;
+        ? () =>
+            createRecapper(options).write({
+              ...common,
+              proposals: input.proposals,
+              lens: input.lens,
+            })
+        : () =>
+            createProposalExtractor(options).extract({
+              ...common,
+              callTime: input.callTime,
+              timeZone: input.timeZone,
+              openAccount: input.openAccount,
+            });
+    let call: Awaited<ReturnType<typeof invoke>>;
+    for (let attempt = 1; ; attempt++) {
+      signal.throwIfAborted();
+      try {
+        call = await invoke();
+        usage = addUsage(usage, call.usage);
+        attempts += call.attempts;
+        latencyMs += call.latencyMs;
+        break;
+      } catch (error) {
+        if (!(error instanceof ExtractionError)) throw error;
+        usage = addUsage(usage, error.usage);
+        attempts += error.attempts;
+        latencyMs += error.latencyMs;
+        const delay = nextRetryDelay(policy, {
+          attempt,
+          failure: error,
+          elapsedMs: performance.now() - started,
+          random: Math.random(),
+        });
+        if (delay === null) throw error;
+        await abortableSleep(delay, signal);
+      }
+    }
     const draftJson = JSON.stringify("drafts" in call ? { proposals: call.drafts } : call.output);
     const report = { inputHash, attempts, latencyMs, usage };
     if (draftJson.includes(apiKey)) return { ...report, status: "error", error: "invalid_output" };
@@ -86,24 +118,20 @@ export async function deviceModelCall(input: DeviceCall): Promise<DeviceProvider
     });
     return invalid.success ? invalid.data : { ...empty, status: "error", error: "invalid_output" };
   } catch (error) {
-    if (error instanceof ExtractionError)
-      return {
-        inputHash,
-        status: "error",
-        error: input.signal.reason?.name === "TimeoutError" ? "timeout" : error.code,
-        usage: error.usage,
-        latencyMs: error.latencyMs,
-        attempts: error.attempts,
-      };
-    return {
-      ...empty,
+    const report = DeviceProviderResult.safeParse({
+      inputHash,
       status: "error",
-      error:
-        input.signal.reason?.name === "TimeoutError"
+      attempts,
+      usage,
+      latencyMs,
+      error: signal.aborted
+        ? signal.reason?.name === "TimeoutError"
           ? "timeout"
-          : input.signal.aborted
-            ? "cancelled"
-            : "provider_error",
-    };
+          : "cancelled"
+        : error instanceof ExtractionError
+          ? error.code
+          : "provider_error",
+    });
+    return report.success ? report.data : { ...empty, status: "error", error: "invalid_output" };
   }
 }
