@@ -2,7 +2,7 @@
 
 This file says where Earshot stands and what comes next. Any agent or person picking up the work starts here.
 
-**Last updated 2026-11-30, with `main` at 3740b55.** This file can lag behind the repo, and when they disagree, the repo wins. Check `git log origin/main`, `gh pr list`, and the branches before you rely on it.
+**Handoff verified November 29, 2026 (Pacific). Last inspected main commit: `b5ada60` (#73).** This file can lag behind the repo, and when they disagree, the repo wins. Check `git log origin/main`, `gh pr list`, and the branches before you rely on it.
 
 ## What Earshot is
 
@@ -30,7 +30,7 @@ The stack:
    - Then decide what's best for the project, and record the decision and its reasons in an ADR.
    - When the code, a measurement, or better information disagrees with a plan, change the plan.
 4. **Keep the rules that don't change:**
-   - The user's AI keys stay with the user (bring your own key; ADR-0009).
+   - Users' AI keys stay on their device. See the open capture blocker below and ADR-0047. CRM credentials have a separate lifecycle.
    - Development costs $0: mocks, recorded cassettes, PGlite, and the demo CRM.
    - Anything that calls a paid provider or costs money needs the owner's approval first.
    - Hosting stays at about $20 a month at most.
@@ -51,7 +51,7 @@ The stack:
 | 3. Voice engine v2 and the capture experience | Built; the speech-to-speech engine was cut |
 | 4. Understanding: proposals, entity linking, two witnesses | Built |
 | 5. The trust layer: review inbox and approval policies | Built (#52 to #70); some checks wait on the owner (below) |
-| 6. Real CRM sync | **In progress**: WP1 merged, WP2 to WP4 paused mid-flight (below) |
+| 6. Real CRM sync | **In progress**: WP1 merged, WP2 to WP4 under verification (below) |
 | 7 to 10 | Not started |
 
 Nothing is deployed yet. Each phase's status note in [ROADMAP.md](ROADMAP.md) says what shipped, what was cut or moved, and what's still to run.
@@ -69,8 +69,8 @@ Phase 6 makes approved changes land in real CRMs exactly once. It adds:
 | WP | What | State | Branch / PR |
 |---|---|---|---|
 | 1 | Sync contracts: the four sync events, `proposal.reviewed` v3, `session.started` v2, `@earshot/crm`'s types, migration 0019 | Merged | #71 |
-| 2 | Adapter SDK: plans and their dry run, the error taxonomy, a reference CRM, the conformance suite, the demo CRM as an adapter, migration 0020 | In review: CI green, every thread resolved, ready to merge | `feat/p6-sdk`, #72 |
-| 3 | The outbox: sync jobs, `SyncWorkflow`, `ConnectionDO`, the sweep (migration 0021), a development runner, the chaos test | Built and reviewed, no PR yet | `feat/p6-outbox` |
+| 2 | Adapter SDK: plans and their dry run, the error taxonomy, a reference CRM, the conformance suite, the demo CRM as an adapter, migration 0020 | CI green, three threads resolved. Hold for a currency regression and review of the resulting diff | `feat/p6-sdk`, #72 |
+| 3 | The outbox: sync jobs, `SyncWorkflow`, `ConnectionDO`, the sweep (migration 0021), a development runner, the chaos test | Implementation on branch. Outbox correctness fixes and CI pending | `feat/p6-outbox` |
 | 4 | Twenty adapter, a Twenty fake, and a `crm` CI job with Twenty in Docker | In progress: one work-in-progress commit, not yet linted or tested. Twenty's bootstrap and idempotency were worked out against a local Twenty | `feat/p6-twenty` |
 | 5 | Connections: Settings → CRM, the CRM keyring, automatic field mapping, migration 0022 | Not started (brief written) | |
 | 6 | HubSpot adapter (the `2026-09` date-based API, Service Keys, a user-level OAuth app) | Not started | |
@@ -85,7 +85,7 @@ Phase 6 makes approved changes land in real CRMs exactly once. It adds:
 **Done when, for each remaining package:**
 - **WP4:** the conformance suite passes against a real Twenty, and so do G1 (debrief, review, approve lands in Twenty) and G2 (200 jobs through a fault proxy, zero duplicates), in the `crm` job.
 - **WP5:** connect, verify, and disconnect are tested on fakes. Credentials are sealed under `EARSHOT_CRM_MASTER_KEY` on both Workers, and connecting or disconnecting needs a 5-minute step-up.
-- **WP6 and WP8:** each adapter passes the suite on its fake. The writes are idempotent: upsert by a unique property or marker, and find activities by their "via Earshot · ref es_…" line.
+- **WP6 and WP8:** each adapter passes the suite on its fake. Verify the provider enforces unique creates or upserts. After an ambiguous activity write, reconcile by marker and association. A search miss leaves the outcome unknown.
 - **WP7:** a change made in the CRM reaches a 3-way card in the inbox, by polling every 5 minutes after a backfill.
 - **WP9:** waiting, syncing, synced (with a link), and "didn't sync" (with Retry and Reopen) show on cards. A conflict shows the 3-way card again. The end-to-end test passes, with axe in light and dark.
 - **WP10:** its dry mode runs against the fakes.
@@ -94,17 +94,17 @@ Phase 6 makes approved changes land in real CRMs exactly once. It adds:
   - G2: zero duplicates under injected failures;
   - G3: all three adapters pass the conformance suite.
 
-### Paused work
+### Inherited branches
 
-All work stopped on 2026-11-30 for this handoff. No agent is running. Every branch with work is pushed, and nothing unfinished is merged.
+GitHub showed one open PR, #72. Its required checks and CodeQL passed at `7c29ee6`. Codex reviewed `970b061`; three follow-up commits are on the branch. The outbox and Twenty branches have no integration PR at this checkpoint.
 
-- **The stack:** `main` (3740b55) ← `feat/p6-sdk` (7c29ee6, #72, WP2) ← `feat/p6-outbox` (20f63c8, WP3) ← `feat/p6-twenty` (c642808, WP4, work in progress). Each branch is cut from the one before, and all three are pushed.
-- **Restacking:** PRs are squash-merged, so restack with `--onto`. After #72 merges, run `git rebase --onto origin/main 7c29ee6 feat/p6-outbox`. After WP3 merges, run `git rebase --onto origin/main 20f63c8 feat/p6-twenty`.
+- **The stack:** WP1 (`3740b55`, followed on main by the status-only #73) ← `feat/p6-sdk` (7c29ee6, #72, WP2) ← `feat/p6-outbox` (20f63c8, WP3) ← `feat/p6-twenty` (c642808, WP4, work in progress). Each branch is cut from the one before, and all three are pushed.
+- **Restacking:** record each child's actual fork point before its parent merges. Replay only the child's commits onto the verified squash on a fresh integration branch and compare the ranges. Keep the inherited branches as recovery points.
 - **Migrations taken:** 0019 (WP1), 0020 (WP2), 0021 (WP3); 0022 to 0024 are reserved for WP5, WP7, and WP11. CI refuses edits to a merged migration. If a package is cut, the next one takes its number.
 - **The Twenty images** (`twentycrm/twenty:v2.63.0`, `postgres:16`, `redis:7.4`) are pulled on the owner's machine. WP4's compose file is `packages/crm/docker/twenty/compose.yml`.
-- **Nothing syncs outside development** until a deploy sets `EARSHOT_AUDIT_SIGNING_KEY`. Phase 6 adds `EARSHOT_CRM_MASTER_KEY`, and HubSpot's client id and secret for the hosted app.
+- **Hosted readiness:** the deploy workflows do not yet pass the audit signing key to both Workers. Production requires this wiring and an explicit owner-approved deploy. A home/health smoke pass alone cannot establish review readiness.
 
-**Decisions made during the build, not yet in an ADR.** WP15 writes them up.
+**Inherited implementation notes.** Proposed ADR-0040 exists on main, WP3 extends it, and proposed ADR-0041 is on #72. WP15 reconciles the shipped decisions and their gate evidence.
 - **Sync events and jobs:**
   - Every sync event names its proposal (`proposalId`).
   - A record link (`ExternalRef.url`) must be http or https.
@@ -119,7 +119,7 @@ All work stopped on 2026-11-30 for this handoff. No agent is running. Every bran
   - `WorkflowEngine`, a deterministic simulator for the tests and the chaos test;
   - an in-process runner for zero-setup `next dev`, where PGlite lives inside the web process.
 - **Dispatch:** `dispatchSync` takes `{ jobId, workspaceId, attempt }`, since the edge Worker can't read jobs across workspaces.
-- **Reading jobs:** a job's `load` reads as a non-member role (`SYNC_READER`), which row-level security keeps read-only.
+- **Reading jobs:** `SYNC_READER` is a synthetic user id. WP3's load callback currently receives a writable store under the ordinary app role. Enforce the read-only boundary in Postgres and test it.
 - **The sweep:** its `SECURITY DEFINER` function, `sync_sweep_candidates`, returns only ids and states across workspaces, never values. Threat model v1.4 must say so.
 - **The window** is decided at `load`, because Workflows' `sleepUntil` throws for a time already past.
 - **No signing key:** a claim without an audit signing key retries for about 17 hours, then fails retryably.
@@ -129,13 +129,25 @@ All work stopped on 2026-11-30 for this handoff. No agent is running. Every bran
   - A duplicate is a 400, not a 409. That covers the same id again, a taken email (case-insensitive), and a repeated note-target pair.
   - A bad key gets a 401 and a missing one a 403. A 429 carries `Retry-After: 1`.
 
-## Next
+## Beta execution plan
 
-1. Merge #72 (re-run its CI first if it has gone stale).
-2. Rebase WP3 onto `main`, run the gates, push, and open its PR. Merge it after CI and Codex.
-3. Finish WP4 from its work-in-progress commit on `feat/p6-twenty`, whose message lists what's done and what isn't. What remains: the gates, the conformance suite on the Twenty fake in both idempotency modes, `bootstrap.ts` with tests on recorded responses, the fault proxy, the live tests against Twenty in Docker, and the `crm` CI job.
-4. Start WP5, then WP6 to WP10 and WP15, with the cuttable WP11 to WP14 as time allows.
-5. Before the screens WP5 and WP9 add, read [the UI bar](#the-ui-bar).
+[ADR-0047](docs/adr/0047-beta-sync-release-gates.md) records the sequencing and acceptance criteria. Each row ends in a reviewed PR and evidence on its head. Independent work uses separate worktrees. Required checks are `checks`, `ui`, and `semantic-pr`; also inspect CodeQL and resolve review findings before squash merge.
+
+| Order | Work package | Evidence required to advance |
+|---|---|---|
+| 1 | Finish SDK review (#72). Preserve deal currency through planning, or refuse an unsupported amount before any write. | Golden preview and execution match. Explicit non-USD amounts cannot become USD. Legacy amounts retain their documented semantics. |
+| 2 | Restack WP3. Bind retries to the approved target, connection and plan. Preserve partial writes. Isolate sample sessions and enforce read-only job loading. | Induce a lost acknowledgement, changed mapping, disconnect, and deleted association target. Count CRM objects after retry/reapproval. A sample approval with a real connection configured produces no external request. PGlite proves tenant and read-only restrictions. |
+| 3 | Complete the Twenty vertical slice (WP4) on the pinned Docker image. Use deterministic client IDs for creates. | Conformance, a debrief through review and approval to the correct record and association (G1), and 200 fault-injected jobs (G2). Inspect external records for duplicates, including overlapping requests. CI publishes counts and terminal outcomes. |
+| 4 | Wire WP5 connections, the mirror backfill and polling (WP7), then the review surfaces (WP9). Exercise them together on Twenty and the demo. | Step-up on connect/disconnect, credential isolation, cross-workspace refusal, visible external change, exact write preview, honest status after partial or uncertain delivery, working retry and three-way conflict resolution. Check keyboard, narrow and wide screens, light/dark, reduced motion and axe. Record an agreed test fixture and timings on these screens. |
+| 5 | Implement HubSpot (WP6) and Attio (WP8) against fakes in separate PRs. Finish WP10's dry runner. | All three adapters pass the same suite (G3). Test stale reads, required fields, associations and ambiguous POST responses. Capabilities must work on the promised plan. Require provider-enforced identity for unattended replay. |
+| 6 | Close the AI key boundary before enabling hosted capture. Audit Settings, speech-token minting, extraction, recap and the optional vault. | With synthetic canaries, browser requests to Earshot, session frames, Workers, server storage and logs contain no user AI key. Preserve server-side approval, evidence and policy checks. Verify capture end to end. |
+| 7 | WP15 release review. Reconcile ADRs and the threat model. Collect the CI run and exact revision for each gate. | Report the offline/Docker gates separately from owner runs. The HubSpot test-account G1, Attio live check and deployment require the owner. Mark beta only when its release gates have evidence. Then take up Phase 7. |
+
+WP11–14 stay outside the release path unless a required gate demonstrates a need. The Phase 5 pilot, screen-reader passes and threshold decisions remain with the owner.
+
+**What the handoff overstated.** Device storage is encrypted, but the current web Worker receives keys for validation and speech-token minting. The edge Worker receives them for extraction and recap. The optional vault can persist them on the server. See [key handling](docs/adr/0021-key-handling.md) and the [capture controller](apps/web/lib/capture/controller.ts). The deployment workflows also need audit-key wiring on both Workers before a hosted review can succeed.
+
+**What the earlier gates establish.** Phase 4's committed linking baseline has 313 decisions in 360 mentions and two wrong accounts among the decisions. The Phase 5 time is a scripted estimate (6.485 s). The human pilot is pending. The desktop browser checks cover keyboard, focus, and serious/critical axe findings on exercised states. The linking, understanding and recap commands passed again on this checkout using the offline fixtures. The live speech latency target and manual assistive-technology checks still need evidence. [Baselines](packages/evals/baselines/) · [UI test helper](apps/web/e2e/support/axe.ts) · [Pilot protocol](docs/pilot/pre-registration.md)
 
 ## Later
 
