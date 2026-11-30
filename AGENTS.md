@@ -27,6 +27,8 @@ Earshot v2 is a pnpm + Turborepo monorepo with a Python lab. Read `ROADMAP.md` a
 
 Run `pnpm --filter @earshot/crm test:twenty` for the Twenty conformance, approval and chaos suites. They share one disposable local stack. See [ADR-0042](docs/adr/0042-twenty-adapter.md) and the [fixture instructions](packages/crm/docker/twenty/README.md).
 
+Settings → CRM and `/api/crm/connections` verify and store provider connections. The edge connection object and the local development runner recheck the active account and origin before sending a credential. See [ADR-0043](docs/adr/0043-crm-connections.md).
+
 ## Commands
 
 - `pnpm install`, then `pnpm dev`

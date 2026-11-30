@@ -18,7 +18,9 @@
 import { DurableObject } from "cloudflare:workers";
 import type { CrmProvider, SyncErrorKind } from "@earshot/core";
 import { type CallCost, Limiter, PROVIDER_LIMITS, retryAfterMs, twentyLimits } from "@earshot/crm";
+import { fetchBoundCrm } from "@earshot/keys/server";
 import { createLogger } from "../log";
+import { databaseCredentials } from "./credentials";
 
 /** A CRM a connection reaches: any but the demo CRM. */
 export type ConnectionProvider = Exclude<CrmProvider, "demo">;
@@ -28,6 +30,9 @@ export interface ConnectionCall {
   readonly kind: CallCost["kind"];
   readonly provider: ConnectionProvider;
   readonly connectionId: string;
+  readonly workspaceId?: string | undefined;
+  readonly accountId?: string;
+  readonly apiBase?: string;
 }
 
 /** A header that authorizes a call, such as `authorization: Bearer …`. */
@@ -42,14 +47,12 @@ export interface Credential {
  * there's none: the connection isn't usable.
  */
 export interface CredentialSource {
-  authorize(connection: {
-    readonly id: string;
-    readonly provider: ConnectionProvider;
-  }): Promise<Credential | null>;
+  authorize(
+    call: ConnectionCall,
+    requestOrigin: string,
+  ): Promise<Credential | null | "invalid_binding">;
+  refused?(call: ConnectionCall, requestOrigin: string): Promise<void>;
 }
-
-/** Until WP5 stores credentials, no connection has one. */
-export const NO_CREDENTIALS: CredentialSource = { authorize: async () => null };
 
 /** A connection's health, for Settings → CRM (WP5). */
 export interface ConnectionHealth {
@@ -125,14 +128,20 @@ export class ConnectionRuntime extends DurableObject<Env> {
 
   /** One call to the CRM, limited, authorized, and watched: see the top of this file. */
   async fetchCrm(request: Request, call: ConnectionCall): Promise<Response> {
+    const url = new URL(request.url);
+    if (
+      !this.ctx.id.equals(this.env.CONNECTION.idFromName(call.connectionId)) ||
+      url.username ||
+      url.password ||
+      (call.apiBase !== undefined && url.origin !== call.apiBase)
+    )
+      return refusal("invalid_destination");
     const health = await this.#health();
     if (health.needsReauth) return refusal("needs_reauth");
     const limiter = await this.#limits(call.provider, health.pausedUntil);
     await limiter.waitForTurn(call.kind, this.#now, this.#sleep);
-    const credential = await this.#deps.credentials.authorize({
-      id: call.connectionId,
-      provider: call.provider,
-    });
+    const credential = await this.#deps.credentials.authorize(call, url.origin);
+    if (credential === "invalid_binding") return refusal("invalid_destination");
     if (credential === null) {
       await this.#setHealth({
         lastErrorAt: new Date(this.#now()).toISOString(),
@@ -141,11 +150,14 @@ export class ConnectionRuntime extends DurableObject<Env> {
       });
       return refusal("no_credential");
     }
-    const headers = new Headers(request.headers);
-    headers.set(credential.header, credential.value);
     let response: Response;
     try {
-      response = await this.#deps.fetch(new Request(request, { headers }));
+      response = await fetchBoundCrm(
+        request,
+        call.apiBase ?? url.origin,
+        credential,
+        this.#deps.fetch,
+      );
     } catch {
       await this.#setHealth({
         lastErrorAt: new Date(this.#now()).toISOString(),
@@ -165,6 +177,7 @@ export class ConnectionRuntime extends DurableObject<Env> {
       });
       createLogger().warn("crm rate limited", { provider: call.provider, pauseMs: pause });
     } else if (response.status === 401) {
+      await this.#deps.credentials.refused?.(call, url.origin);
       await this.#setHealth({ lastErrorAt: at, lastErrorKind: "auth", needsReauth: true });
       createLogger().warn("crm refused the credential", { provider: call.provider });
     } else if (response.status >= 500) {
@@ -206,9 +219,9 @@ export class ConnectionRuntime extends DurableObject<Env> {
   }
 }
 
-/** The production object: credentials from WP5's keyring once it lands, calls over the network. */
+/** The production object: credentials from the active tenant-bound row, calls to its verified origin. */
 export class ConnectionDO extends ConnectionRuntime {
   constructor(ctx: DurableObjectState, env: Env) {
-    super(ctx, env, { credentials: NO_CREDENTIALS, fetch: (request) => fetch(request) });
+    super(ctx, env, { credentials: databaseCredentials(env), fetch: (request) => fetch(request) });
   }
 }

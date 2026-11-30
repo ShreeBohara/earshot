@@ -18,6 +18,7 @@ import { proposalsProjection, replay } from "@earshot/events";
 import type { AuditSigner } from "@earshot/keys/server";
 import { and, eq, isNotNull, sql, type TablesRelationalConfig } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT, PgTransaction } from "drizzle-orm/pg-core";
+import { storedConnection } from "./crm-connections";
 import { asFieldValue, recordCrmChanges } from "./crm-history";
 import { createDemoStore } from "./demo-store";
 import { lockSession, readEvents } from "./event-store";
@@ -74,7 +75,7 @@ export function postgresSyncStore<
   workspaceId: string,
   options: PostgresStoreOptions = {},
 ): SyncStore {
-  const connections = options.connections ?? noConnections;
+  const connections = options.connections ?? storedConnection;
   return {
     workspaceId,
     job: (jobId) => readSyncJob(tx, jobId),

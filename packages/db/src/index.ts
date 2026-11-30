@@ -43,6 +43,15 @@ export {
   writeSessionCorrection,
 } from "./corrections";
 export {
+  ConnectionOwnerRequired,
+  crmBearer,
+  crmNeedsReauth,
+  disconnectCrmConnection,
+  listCrmConnections,
+  saveCrmConnection,
+  storedConnection,
+} from "./crm-connections";
+export {
   asFieldValue,
   type CrmChangeInput,
   type FieldChange,

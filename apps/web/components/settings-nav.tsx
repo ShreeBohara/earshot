@@ -9,6 +9,7 @@ const LINKS = [
   { href: "/settings/keys", label: "Keys" },
   { href: "/settings/capture", label: "Capture" },
   { href: "/settings/review", label: "Review" },
+  { href: "/settings/crm", label: "CRM" },
   { href: "/settings/data", label: "Data" },
 ] as const;
 
@@ -17,7 +18,7 @@ export function SettingsNav() {
   const pathname = usePathname();
   return (
     <nav aria-label="Settings">
-      <ul className="flex gap-1 md:flex-col">
+      <ul className="flex flex-wrap gap-1 md:flex-col">
         {LINKS.map(({ href, label }) => {
           const current = pathname === href || pathname.startsWith(`${href}/`);
           return (

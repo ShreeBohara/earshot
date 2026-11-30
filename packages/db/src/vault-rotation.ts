@@ -3,7 +3,7 @@
 // key and wrapped with the new one, in one transaction on the owner connection. Ciphertexts
 // never change and are never decrypted: only `wrapped_dek` and `dek_iv` are rewritten.
 import { rewrapSecret, type SealedSecret, sameMasterKey } from "@earshot/keys/server";
-import { asc, eq, sql, type TablesRelationalConfig } from "drizzle-orm";
+import { asc, eq, isNull, sql, type TablesRelationalConfig } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import { auditLog, credentials, crmConnections } from "./schema";
 import { credentialContext, crmConnectionContext, sealedOf } from "./vault";
@@ -89,6 +89,8 @@ export async function rotateVaultKey<
           dekIv: crmConnections.dekIv,
         })
         .from(crmConnections)
+        // Verified connections use the separate CRM master key and identity binding (ADR-0043).
+        .where(isNull(crmConnections.accountId))
         .orderBy(asc(crmConnections.id));
 
       // Re-wrap everything in memory first; write only if every row opened.

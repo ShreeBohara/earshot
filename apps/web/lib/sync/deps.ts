@@ -23,6 +23,7 @@ export function startSyncAfterResponse(): StartSync {
         const { runSyncInProcess } = await import("./dev-runner");
         await runSyncInProcess(jobs, {
           db: await getDb(),
+          crmEnv: () => env,
           log,
           signer: async () => {
             const { signing } = await readAuditKeys(env, { mode: MODE, log });

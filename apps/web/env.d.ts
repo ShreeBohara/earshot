@@ -4,6 +4,8 @@
 // lib/voice/config.ts decide which are required outside development and fail closed when they're
 // missing.
 interface CloudflareEnv {
+  EARSHOT_CRM_MASTER_KEY?: string;
+  EARSHOT_TWENTY_ORIGINS?: string;
   /**
    * Neon pooled connection string. Set per Worker at deploy time; locally in .dev.vars. When it's
    * unset under `next dev`, the app uses an in-process PGlite database in apps/web/.data/.
