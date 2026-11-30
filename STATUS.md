@@ -2,7 +2,7 @@
 
 This file says where Earshot stands and what comes next. Any agent or person picking up the work starts here.
 
-**Handoff verified November 29, 2026 (Pacific). Last inspected main commit: `b5ada60` (#73).** This file can lag behind the repo, and when they disagree, the repo wins. Check `git log origin/main`, `gh pr list`, and the branches before you rely on it.
+**Handoff verified November 29, 2026 (Pacific). Last inspected main commit: `46870d5` (#74).** This file can lag behind the repo, and when they disagree, the repo wins. Check `git log origin/main`, `gh pr list`, and the branches before you rely on it.
 
 ## What Earshot is
 
@@ -51,7 +51,7 @@ The stack:
 | 3. Voice engine v2 and the capture experience | Built; the speech-to-speech engine was cut |
 | 4. Understanding: proposals, entity linking, two witnesses | Built |
 | 5. The trust layer: review inbox and approval policies | Built (#52 to #70); some checks wait on the owner (below) |
-| 6. Real CRM sync | **In progress**: WP1 merged, WP2 to WP4 under verification (below) |
+| 6. Real CRM sync | **In progress**: WP1 on main, WP2 delivered by #72, WP3 and WP4 in verification (below) |
 | 7 to 10 | Not started |
 
 Nothing is deployed yet. Each phase's status note in [ROADMAP.md](ROADMAP.md) says what shipped, what was cut or moved, and what's still to run.
@@ -69,7 +69,7 @@ Phase 6 makes approved changes land in real CRMs exactly once. It adds:
 | WP | What | State | Branch / PR |
 |---|---|---|---|
 | 1 | Sync contracts: the four sync events, `proposal.reviewed` v3, `session.started` v2, `@earshot/crm`'s types, migration 0019 | Merged | #71 |
-| 2 | Adapter SDK: plans and their dry run, the error taxonomy, a reference CRM, the conformance suite, the demo CRM as an adapter, migration 0020 | CI green, three threads resolved. Hold for a currency regression and review of the resulting diff | `feat/p6-sdk`, #72 |
+| 2 | Adapter SDK: plans and their dry run, the error taxonomy, a reference CRM, the conformance suite, the demo CRM as an adapter, migration 0020 | SDK and regression in #72. An explicit non-USD amount stops before planning a write. The original USD and historical amount paths pass. | `feat/p6-sdk`, #72 |
 | 3 | The outbox: sync jobs, `SyncWorkflow`, `ConnectionDO`, the sweep (migration 0021), a development runner, the chaos test | Implementation on branch. Outbox correctness fixes and CI pending | `feat/p6-outbox` |
 | 4 | Twenty adapter, a Twenty fake, and a `crm` CI job with Twenty in Docker | In progress: one work-in-progress commit, not yet linted or tested. Twenty's bootstrap and idempotency were worked out against a local Twenty | `feat/p6-twenty` |
 | 5 | Connections: Settings → CRM, the CRM keyring, automatic field mapping, migration 0022 | Not started (brief written) | |
@@ -96,7 +96,7 @@ Phase 6 makes approved changes land in real CRMs exactly once. It adds:
 
 ### Inherited branches
 
-GitHub showed one open PR, #72. Its required checks and CodeQL passed at `7c29ee6`. Codex reviewed `970b061`; three follow-up commits are on the branch. The outbox and Twenty branches have no integration PR at this checkpoint.
+At handoff, #72 was the only open PR. Its original head passed CI. The currency regression was found during independent integration review and fixed in `cc1e86c`; lint, typecheck and tests passed locally. [#74](https://github.com/ShreeBohara/earshot/pull/74) shipped the release plan. WP3 and WP4 still need integration PRs.
 
 - **The stack:** WP1 (`3740b55`, followed on main by the status-only #73) ← `feat/p6-sdk` (7c29ee6, #72, WP2) ← `feat/p6-outbox` (20f63c8, WP3) ← `feat/p6-twenty` (c642808, WP4, work in progress). Each branch is cut from the one before, and all three are pushed.
 - **Restacking:** record each child's actual fork point before its parent merges. Replay only the child's commits onto the verified squash on a fresh integration branch and compare the ranges. Keep the inherited branches as recovery points.
