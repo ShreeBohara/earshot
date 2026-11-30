@@ -178,9 +178,29 @@ jobs:
           exitZeroOnChanges: true # review visual changes in Chromatic instead of failing CI
           autoAcceptChanges: main
 
+  crm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Cache the fixture images on this runner
+        run: |
+          ENCRYPTION_KEY=unused-for-image-list docker compose -f packages/crm/docker/twenty/compose.yml config --images | sort -u > "$RUNNER_TEMP/earshot-crm-images"
+          while IFS= read -r image; do docker pull "$image"; done < "$RUNNER_TEMP/earshot-crm-images"
+      - name: Real Twenty conformance, approved writes and duplicate count under faults
+        run: pnpm --filter @earshot/crm test:twenty
+
   # Deploys main to the production Workers once Cloudflare and Neon are configured.
   deploy-production:
-    needs: [checks, ui]
+    needs: [checks, ui, crm]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.CLOUDFLARE_ACCOUNT_ID != ''
     runs-on: ubuntu-latest
     timeout-minutes: 25

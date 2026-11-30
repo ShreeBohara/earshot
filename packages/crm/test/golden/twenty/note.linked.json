@@ -1,0 +1,76 @@
+{
+  "result": {
+    "ok": true,
+    "plan": {
+      "v": 1,
+      "checks": [],
+      "writes": [
+        {
+          "index": 0,
+          "op": "create",
+          "object": "note",
+          "marker": "es_hdlpduh5lobotir2bl4w",
+          "ref": null,
+          "properties": {
+            "title": "Dana wants the security review before legal signs.",
+            "bodyV2": {
+              "markdown": "Dana wants the security review before legal signs.\n\nvia Earshot · ref es_hdlpduh5lobotir2bl4w"
+            }
+          },
+          "associate": []
+        },
+        {
+          "index": 1,
+          "op": "associate",
+          "object": "note",
+          "marker": "es_5rendpsiefaxvyqaexuu",
+          "ref": {
+            "write": 0
+          },
+          "properties": {},
+          "associate": [
+            {
+              "to": {
+                "object": "deal",
+                "id": "10000000-0000-4000-8000-000000000003",
+                "url": null
+              },
+              "type": "targetOpportunityId"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "requests": [
+    {
+      "method": "POST",
+      "url": "https://twenty.fake.test/rest/notes",
+      "headers": {
+        "content-type": "application/json",
+        "authorization": "Bearer •••"
+      },
+      "body": {
+        "title": "Dana wants the security review before legal signs.",
+        "bodyV2": {
+          "markdown": "Dana wants the security review before legal signs.\n\nvia Earshot · ref es_hdlpduh5lobotir2bl4w"
+        },
+        "id": "38d6f1d0-fd5b-482e-a688-e82be5800000"
+      }
+    },
+    {
+      "method": "POST",
+      "url": "https://twenty.fake.test/rest/noteTargets",
+      "headers": {
+        "content-type": "application/json",
+        "authorization": "Bearer •••"
+      },
+      "body": {
+        "id": "ec48d1be-4821-4417-ab88-0097a5000000",
+        "noteId": "(write-0)",
+        "targetOpportunityId": "10000000-0000-4000-8000-000000000003"
+      }
+    }
+  ],
+  "checks": []
+}

@@ -64,7 +64,7 @@ import {
 } from "./event-store";
 import { rebuildProjections } from "./projections";
 import { sessions } from "./schema";
-import { insertReviewSyncJobs, insertSealSyncJobs } from "./sync-store";
+import { insertReviewSyncJobs, insertSealSyncJobs, type PostgresStoreOptions } from "./sync-store";
 import { currentTenant } from "./tenant";
 
 type Tx<
@@ -226,6 +226,7 @@ export type SessionReviewOutcome =
     };
 
 export interface SessionReviewOptions {
+  readonly syncStore?: PostgresStoreOptions;
   /** Signs the checkpoint; null when the deployment has no usable key (reviews then fail closed). */
   readonly signer: AuditSigner | null;
   /** The writer's clock: each appended event's `ts`. */
@@ -398,6 +399,7 @@ export async function writeSessionReviews<
           (await currentTenant(tx, "writeSessionReviews")).workspaceId,
           sessionId,
           approvals,
+          options.syncStore,
         );
   const audit = await recordReviewAudit(tx, options.signer, appended, "review", options.now);
   return {

@@ -200,11 +200,12 @@ export async function insertSealSyncJobs<
   tx: Tx<TQueryResult, TFullSchema, TSchema>,
   workspaceId: string,
   sessionId: string,
+  options: PostgresStoreOptions = {},
 ): Promise<readonly SyncParams[]> {
   const { proposals: folded } = replay(await readEvents(tx, sessionId), {
     proposals: proposalsProjection,
   });
-  return makeSyncJobs(postgresSyncStore(tx, workspaceId), sessionId, folded);
+  return makeSyncJobs(postgresSyncStore(tx, workspaceId, options), sessionId, folded);
 }
 
 /**
@@ -221,6 +222,7 @@ export async function insertReviewSyncJobs<
   workspaceId: string,
   sessionId: string,
   reviewIds: readonly string[],
+  options: PostgresStoreOptions = {},
 ): Promise<readonly SyncParams[]> {
   if (reviewIds.length === 0) return [];
   const wanted = new Set(reviewIds);
@@ -228,7 +230,7 @@ export async function insertReviewSyncJobs<
     proposals: proposalsProjection,
   });
   return makeSyncJobs(
-    postgresSyncStore(tx, workspaceId),
+    postgresSyncStore(tx, workspaceId, options),
     sessionId,
     folded.filter((proposal) => proposal.review !== null && wanted.has(proposal.review.reviewId)),
   );

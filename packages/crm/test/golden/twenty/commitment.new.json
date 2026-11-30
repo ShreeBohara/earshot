@@ -1,0 +1,103 @@
+{
+  "result": {
+    "ok": true,
+    "plan": {
+      "v": 1,
+      "checks": [],
+      "writes": [
+        {
+          "index": 0,
+          "op": "create",
+          "object": "company",
+          "marker": "es_7dpjh52iv736e2tz3hb2",
+          "ref": null,
+          "properties": {
+            "name": "Atlas Freight"
+          },
+          "associate": []
+        },
+        {
+          "index": 1,
+          "op": "create",
+          "object": "task",
+          "marker": "es_bj5z5aoiaedj3t4asadf",
+          "ref": null,
+          "properties": {
+            "title": "Commitment: Share the SOC 2 report",
+            "bodyV2": {
+              "markdown": "Counterpart: Dana\n\nvia Earshot · ref es_bj5z5aoiaedj3t4asadf"
+            },
+            "dueAt": "2026-12-01T15:00:00.000Z",
+            "status": "TODO",
+            "assigneeId": "1e0ce482-cb56-4dc1-b284-64b0a9aaf259"
+          },
+          "associate": []
+        },
+        {
+          "index": 2,
+          "op": "associate",
+          "object": "task",
+          "marker": "es_6ly7vonvdtcilv77kzbc",
+          "ref": {
+            "write": 1
+          },
+          "properties": {},
+          "associate": [
+            {
+              "to": {
+                "write": 0
+              },
+              "type": "targetCompanyId"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "requests": [
+    {
+      "method": "POST",
+      "url": "https://twenty.fake.test/rest/companies",
+      "headers": {
+        "content-type": "application/json",
+        "authorization": "Bearer •••"
+      },
+      "body": {
+        "name": "Atlas Freight",
+        "id": "f8de93f7-48af-4f7e-89a9-e7670e800000"
+      }
+    },
+    {
+      "method": "POST",
+      "url": "https://twenty.fake.test/rest/tasks",
+      "headers": {
+        "content-type": "application/json",
+        "authorization": "Bearer •••"
+      },
+      "body": {
+        "title": "Commitment: Share the SOC 2 report",
+        "bodyV2": {
+          "markdown": "Counterpart: Dana\n\nvia Earshot · ref es_bj5z5aoiaedj3t4asadf"
+        },
+        "dueAt": "2026-12-01T15:00:00.000Z",
+        "status": "TODO",
+        "assigneeId": "1e0ce482-cb56-4dc1-b284-64b0a9aaf259",
+        "id": "0a7b9e81-c801-4069-b73e-024019400000"
+      }
+    },
+    {
+      "method": "POST",
+      "url": "https://twenty.fake.test/rest/taskTargets",
+      "headers": {
+        "content-type": "application/json",
+        "authorization": "Bearer •••"
+      },
+      "body": {
+        "id": "f2f1fab9-b51c-4c48-975f-fd5908800000",
+        "taskId": "(write-1)",
+        "targetCompanyId": "(write-0)"
+      }
+    }
+  ],
+  "checks": []
+}

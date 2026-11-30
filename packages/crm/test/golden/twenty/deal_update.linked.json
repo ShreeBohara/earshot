@@ -1,0 +1,85 @@
+{
+  "result": {
+    "ok": true,
+    "plan": {
+      "v": 1,
+      "checks": [
+        {
+          "ref": {
+            "object": "deal",
+            "id": "10000000-0000-4000-8000-000000000003",
+            "url": null
+          },
+          "field": "stage",
+          "crmField": "stage",
+          "seen": "New"
+        },
+        {
+          "ref": {
+            "object": "deal",
+            "id": "10000000-0000-4000-8000-000000000003",
+            "url": null
+          },
+          "field": "amount",
+          "crmField": "amount",
+          "seen": 30000
+        },
+        {
+          "ref": {
+            "object": "deal",
+            "id": "10000000-0000-4000-8000-000000000003",
+            "url": null
+          },
+          "field": "closeDate",
+          "crmField": "closeDate",
+          "seen": "2026-12-31"
+        }
+      ],
+      "writes": [
+        {
+          "index": 0,
+          "op": "update",
+          "object": "deal",
+          "marker": "es_gscpw5nvl37vchjlfog6",
+          "ref": {
+            "object": "deal",
+            "id": "10000000-0000-4000-8000-000000000003",
+            "url": null
+          },
+          "properties": {
+            "stage": "SCREENING",
+            "amount": {
+              "amountMicros": 48000000000,
+              "currencyCode": "USD"
+            },
+            "closeDate": "2026-12-15T12:00:00.000Z"
+          },
+          "associate": []
+        }
+      ]
+    }
+  },
+  "requests": [
+    {
+      "method": "PATCH",
+      "url": "https://twenty.fake.test/rest/opportunities/10000000-0000-4000-8000-000000000003",
+      "headers": {
+        "content-type": "application/json",
+        "authorization": "Bearer •••"
+      },
+      "body": {
+        "stage": "SCREENING",
+        "amount": {
+          "amountMicros": 48000000000,
+          "currencyCode": "USD"
+        },
+        "closeDate": "2026-12-15T12:00:00.000Z"
+      }
+    }
+  ],
+  "checks": [
+    "Checks that the stage is still New",
+    "Checks that the amount is still $30,000",
+    "Checks that the close date is still 2026-12-31"
+  ]
+}

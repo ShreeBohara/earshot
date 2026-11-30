@@ -1,0 +1,76 @@
+{
+  "result": {
+    "ok": true,
+    "plan": {
+      "v": 1,
+      "checks": [],
+      "writes": [
+        {
+          "index": 0,
+          "op": "create",
+          "object": "note",
+          "marker": "es_eufenergogqgsra7f42x",
+          "ref": null,
+          "properties": {
+            "title": "Meeting: Security review",
+            "bodyV2": {
+              "markdown": "Meeting: Security review\nWhen: 2026-12-03 14:30 (America/Chicago)\nAttendees: Dana and their CISO\n\nvia Earshot · ref es_eufenergogqgsra7f42x"
+            }
+          },
+          "associate": []
+        },
+        {
+          "index": 1,
+          "op": "associate",
+          "object": "note",
+          "marker": "es_bvhadn2rcsg2u5whp2id",
+          "ref": {
+            "write": 0
+          },
+          "properties": {},
+          "associate": [
+            {
+              "to": {
+                "object": "company",
+                "id": "10000000-0000-4000-8000-000000000001",
+                "url": null
+              },
+              "type": "targetCompanyId"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "requests": [
+    {
+      "method": "POST",
+      "url": "https://twenty.fake.test/rest/notes",
+      "headers": {
+        "content-type": "application/json",
+        "authorization": "Bearer •••"
+      },
+      "body": {
+        "title": "Meeting: Security review",
+        "bodyV2": {
+          "markdown": "Meeting: Security review\nWhen: 2026-12-03 14:30 (America/Chicago)\nAttendees: Dana and their CISO\n\nvia Earshot · ref es_eufenergogqgsra7f42x"
+        },
+        "id": "250a4692-2671-4a06-a510-7cbcd5c00000"
+      }
+    },
+    {
+      "method": "POST",
+      "url": "https://twenty.fake.test/rest/noteTargets",
+      "headers": {
+        "content-type": "application/json",
+        "authorization": "Bearer •••"
+      },
+      "body": {
+        "id": "0d4e01b7-5114-48da-a9db-1dfa40c00000",
+        "noteId": "(write-0)",
+        "targetCompanyId": "10000000-0000-4000-8000-000000000001"
+      }
+    }
+  ],
+  "checks": []
+}

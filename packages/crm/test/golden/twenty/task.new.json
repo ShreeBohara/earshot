@@ -1,0 +1,140 @@
+{
+  "result": {
+    "ok": true,
+    "plan": {
+      "v": 1,
+      "checks": [],
+      "writes": [
+        {
+          "index": 0,
+          "op": "create",
+          "object": "contact",
+          "marker": "es_dlc2igwlvhl6o5rc4fyf",
+          "ref": null,
+          "properties": {
+            "name": {
+              "firstName": "Sam",
+              "lastName": "Ortiz"
+            }
+          },
+          "associate": []
+        },
+        {
+          "index": 1,
+          "op": "associate",
+          "object": "contact",
+          "marker": "es_hrzwospzcvkaa442fc7c",
+          "ref": {
+            "write": 0
+          },
+          "properties": {},
+          "associate": [
+            {
+              "to": {
+                "object": "company",
+                "id": "10000000-0000-4000-8000-000000000001",
+                "url": null
+              },
+              "type": "companyId"
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "op": "create",
+          "object": "task",
+          "marker": "es_ncjifotex432zpu6yrqa",
+          "ref": null,
+          "properties": {
+            "title": "Send the revised pricing",
+            "bodyV2": {
+              "markdown": "via Earshot · ref es_ncjifotex432zpu6yrqa"
+            },
+            "dueAt": "2026-12-04T15:00:00.000Z",
+            "status": "TODO",
+            "assigneeId": "1e0ce482-cb56-4dc1-b284-64b0a9aaf259"
+          },
+          "associate": []
+        },
+        {
+          "index": 3,
+          "op": "associate",
+          "object": "task",
+          "marker": "es_mkqwk3cwu2obfwvn6g6m",
+          "ref": {
+            "write": 2
+          },
+          "properties": {},
+          "associate": [
+            {
+              "to": {
+                "write": 0
+              },
+              "type": "targetPersonId"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "requests": [
+    {
+      "method": "POST",
+      "url": "https://twenty.fake.test/rest/people",
+      "headers": {
+        "content-type": "application/json",
+        "authorization": "Bearer •••"
+      },
+      "body": {
+        "name": {
+          "firstName": "Sam",
+          "lastName": "Ortiz"
+        },
+        "id": "1ac5a41a-cba9-4d7e-9dd8-8b85c1400000"
+      }
+    },
+    {
+      "method": "PATCH",
+      "url": "https://twenty.fake.test/rest/people/(write-0)",
+      "headers": {
+        "content-type": "application/json",
+        "authorization": "Bearer •••"
+      },
+      "body": {
+        "companyId": "10000000-0000-4000-8000-000000000001"
+      }
+    },
+    {
+      "method": "POST",
+      "url": "https://twenty.fake.test/rest/tasks",
+      "headers": {
+        "content-type": "application/json",
+        "authorization": "Bearer •••"
+      },
+      "body": {
+        "title": "Send the revised pricing",
+        "bodyV2": {
+          "markdown": "via Earshot · ref es_ncjifotex432zpu6yrqa"
+        },
+        "dueAt": "2026-12-04T15:00:00.000Z",
+        "status": "TODO",
+        "assigneeId": "1e0ce482-cb56-4dc1-b284-64b0a9aaf259",
+        "id": "689282ba-64bf-437a-b2fa-7b1180000000"
+      }
+    },
+    {
+      "method": "POST",
+      "url": "https://twenty.fake.test/rest/taskTargets",
+      "headers": {
+        "content-type": "application/json",
+        "authorization": "Bearer •••"
+      },
+      "body": {
+        "id": "62a1656c-56a6-49c1-8b6a-b7c6f3000000",
+        "taskId": "(write-2)",
+        "targetPersonId": "(write-0)"
+      }
+    }
+  ],
+  "checks": []
+}
