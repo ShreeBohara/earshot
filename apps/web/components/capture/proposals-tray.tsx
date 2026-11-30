@@ -35,13 +35,15 @@ import {
   type SpokenCorrections,
   socketCorrectionSink,
 } from "@/lib/inbox/corrections";
+import { needsSyncRead } from "@/lib/inbox/delivery";
 import { type ReviewWriter, socketSink } from "@/lib/inbox/sinks";
-import type { InboxEntity, InboxSession } from "@/lib/inbox/types";
+import type { InboxData, InboxEntity, InboxSession } from "@/lib/inbox/types";
 import { EvidenceCard } from "../evidence/evidence-card";
 import { FollowupCard } from "../inbox/followup-card";
 import { ReviewedSection, SnoozedSection } from "../inbox/inbox-sections";
 import { InboxShortcutsDialog } from "../inbox/shortcuts-dialog";
 import { useReviewList } from "../inbox/use-review-list";
+import { readSyncSession, useSyncFocus, useSyncRefresh } from "../inbox/use-sync-refresh";
 import { CaptureLink } from "./link";
 
 /** The live session, for the tray's reviews (Phase 5 WP6). */
@@ -377,9 +379,9 @@ function LiveTray({
   const [loadedAt] = useState(() => new Date().toISOString());
   // New cards render in a transition, which is what lets <ViewTransition> animate them.
   const shown = useDeferredValue(proposals);
-  const records = useMemo(() => trayEntities(entities), [entities]);
-  const words = useMemo(() => Object.fromEntries(quotes ?? []), [quotes]);
-  const sessions = useMemo<InboxSession[]>(
+  const liveRecords = useMemo(() => trayEntities(entities), [entities]);
+  const liveWords = useMemo(() => Object.fromEntries(quotes ?? []), [quotes]);
+  const liveSessions = useMemo<InboxSession[]>(
     () => [
       {
         sessionId: review.writer.sessionId,
@@ -392,17 +394,42 @@ function LiveTray({
     ],
     [review.writer.sessionId, review.startedAt, review.endedAt, review.sealedAt, shown],
   );
+  const [snapshot, setSnapshot] = useState<InboxData | null>(null);
+  const server =
+    review.sealedAt && snapshot?.sessions[0]?.sessionId === review.writer.sessionId
+      ? snapshot
+      : null;
+  const records = server?.entities ?? liveRecords;
+  const words = server?.quotes ?? liveWords;
+  const sessions = server?.sessions ?? liveSessions;
   const list = useReviewList({
     sessions,
     entities: records,
     quotes: words,
     sink,
     surface: "tray",
+    ...(review.sealedAt ? { onCorrected: (id: string) => syncRefresh(id) } : {}),
     reviewable: ALWAYS,
     loadedAt,
     ...(corrections ? { corrections } : {}),
   });
   const { store, sections, sending } = list;
+  const preserveSyncFocus = useSyncFocus();
+  function acceptSnapshot(data: InboxData) {
+    preserveSyncFocus(data);
+    setSnapshot(data);
+    store.reconcile(data.sessions.flatMap((s) => s.proposals));
+  }
+  async function syncRefresh(id: string) {
+    const data = await readSyncSession(id);
+    if (data) acceptSnapshot(data);
+  }
+  useSyncRefresh(
+    review.sealedAt && (!server || sections.reviewed.some((item) => needsSyncRead(item.proposal)))
+      ? [review.writer.sessionId]
+      : [],
+    acceptSnapshot,
+  );
   // The debrief this page is recording: its clips are kept here as each turn ends.
   const clipSession = useMemo(
     () => ({
@@ -418,8 +445,8 @@ function LiveTray({
   // so a later event (a reopen after a flag) shows through. Against what the list renders (the
   // deferred proposals), so a card never drops out for the moment the two disagree.
   useEffect(() => {
-    store.reconcile(shown);
-  }, [store, shown, sending]);
+    if (!server) store.reconcile(shown);
+  }, [store, shown, sending, server]);
 
   const open = sections.review.flatMap((group) =>
     group.accounts.flatMap((account) => account.proposals),
@@ -519,6 +546,7 @@ function LiveTray({
         undoWindowMs={UNDO_WINDOW_MS}
         onReopen={list.reopen}
         onUndoBatch={list.batch.undo}
+        syncRefresh={syncRefresh}
         headingLevel={3}
       />
       <SnoozedSection

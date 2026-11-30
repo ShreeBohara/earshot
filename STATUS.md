@@ -76,7 +76,7 @@ Phase 6 makes approved changes land in real CRMs exactly once. It adds:
 | 6 | HubSpot adapter (the `2026-09` date-based API, Service Keys, a user-level OAuth app) | Offline adapter in development | |
 | 7 | The mirror: backfill, polling, history, migration 0023 | Verified connections backfill immediately and poll every five minutes. The inbox reads changes against the value when the rep spoke. | `codex/p6-mirror-polling` |
 | 8 | Attio adapter | Not started | |
-| 9 | Inbox and tray: sync states, Retry, conflicts, "Preview the write" | Not started | |
+| 9 | Inbox and capture tray | Sync status, safe retry and reopen, three-way conflicts and an exact write preview. Previewed approval checks its receipt in the review transaction. | `codex/p6-inbox-sync` |
 | 10 | Live kit for HubSpot and Attio (recorded cassettes, a `crm-live` workflow) | Not started | |
 | 11–14 | Cuttable: search past 250 records, webhooks, a mapping page with "Sync now", embeddings (cut first) | Not started | |
 | 15 | Docs: ADRs 0040–0046, threat model v1.4, and the gate | Not started | |

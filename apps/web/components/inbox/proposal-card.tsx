@@ -37,6 +37,7 @@ import { PlayEvidenceButton } from "../evidence/play-evidence";
 import { ChoiceList } from "./choice-list";
 import { EditForm } from "./edit-form";
 import type { CorrectionBinding } from "./use-review-list";
+import { type PreviewBinding, PreviewControl } from "./write-preview";
 
 /** What a card asks of the page. The page decides, sends, and moves focus. */
 export interface CardActions {
@@ -75,6 +76,7 @@ export interface CardDemo {
 }
 
 export interface ProposalCardProps {
+  preview?: PreviewBinding;
   proposal: InboxProposal;
   model: CardModel;
   quotes: Readonly<Record<string, string>>;
@@ -135,7 +137,8 @@ function ThreeWayValue({ row }: { row: ThreeWayRow }) {
   return (
     <span className="flex flex-wrap items-baseline gap-x-1.5" data-slot="three-way">
       <span>
-        <span className="text-muted-foreground">{row.base}</span> when you spoke
+        <span className="text-muted-foreground">{row.base}</span>{" "}
+        {row.atApproval ? "when you approved" : "when you spoke"}
       </span>
       {dot}
       <span>
@@ -351,6 +354,7 @@ export function ProposalCard({
   evidence: clips,
   demo,
   correction,
+  preview,
 }: ProposalCardProps) {
   const id = useId();
   const titleId = `${id}-title`;
@@ -670,6 +674,7 @@ export function ProposalCard({
           </DropdownMenu>
         </Toolbar>
       )}
+      {preview && <PreviewControl {...preview} />}
       {hint ? (
         <p id={hintId} className="text-muted-foreground text-xs" data-slot="hint">
           {hint}

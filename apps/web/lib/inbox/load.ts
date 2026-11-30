@@ -10,6 +10,7 @@
 // value then, by `valueAt`'s rule), and for new records still open, a record the linker links their
 // words to now that reached the CRM after the rep spoke (./relink.ts). Also which records are demo
 // records, and whether the workspace's mirror is the demo CRM, for the demo controls.
+
 import type {
   FieldValue,
   ProposalFieldV2,
@@ -18,6 +19,7 @@ import type {
   TargetV2,
   WitnessConflict,
 } from "@earshot/core";
+import type { SyncJobState } from "@earshot/crm/outbox";
 import {
   DEMO_CRM_EXTERNAL_ID_PREFIX,
   type FieldRef,
@@ -388,7 +390,12 @@ async function movedFields(
 export async function loadInbox(
   tx: TenantTx,
   viewer: { readonly userId: string; readonly workspaceId: string },
-  options: { readonly now: Date; readonly before?: string | null; readonly limit?: number },
+  options: {
+    readonly now: Date;
+    readonly before?: string | null;
+    readonly limit?: number;
+    readonly sessionId?: string;
+  },
 ): Promise<InboxData> {
   const { proposals, sessions, utterances } = schema;
   const limit = options.limit ?? INBOX_PAGE_SIZE;
@@ -408,6 +415,7 @@ export async function loadInbox(
         eq(sessions.workspaceId, viewer.workspaceId),
         // Only the viewer's own: the review route refuses another member's debrief.
         eq(sessions.userId, viewer.userId),
+        options.sessionId ? eq(sessions.id, options.sessionId) : undefined,
         // Spelled out: inside the subquery an unqualified `id` would be the proposal's.
         sql`exists (select 1 from "proposals" where "proposals"."session_id" = "sessions"."id")`,
         cursor
@@ -431,10 +439,29 @@ export async function loadInbox(
           .from(proposals)
           .where(inArray(proposals.sessionId, ids))
           .orderBy(asc(proposals.seq), asc(proposals.id));
+  const decided = proposalRows.flatMap((row) => {
+    const review = reviewOf(row);
+    return review?.syncEligibleAt ? [review.reviewId] : [];
+  });
+  const jobs = schema.syncJobs;
+  const jobRows = decided.length
+    ? await tx
+        .select({ id: jobs.id, reviewId: jobs.reviewId, state: jobs.state })
+        .from(jobs)
+        .where(and(eq(jobs.workspaceId, viewer.workspaceId), inArray(jobs.reviewId, decided)))
+    : [];
+  const byReview = new Map(
+    jobRows.map((job) => [job.reviewId, { id: job.id, state: job.state as SyncJobState }]),
+  );
   const bySession = new Map<string, InboxProposal[]>();
   for (const row of proposalRows) {
     const list = bySession.get(row.sessionId);
     const proposal = proposalFromRow(row);
+    if (proposal.review?.syncEligibleAt)
+      proposal.delivery = {
+        reviewId: proposal.review.reviewId,
+        job: byReview.get(proposal.review.reviewId) ?? null,
+      };
     if (list) list.push(proposal);
     else bySession.set(row.sessionId, [proposal]);
   }
