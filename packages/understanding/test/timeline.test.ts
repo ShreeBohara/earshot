@@ -286,3 +286,127 @@ it.each(["before", "after"])(
     expect(read([scheduled, bounded])).toEqual({ answer: null, citations: [] });
   },
 );
+
+describe("scoped fields and commitments", () => {
+  const ask = (rows: TimelineSource[], prompt: string, day = 9) =>
+    answerTimeline(rows, { accountId: "elm", asOf: `2026-08-0${day}T18:00:00Z`, prompt });
+  it("keeps approved spending for separate purposes distinct", () => {
+    const rows = [
+      line("a1", 1, "The approved training budget is £3500."),
+      line("b2", 2, "The travel budget was approved at £1700."),
+    ];
+    expect(ask(rows, "What was the approved training budget?")).toEqual({
+      answer: "3500 GBP",
+      citations: ["a1"],
+    });
+    expect(ask(rows, "What is the budget for travel?")).toEqual({
+      answer: "1700 GBP",
+      citations: ["b2"],
+    });
+    expect(ask(rows, "What is the approved budget?")).toEqual({ answer: null, citations: [] });
+  });
+  it("keeps distinct kickoff targets and subjects of corrections", () => {
+    const rows = [
+      line("x1", 1, "The project kickoff is October 8, 2027."),
+      line("y2", 2, "The pilot kickoff is October 14, 2027."),
+      line(
+        "z3",
+        3,
+        "I misstated the pilot kickoff date. The original target was October 17, 2027.",
+      ),
+    ];
+    expect(ask(rows, "When is the project kickoff?")).toEqual({
+      answer: "2027-10-08",
+      citations: ["x1"],
+    });
+    expect(ask(rows, "When is the pilot kickoff?")).toEqual({
+      answer: "2027-10-17",
+      citations: ["z3"],
+    });
+    expect(ask(rows, "When is the kickoff?")).toEqual({ answer: null, citations: [] });
+  });
+  it.each(["before", "after", "by", "no later than"])(
+    "does not treat delivery %s a day as an exact date",
+    (bound) => {
+      const rows = [
+        line("p1", 1, "The manifest is due by November 17, 2027."),
+        line("p2", 2, `We delivered the manifest ${bound} November 18, 2027.`),
+      ];
+      expect(ask(rows, "Was the manifest late?")).toEqual({ answer: null, citations: [] });
+      expect(ask(rows, "When was the manifest delivered?")).toEqual({
+        answer: null,
+        citations: [],
+      });
+    },
+  );
+  it("cancels only the named deadline and allows a later replacement", () => {
+    const rows = [
+      line("r1", 1, "The diagram is due December 1, 2027."),
+      line("r2", 2, "The worksheet is due December 4, 2027."),
+      line("r3", 3, "The diagram deadline was cancelled."),
+      line("r4", 4, "We sent the diagram December 2, 2027."),
+      line("r5", 5, "The diagram deadline is December 7, 2027."),
+    ];
+    expect(ask(rows, "Was the diagram late?", 4)).toEqual({ answer: null, citations: [] });
+    expect(ask(rows, "When was the worksheet due?", 4)).toEqual({
+      answer: "2027-12-04",
+      citations: ["r2"],
+    });
+    expect(ask(rows, "When was the diagram due?")).toEqual({
+      answer: "2027-12-07",
+      citations: ["r5"],
+    });
+  });
+});
+
+it("resolves a spending purpose named later in the question", () => {
+  const rows = [
+    line("dune", 1, "The approved pilot budget is 4800 euros."),
+    line("shore", 2, "The travel budget was approved at 900 euros."),
+  ];
+  const query = {
+    accountId: "elm",
+    asOf: "2026-08-05T00:00:00Z",
+    prompt: "What budget was approved for the pilot?",
+  };
+  expect(answerTimeline(rows, query)).toEqual({ answer: "4800 EUR", citations: ["dune"] });
+});
+it("carries an unnamed correction forward and ignores an account possessive in a history question", () => {
+  const rows = [
+    line("sea", 1, "The pilot kickoff is September 2, 2027."),
+    line(
+      "hill",
+      2,
+      "I misstated the wrong kickoff date. The original target was September 5, 2027.",
+    ),
+    line("sky", 3, "The kickoff moved to September 9, 2027."),
+  ];
+  const answer = (prompt: string) =>
+    answerTimeline(rows, { accountId: "elm", asOf: "2026-08-05T00:00:00Z", prompt });
+  expect(answer("When was Elm’s original kickoff?")).toEqual({
+    answer: "2027-09-05",
+    citations: ["hill"],
+  });
+  expect(answer("What is Elm's kickoff date?")).toEqual({
+    answer: "2027-09-09",
+    citations: ["sky"],
+  });
+  const bare = [line("bay", 1, "Kickoff is September 20, 2027.")];
+  const read = (prompt: string) =>
+    answerTimeline(bare, { accountId: "elm", asOf: "2026-08-05T00:00:00Z", prompt });
+  expect(read("When is the pilot kickoff?")).toEqual({ answer: null, citations: [] });
+  expect(read("When is kickoff?")).toEqual({ answer: "2027-09-20", citations: ["bay"] });
+});
+it("requires evidence for an explicit spending purpose even with only one recorded budget", () => {
+  const rows = [line("coast", 1, "The approved pilot budget is 930 euros.")];
+  const read = (prompt: string) =>
+    answerTimeline(rows, { accountId: "elm", asOf: "2026-08-05T00:00:00Z", prompt });
+  expect(read("What budget was approved for the travel program?")).toEqual({
+    answer: null,
+    citations: [],
+  });
+  expect(read("What budget was approved for Elm?")).toEqual({
+    answer: "930 EUR",
+    citations: ["coast"],
+  });
+});

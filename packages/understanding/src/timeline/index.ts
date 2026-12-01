@@ -66,6 +66,7 @@ interface Fact {
   value: string;
   source: TimelineSource;
   clause: string;
+  subject: string;
   role?: "prior" | "original" | "reschedule" | undefined;
 }
 
@@ -147,9 +148,83 @@ function kickoffAssertion(clause: string, recordedAt: string): boolean {
   );
 }
 
+const nonSubjects = new Set(
+  "approved authorized confirmed scheduled rescheduled moved wrong incorrect mistaken original total latest previous new corrected actual tentative proposed current initial agreed planned final real revised right the a an its our their my your this that what when how in did is was for of to on and or before after".split(
+    " ",
+  ),
+);
+const commonSubjects = new Set(
+  "pilot project training travel implementation onboarding marketing operating operations annual capital research engineering rollout procurement".split(
+    " ",
+  ),
+);
+
+function fieldSubject(text: string, topic: Topic, accountId: string): string {
+  if (topic !== "budget" && topic !== "kickoff") return "";
+  const mention = (topic === "budget" ? /\bbudget\b/i : kickoff).exec(text);
+  if (!mention) return "";
+  const before = text.slice(0, mention.index).trimEnd().toLowerCase();
+  const preceding = before.match(/[a-z]+/g)?.at(-1) ?? "";
+  const after = text.slice(mention.index + mention[0].length).toLowerCase();
+  const following = /^ for (?:the |our |their )?([a-z]+)/.exec(after)?.[1];
+  const accountWords = accountId.toLowerCase().split(/[^a-z]+/);
+  const allowed = (word: string) =>
+    !!word && !accountWords.includes(word) && !nonSubjects.has(word);
+  // Recognize purpose nouns inside a noun phrase, not an arbitrary previous
+  // verb, account possessive, or adjective from a correction.
+  if (
+    allowed(preceding) &&
+    (commonSubjects.has(preceding) ||
+      /\b(?:the|our|their|its|approved|a|an) [a-z]+$/.test(before)) &&
+    !/['’]s$/.test(before)
+  )
+    return preceding;
+  if (
+    following &&
+    allowed(following) &&
+    (commonSubjects.has(following) || /^ for (?:the|our|their) /.test(after))
+  )
+    return following;
+  return "";
+}
+
+function scopedFacts(rows: Fact[], topic: Topic, question: string, accountId: string): Fact[] {
+  if (topic !== "kickoff" && topic !== "budget") return rows;
+  const known = new Set(rows.map((row) => row.subject).filter(Boolean));
+  const words = new Set(question.toLowerCase().match(/[a-z]+/g) ?? []);
+  const matched = [...known].filter((subject) => words.has(subject));
+  if (matched.length > 1 || (!matched.length && known.size > 1)) return [];
+  const requested = fieldSubject(question, topic, accountId);
+  if (requested && !known.has(requested)) return [];
+  // "What budget was approved for the travel program?" names a purpose
+  // after the predicate, even if the recorded budget is for another program.
+  const purpose = /\bfor (?:the |our |their )?([a-z]+)(?: (?:program|initiative|team))?\s*$/.exec(
+    question.trim(),
+  )?.[1];
+  const accountWords = accountId.toLowerCase().split(/[^a-z]+/);
+  if (
+    purpose &&
+    !accountWords.includes(purpose) &&
+    !nonSubjects.has(purpose) &&
+    !known.has(purpose)
+  )
+    return [];
+  const selected = matched[0] || [...known][0] || "";
+  const seen = new Set<string>();
+  return rows.filter((row) => {
+    if (row.subject) {
+      seen.add(row.subject);
+      return row.subject === selected;
+    }
+    // Only carry an unnamed reference forward while its antecedent is unique.
+    return known.size === 0 || (seen.size === 1 && seen.has(selected));
+  });
+}
+
 function facts(source: TimelineSource): Fact[] {
   const found: Fact[] = [];
   let correctingKickoff = false;
+  let correctionSubject = "";
   for (const sentence of source.text.match(/[^.!?;\n]+(?:\.\d+)*[.!?;]?/g) ?? []) {
     if (sentence.endsWith("?")) continue;
     const clause =
@@ -157,12 +232,24 @@ function facts(source: TimelineSource): Fact[] {
         .replace(/[.!;]$/, "")
         .split(/\b(?:because|so (?:that|the|we|they|our|their))\b/i)[0] ?? "";
     const mentionedKickoff = kickoff.test(clause);
-    if (mentionedKickoff && correction.test(clause)) correctingKickoff = true;
+    if (mentionedKickoff && correction.test(clause)) {
+      correctingKickoff = true;
+      correctionSubject = fieldSubject(clause, "kickoff", source.accountId);
+    }
     const original = /\boriginal(?:ly)?\b/i.test(clause);
     const continuation =
       correctingKickoff && /\b(original|target|date|actually|should have|correct)\b/i.test(clause);
     const add = (topic: Topic, value: string, role?: Fact["role"]) =>
-      found.push({ topic, value, source, clause, role });
+      found.push({
+        topic,
+        value,
+        source,
+        clause,
+        role,
+        subject:
+          fieldSubject(clause, topic, source.accountId) ||
+          (topic === "kickoff" && continuation ? correctionSubject : ""),
+      });
     const field =
       mentionedKickoff || continuation
         ? "kickoff"
@@ -176,6 +263,10 @@ function facts(source: TimelineSource): Fact[] {
       continue;
     if (field && (invalidated.test(clause) || /\b(?:either|or)\b/i.test(clause))) {
       add(field, "");
+      continue;
+    }
+    if (due.test(clause) && invalidated.test(clause)) {
+      add("due", "");
       continue;
     }
     if (uncertain.test(clause)) continue;
@@ -203,7 +294,7 @@ function facts(source: TimelineSource): Fact[] {
     const datedClause = clause.replace(/\bis now\b/gi, "is");
     const dates = findDates(datedClause, source.recordedAt, "UTC");
     if (
-      topic === "kickoff" &&
+      (topic === "kickoff" || topic === "actual") &&
       dates.some(
         (date) =>
           /\b(?:before|after|by|no later than|no earlier than)$/.test(
@@ -333,7 +424,12 @@ export function answerTimeline(
   if (subjects.length > 1) return empty();
   const topic = subjects[0];
   if (topic) {
-    const relevant = all.filter((f) => f.topic === topic);
+    const relevant = scopedFacts(
+      all.filter((f) => f.topic === topic),
+      topic,
+      question,
+      query.accountId,
+    );
     if (/^(?:did|does|do|was|were|is|are|has|have|will|can|could)\b/.test(question)) return empty();
     if (
       topic === "kickoff" &&

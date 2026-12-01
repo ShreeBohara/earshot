@@ -32,6 +32,8 @@ Eight additional synthetic checks exercised a different account pair, dates and 
 | “The finance director approved the pilot budget of EUR 8,500.” | Who approved the pilot budget?          | Abstained, no citation | The finance director |
 | “The compliance checklist went out on May 9, 2028.”            | When was the compliance checklist sent? | Abstained, no citation | May 9, 2028          |
 
+Independent PR review added examples with multiple budgets and kickoffs on one account, dates expressed as bounds, and a withdrawn deadline. Regression tests cover those cases alongside the original seed. [Timeline regression tests](../../understanding/test/timeline.test.ts)
+
 The reader recognizes a small set of events. It can miss an explicitly stated actor or an unfamiliar expression for delivery. Cover these cases with fresh wording and unseen accounts before extending the extraction rules.
 
 ## Reproduce locally
