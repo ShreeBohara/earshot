@@ -81,6 +81,10 @@ jobs:
       # second or so, and $0: no models, no providers.
       - name: Recap eval, the quote checks (200 debriefs, offline cassettes)
         run: pnpm --filter @earshot/evals eval:recap --check --summary
+      - name: Local account timeline answers and citations (14 offline questions)
+        run: |
+          pnpm --filter @earshot/evals timeline:answer --output "$RUNNER_TEMP/timeline-answers.json"
+          pnpm --filter @earshot/evals eval:memory --answers "$RUNNER_TEMP/timeline-answers.json"
       - name: Contracts are up to date
         run: |
           pnpm contracts:gen
@@ -136,7 +140,7 @@ jobs:
       # bound) to the job summary. $0: the static page, and nothing else.
       - name: Sign-in, the /demo replay at 8×, Settings → Keys, the demo CRM, the capture screen, the review inbox, the pilot page, and its scripted reviewer (next dev with in-process PGlite, the e2e edge Worker's cassettes, Chrome's fake microphone, the sample debriefs; no secrets, no providers)
         working-directory: apps/web
-        run: pnpm exec playwright test e2e/sign-in.spec.ts e2e/demo.spec.ts e2e/keys.spec.ts e2e/capture e2e/inbox e2e/pilot e2e/pilot/scripted-reviewer.spec.ts
+        run: pnpm exec playwright test e2e/sign-in.spec.ts e2e/demo.spec.ts e2e/keys.spec.ts e2e/capture e2e/inbox e2e/pilot e2e/pilot/scripted-reviewer.spec.ts e2e/timeline
       # The fake-mic eval's subset (spec WP11 step 6; gate G3): its smoke test, then five of the
       # thirty debriefs. All thirty run in the eval workflow. No secrets, no providers.
       - name: Eval WAVs (Kokoro, from the cache, or rendered on a miss)

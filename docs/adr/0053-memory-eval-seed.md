@@ -30,3 +30,5 @@ Both commands use synthetic data and local files. Scoring exits nonzero if fewer
 The fixture has 14 questions, 11 synthetic transcript turns, eight sessions and two accounts. Ten questions are answerable and four require abstention. An independent manual review checked every answer and citation. All 13 focused tests passed. A separate CLI check rejected exactly four deliberately corrupted submissions with future, wrong-account, superseded or incomplete evidence. It accepted a valid alternative citation.
 
 These results establish evaluator behavior. After beta acceptance, build the first account-timeline answer path and score its independently generated answers. The full phase calls for at least 95% faithful cited answers on roughly 200 questions, briefs rendered in under three seconds, and nudges verified by a fake-clock end-to-end test. [Phase 7 gates](../../ROADMAP.md#phase-7-memory-commitments-and-briefs-weeks-17-19)
+
+[ADR 0054](0054-local-account-timeline.md) subsequently moved the first local answer path ahead of beta acceptance.

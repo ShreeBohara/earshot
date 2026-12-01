@@ -52,7 +52,7 @@ The stack:
 | 4. Understanding: proposals, entity linking, two witnesses | Built |
 | 5. The trust layer: review inbox and approval policies | Built (#52 to #70); some checks wait on the owner (below) |
 | 6. Real CRM sync | The $0 gates and live HubSpot G1 passed. The authorized Attio live check is deferred until the owner verifies workspace access. Hosted verification and the beta decision remain pending. |
-| 7. Memory, commitments, and briefs | The 14-question offline timeline fixture and scorer are complete. Product work follows beta acceptance. |
+| 7. Memory, commitments, and briefs | The first local account timeline scored 14/14 on the development seed. The broader faithfulness gate remains open. |
 | 8 to 10 | Not started |
 
 Hosted Earshot verification remains pending. Each phase's status note in [ROADMAP.md](ROADMAP.md) says what shipped, what was cut or moved, and what's still to run.
@@ -90,7 +90,7 @@ The earlier gates continue to run offline. The Phase 4 linking baseline records 
 
 ## Phase 7 and later
 
-The offline fixture tests what a rep could know at a given date and checks candidate answers against local transcript evidence. Manual review checked all 14 expected outcomes and their evidence, and the CLI correctly handled deliberately invalid citations and a valid alternative. After beta acceptance, build the first account-timeline answer path. Score independently generated answers against the fixture before expanding to the full question set. [Fixture and scorer](docs/adr/0053-memory-eval-seed.md) · [Phase 7 scope and gates](ROADMAP.md#phase-7-memory-commitments-and-briefs-weeks-17-19)
+The offline fixture tests what a rep could know at a given date and checks candidate answers against local transcript evidence. Manual review checked all 14 expected outcomes and their evidence, and the CLI correctly handled deliberately invalid citations and a valid alternative. The local timeline now answers questions at a selected cutoff and links each citation to a transcript turn. Its first run scored 7/14. After corrections it returned supported answers on 10/10 answerable questions and correctly abstained on 4/4. In separate probes it missed an explicitly named budget approver and an informal description of delivery. Next, collect independent questions across more accounts and wording before expanding extraction. [All 14 answers, citations and observed gaps](packages/evals/memory/timeline.v1.results.md) [Local timeline decision](docs/adr/0054-local-account-timeline.md) [Fixture and scorer](docs/adr/0053-memory-eval-seed.md) · [Phase 7 scope and gates](ROADMAP.md#phase-7-memory-commitments-and-briefs-weeks-17-19)
 
 | Phase | Goal | Done when |
 |---|---|---|

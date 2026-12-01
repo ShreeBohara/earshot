@@ -92,6 +92,14 @@ export default async function HomePage() {
             A recorded debrief, replayed into proposals with their evidence.
           </StartCard>
         </div>
+        {process.env.NODE_ENV === "development" && (
+          <Link
+            href="/local/timeline"
+            className="w-fit rounded-md text-sm font-medium underline underline-offset-4 focus-visible:focus-ring"
+          >
+            Explore the local account timeline
+          </Link>
+        )}
       </section>
     </div>
   );

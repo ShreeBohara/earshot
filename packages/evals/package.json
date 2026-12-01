@@ -13,6 +13,7 @@
     "./fixtures/*": "./fixtures/*",
     "./linking": "./src/linking/index.ts",
     "./linking/*": "./linking/*",
+    "./memory/timeline.v1.json": "./memory/timeline.v1.json",
     "./pilot": "./src/pilot/index.ts",
     "./pilot/*": "./pilot/*",
     "./recap": "./src/recap/index.ts",
@@ -39,6 +40,7 @@
     "recap:live": "tsx scripts/recap-live-check.ts",
     "smoke:select": "tsx scripts/select-smoke.ts",
     "test": "vitest run",
+    "timeline:answer": "tsx scripts/answer-timeline.ts",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.node.json"
   },
   "dependencies": {
