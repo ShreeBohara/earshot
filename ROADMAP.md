@@ -2,7 +2,7 @@
 
 Earshot v2 is a rebuild in ten phases. Each phase ships something that can be demoed and ends with a pass/fail gate. Targets such as latency and error rates are goals, not results.
 
-**Current status.** Phases 1–5 are built. Phase 6 passed the local and CI release gates and the live HubSpot sandbox check. The invite-only beta awaits the deferred Attio live check, hosted verification and the owner’s release decision. Phase 7’s 14-question offline timeline fixture and scorer are complete. The five-person review pilot and screen-reader checks also remain with the owner. [Release evidence and owner decisions](STATUS.md)
+**Current status.** Phases 1–5 are built. Phase 6 passed the local and CI release gates and the live HubSpot sandbox check. The invite-only beta awaits the deferred Attio live check, hosted verification and the owner’s release decision. Phase 7’s local account timeline scored 14/14 on its development seed. The roughly 200-question gate remains open. The five-person review pilot and screen-reader checks also remain with the owner. [Release evidence and owner decisions](STATUS.md)
 
 The core loop is **capture, understand, verify, sync, remember**. The design principles behind it are in the README, and the decisions are in [docs/adr](docs/adr/README.md).
 
@@ -141,7 +141,7 @@ The core loop is **capture, understand, verify, sync, remember**. The design pri
 
 **Goal.** Past calls make the next one better.
 
-**Offline seed complete.** The synthetic 14-question timeline fixture and candidate scorer were built before beta acceptance. These checks establish evaluator behavior. After beta acceptance, build the account-timeline answer path and score its independently generated answers before expanding the question set. [Fixture and scorer](docs/adr/0053-memory-eval-seed.md)
+**Offline seed complete.** The synthetic 14-question timeline fixture and candidate scorer were built before beta acceptance. These checks establish evaluator behavior. The owner moved the first local account timeline ahead of beta acceptance. The browser and CLI share an offline answer function. It scored 14/14 after an initial 7/14. Two questions outside the seed exposed gaps in attribution and delivery phrasing. [Per-question results](packages/evals/memory/timeline.v1.results.md) [Local timeline decision](docs/adr/0054-local-account-timeline.md) [Fixture and scorer](docs/adr/0053-memory-eval-seed.md)
 
 **What ships**
 - Account timelines and facts stored with the dates they held, with hybrid search and cited answers.

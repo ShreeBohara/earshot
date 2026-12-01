@@ -11,6 +11,7 @@
     "./normalize": "./src/normalize/index.ts",
     "./faithfulness": "./src/faithfulness.ts",
     "./tiers": "./src/tiers/index.ts",
+    "./timeline": "./src/timeline/index.ts",
     "./correct": "./src/correct/index.ts",
     "./followups": "./src/followups/index.ts",
     "./testing": "./src/testing/index.ts"
