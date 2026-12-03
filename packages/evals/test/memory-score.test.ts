@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { readFixture, scoreAnswers } from "../src/memory";
@@ -122,5 +123,23 @@ describe("memory seed scoring", () => {
       { ...raw, questions: [{ ...question, asOf: "forever" }] },
     ])
       expect(() => readFixture(bad)).toThrow();
+  });
+});
+
+it("preserves the independent benchmark and its first scored submission", () => {
+  const raw = readFileSync(new URL("../memory/independent.v1.json", import.meta.url));
+  expect(createHash("sha256").update(raw).digest("hex")).toBe(
+    "0991c91b02f263ab35c98a574e663a2108b0b4cddf04be0e07c60476713cbae8",
+  );
+  const corpus = readFixture(JSON.parse(raw.toString("utf8")));
+  const baseline = JSON.parse(
+    readFileSync(new URL("../memory/independent.v1.baseline.json", import.meta.url), "utf8"),
+  );
+  expect(scoreAnswers(corpus, baseline)).toMatchObject({
+    submitted: 200,
+    total: 200,
+    correct: 40,
+    known: 160,
+    supportedKnown: 0,
   });
 });
