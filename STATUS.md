@@ -20,6 +20,8 @@ The stack:
 - Better Auth;
 - a Python lab for evals and research.
 
+The local account timeline can quote an explicit budget approver and a direct “went out” delivery with an exact, elapsed date. A review of the initial probes found two March turns that claimed completed deliveries in May. The updated reader abstains on both. [Corrected probe evidence](packages/evals/memory/timeline.v1.results.md)
+
 ## How to pick this up
 
 1. **Read** this file, then [AGENTS.md](AGENTS.md) (the map, commands, gates, and conventions), then your phase in [ROADMAP.md](ROADMAP.md) and the ADRs it names in [docs/adr](docs/adr/README.md).
