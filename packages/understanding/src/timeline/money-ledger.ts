@@ -11,7 +11,7 @@ type Fact = {
   source: TimelineSource;
   currency: string | null;
   value: number | null;
-  change: boolean;
+  change: -1 | 0 | 1;
   denied: boolean;
 };
 
@@ -126,7 +126,12 @@ function extract(source: TimelineSource): Fact[] {
         subject: words(contextual),
         value: denied || amount?.ambiguous || amounts.length !== 1 ? null : (amount?.value ?? null),
         currency,
-        change: kind === "approval" && change.test(clause),
+        change:
+          kind !== "approval" || !change.test(clause)
+            ? 0
+            : /\b(?:cut|reduced) by/i.test(clause)
+              ? -1
+              : 1,
         denied,
       });
       if (amount?.currency) lastCurrency = currency;
@@ -363,7 +368,7 @@ export function answerMoneyLedger(
       return empty();
     if (fact.change) {
       if (currency !== fact.currency || total === null || fact.value === null) return empty();
-      total += /\b(cut|reduced) by/i.test(fact.source.text) ? -fact.value : fact.value;
+      total += fact.change * fact.value;
       refs.push(fact.source.id);
     } else {
       total = fact.value;
@@ -461,8 +466,7 @@ export function answerMoneyLedger(
     /\btop[- ]?up\b/i.test(prompt) &&
     !/\b(?:after|including|with|plus) (?:the |a )?top[- ]?up\b/i.test(prompt);
   if (topUp) {
-    if (!last.change || last.value === null || /\b(?:cut|reduced) by/i.test(last.clause))
-      return empty();
+    if (last.change !== 1 || last.value === null) return empty();
     total = last.value;
     refs = [last.source.id];
   }

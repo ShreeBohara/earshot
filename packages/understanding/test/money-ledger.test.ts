@@ -199,6 +199,25 @@ describe("account budget ledger", () => {
     ];
     expect(answerMoneyLedger(multiple, "What was total travel spend in USD?")?.answer).toBeNull();
   });
+  it("derives each adjustment's sign from its own budget clause", () => {
+    const initial = row("1", "The council approved GBP 3200 for benches.");
+    const update = row(
+      "2",
+      "The lamp budget was cut by GBP 130. The council approved an additional GBP 400 for benches.",
+    );
+    const balance = "What is the approved benches budget in GBP?";
+    expect(answerMoneyLedger([initial, update], balance)).toEqual({
+      answer: "GBP 3600",
+      citations: ["1", "2"],
+    });
+    expect(
+      answerMoneyLedger([initial, update], "What was the amount of the benches top-up in GBP?"),
+    ).toEqual({ answer: "GBP 400", citations: ["2"] });
+    const decrease = row("2", "The approved benches budget was reduced by GBP 400.");
+    expect(answerMoneyLedger([initial, decrease], balance)?.answer).toBe("GBP 2800");
+    const conflict = { ...decrease, id: "3" };
+    expect(answerMoneyLedger([initial, update, conflict], balance)?.answer).toBeNull();
+  });
   it("requires a shared expense scope for balances", () => {
     const approved = row("1", "Rita approved GBP 9000 for travel.");
     const restricted = row("2", "They spent GBP 1000 on staff travel.");

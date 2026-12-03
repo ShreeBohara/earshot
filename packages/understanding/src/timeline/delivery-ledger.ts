@@ -69,10 +69,14 @@ function reportedDay(text: string, day: string, recordedAt: string) {
 }
 
 function actorBefore(prefix: string) {
-  return /(?:^|\b(?:says|said|confirmed) )((?:the |their )?[\w'-]+) $/i
-    .exec(prefix)?.[1]
-    ?.toLowerCase()
-    .replace(/^(?:the|their) /, "");
+  const subject = prefix
+    .trim()
+    .split(/\b(?:says|said|confirmed) /i)
+    .at(-1)
+    ?.replace(/^(?:the|their) /i, "");
+  return subject && /^[a-z][a-z'-]*(?: [a-z][a-z'-]*){0,4}$/i.test(subject)
+    ? subject.toLowerCase()
+    : undefined;
 }
 
 function ledger(rows: readonly TimelineSource[]) {
@@ -249,12 +253,15 @@ function ledger(rows: readonly TimelineSource[]) {
           add("due", focus, day, "pickup");
           continue;
         }
-        const held =
-          /(?:^|\bconfirmed )(.+?) is (?:still )?(with .+?|in (?:our|the) office)(?: now| #|$)/i.exec(
-            clean.replace(/^.*?\bconfirmed /i, ""),
+        const assertion = clean.split(/\bconfirmed /i).at(-1) ?? clean;
+        const held = / is (?:still )?(?=with |in (?:our|the) office)/i.exec(assertion);
+        if (held) {
+          const place = assertion.slice(held.index + held[0].length).split(/ now\b| #/i)[0] ?? "";
+          add(
+            "location",
+            assertion.slice(0, held.index),
+            /^in (?:our|the) office$/i.test(place) ? "in office" : place,
           );
-        if (held?.[1] && held[2]) {
-          add("location", held[1], /in (?:our|the) office/i.test(held[2]) ? "in office" : held[2]);
           continue;
         }
         if (
@@ -273,8 +280,8 @@ function ledger(rows: readonly TimelineSource[]) {
           continue;
         }
         const passive =
-          /^(?:.*?\bconfirmed )?(.+?) (went out|left .+? outbox|was emailed|was sent|was shipped|was received|arrived)(?:\s|$)/i.exec(
-            clean,
+          / (went out|left (?:[\w'’-]+ ){1,5}outbox|was emailed|was sent|was shipped|was received|arrived)(?= |$)/i.exec(
+            assertion,
           );
         const active =
           /\b(picked up|picked it up|collected|received|signed for|attached|sent|emailed|shipped|delivered|submitted)\b\s*(.*)/i.exec(
@@ -286,11 +293,11 @@ function ledger(rows: readonly TimelineSource[]) {
           )
         )
           continue;
-        let verb = passive?.[2] ?? active?.[1];
+        let verb = passive?.[1] ?? active?.[1];
         if (!verb) continue;
         verb = verb.toLowerCase();
         const object =
-          passive?.[1] ??
+          (passive ? assertion.slice(0, passive.index) : undefined) ??
           active?.[2]?.split(/ (?:on|at|this|yesterday|today|when|to)\b|,|#/i)[0] ??
           "";
         // English allows either "sent the proof to Ada Lane" or "sent Ada
@@ -351,17 +358,22 @@ export function answerDeliveryLedger(
   const q = prompt.toLowerCase();
   if (/\b(?:kickoff|kick-off|budget|stage)\b/.test(q)) return;
   const { entries, items } = ledger(rows);
+  const proposalResponse = q.includes("respond") && q.includes("proposed");
   const timingQuery =
-    /when did|which date|what date|how did|respond.*proposed|sign for|who agreed|what day|before,? on,? or after/.test(
+    (/when did|which date|what date|how did|sign for|who agreed|what day|before,? on,? or after/.test(
       q,
-    ) && /send|email|ship|deliver|suggest|propos|sign for|collect|pickup|due|receiv/.test(q);
+    ) ||
+      proposalResponse) &&
+    /send|email|ship|deliver|suggest|propos|sign for|collect|pickup|due|receiv/.test(q);
   if (!entries.length) return timingQuery ? empty() : undefined;
   const named = referenced(q, items);
   const owner = /\b([A-Z][a-zA-Z-]*(?: [A-Z][a-zA-Z-]*){0,3})['’]s /
     .exec(prompt)?.[1]
     ?.replace(/^(?:Was|Were|Did|Is|Has) /, "")
     .toLowerCase();
-  const possessiveItem = /['’]s (.+?) (?:sent|emailed|shipped|received|delivered)\b/.exec(q)?.[1];
+  const possessedPhrase = q.split(/['’]s /)[1] ?? "";
+  const possessiveVerb = / (?:sent|emailed|shipped|received|delivered)\b/.exec(possessedPhrase);
+  const possessiveItem = possessiveVerb && possessedPhrase.slice(0, possessiveVerb.index);
   if (
     owner &&
     possessiveItem &&
@@ -369,7 +381,6 @@ export function answerDeliveryLedger(
     ![...items].some((item) => item.split(" ").at(-1) === possessiveItem)
   )
     return empty();
-  const possessedPhrase = q.split(/['’]s /)[1] ?? "";
   const ownerNamesItem = named.some((item) =>
     [item, item.split(" ").at(-1)].some(
       (alias) => alias && new RegExp(`^${alias}\\b`).test(possessedPhrase),
@@ -397,10 +408,15 @@ export function answerDeliveryLedger(
     timingQuery
   )
     return empty();
-  const askedActor =
-    /\bdid (?:the |their )?([a-z'-]+) (?:actually )?(?:suggest|propose|respond|sign|send|email|ship|submit|collect)\b/i.exec(
-      q,
-    )?.[1];
+  const did = /\bdid /.exec(q);
+  const afterDid = did ? q.slice(did.index + did[0].length) : "";
+  const queriedAction =
+    / (?:actually )?(?:suggest|propose|respond|sign|send|email|ship|submit|collect)\b/.exec(
+      afterDid,
+    );
+  const askedActor = queriedAction
+    ? afterDid.slice(0, queriedAction.index).replace(/^(?:the|their) /, "")
+    : undefined;
   const actorMatches = (e: Entry) => !askedActor || e.actor?.toLowerCase() === askedActor;
   const byKind = (kind: Kind) =>
     entries.filter(
@@ -483,7 +499,7 @@ export function answerDeliveryLedger(
     return last;
   }
   if (
-    /how many .*days|how late/.test(q) &&
+    ((q.includes("how many ") && q.includes("days")) || q.includes("how late")) &&
     /elapsed|separated|to (?:its |the )?arrival|between/.test(q)
   ) {
     const sent = byKind("dispatch"),
@@ -494,12 +510,11 @@ export function answerDeliveryLedger(
     if (a.item !== b.item) {
       // Two items can be compared only when the question binds each to its own
       // event, e.g. "invoice dispatch and manifest pickup".
-      const pair =
-        /(?:separated |between )(.+?) (?:dispatch|sending|shipment) and (.+?) (?:pickup|receipt|arrival)\b/.exec(
-          q,
-        );
-      const outbound = pair?.[1] ? referenced(pair[1], items) : [];
-      const inbound = pair?.[2] ? referenced(pair[2], items) : [];
+      const comparison = q.split(/\b(?:separated|between) /)[1] ?? "";
+      const [left, right] = comparison.split(/ (?:dispatch|sending|shipment) and /);
+      const arrival = right && / (?:pickup|receipt|arrival)\b/.exec(right);
+      const outbound = left ? referenced(left, items) : [];
+      const inbound = right && arrival ? referenced(right.slice(0, arrival.index), items) : [];
       if (
         outbound.length !== 1 ||
         outbound[0] !== a.item ||
@@ -510,7 +525,7 @@ export function answerDeliveryLedger(
     }
     return answered(String((Date.parse(b.value) - Date.parse(a.value)) / 86400000), a, b);
   }
-  if (/how did .* (?:get|receive) /.test(q) && named.length) {
+  if (q.includes("how did ") && / (?:get|receive) /.test(q) && named.length) {
     const receiver = /\bhow did (?:the |their )?([a-z-]+(?: [a-z-]+){0,2}?) (?:get|receive) /.exec(
       q,
     )?.[1];
@@ -534,15 +549,15 @@ export function answerDeliveryLedger(
       ? answered(e.method, e)
       : empty();
   }
-  if (/respond.*proposed/.test(q))
-    return shortValue(supported(byKind("response").filter(actorMatches), true));
+  if (proposalResponse) return shortValue(supported(byKind("response").filter(actorMatches), true));
   if (/had to happen before/.test(q)) return shortValue(supported(byKind("condition")));
-  if (/part.*(?:bigger|larger|enlarged)/.test(q)) return shortValue(supported(byKind("request")));
+  if (q.includes("part") && /bigger|larger|enlarged/.test(q))
+    return shortValue(supported(byKind("request")));
   if (/\bwhere was\b|still in the office/.test(q) && named.length)
     return shortValue(supported(byKind("location"), true));
   if (/\bsuggest|propos/.test(q) && /which date|what date/.test(q))
     return shortDate(supported(byKind("proposal").filter(actorMatches)));
-  if (/pickup (?:day|date).*(?:name|agree)|named.*pickup (?:day|date)/.test(q))
+  if (/pickup (?:day|date)/.test(q) && /name|agree/.test(q))
     return shortDate(supported(byKind("due").filter((e) => e.method === "pickup")));
   if (named.length > 1 && /before,? on,? or after|when did|current deadline/.test(q))
     return empty();

@@ -225,6 +225,12 @@ describe("delivery ledger", () => {
     expect(ask("How did Vera receive the copper sheet?", 14, data)?.answer).toBeNull();
     expect(ask("How did Mina receive the copper sheet?", 14, data)?.answer).toBe("pickup");
   });
+  it("binds the complete actor name when asking which item was signed for", () => {
+    const data = [row("signed", 10, "Ida Park signed for the fabric board on July 9.")];
+    expect(ask("Which deliverable did Ida Park sign for?", 14, data)?.answer).toBe("fabric board");
+    expect(ask("Which deliverable did Iris Park sign for?", 14, data)?.answer).toBeNull();
+    expect(ask("Which deliverable did Ida sign for?", 14, data)?.answer).toBeNull();
+  });
   it("requires evidence for an explicitly revised date", () => {
     const data = records.filter((r) => r.id !== "revision");
     expect(ask("What is the revised due date for the wiring plan?", 14, data)?.answer).toBeNull();
@@ -274,4 +280,16 @@ describe("delivery ledger", () => {
 it("keeps an interrogative report from establishing dispatch", () => {
   const asked = [row("ask", 10, "Nico emailed the wiring plan on July 9?")];
   expect(ask("When did Nico send the wiring plan?", 14, asked)?.answer ?? null).toBeNull();
+});
+
+it("requires a complete dispatch verb before comparing an event to its deadline", () => {
+  const deadline = row("due", 5, "The wiring plan is due on July 12, 2026.");
+  const obsolete = row("obsolete", 10, "The wiring plan went out-of-date on July 9, 2026.");
+  const sent = row("sent", 10, "The wiring plan went out on July 9, 2026.");
+  const prompt = "Was the wiring plan sent before, on, or after the deadline?";
+  expect(ask(prompt, 14, [deadline, obsolete])?.answer ?? null).toBeNull();
+  expect(ask(prompt, 14, [deadline, sent])).toEqual({
+    answer: "before",
+    citations: ["due", "sent"],
+  });
 });
