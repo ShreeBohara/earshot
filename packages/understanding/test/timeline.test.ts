@@ -74,8 +74,8 @@ describe("independent revision and intent cases", () => {
     line("willow", 3, "Kickoff moved to September 14, 2026 because the lab might close."),
     line("larch", 4, "The deal advanced into procurement."),
     line("yew", 5, "An approved budget of £7100 covers the lease."),
-    line("holly", 6, "The inventory is due September 3, 2026."),
-    line("beech", 7, "We delivered the inventory September 1, 2026."),
+    line("holly", 6, "The inventory is due August 8, 2026."),
+    line("beech", 7, "We delivered the inventory August 7, 2026."),
     line("fig", 8, "The kickoff date is unknown."),
   ];
   const read = (prompt: string, day = 7) =>
@@ -139,17 +139,17 @@ it("grounds kickoff targets and stages in their own clause", () => {
 
 it("matches possessive subjects without borrowing a different commitment", () => {
   const rows = [
-    line("red", 1, "Juniper's compliance checklist is due November 12, 2026."),
-    line("amber", 2, "We sent Juniper’s compliance checklist on November 13, 2026."),
-    line("blue", 3, "We sent Juniper's compliance certificate on November 10, 2026."),
-    line("green", 4, "We sent Juniper's compliance checklist on November 11, 2026.", "birch"),
+    line("red", 1, "Juniper's compliance checklist is due August 12, 2026."),
+    line("amber", 13, "We sent Juniper’s compliance checklist on August 13, 2026."),
+    line("blue", 14, "We sent Juniper's compliance certificate on August 10, 2026."),
+    line("green", 15, "We sent Juniper's compliance checklist on August 11, 2026.", "birch"),
   ];
   for (const prompt of [
     "Was Juniper’s compliance checklist sent before or after its deadline?",
     "Was Juniper's compliance checklist sent before or after the deadline?",
   ]) {
     expect(
-      answerTimeline(rows, { accountId: "elm", asOf: "2026-08-05T00:00:00Z", prompt }),
+      answerTimeline(rows, { accountId: "elm", asOf: "2026-08-16T00:00:00Z", prompt }),
     ).toEqual({ answer: "after", citations: ["red", "amber"] });
   }
 });
@@ -408,5 +408,157 @@ it("requires evidence for an explicit spending purpose even with only one record
   expect(read("What budget was approved for Elm?")).toEqual({
     answer: "930 EUR",
     citations: ["coast"],
+  });
+});
+
+describe("direct assertions about approvals and delivery", () => {
+  const query = (rows: TimelineSource[], prompt: string) =>
+    answerTimeline(rows, { accountId: "elm", asOf: "2026-08-15T00:00:00Z", prompt });
+  const q = "Who approved the training budget?";
+  const none = { answer: null, citations: [] };
+  it("quotes the actor bound to a budget in either voice", () => {
+    const active = line("a", 4, "Nina Shaw approved the training budget of 710 dollars.");
+    const passive = line("p", 5, "The training budget was approved by the regional director.");
+    for (const actor of ["No One", "Only Nina", "No manager"]) {
+      expect(query([line("n", 4, `${actor} approved the training budget.`)], q)).toEqual(none);
+    }
+    expect(
+      query([active, line("n", 6, "Nina Shaw did not approve the training budget.")], q),
+    ).toEqual(none);
+    for (const [positive, negative] of [
+      ["a", "z"],
+      ["z", "a"],
+    ]) {
+      const rows = [
+        line(
+          positive ?? "",
+          5,
+          "The regional director approved the training budget of 710 dollars.",
+        ),
+        line(negative ?? "", 5, "Regional Director did not approve the training budget."),
+      ];
+      expect(query(rows, q)).toEqual(none);
+      expect(query(rows, "What was the training budget?")).toEqual(none);
+    }
+    const budgetQuery = "What was the training budget?";
+    for (const denial of [
+      "Mark did not approve the training budget.",
+      "The training budget was not approved by Mark.",
+      "Nina Shaw did not approve the training budget of 900 dollars.",
+    ]) {
+      const rows = [active, line("n", 6, denial)];
+      expect(query(rows, q)).toEqual({ answer: "Nina Shaw", citations: ["a"] });
+      expect(query(rows, budgetQuery)).toEqual({ answer: "710 USD", citations: ["a"] });
+    }
+    for (const denial of [
+      "Nina Shaw did not approve the training budget.",
+      "Nobody approved the training budget.",
+      "No one approved the training budget.",
+      "The training budget was revoked.",
+      "The training budget was not approved.",
+    ]) {
+      const rows = [active, line("n", 6, denial)];
+      expect(query(rows, q), denial).toEqual(none);
+      expect(query(rows, budgetQuery)).toEqual(none);
+    }
+    expect(query([active], q)).toEqual({ answer: "Nina Shaw", citations: ["a"] });
+    expect(query([active, passive], q)).toEqual({
+      answer: "the regional director",
+      citations: ["p"],
+    });
+    expect(query([active], "Who approved the training budget of 710 dollars?")).toEqual({
+      answer: "Nina Shaw",
+      citations: ["a"],
+    });
+    expect(query([active], "Who approved the training budget of 900 dollars?")).toEqual(none);
+    expect(query([active], "Who approved the travel budget?")).toEqual(none);
+    expect(query([active, line("c", 7, "The training budget was revoked.")], q)).toEqual(none);
+    expect(
+      query([active, line("b", 4, "Mark approved the training budget of 710 dollars.")], q),
+    ).toEqual(none);
+    for (const text of [
+      "They approved the training budget.",
+      "If Nina approved the training budget, we can start.",
+      "Nina approved the trip and discussed the training budget.",
+    ])
+      expect(query([line("x", 4, text)], q)).toEqual(none);
+  });
+  it.each([
+    "was sent",
+    "went out",
+    "was delivered",
+    "was shipped",
+    "was submitted",
+    "was fulfilled",
+    "was completed",
+    "was received",
+  ])("requires a delivery reported as '%s' to have happened by its recording date", (verb) => {
+    const rows = [
+      line("promise", 4, "The memo is due August 12, 2026."),
+      line("observation", 7, `The memo ${verb} on August 10, 2026.`),
+    ];
+    expect(query(rows, "When was the memo sent?")).toEqual(none);
+    expect(query(rows, "Was the memo late?")).toEqual(none);
+    expect(query(rows, "When was the memo due?")).toEqual({
+      answer: "2026-08-12",
+      citations: ["promise"],
+    });
+    rows.push(line("confirmation", 11, `The memo ${verb} on August 10, 2026.`));
+    expect(query(rows, "When was the memo sent?")).toEqual({
+      answer: "2026-08-10",
+      citations: ["confirmation"],
+    });
+    expect(query(rows, "Was the memo late?")).toEqual({
+      answer: "Due 2026-08-12, delivered 2026-08-10 (2 days early).",
+      citations: ["promise", "confirmation"],
+    });
+  });
+  it("grounds went out in the dated deliverable", () => {
+    const prompt = "When was the security memo sent?";
+    const sent = line("memo", 9, "The security memo went out yesterday.");
+    for (const text of [
+      "The security memo went out for review at the meeting scheduled for August 14.",
+      "The security memo went out of scope yesterday.",
+      "I doubt the security memo went out yesterday.",
+      "Nobody confirmed the security memo went out yesterday.",
+      "The cover for the security memo went out yesterday.",
+      "The security memo cover went out yesterday.",
+      "The security memo went out tomorrow.",
+      "The security memo went out on August 18, 2026.",
+    ])
+      expect(query([line("x", 9, text)], prompt)).toEqual(none);
+    expect(
+      query([sent, line("n", 10, "The security memo did not go out on August 8, 2026.")], prompt),
+    ).toEqual(none);
+    for (const denial of [
+      "The security memo never went out yesterday.",
+      "The security memo didn't go out yesterday.",
+    ])
+      expect(
+        query([sent, { ...line("n", 9, denial), recordedAt: "2026-08-09T18:00:00Z" }], prompt),
+      ).toEqual(none);
+    for (const denial of [
+      "The cover for the security memo did not go out yesterday.",
+      "The security memo cover never went out yesterday.",
+      "The training memo never went out yesterday.",
+    ])
+      expect(
+        query([sent, { ...line("n", 9, denial), recordedAt: "2026-08-09T18:00:00Z" }], prompt),
+      ).toEqual({
+        answer: "2026-08-08",
+        citations: ["memo"],
+      });
+    expect(
+      query([sent, line("n", 10, "The security memo never went out yesterday.")], prompt),
+    ).toEqual({ answer: "2026-08-08", citations: ["memo"] });
+    expect(query([sent, line("n", 10, "The security memo never went out.")], prompt)).toEqual(none);
+    expect(query([sent], prompt)).toEqual({ answer: "2026-08-08", citations: ["memo"] });
+    for (const text of [
+      "If the security memo went out yesterday, check the logs.",
+      "The security memo never went out yesterday.",
+      "The invoice went out yesterday with the security memo.",
+      "The security memo went out before August 8.",
+    ])
+      expect(query([line("x", 9, text)], prompt)).toEqual(none);
   });
 });

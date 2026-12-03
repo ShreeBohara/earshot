@@ -25,16 +25,16 @@ The first run cited an accepted source on four of the ten answerable questions. 
 
 The generator receives only the account, cutoff, prompt and transcript fields. The question ID labels the output after generation. Changing the ID or injecting fabricated expected answers is covered by a regression test. The existing scorer grades the candidate separately. We used failure patterns from the first run to improve the implementation, so the final result measures this development seed. The Phase 7 gate still needs an independently authored set of roughly 200 questions.
 
-Eight additional synthetic checks exercised a different account pair, dates and currency, including cancellation, a cutoff, a delivery and a commitment date. All eight produced their expected answers and source IDs. Two further probes exposed limitations:
+Eight additional synthetic checks originally matched their expected values. A subsequent audit found a date error in one positive control and one exploratory probe. A March 5 turn claimed a security packet had been sent on May 9. A March 7 turn claimed a checklist went out on May 9. Both questions had March cutoffs. The original positive control rewarded a future delivery, and the original report incorrectly listed the checklist abstention as a miss. These probes are separate from the frozen 14 questions.
 
-| Available transcript                                           | Question                                | Observed response      | Supported answer     |
-| -------------------------------------------------------------- | --------------------------------------- | ---------------------- | -------------------- |
-| “The finance director approved the pilot budget of EUR 8,500.” | Who approved the pilot budget?          | Abstained, no citation | The finance director |
-| “The compliance checklist went out on May 9, 2028.”            | When was the compliance checklist sent? | Abstained, no citation | May 9, 2028          |
+| Transcript and cutoff                                                                                        | Initial reader               | Updated reader                              |
+| ------------------------------------------------------------------------------------------------------------ | ---------------------------- | ------------------------------------------- |
+| “The finance director approved the pilot budget of EUR 8,500.” Asked who approved it after the March 7 turn. | Abstained                    | “The finance director”, citing the approval |
+| “We sent the security packet on May 9, 2028.” Recorded and queried in March.                                 | May 9, citing the March turn | Abstained                                   |
+| “The compliance checklist went out on May 9, 2028.” Recorded and queried in March.                           | Abstained                    | Abstained                                   |
+| Same checklist words recorded May 10 and queried after that turn.                                            | Abstained                    | May 9, citing the May 10 turn               |
 
-Independent PR review added examples with multiple budgets and kickoffs on one account, dates expressed as bounds, and a withdrawn deadline. Regression tests cover those cases alongside the original seed. [Timeline regression tests](../../understanding/test/timeline.test.ts)
-
-The reader recognizes a small set of events. It can miss an explicitly stated actor or an unfamiliar expression for delivery. Cover these cases with fresh wording and unseen accounts before extending the extraction rules.
+The updated reader still abstains when the words express doubt about delivery or date an event other than dispatch. Approver extraction covers an expressly named actor and an identifiable budget. Broader attribution, commitments and multi-turn reasoning remain open.
 
 ## Reproduce locally
 

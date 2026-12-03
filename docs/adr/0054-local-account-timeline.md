@@ -8,4 +8,4 @@ Each transcript turn belongs to one account and has a recording time, a source I
 
 Keep the evaluated prompts and oracle in the evaluation package. The product engine operates on transcript turns and the question text. The command-line adapter generates a candidate file for the existing scorer, which separately compares answers and citations with the frozen reference. Keep misses visible in the run report. A local seed score leaves the roughly 200-question faithfulness, brief latency and nudge checks open.
 
-The first candidate scored 7/14. The revised engine scored 14/14 on the same seed. Separate probes surfaced two answerable questions on which it abstained. [Every answer, its citations and the remaining gaps](../../packages/evals/memory/timeline.v1.results.md)
+The first candidate scored 7/14. The revised engine scored 14/14 on the same seed. A later audit corrected the delivery probe’s cutoff. The original March transcript described a May completion. A separate replay recorded after the delivery demonstrated the phrasing gap. [Every answer, its citations and the remaining gaps](../../packages/evals/memory/timeline.v1.results.md)
