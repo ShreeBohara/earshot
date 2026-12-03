@@ -68,7 +68,8 @@ interface Fact {
   clause: string;
   subject: string;
   approver?: string | undefined;
-  role?: "prior" | "original" | "reschedule" | undefined;
+  deniedActor?: string | undefined;
+  role?: "denied-date" | "prior" | "original" | "reschedule" | undefined;
 }
 
 const kickoff = /\bkick[ -]?off\b/i;
@@ -212,7 +213,7 @@ function scopedFacts(rows: Fact[], topic: Topic, question: string, accountId: st
     return [];
   const selected = matched[0] || [...known][0] || "";
   const seen = new Set<string>();
-  return rows.filter((row) => {
+  const scoped = rows.filter((row) => {
     if (row.subject) {
       seen.add(row.subject);
       return row.subject === selected;
@@ -220,6 +221,45 @@ function scopedFacts(rows: Fact[], topic: Topic, question: string, accountId: st
     // Only carry an unnamed reference forward while its antecedent is unique.
     return known.size === 0 || (seen.size === 1 && seen.has(selected));
   });
+  return topic === "budget" ? supportedFacts(scoped) : scoped;
+}
+
+function actorKey(actor: string): string {
+  return actor.toLowerCase().replace(/^the /, "");
+}
+
+// Process retractions after affirmative claims at the same instant. Source IDs
+// order citations but cannot settle conflicting statements.
+function supportedFacts(rows: Fact[]): Fact[] {
+  const retraction = (f: Fact) =>
+    !!f.deniedActor || f.role === "denied-date" || (!f.value && !f.approver);
+  const ordered = [...rows].sort(
+    (a, b) =>
+      cmp(instant(a.source.recordedAt) ?? "", instant(b.source.recordedAt) ?? "") ||
+      Number(retraction(a)) - Number(retraction(b)),
+  );
+  let supported: Fact[] = [];
+  for (const row of ordered) {
+    if (!retraction(row)) {
+      supported.push(row);
+      continue;
+    }
+    let conflict = false;
+    supported = supported.filter((prior) => {
+      if (row.value && prior.value !== row.value) return true;
+      if (
+        row.deniedActor &&
+        row.deniedActor !== "*" &&
+        actorKey(prior.approver ?? "") !== row.deniedActor
+      )
+        return true;
+      if (instant(prior.source.recordedAt) === instant(row.source.recordedAt)) conflict = true;
+      return false;
+    });
+    if (conflict || (!row.deniedActor && row.role !== "denied-date"))
+      supported.push({ ...row, value: "", approver: undefined });
+  }
+  return supported;
 }
 
 // A quoted actor is evidence only when the approval predicate joins it directly
@@ -271,7 +311,13 @@ function facts(source: TimelineSource): Fact[] {
     const original = /\boriginal(?:ly)?\b/i.test(clause);
     const continuation =
       correctingKickoff && /\b(original|target|date|actually|should have|correct)\b/i.test(clause);
-    const add = (topic: Topic, value: string, role?: Fact["role"], approver?: string) =>
+    const add = (
+      topic: Topic,
+      value: string,
+      role?: Fact["role"],
+      approver?: string,
+      deniedActor?: string,
+    ) =>
       found.push({
         topic,
         value,
@@ -279,6 +325,7 @@ function facts(source: TimelineSource): Fact[] {
         clause,
         role,
         approver,
+        deniedActor,
         subject:
           fieldSubject(clause, topic, source.accountId) ||
           (topic === "kickoff" && continuation ? correctionSubject : ""),
@@ -302,17 +349,71 @@ function facts(source: TimelineSource): Fact[] {
       add("due", "");
       continue;
     }
-    if (
-      field === "budget" &&
-      /\b(?:(?:did not|didn['’]t|never) (?:approve|authorize|sign off on)|(?:was not|wasn['’]t|never) (?:approved|authorized)|no one approved)\b/i.test(
-        clause,
-      )
-    ) {
-      add("budget", "");
-      continue;
+    if (field === "budget") {
+      const affirmative = clause
+        .replace(/\b(?:did not|didn['’]t|never) (?:approve|authorize|sign off on)\b/i, "approved")
+        .replace(/\bnever (?:approved|authorized|signed off on)\b/i, "approved")
+        .replace(/\b(?:was not|wasn['’]t|was never) (?:approved|authorized)\b/i, "was approved");
+      const universal = /^(?:no one|nobody) (?:approved|authorized|signed off on) /i.exec(
+        clause.trim(),
+      );
+      if (affirmative !== clause || universal) {
+        const assertion = universal ? affirmative.trim().slice(universal[0].length) : affirmative;
+        const amounts = findAmounts(assertion);
+        const amount = amounts[0];
+        const phrase = amount
+          ? `${assertion.slice(0, amount.start)}#${assertion.slice(amount.end)}`
+          : assertion;
+        if (
+          (universal && budgetPhrase(phrase.trim())) ||
+          (/ was approved$/i.test(phrase) &&
+            budgetPhrase(phrase.trim().replace(/ was approved$/i, "")))
+        ) {
+          if (!amount) add("budget", "");
+          else if (amounts.length === 1 && amount.currency && !amount.ambiguous)
+            add("budget", `${amount.value} ${amount.currency}`, undefined, undefined, "*");
+        } else {
+          const actor = budgetApprover(phrase);
+          if (actor && amounts.length <= 1 && !amount?.ambiguous)
+            add(
+              "budget",
+              amount?.currency ? `${amount.value} ${amount.currency}` : "",
+              undefined,
+              undefined,
+              actorKey(actor),
+            );
+        }
+        continue;
+      }
     }
-    if (/\b(?:did not|didn['’]t|never) go out\b/i.test(clause)) {
-      add("actual", "");
+    const deniedDispatch = /\b(?:(?:did not|didn['’]t) go out|never went out)\b/i.exec(clause);
+    if (deniedDispatch) {
+      const tail = clause.slice(deniedDispatch.index + deniedDispatch[0].length).trim();
+      const dates = findDates(tail, source.recordedAt, "UTC");
+      const date = dates[0];
+      if (
+        !tail ||
+        (dates.length === 1 &&
+          date &&
+          /^(?:on)?$/i.test(tail.slice(0, date.start).trim()) &&
+          !tail.slice(date.end).trim())
+      ) {
+        if (date?.certain && date.readings.length === 1 && date.readings[0])
+          add("actual", date.readings[0], "denied-date");
+        else add("actual", "");
+      } else if (
+        dates.length > 1 &&
+        dates[0] &&
+        dates.at(-1)?.end === tail.length &&
+        /^(?:on)?$/i.test(tail.slice(0, dates[0].start).trim()) &&
+        dates
+          .slice(1)
+          .every((part, i) =>
+            /^(?:or|and)(?: on)?$/i.test(tail.slice(dates[i]?.end, part.start).trim()),
+          )
+      ) {
+        add("actual", "");
+      }
       continue;
     }
     if (uncertain.test(clause)) continue;
@@ -595,7 +696,9 @@ export function answerTimeline(
   const subjectsInPrompt = subjectWords(question);
   if (!subjectsInPrompt.length) return empty();
   const matches = all.filter((f) => {
-    const [subject, outgoing] = f.clause.split(/\bwent out\b/i);
+    const [subject, outgoing] = f.clause.split(
+      /\b(?:(?:did not|didn['’]t) go out|(?:never )?went out)\b/i,
+    );
     if (outgoing !== undefined && subject) {
       const nounPhrase = subject
         .trim()
@@ -607,7 +710,7 @@ export function answerTimeline(
     return subjectsInPrompt.every((word) => words.has(word));
   });
   const deadline = latest(matches.filter((f) => f.topic === "due"));
-  const delivery = latest(matches.filter((f) => f.topic === "actual"));
+  const delivery = latest(supportedFacts(matches.filter((f) => f.topic === "actual")));
   if (!compare) {
     const selected = due.test(prompt) ? deadline : delivery;
     return selected ? { answer: selected.value, citations: [selected.source.id] } : empty();
