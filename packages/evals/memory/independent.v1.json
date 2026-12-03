@@ -1,0 +1,2975 @@
+{
+  "version": 1,
+  "sources": [
+    {
+      "id": "a-siltmark-cooling-s1",
+      "accountId": "a-siltmark-cooling",
+      "sessionId": "f19446a4-dd37-5b95-8042-94e2db386279",
+      "utteranceId": "c0cbeed6-6b6b-5d86-a39c-2fe2e0333a33",
+      "recordedAt": "2027-01-04T18:00:00Z",
+      "text": "Siltmark Cooling can fit us in for a pump-room walkthrough on January 12. The service supervisor accepted. Put the deal in Discovery for now."
+    },
+    {
+      "id": "a-siltmark-cooling-s2",
+      "accountId": "a-siltmark-cooling",
+      "sessionId": "1dbc51c9-d255-54c0-b3a7-e6e4ccdd2cd5",
+      "utteranceId": "3e936fba-d726-5b36-ac30-1a1af593c264",
+      "recordedAt": "2027-01-07T18:00:00Z",
+      "text": "That pipe inspection is eating up the 12th. Siltmark Cooling sent back January 19 for the walkthrough, and I accepted the replacement invite."
+    },
+    {
+      "id": "a-siltmark-cooling-s3",
+      "accountId": "a-siltmark-cooling",
+      "sessionId": "acf898fc-a310-54bd-95c6-ff229bf85279",
+      "utteranceId": "cb05d0ef-8c7c-5e5b-8ba3-b719c27c018c",
+      "recordedAt": "2027-01-11T18:00:00Z",
+      "text": "The Cooling supervisor wants the sensor trial to cover Loop B only. That's different from the original sketch for Loops A and B. She signed off on the Loop B amendment this morning."
+    },
+    {
+      "id": "a-siltmark-cooling-s4",
+      "accountId": "a-siltmark-cooling",
+      "sessionId": "71b6bfb9-2087-570e-a67f-1620c171454d",
+      "utteranceId": "bee67d6b-d23b-5ac9-8a79-579de279a9c7",
+      "recordedAt": "2027-01-15T18:00:00Z",
+      "text": "Update for Siltmark Cooling: I moved the opportunity out of Discovery and into Technical Validation after they approved the amended trial scope."
+    },
+    {
+      "id": "a-siltmark-cooling-s5",
+      "accountId": "a-siltmark-cooling",
+      "sessionId": "9a4ee02b-5ded-5b97-9f11-a726e6f14ea4",
+      "utteranceId": "fa288b05-b152-5a50-8192-06335294febb",
+      "recordedAt": "2027-01-19T18:00:00Z",
+      "text": "We just got out of the Cooling walkthrough. I showed them the Loop B cabinet and the January 19 visit is done. They said they'd check whether the February shutdown leaves room for installation."
+    },
+    {
+      "id": "a-siltmark-cooling-s6",
+      "accountId": "a-siltmark-cooling",
+      "sessionId": "a680f648-cbfd-5ab8-adb4-af84f7abd9ee",
+      "utteranceId": "710b9e68-2746-5e3a-b66d-fcf013247890",
+      "recordedAt": "2027-01-25T18:00:00Z",
+      "text": "Siltmark Cooling confirmed February 9 for installation. I sent the crew the work order with February 9 on it."
+    },
+    {
+      "id": "a-siltmark-controls-s1",
+      "accountId": "a-siltmark-controls",
+      "sessionId": "3d3d1113-84a1-599c-aa02-19a29a94ac1d",
+      "utteranceId": "a8b524ed-cdf6-58b6-9b12-73bd7a03fc2f",
+      "recordedAt": "2027-01-05T18:00:00Z",
+      "text": "Separate call for Siltmark Controls. Their integrator accepted a remote commissioning demo for January 14. The demo environment is the training rack."
+    },
+    {
+      "id": "a-siltmark-controls-s2",
+      "accountId": "a-siltmark-controls",
+      "sessionId": "e23153f2-807a-5182-9c4b-6f5bc5fbb53c",
+      "utteranceId": "5e8882bf-4f32-570d-bdbb-e5d2b841f2c0",
+      "recordedAt": "2027-01-09T18:00:00Z",
+      "text": "For the Controls quote we're offering a 90-day evaluation, and procurement asked for the paperwork to spell out whether overnight support is included. I said I'd check internally."
+    },
+    {
+      "id": "a-siltmark-controls-s3",
+      "accountId": "a-siltmark-controls",
+      "sessionId": "6304528e-fa20-5b39-a855-b865913f4517",
+      "utteranceId": "c16f8499-0a43-5174-a428-3df8e5a01aa9",
+      "recordedAt": "2027-01-13T18:00:00Z",
+      "text": "Controls can't get their integrator on tomorrow's demo. They explicitly canceled the January 14 commissioning demo and told me to leave a replacement off the calendar until their lab reopens."
+    },
+    {
+      "id": "a-siltmark-controls-s4",
+      "accountId": "a-siltmark-controls",
+      "sessionId": "30ac1a7e-02ee-59a5-b636-c471ce8031e5",
+      "utteranceId": "41ef814c-1af4-5725-8af5-6c8d942c0f4a",
+      "recordedAt": "2027-01-18T18:00:00Z",
+      "text": "The lab is open. The Controls integrator said January 27 works for the replacement commissioning demo, so I set it up."
+    },
+    {
+      "id": "a-siltmark-controls-s5",
+      "accountId": "a-siltmark-controls",
+      "sessionId": "7c647aa5-b9d0-5cec-b507-0128910d702f",
+      "utteranceId": "26959231-85f8-5f1d-970f-2b85f2b2916b",
+      "recordedAt": "2027-01-21T18:00:00Z",
+      "text": "The Controls procurement desk accepted a shorter evaluation. The signed version calls for 60 days and keeps pricing unchanged."
+    },
+    {
+      "id": "a-siltmark-controls-s6",
+      "accountId": "a-siltmark-controls",
+      "sessionId": "94f3985b-3cd6-5a83-a7ac-71a1129d607d",
+      "utteranceId": "b84b30b6-eba4-57de-ba56-d0d8517723ab",
+      "recordedAt": "2027-01-28T18:00:00Z",
+      "text": "I finished the January 27 training rack demo yesterday. Siltmark Controls is in Proposal now. The install team still has no crew assignment."
+    },
+    {
+      "id": "a-copperfen-freight-s1",
+      "accountId": "a-copperfen-freight",
+      "sessionId": "f8637dbc-c17d-550d-a428-54111a0e66ba",
+      "utteranceId": "5c036b0f-1440-5408-94e6-879ecf229fbc",
+      "recordedAt": "2027-01-04T18:00:00Z",
+      "text": "Copperfen Freight wants to try the route optimizer at the North Yard. We booked the dispatch training for January 11 and asked them for anonymized route files by January 8."
+    },
+    {
+      "id": "a-copperfen-freight-s2",
+      "accountId": "a-copperfen-freight",
+      "sessionId": "fd3f49d0-a90b-51eb-8d69-735c4509e92d",
+      "utteranceId": "c37b7c53-0710-5df0-9861-651ed9a8aadd",
+      "recordedAt": "2027-01-08T18:00:00Z",
+      "text": "Dispatch uploaded the route files this morning, January 8. That clears the prep checklist. The January 11 training is still on."
+    },
+    {
+      "id": "a-copperfen-freight-s3",
+      "accountId": "a-copperfen-freight",
+      "sessionId": "158c5ffc-6b1c-55c5-a149-ef993c5da869",
+      "utteranceId": "f8827a88-f131-500f-a907-ff7fbab90db7",
+      "recordedAt": "2027-01-11T18:00:00Z",
+      "text": "Training finished today, January 11. Dispatch wants to wait until the union briefing before they pick a trial start date. I left the opportunity in Evaluation."
+    },
+    {
+      "id": "a-copperfen-freight-s4",
+      "accountId": "a-copperfen-freight",
+      "sessionId": "939026fd-8576-5376-8cfb-7b01c8537ffa",
+      "utteranceId": "599c23b7-ae52-507f-96ec-c70ebd0c7004",
+      "recordedAt": "2027-01-14T18:00:00Z",
+      "text": "Copperfen gave us February 2 as the optimizer trial start. The depot will trial on weekdays only, so weekend routing isn't in this trial."
+    },
+    {
+      "id": "a-copperfen-freight-s5",
+      "accountId": "a-copperfen-freight",
+      "sessionId": "6d6afa69-7dfc-5bcc-84fd-679a82bf541a",
+      "utteranceId": "41b9e137-147d-503a-afae-7b32a9e8d90a",
+      "recordedAt": "2027-01-20T18:00:00Z",
+      "text": "The yard is repaving through February 5. Move their originally agreed February 2 start to February 8. The customer's signed change order confirms the February 8 date and moves the trial to South Yard."
+    },
+    {
+      "id": "a-copperfen-freight-s6",
+      "accountId": "a-copperfen-freight",
+      "sessionId": "e48c498f-17af-5292-809f-54c372087c3c",
+      "utteranceId": "1456c217-86b1-56b9-b5a4-3d273ca220ee",
+      "recordedAt": "2027-01-26T18:00:00Z",
+      "text": "Copperfen Freight moved into Procurement in our pipeline this morning. The February 8 South Yard trial is still on. An extra week is something we could offer, but the customer hasn't requested or approved it."
+    },
+    {
+      "id": "a-birchkiln-labs-s1",
+      "accountId": "a-birchkiln-labs",
+      "sessionId": "a40461b4-c76f-5715-907f-b160fb2f5e0f",
+      "utteranceId": "7a557675-fd89-544c-8670-99cb3da4df84",
+      "recordedAt": "2027-01-04T18:00:00Z",
+      "text": "Birchkiln Labs asked us to hold January 22 for the calibration review. It was a tentative hold until the lab director responded. Their renewal was still in Qualification."
+    },
+    {
+      "id": "a-birchkiln-labs-s2",
+      "accountId": "a-birchkiln-labs",
+      "sessionId": "103e52af-642d-5ba0-8484-5bedcc863bbc",
+      "utteranceId": "f70282d1-6c90-544d-8091-bd79916cabfc",
+      "recordedAt": "2027-01-06T18:00:00Z",
+      "text": "The lab director accepted that January 22 slot for the calibration review. We can stop shopping dates."
+    },
+    {
+      "id": "a-birchkiln-labs-s3",
+      "accountId": "a-birchkiln-labs",
+      "sessionId": "7e650032-1e8d-517f-9bbe-4ea6564410aa",
+      "utteranceId": "0ec0f48f-22b4-574d-a634-6f7deea846d5",
+      "recordedAt": "2027-01-12T18:00:00Z",
+      "text": "Birchkiln's buyer has agreed to add the Toronto bench to the renewal. That makes Toronto and Calgary both in scope. The price sheet stays where it was."
+    },
+    {
+      "id": "a-birchkiln-labs-s4",
+      "accountId": "a-birchkiln-labs",
+      "sessionId": "443397af-4de6-5328-b0c9-93c5371c7333",
+      "utteranceId": "f3e67555-d084-58fa-98f2-613c9c62d2e3",
+      "recordedAt": "2027-01-16T18:00:00Z",
+      "text": "Fire inspection got booked over our slot. The lab director confirmed January 29 for the calibration review. She said to keep the quote approval call on January 22 as planned."
+    },
+    {
+      "id": "a-birchkiln-labs-s5",
+      "accountId": "a-birchkiln-labs",
+      "sessionId": "5fdb4aea-e85e-53e6-9827-b5a7c19ad839",
+      "utteranceId": "5dd6dfcd-4702-514c-bf36-7da743c44c9b",
+      "recordedAt": "2027-01-23T18:00:00Z",
+      "text": "Birchkiln approved the quote on the January 22 call. I moved the renewal to Contracting after the call, and we're still waiting to get a signature appointment."
+    },
+    {
+      "id": "a-birchkiln-labs-s6",
+      "accountId": "a-birchkiln-labs",
+      "sessionId": "9eec81cf-9f29-5265-ab82-6638541ff65e",
+      "utteranceId": "b333704b-fc4d-54cd-b618-9d643f2bfc34",
+      "recordedAt": "2027-01-30T18:00:00Z",
+      "text": "Calibration review went ahead on January 29. Two benches were represented: Toronto and Calgary. No, we didn't run the optional temperature cycle in that meeting."
+    },
+    {
+      "id": "a-reedharbor-stationery-s1",
+      "accountId": "a-reedharbor-stationery",
+      "sessionId": "f200d452-ce00-593a-b270-47361126e8b6",
+      "utteranceId": "8098a4ee-0553-5a0c-83d4-aa1bc79a75ed",
+      "recordedAt": "2027-01-04T18:00:00Z",
+      "text": "Reedharbor Stationery accepted a paper trial kickoff on January 13 for the recycled stock. We tagged the deal Sample Trial."
+    },
+    {
+      "id": "a-reedharbor-stationery-s2",
+      "accountId": "a-reedharbor-stationery",
+      "sessionId": "df573e1c-48ce-5cdd-af44-8bf8238a5753",
+      "utteranceId": "d3db0eb7-8151-58ba-b13a-2adf3406a6bd",
+      "recordedAt": "2027-01-08T18:00:00Z",
+      "text": "The mill can hit our order, but the recycled stock is backordered. Reedharbor Stationery accepted the substitution to uncoated stock. They explicitly kept the January 13 kickoff for the paper trial."
+    },
+    {
+      "id": "a-reedharbor-stationery-s3",
+      "accountId": "a-reedharbor-stationery",
+      "sessionId": "c6921d0e-e451-557c-8dbe-a336b2f83fb6",
+      "utteranceId": "e352e2f0-a821-5b64-b642-0ba0f7d1df96",
+      "recordedAt": "2027-01-13T18:00:00Z",
+      "text": "The paper trial kicked off today, January 13, with uncoated stock. They want at least 200 sample mailers through their folding machine before signing off."
+    },
+    {
+      "id": "a-reedharbor-stationery-s4",
+      "accountId": "a-reedharbor-stationery",
+      "sessionId": "6dfce9ba-eb2d-5ac9-b32c-51145f6901d4",
+      "utteranceId": "da401ad4-4aee-5457-bc3c-103dda8cca4a",
+      "recordedAt": "2027-01-17T18:00:00Z",
+      "text": "Reedharbor wants a print color check, separate from the folding run. They booked January 21 for the color check. They still haven't dated the folding-run signoff."
+    },
+    {
+      "id": "a-reedharbor-stationery-s5",
+      "accountId": "a-reedharbor-stationery",
+      "sessionId": "b3a8ff46-8bfa-5fbc-bbfa-968db9fea161",
+      "utteranceId": "e0ccc330-7511-5761-96aa-be3ef6705ce9",
+      "recordedAt": "2027-01-20T18:00:00Z",
+      "text": "We moved just the color check. It was January 21 and is now January 26 because the press operator has a conflict."
+    },
+    {
+      "id": "a-reedharbor-stationery-s6",
+      "accountId": "a-reedharbor-stationery",
+      "sessionId": "aa232096-5743-50e5-a8a1-b6df5ec8e632",
+      "utteranceId": "e08d6ca8-feb2-5deb-a8ab-c9109f62d51e",
+      "recordedAt": "2027-01-27T18:00:00Z",
+      "text": "Color check took place January 26. The customer signed off on color, and I moved the deal to Commercial Review. They're still collecting folding-run results."
+    },
+    {
+      "id": "a-nacrevale-catering-s1",
+      "accountId": "a-nacrevale-catering",
+      "sessionId": "78f07290-fd9c-567f-8aca-fd5b8f324bdf",
+      "utteranceId": "251c9cb7-aac6-5f29-a42a-c6ce3b24459e",
+      "recordedAt": "2027-01-05T18:00:00Z",
+      "text": "Nacrevale Catering's kitchen lead can do January 20 for the packaging pilot setup. This is the West Kitchen, and the pilot stage for the account is Discovery."
+    },
+    {
+      "id": "a-nacrevale-catering-s2",
+      "accountId": "a-nacrevale-catering",
+      "sessionId": "bb480449-f9f7-5cc8-b917-ed23605ace81",
+      "utteranceId": "ec4cc419-ccb2-5a34-b741-4bf07d9bb1c7",
+      "recordedAt": "2027-01-08T18:00:00Z",
+      "text": "We booked the buyer's contract review for January 25. She needs a final revision of the waste clause by January 18."
+    },
+    {
+      "id": "a-nacrevale-catering-s3",
+      "accountId": "a-nacrevale-catering",
+      "sessionId": "e6c0146a-04bf-5648-8cc0-aea6bfecbeeb",
+      "utteranceId": "df79c380-a18f-5601-af2a-bc36e6718940",
+      "recordedAt": "2027-01-14T18:00:00Z",
+      "text": "The buyer agreed to the new waste clause today. It requires weekly disposal totals instead of the original monthly totals. I emailed the signed revision on January 14."
+    },
+    {
+      "id": "a-nacrevale-catering-s4",
+      "accountId": "a-nacrevale-catering",
+      "sessionId": "72556ab1-85f2-5975-820e-387c8a4a723c",
+      "utteranceId": "6f7023a2-ebe0-5afa-a8b1-27857669c2e5",
+      "recordedAt": "2027-01-18T18:00:00Z",
+      "text": "Nacrevale asked us to swap the pilot setup from West Kitchen to East Kitchen. They confirmed East Kitchen can keep the January 20 appointment."
+    },
+    {
+      "id": "a-nacrevale-catering-s5",
+      "accountId": "a-nacrevale-catering",
+      "sessionId": "95badd33-103a-500d-a6eb-e167f4b7011d",
+      "utteranceId": "45bfe439-7e83-5a97-9ba5-4195fbc2a43d",
+      "recordedAt": "2027-01-21T18:00:00Z",
+      "text": "East Kitchen set up the packaging pilot on January 20. I moved Nacrevale from Discovery to Pilot on January 21. They are going to measure staffing impact, but we won't have a count for a while."
+    },
+    {
+      "id": "a-nacrevale-catering-s6",
+      "accountId": "a-nacrevale-catering",
+      "sessionId": "02aafa20-5867-5b0b-ba16-e959cd4db760",
+      "utteranceId": "01c365df-9d2b-5383-b1a7-ff9411bdc628",
+      "recordedAt": "2027-01-26T18:00:00Z",
+      "text": "The buyer pushed the January 25 contract review to February 1, and procurement confirmed the new date. Pilot setup wasn't part of that change."
+    },
+    {
+      "id": "a-quillbarrow-water-s1",
+      "accountId": "a-quillbarrow-water",
+      "sessionId": "d0baa38c-e589-52a5-8a40-70ec843ab721",
+      "utteranceId": "806789d6-3e9a-581d-a014-e117d66383c2",
+      "recordedAt": "2027-01-05T18:00:00Z",
+      "text": "Quillbarrow Water put the meter pilot on the inlet line. Their field lead confirmed January 15 for the meter fitting, and I put the account in Field Review."
+    },
+    {
+      "id": "a-quillbarrow-water-s2",
+      "accountId": "a-quillbarrow-water",
+      "sessionId": "7189ce14-c9d6-5573-a32d-271f9889ad29",
+      "utteranceId": "b92d8307-f6c6-5f14-839a-6bfb3488b0da",
+      "recordedAt": "2027-01-10T18:00:00Z",
+      "text": "Quillbarrow asked us to add the outlet line as well. We signed the dual-line amendment today. We left the inlet meter fitting on January 15 and made a separate booking for the outlet fitting on January 22."
+    },
+    {
+      "id": "a-quillbarrow-water-s3",
+      "accountId": "a-quillbarrow-water",
+      "sessionId": "34177410-28b0-5ef4-9b56-d4cdea75b536",
+      "utteranceId": "fee4fb64-5f50-5474-b348-505125ac55ae",
+      "recordedAt": "2027-01-14T18:00:00Z",
+      "text": "I heard from the inspector. She bumped the outlet fitting to January 29 and sent the updated work order. The inlet fitting stays January 15."
+    },
+    {
+      "id": "a-quillbarrow-water-s4",
+      "accountId": "a-quillbarrow-water",
+      "sessionId": "fad26914-987c-58a2-b302-129a09285324",
+      "utteranceId": "9b9a7624-497e-5850-a8c8-bbef793a22bd",
+      "recordedAt": "2027-01-16T18:00:00Z",
+      "text": "The inlet fitting happened yesterday, January 15. The crew reckons we'll hear about lab turnaround by the end of the month, but the lab hasn't given us a commitment."
+    },
+    {
+      "id": "a-quillbarrow-water-s5",
+      "accountId": "a-quillbarrow-water",
+      "sessionId": "def30163-e9e2-54d0-ba3b-e424d9eeccb8",
+      "utteranceId": "61f733d5-1aea-599f-927a-b5f78d5ce2eb",
+      "recordedAt": "2027-01-27T18:00:00Z",
+      "text": "They decided to postpone just the outlet fitting with no next date. We moved the deal into On Hold because the outlet access paperwork has expired."
+    },
+    {
+      "id": "a-quillbarrow-water-s6",
+      "accountId": "a-quillbarrow-water",
+      "sessionId": "dfb1b35e-7253-5769-ab0b-fec6c1a68a41",
+      "utteranceId": "5b5b0e74-0418-5bf0-a074-fba2d1e3e5a7",
+      "recordedAt": "2027-01-31T18:00:00Z",
+      "text": "Quillbarrow renewed access. January 29 would have been the outlet fitting, but it didn't happen. They booked February 5 for the outlet and I moved them back into Field Review."
+    },
+    {
+      "id": "b-rivet-cove-ask",
+      "accountId": "rivet-cove",
+      "sessionId": "03f2a773-92a4-5762-9a88-c757a7d514bc",
+      "utteranceId": "22790290-f1c2-5f86-bf21-815482ec68a0",
+      "recordedAt": "2026-10-01T16:00:00Z",
+      "text": "Rivet Cove wants ninety thousand US dollars for line monitoring. Production Engineering is sponsoring the request. Finance hasn't seen it yet."
+    },
+    {
+      "id": "b-rivet-cove-split",
+      "accountId": "rivet-cove",
+      "sessionId": "4b57edfe-1a6f-5f09-a659-82e30d90fdf8",
+      "utteranceId": "d4e8d109-ecc4-5d52-84a3-5d8b500b4322",
+      "recordedAt": "2026-10-04T16:00:00Z",
+      "text": "Different pot for the install. We quoted eighteen thousand US dollars for install, and Maintenance is sponsoring that one. Don't roll it into the monitoring ask."
+    },
+    {
+      "id": "b-rivet-cove-approval",
+      "accountId": "rivet-cove",
+      "sessionId": "ca8e445f-5465-52d4-804b-bb077c7460de",
+      "utteranceId": "6f751543-21b3-5f33-8879-4c49c0250eab",
+      "recordedAt": "2026-10-09T16:00:00Z",
+      "text": "Finance signed off on sixty thousand US dollars for line monitoring. The ninety was the request. The install quote is still on the table, but there's no signed install budget yet."
+    },
+    {
+      "id": "b-rivet-cove-revision",
+      "accountId": "rivet-cove",
+      "sessionId": "2c6226e8-2a43-5f9b-a417-b06694ef0ec9",
+      "utteranceId": "b1b7cde0-9775-563d-984f-9e459ab0c7ab",
+      "recordedAt": "2026-10-16T16:00:00Z",
+      "text": "Finance raised the line monitoring authorization to seventy-two thousand US dollars today. The new ceiling replaces the sixty; it isn't a second allocation."
+    },
+    {
+      "id": "b-rivet-cove-receipt",
+      "accountId": "rivet-cove",
+      "sessionId": "cda20174-9d03-5c91-8cc0-b7a0aeeff924",
+      "utteranceId": "6479f4bc-e1c2-58e9-ab41-33171be182b0",
+      "recordedAt": "2026-10-17T16:00:00Z",
+      "text": "Checked the signed paperwork with procurement. The replacement line monitoring limit is seventy-two thousand US dollars. Procurement files the paperwork; Finance controls that pot."
+    },
+    {
+      "id": "b-rivet-cove-install",
+      "accountId": "rivet-cove",
+      "sessionId": "8698c804-5518-5e9d-995e-aa085cb8ef91",
+      "utteranceId": "5407d62d-7689-5d7b-838a-6037ba0e536f",
+      "recordedAt": "2026-10-24T16:00:00Z",
+      "text": "Maintenance got the plant controller's approval at fifteen thousand US dollars for install. That's the authorization they got, even though the vendor quote is still eighteen."
+    },
+    {
+      "id": "b-bracken-orbit-eu-proposal",
+      "accountId": "bracken-orbit",
+      "sessionId": "6365eab1-effd-5792-8673-e82f175a4504",
+      "utteranceId": "66f824c5-daad-5694-9303-8fa3f73b6ec2",
+      "recordedAt": "2026-10-02T16:00:00Z",
+      "text": "For Bracken Orbit's EU warehouse scanners, the request is forty-eight thousand euros. Site Operations put that in; they still need the Controller's decision."
+    },
+    {
+      "id": "b-bracken-orbit-uk",
+      "accountId": "bracken-orbit",
+      "sessionId": "f62162e3-25c6-5e72-9b1a-e3d5fdd989a2",
+      "utteranceId": "20022556-16eb-53ae-a17d-2e04487f098b",
+      "recordedAt": "2026-10-03T16:00:00Z",
+      "text": "The UK repair team has its own scanner pool. The UK Controller approved twenty-six thousand pounds sterling for repair stock. That's for the UK repair program."
+    },
+    {
+      "id": "b-bracken-orbit-eu-yes",
+      "accountId": "bracken-orbit",
+      "sessionId": "96d54cee-c674-50d0-acf5-95a1d9e35cd7",
+      "utteranceId": "63661755-423f-5ccc-b4d4-3175b7908fba",
+      "recordedAt": "2026-10-08T16:00:00Z",
+      "text": "The EU Controller signed thirty-six thousand euros for the warehouse scanners. The forty-eight thousand euros was the ask, before they trimmed it."
+    },
+    {
+      "id": "b-bracken-orbit-stage2",
+      "accountId": "bracken-orbit",
+      "sessionId": "a498c444-0cce-5618-a6f7-03f53cd9adaf",
+      "utteranceId": "028cf03f-1ded-5266-889c-be11cec0997c",
+      "recordedAt": "2026-10-12T16:00:00Z",
+      "text": "Site Operations floated another twelve thousand euros for EU scanner training. The Controller said they'd take it to next month's meeting. It isn't approved."
+    },
+    {
+      "id": "b-bracken-orbit-eu-fix",
+      "accountId": "bracken-orbit",
+      "sessionId": "a60c4a49-9ed9-50e9-90f9-8ccc8bcf9244",
+      "utteranceId": "7fc217c5-aac5-574e-811d-bf730f191e58",
+      "recordedAt": "2026-10-20T16:00:00Z",
+      "text": "Correction on the warehouse scanner line: the EU Controller cut the signed ceiling to thirty thousand euros. That's the entire scanner budget now."
+    },
+    {
+      "id": "b-bracken-orbit-training-yes",
+      "accountId": "bracken-orbit",
+      "sessionId": "66430f3e-525b-5b0b-83a0-f3c7e7ad3a36",
+      "utteranceId": "b4dda55f-a422-58a9-a830-c1c2ced13027",
+      "recordedAt": "2026-10-29T16:00:00Z",
+      "text": "The EU Controller approved nine thousand euros for EU scanner training after a slot opened up. The warehouse scanner ceiling stays on its separate line."
+    },
+    {
+      "id": "b-opal-gantry-trial",
+      "accountId": "opal-gantry",
+      "sessionId": "4a0bd1a9-d1c6-55ae-8045-67b142c8bf8c",
+      "utteranceId": "76fd15a1-a2fd-56f9-8c7d-05d7d85c3fb4",
+      "recordedAt": "2026-10-01T16:00:00Z",
+      "text": "Opal Gantry's Security Office wants a short badge trial. They're asking for eight thousand Canadian dollars. The Capital Committee only deals with a rollout, so the Facilities Director can approve the trial."
+    },
+    {
+      "id": "b-opal-gantry-trial-ok",
+      "accountId": "opal-gantry",
+      "sessionId": "4ffd5a22-a136-579b-9adb-0fbb6a1625af",
+      "utteranceId": "4fb21901-056e-57c7-a806-bfd5cd692915",
+      "recordedAt": "2026-10-05T16:00:00Z",
+      "text": "Facilities Director approved six thousand Canadian dollars for the badge trial. It comes out of existing facilities funds."
+    },
+    {
+      "id": "b-opal-gantry-rollout",
+      "accountId": "opal-gantry",
+      "sessionId": "2046d6f4-8565-5ea9-b8eb-5c42deb55a23",
+      "utteranceId": "d7225fd0-5fc7-59f2-b201-20582f45e04a",
+      "recordedAt": "2026-10-07T16:00:00Z",
+      "text": "The Capital Committee put the badge rollout request on hold at ninety-five thousand Canadian dollars. Nothing was approved for the rollout. The Security Office is bringing that request back."
+    },
+    {
+      "id": "b-opal-gantry-rollout-ok",
+      "accountId": "opal-gantry",
+      "sessionId": "a483b3a1-ab8c-50a3-83af-6491d488cb98",
+      "utteranceId": "df0b8caa-0838-514f-a4d5-b531fc5e09c5",
+      "recordedAt": "2026-10-18T16:00:00Z",
+      "text": "The Capital Committee signed seventy thousand Canadian dollars for the badge rollout. Existing trial funding is unaffected."
+    },
+    {
+      "id": "b-opal-gantry-freeze",
+      "accountId": "opal-gantry",
+      "sessionId": "8f3c80a4-5f98-5544-a9ad-d1cf4905730d",
+      "utteranceId": "376c908b-04cd-55b9-94cd-459bf1d16f34",
+      "recordedAt": "2026-10-21T16:00:00Z",
+      "text": "We heard the Capital Committee rescinded the seventy-thousand-Canadian-dollar rollout approval. That left the rollout with no approved budget at all. The badge trial keeps its separate facilities allocation."
+    },
+    {
+      "id": "b-opal-gantry-trial-close",
+      "accountId": "opal-gantry",
+      "sessionId": "114e7241-1088-5a0d-afb2-6483f6053579",
+      "utteranceId": "c9f57419-c4c8-5707-a873-e2755c7a377e",
+      "recordedAt": "2026-10-25T16:00:00Z",
+      "text": "Trial reconciliation is done. We actually spent four thousand eight hundred Canadian dollars out of the six thousand the Facilities Director approved for the badge trial."
+    },
+    {
+      "id": "b-saffron-keel-initial",
+      "accountId": "saffron-keel",
+      "sessionId": "fc2b9a15-4fec-5454-b20a-7b2007a6844c",
+      "utteranceId": "df7ecedf-d682-586d-b8f7-aa1a317e8679",
+      "recordedAt": "2026-10-03T16:00:00Z",
+      "text": "Saffron Keel thinks the mobile inspection pilot should cost twenty-four thousand Australian dollars. Field Services is pushing for it, and the General Manager can approve. They haven't asked for a signature yet."
+    },
+    {
+      "id": "b-saffron-keel-shortening",
+      "accountId": "saffron-keel",
+      "sessionId": "6c7969f5-2534-573d-91f0-458f979163db",
+      "utteranceId": "acecbe2a-7791-5df9-a2f8-3d7ec0ee8cba",
+      "recordedAt": "2026-10-06T16:00:00Z",
+      "text": "Field Services redid the pilot request around a shorter route and brought the ask down to nineteen thousand Australian dollars."
+    },
+    {
+      "id": "b-saffron-keel-conditional",
+      "accountId": "saffron-keel",
+      "sessionId": "d375d133-a6fa-5c29-92bc-f8608a582d93",
+      "utteranceId": "7927b815-8fbc-5619-ae89-382e8f71f3a2",
+      "recordedAt": "2026-10-11T16:00:00Z",
+      "text": "The General Manager would sign the nineteen-thousand-Australian-dollar mobile inspection pilot if Insurance gives written clearance. There is no approval yet because the clearance hasn't come through."
+    },
+    {
+      "id": "b-saffron-keel-insurance",
+      "accountId": "saffron-keel",
+      "sessionId": "95227d54-9a24-5e19-99e4-4530f423c8b1",
+      "utteranceId": "e498b4c8-9d92-5aa9-8387-ef66904d22ea",
+      "recordedAt": "2026-10-15T16:00:00Z",
+      "text": "Insurance sent the written clearance for the mobile inspection pilot this morning. The General Manager still hasn't signed off."
+    },
+    {
+      "id": "b-saffron-keel-signed",
+      "accountId": "saffron-keel",
+      "sessionId": "9e625ea2-a4fe-518f-9d6f-2189e2eae31b",
+      "utteranceId": "99cfe7c1-583d-500f-ba13-449fc5fe8610",
+      "recordedAt": "2026-10-19T16:00:00Z",
+      "text": "The General Manager approved nineteen thousand Australian dollars for the shorter mobile inspection pilot. I have the signed authorization now."
+    },
+    {
+      "id": "b-saffron-keel-kits",
+      "accountId": "saffron-keel",
+      "sessionId": "07144d53-042c-514d-aa50-5013c716d3ca",
+      "utteranceId": "b8abd928-b684-5d84-adf3-843ee1a0de5c",
+      "recordedAt": "2026-10-24T16:00:00Z",
+      "text": "Someone asked whether the separate field-kit budget would cover spare batteries. Field Services hasn't proposed a dollar amount for the kits yet."
+    },
+    {
+      "id": "b-tamarind-flume-routes",
+      "accountId": "tamarind-flume",
+      "sessionId": "6dff695c-454d-55d6-81c7-5631cd5ba4c1",
+      "utteranceId": "e0729396-dfd6-5da6-b5a8-355c31c5a4ac",
+      "recordedAt": "2026-10-02T16:00:00Z",
+      "text": "Tamarind Flume's water sampling group submitted two versions for the same lab firmware upgrade: twelve million yen for phase one, or twenty million yen for both phases at once."
+    },
+    {
+      "id": "b-tamarind-flume-phase1",
+      "accountId": "tamarind-flume",
+      "sessionId": "61d91249-b734-59aa-b14a-ffe9021b4188",
+      "utteranceId": "b1c711bc-a7e1-5616-ba67-3fc66ab4d765",
+      "recordedAt": "2026-10-07T16:00:00Z",
+      "text": "The Research Director approved only phase one of the lab firmware upgrade at eleven million yen. Phase two was explicitly excluded from the approval."
+    },
+    {
+      "id": "b-tamarind-flume-external",
+      "accountId": "tamarind-flume",
+      "sessionId": "d2f8d88c-bb53-5ce2-af7a-9139cb1f6a7f",
+      "utteranceId": "408db164-bb19-5481-837a-ed4f067a3a7f",
+      "recordedAt": "2026-10-10T16:00:00Z",
+      "text": "The lab didn't get funding for phase two through the grant. The grant panel supported the concept and might invite another application."
+    },
+    {
+      "id": "b-tamarind-flume-separate",
+      "accountId": "tamarind-flume",
+      "sessionId": "c798bb6f-2f47-5d80-9ade-9122a68428b5",
+      "utteranceId": "032cde11-f66f-5dc0-9f18-fd71a5fdbc26",
+      "recordedAt": "2026-10-12T16:00:00Z",
+      "text": "The lab manager approved three million yen for an annual calibration service. Calibration is its own expense, separate from the firmware."
+    },
+    {
+      "id": "b-tamarind-flume-topup",
+      "accountId": "tamarind-flume",
+      "sessionId": "36a155f0-281a-5f36-b448-612cf8e369bb",
+      "utteranceId": "10fc189d-8df5-59ab-a23f-ec353a2fb4b0",
+      "recordedAt": "2026-10-22T16:00:00Z",
+      "text": "The Research Director approved a one-million-yen top-up to the existing phase-one firmware budget. It was additional money for phase one. Phase two is still out of scope."
+    },
+    {
+      "id": "b-tamarind-flume-rollup",
+      "accountId": "tamarind-flume",
+      "sessionId": "a382480b-f6fd-5ec8-acfb-b25e08c253ee",
+      "utteranceId": "0e42a8ce-8c01-567b-97d9-55f98d2d951c",
+      "recordedAt": "2026-10-26T16:00:00Z",
+      "text": "For the ledger, the lab's phase-one firmware approval now totals twelve million yen. That includes the signed top-up. We did not add phase two."
+    },
+    {
+      "id": "b-mica-lantern-idea",
+      "accountId": "mica-lantern",
+      "sessionId": "4aceec09-479b-5282-8202-60f0b2adaf84",
+      "utteranceId": "64d1ca51-a1d2-58a5-a53e-b871a9a92967",
+      "recordedAt": "2026-10-01T16:00:00Z",
+      "text": "At Mica Lantern, Support Enablement proposed forty-five thousand US dollars for the help-centre migration. The VP of Support owns this decision."
+    },
+    {
+      "id": "b-mica-lantern-approval",
+      "accountId": "mica-lantern",
+      "sessionId": "7e44cee3-32e3-5d8c-bf49-6a7759192f32",
+      "utteranceId": "d8ac54cb-1462-5092-a0a7-086ebd5d059e",
+      "recordedAt": "2026-10-04T16:00:00Z",
+      "text": "The VP of Support approved forty thousand US dollars for the help-centre migration. Support Enablement will run it."
+    },
+    {
+      "id": "b-mica-lantern-translation",
+      "accountId": "mica-lantern",
+      "sessionId": "16638db4-86f4-5108-a324-e0e296f13471",
+      "utteranceId": "c69b5097-fe74-5ed6-b025-81c9ce5f0bf9",
+      "recordedAt": "2026-10-06T16:00:00Z",
+      "text": "The Localization Lead requested another fifteen thousand US dollars for new translations. Their request is separate from the help-centre migration approval."
+    },
+    {
+      "id": "b-mica-lantern-shift",
+      "accountId": "mica-lantern",
+      "sessionId": "513e267e-00df-54a5-9541-28e1d278891c",
+      "utteranceId": "408a96c7-1930-5434-b2b0-d1fcedd30a6e",
+      "recordedAt": "2026-10-13T16:00:00Z",
+      "text": "The VP of Support moved ten thousand US dollars out of the signed migration budget and approved that same money for translations. The rest of the translation request is still open."
+    },
+    {
+      "id": "b-mica-lantern-extra",
+      "accountId": "mica-lantern",
+      "sessionId": "f39729dd-5b8f-513f-857d-dbe0831f798a",
+      "utteranceId": "b82ec40b-7f21-5800-b05d-24f33fb5eb1c",
+      "recordedAt": "2026-10-17T16:00:00Z",
+      "text": "The VP of Support rejected the extra five thousand US dollars for translations. The translated pages still have their ten-thousand-dollar allocation."
+    },
+    {
+      "id": "b-mica-lantern-vendor",
+      "accountId": "mica-lantern",
+      "sessionId": "40779bad-7a4d-5446-852b-18ed84f92d3f",
+      "utteranceId": "ef4e1163-e21e-5258-8a8c-5a765e0d5032",
+      "recordedAt": "2026-10-19T16:00:00Z",
+      "text": "For the help-centre migration, the signed budget balance after the transfer is thirty thousand US dollars. No vendor has been chosen for it."
+    },
+    {
+      "id": "b-juniper-ballast-ask",
+      "accountId": "juniper-ballast",
+      "sessionId": "e907875d-9501-58df-a839-c7d51a3183d4",
+      "utteranceId": "537adf9b-1de4-54f3-8495-7ecc2f97f165",
+      "recordedAt": "2026-10-02T16:00:00Z",
+      "text": "Juniper Ballast's commercial team priced the distributor dashboard request at seventy thousand US dollars. The Head of Commercial is the sponsor. The Finance Committee will decide."
+    },
+    {
+      "id": "b-juniper-ballast-local",
+      "accountId": "juniper-ballast",
+      "sessionId": "c78a9c49-de84-5a93-a2d0-2763b457d970",
+      "utteranceId": "38b4fd35-44a8-5565-839a-54fdb781f4dd",
+      "recordedAt": "2026-10-05T16:00:00Z",
+      "text": "Separately, the Regional Director approved two hundred and twenty thousand Mexican pesos for distributor workshops. That's a Mexico-only budget."
+    },
+    {
+      "id": "b-juniper-ballast-basket",
+      "accountId": "juniper-ballast",
+      "sessionId": "01a73d3d-0aac-596a-938e-6998d2abab28",
+      "utteranceId": "f796d9ca-7f67-5970-a2e2-9ad495f08e23",
+      "recordedAt": "2026-10-09T16:00:00Z",
+      "text": "Finance Committee approved fifty-five thousand US dollars for the distributor dashboard, and asked the Head of Commercial to come back for any spend above that amount."
+    },
+    {
+      "id": "b-juniper-ballast-upsell",
+      "accountId": "juniper-ballast",
+      "sessionId": "e28ec58f-9749-53eb-b1ac-fd833e3117b4",
+      "utteranceId": "d33fc220-1cae-5ccf-8d99-cbf188042006",
+      "recordedAt": "2026-10-10T16:00:00Z",
+      "text": "The vendor quoted sixty thousand US dollars for the dashboard package with training. That's a vendor offer. It hasn't changed the committee authorization."
+    },
+    {
+      "id": "b-juniper-ballast-review",
+      "accountId": "juniper-ballast",
+      "sessionId": "86814416-4a12-5c71-affe-6b816eae83b4",
+      "utteranceId": "3c2fd51c-9d71-55aa-b400-9eda1ec330b7",
+      "recordedAt": "2026-10-17T16:00:00Z",
+      "text": "The Finance Committee is considering increasing the dashboard ceiling to sixty-five thousand US dollars if distributors buy more licenses. Nothing new was signed at the review."
+    },
+    {
+      "id": "b-juniper-ballast-letter",
+      "accountId": "juniper-ballast",
+      "sessionId": "61e94f37-1718-5f4e-af1c-0384dac5a637",
+      "utteranceId": "10d409e5-519d-5bcf-8d04-cd2258286f8c",
+      "recordedAt": "2026-10-24T16:00:00Z",
+      "text": "Got the Finance Committee's letter. They held the signed distributor dashboard limit at fifty-five thousand US dollars through December. The sixty-five was just discussed."
+    },
+    {
+      "id": "c-s001",
+      "accountId": "c-wickglass",
+      "sessionId": "b3202ead-9683-54bf-966e-fbb5389982ab",
+      "utteranceId": "684b0572-7309-54c5-be30-180cf864142e",
+      "recordedAt": "2026-03-01T09:00:00Z",
+      "text": "Mara will email the kiln diagram by March 7. The glaze card comes separately."
+    },
+    {
+      "id": "c-s002",
+      "accountId": "c-wickglass",
+      "sessionId": "259ae3df-e928-5e27-aecb-23c3bf64da8f",
+      "utteranceId": "3757f479-e754-5dad-b514-49f559355550",
+      "recordedAt": "2026-03-03T09:00:00Z",
+      "text": "The glaze card is with their buyer now. They picked it up at our studio on March 3."
+    },
+    {
+      "id": "c-s003",
+      "accountId": "c-wickglass",
+      "sessionId": "f76317bc-9489-5735-949c-830db3bc1a59",
+      "utteranceId": "9bfd9965-9d19-54fe-aa64-9eab5dc0a31d",
+      "recordedAt": "2026-03-05T09:00:00Z",
+      "text": "Mara got a revised date from the buyer: the kiln diagram can wait until March 10."
+    },
+    {
+      "id": "c-s004",
+      "accountId": "c-wickglass",
+      "sessionId": "025e5b56-2cdd-5339-8f7a-b13e9662c0bc",
+      "utteranceId": "8eaeeff5-cc15-5226-a703-4bcd3634cbfd",
+      "recordedAt": "2026-03-08T09:00:00Z",
+      "text": "I saw the sent message. Mara attached the kiln diagram on March 8."
+    },
+    {
+      "id": "c-s005",
+      "accountId": "c-wickglass",
+      "sessionId": "2cfccc38-ab49-56e9-944a-e7bb6f2f3682",
+      "utteranceId": "c6e9db51-44ef-5dc5-94cf-7a9d678062a3",
+      "recordedAt": "2026-03-11T09:00:00Z",
+      "text": "Buyer confirmed the kiln diagram arrived on March 9. They want the legend enlarged."
+    },
+    {
+      "id": "c-s006",
+      "accountId": "c-bracken-relay",
+      "sessionId": "347633aa-b5fd-5ed7-ab65-e6afca9e8bfb",
+      "utteranceId": "e573a033-464b-5433-8a01-dcf533e1d46e",
+      "recordedAt": "2026-03-01T09:00:00Z",
+      "text": "Eli promised two files: the route map by March 6 and the radio log by March 8."
+    },
+    {
+      "id": "c-s007",
+      "accountId": "c-bracken-relay",
+      "sessionId": "9fc5eeb3-6d30-56b0-a23b-5285c79d8a5f",
+      "utteranceId": "4131658d-77e9-55be-aa69-b1788564917f",
+      "recordedAt": "2026-03-04T09:00:00Z",
+      "text": "Their dispatcher withdrew the March 8 deadline for the radio log. We haven't agreed on a replacement."
+    },
+    {
+      "id": "c-s008",
+      "accountId": "c-bracken-relay",
+      "sessionId": "2205b5ee-30e8-58b4-b8df-363d0c6bb1a0",
+      "utteranceId": "a53784ba-f81e-5869-923e-9f046cc12b70",
+      "recordedAt": "2026-03-06T09:00:00Z",
+      "text": "The route map went out on March 6. The radio log is still in our office."
+    },
+    {
+      "id": "c-s009",
+      "accountId": "c-bracken-relay",
+      "sessionId": "6dc90ba8-8d73-5b32-8a77-c054060ab0f7",
+      "utteranceId": "89ec6091-e33d-5e3c-9852-f006e797bc4a",
+      "recordedAt": "2026-03-09T09:00:00Z",
+      "text": "The dispatcher collected the radio log this morning, March 9, at the front desk."
+    },
+    {
+      "id": "c-s010",
+      "accountId": "c-bracken-relay",
+      "sessionId": "ace8f8b9-df7e-5928-8140-760a2d554972",
+      "utteranceId": "751f25d6-0e77-54df-9bf7-a23e284d1dc3",
+      "recordedAt": "2026-03-12T09:00:00Z",
+      "text": "Eli says the dispatcher signed for the radio log on March 9 when she collected it."
+    },
+    {
+      "id": "c-s011",
+      "accountId": "c-hushloom",
+      "sessionId": "2522dd2b-ab67-5ec7-9853-f44c7b18278a",
+      "utteranceId": "0388055f-824d-5d10-9ee2-6f65c959ba63",
+      "recordedAt": "2026-03-02T09:00:00Z",
+      "text": "Tess agreed to send the loom settings by March 11. She offered a yarn sample too, but no one set a sample date."
+    },
+    {
+      "id": "c-s012",
+      "accountId": "c-hushloom",
+      "sessionId": "54091550-3ce3-5cab-b68b-f54085b77a60",
+      "utteranceId": "d5e0ea53-1f91-53f4-8217-ea3381b1722e",
+      "recordedAt": "2026-03-05T09:00:00Z",
+      "text": "The mill proposed March 8 for the sample. Tess said she would check and get back to them."
+    },
+    {
+      "id": "c-s013",
+      "accountId": "c-hushloom",
+      "sessionId": "f2f80c1e-5b02-56f6-897d-a9eea4ea6bfd",
+      "utteranceId": "1f41e9fd-4a1d-54f9-b0e8-07e99c6bbb52",
+      "recordedAt": "2026-03-07T09:00:00Z",
+      "text": "Tess declined the sample date. They agreed the mill would pick a day after the loom trial."
+    },
+    {
+      "id": "c-s014",
+      "accountId": "c-hushloom",
+      "sessionId": "46a85ba2-2d70-5f76-a374-dfbb9a8819d9",
+      "utteranceId": "7d328aa4-ecaf-5641-b176-05ecb4fbff7e",
+      "recordedAt": "2026-03-10T09:00:00Z",
+      "text": "The loom settings left Tess's outbox on March 10."
+    },
+    {
+      "id": "c-s015",
+      "accountId": "c-hushloom",
+      "sessionId": "25f74b49-8944-5dcf-ad16-4a4dad382d0c",
+      "utteranceId": "80763782-6cbb-5cd4-a8da-a9717865c694",
+      "recordedAt": "2026-03-12T09:00:00Z",
+      "text": "The mill confirmed the sample is still with Tess, and named March 16 as the pickup date."
+    },
+    {
+      "id": "c-s016",
+      "accountId": "c-oriole-sump",
+      "sessionId": "43664109-40b1-5882-944f-e9fa374127a6",
+      "utteranceId": "c6437231-ba0f-5b39-8884-dbc3881ec303",
+      "recordedAt": "2026-03-01T09:00:00Z",
+      "text": "Pia will bring the seal kit on March 5. Finn is handling the pressure chart, due March 4."
+    },
+    {
+      "id": "c-s017",
+      "accountId": "c-oriole-sump",
+      "sessionId": "a257cc69-69ef-5573-b6e2-02e1e0dcc469",
+      "utteranceId": "ab38d83d-4428-52f9-aa42-07529273d37a",
+      "recordedAt": "2026-03-04T09:00:00Z",
+      "text": "Finn brought the pressure chart over this afternoon, March 4, in a blue folder."
+    },
+    {
+      "id": "c-s018",
+      "accountId": "c-oriole-sump",
+      "sessionId": "93c48175-ac8a-56a3-b890-0576f4a76713",
+      "utteranceId": "33c7a4c9-674e-516a-b7ba-4fa482ab5cf8",
+      "recordedAt": "2026-03-05T09:00:00Z",
+      "text": "Pia had to cancel today's seal kit drop. The shop agreed to wait until March 7."
+    },
+    {
+      "id": "c-s019",
+      "accountId": "c-oriole-sump",
+      "sessionId": "f9cf1e82-0eed-5fe1-a76e-99bf9e2bde9e",
+      "utteranceId": "e929f863-ee3c-5140-a0fb-a7e059831f07",
+      "recordedAt": "2026-03-07T09:00:00Z",
+      "text": "The seal kit was dropped off on March 7 by Jo, filling in for Pia."
+    },
+    {
+      "id": "c-s020",
+      "accountId": "c-oriole-sump",
+      "sessionId": "d63dae9a-8efb-5172-a281-9c95d4461c96",
+      "utteranceId": "8db41cdd-e5f4-5b17-91a1-77820fc1e80d",
+      "recordedAt": "2026-03-09T09:00:00Z",
+      "text": "The shop called back: the seal kit was missing a washer. Jo promises a washer by March 13."
+    },
+    {
+      "id": "c-s021",
+      "accountId": "c-moth-quay",
+      "sessionId": "e77be108-d96b-5da8-9f4e-16a1f92776a6",
+      "utteranceId": "f83f4572-4bca-5a60-a862-9ab02981a6be",
+      "recordedAt": "2026-03-02T09:00:00Z",
+      "text": "We told Ivo the tide table and berth sketch would both be in his hands by March 8."
+    },
+    {
+      "id": "c-s022",
+      "accountId": "c-moth-quay",
+      "sessionId": "545c6e1f-bf4a-542d-9d54-ca532ef5f7e0",
+      "utteranceId": "77cccf4d-39b7-54d3-bc67-71c0d1409317",
+      "recordedAt": "2026-03-06T09:00:00Z",
+      "text": "Ivo has the berth sketch as of March 6. He says the tide table hasn't reached him yet."
+    },
+    {
+      "id": "c-s023",
+      "accountId": "c-moth-quay",
+      "sessionId": "e746848c-9606-5902-973e-3194c245519b",
+      "utteranceId": "7cfc1e52-396b-59d8-bf78-adf166d54511",
+      "recordedAt": "2026-03-08T09:00:00Z",
+      "text": "The tide table reached Ivo on March 8, but he spotted the wrong datum."
+    },
+    {
+      "id": "c-s024",
+      "accountId": "c-moth-quay",
+      "sessionId": "d2af2cc0-a1e4-59bb-8dba-3dd856fcc275",
+      "utteranceId": "d1674e1c-c295-5d6f-bbfe-e6828b085342",
+      "recordedAt": "2026-03-09T09:00:00Z",
+      "text": "Ivo wants a corrected tide table by March 12; I said yes."
+    },
+    {
+      "id": "c-s025",
+      "accountId": "c-moth-quay",
+      "sessionId": "650ea304-4003-54b2-9a3b-aa0309adf379",
+      "utteranceId": "e9478f66-78d0-53d2-8a8b-0227f76e796c",
+      "recordedAt": "2026-03-13T09:00:00Z",
+      "text": "Ivo got the corrected tide table on March 13. He signed off on the figures."
+    },
+    {
+      "id": "c-s026",
+      "accountId": "c-fallow-spindle",
+      "sessionId": "480dd53d-2ac2-54a2-bc36-55079115bd2c",
+      "utteranceId": "0ad8b9af-3937-55ea-9f89-bd766dab55ae",
+      "recordedAt": "2026-03-01T09:00:00Z",
+      "text": "Nell owes the tension card by March 4. Ari owes the packing slip by March 6."
+    },
+    {
+      "id": "c-s027",
+      "accountId": "c-fallow-spindle",
+      "sessionId": "2a8aa29e-2229-5a1b-996f-ec1d546f7052",
+      "utteranceId": "0a54cfd9-875a-5915-a44d-bea7ea469b41",
+      "recordedAt": "2026-03-03T09:00:00Z",
+      "text": "Ari called to switch jobs. Nell took the packing slip and Ari took the tension card. Both deadlines stand."
+    },
+    {
+      "id": "c-s028",
+      "accountId": "c-fallow-spindle",
+      "sessionId": "ccf32b75-e1ba-52b8-84b9-09f38f9b20c0",
+      "utteranceId": "024ebc66-0fa6-514f-818f-941c473bb9e2",
+      "recordedAt": "2026-03-04T09:00:00Z",
+      "text": "Ari put the tension card in the courier bag on March 4. The client hasn't received it yet."
+    },
+    {
+      "id": "c-s029",
+      "accountId": "c-fallow-spindle",
+      "sessionId": "fb55b666-63a7-5ffc-8036-4820ffd2f7eb",
+      "utteranceId": "e7aee23c-30a4-5802-b1ef-c7c569aec1a8",
+      "recordedAt": "2026-03-06T09:00:00Z",
+      "text": "The courier's proof of delivery dates the tension card receipt to March 5."
+    },
+    {
+      "id": "c-s030",
+      "accountId": "c-fallow-spindle",
+      "sessionId": "6364dc06-ba98-5919-b0e2-035a8936d5d3",
+      "utteranceId": "ff727a5c-4018-5896-8e13-66c15025d4d2",
+      "recordedAt": "2026-03-07T09:00:00Z",
+      "text": "Nell emailed the packing slip on March 7, after finding the correct carton count."
+    },
+    {
+      "id": "c-s031",
+      "accountId": "c-copper-tern-annex",
+      "sessionId": "0de7e0db-7405-504a-97ec-643f9ec6477f",
+      "utteranceId": "8c084295-ee46-5571-b586-9b9af878e9b3",
+      "recordedAt": "2026-03-02T09:00:00Z",
+      "text": "Oren promised a sample tile for March 7. The cost sheet was only a suggestion."
+    },
+    {
+      "id": "c-s032",
+      "accountId": "c-copper-tern-annex",
+      "sessionId": "b8ce6787-cf18-53fc-9166-ade09487603e",
+      "utteranceId": "f7443230-f497-59f3-9902-bd5221292641",
+      "recordedAt": "2026-03-04T09:00:00Z",
+      "text": "Oren asked to move the tile date to March 11. The buyer refused; the March 7 delivery still stands."
+    },
+    {
+      "id": "c-s033",
+      "accountId": "c-copper-tern-annex",
+      "sessionId": "4cd6f274-a891-5f1f-abd4-bd04be20a743",
+      "utteranceId": "070a083b-e690-54a2-878f-4c531406cccf",
+      "recordedAt": "2026-03-06T09:00:00Z",
+      "text": "Luz took ownership of the cost sheet and agreed to send it by March 10."
+    },
+    {
+      "id": "c-s034",
+      "accountId": "c-copper-tern-annex",
+      "sessionId": "c7683c1f-4bf3-5a6e-a12c-940fbb7f641b",
+      "utteranceId": "91340d29-8072-5289-b172-b827efc9ae50",
+      "recordedAt": "2026-03-08T09:00:00Z",
+      "text": "The buyer received the sample tile on March 8. It has the matte finish they requested."
+    },
+    {
+      "id": "c-s035",
+      "accountId": "c-copper-tern-annex",
+      "sessionId": "471a8f14-12ee-50a6-a4ae-17b8334c2c63",
+      "utteranceId": "c00fad34-151f-5ad9-aa6e-ec0c3db7a332",
+      "recordedAt": "2026-03-10T09:00:00Z",
+      "text": "Luz sent the cost sheet on March 9. She attached it to the buyer's order confirmation."
+    }
+  ],
+  "questions": [
+    {
+      "id": "a-siltmark-cooling-q1",
+      "accountId": "a-siltmark-cooling",
+      "asOf": "2027-01-05T18:00:00Z",
+      "prompt": "What date was on the original walkthrough invite for Siltmark Cooling? Use YYYY-MM-DD.",
+      "expected": {
+        "answer": "2027-01-12",
+        "support": [["a-siltmark-cooling-s1"]]
+      }
+    },
+    {
+      "id": "a-siltmark-cooling-q2",
+      "accountId": "a-siltmark-cooling",
+      "asOf": "2027-01-07T18:00:00Z",
+      "prompt": "I'm rebooking the field tech. Which day did we move the Cooling walkthrough to? Give YYYY-MM-DD.",
+      "expected": {
+        "answer": "2027-01-19",
+        "support": [["a-siltmark-cooling-s2"]]
+      }
+    },
+    {
+      "id": "a-siltmark-cooling-q3",
+      "accountId": "a-siltmark-cooling",
+      "asOf": "2027-01-12T18:00:00Z",
+      "prompt": "Which loop should the trial crew include under the signed amendment? Reply with the loop label.",
+      "expected": {
+        "answer": "Loop B",
+        "support": [["a-siltmark-cooling-s3"]]
+      }
+    },
+    {
+      "id": "a-siltmark-cooling-q4",
+      "accountId": "a-siltmark-cooling",
+      "asOf": "2027-01-13T18:00:00Z",
+      "prompt": "Which loops were on the original trial sketch? Return the letters joined by ' and '.",
+      "expected": {
+        "answer": "A and B",
+        "support": [["a-siltmark-cooling-s3"]]
+      }
+    },
+    {
+      "id": "a-siltmark-cooling-q5",
+      "accountId": "a-siltmark-cooling",
+      "asOf": "2027-01-17T18:00:00Z",
+      "prompt": "Where in the pipeline did the deal go after the scope approval? Use the stage name.",
+      "expected": {
+        "answer": "Technical Validation",
+        "support": [["a-siltmark-cooling-s4"]]
+      }
+    },
+    {
+      "id": "a-siltmark-cooling-q6",
+      "accountId": "a-siltmark-cooling",
+      "asOf": "2027-01-18T18:00:00Z",
+      "prompt": "I need the starting deal stage and the walk-through date we switched to. Give the stage, then the date as YYYY-MM-DD, separated by a comma. Use a space after the comma.",
+      "expected": {
+        "answer": "Discovery, 2027-01-19",
+        "support": [
+          ["a-siltmark-cooling-s1", "a-siltmark-cooling-s2"],
+          ["a-siltmark-cooling-s2", "a-siltmark-cooling-s4"]
+        ]
+      }
+    },
+    {
+      "id": "a-siltmark-cooling-q7",
+      "accountId": "a-siltmark-cooling",
+      "asOf": "2027-01-20T18:00:00Z",
+      "prompt": "What day did the walkthrough actually take place? Use YYYY-MM-DD.",
+      "expected": {
+        "answer": "2027-01-19",
+        "support": [["a-siltmark-cooling-s5"]]
+      }
+    },
+    {
+      "id": "a-siltmark-cooling-q8",
+      "accountId": "a-siltmark-cooling",
+      "asOf": "2027-01-25T18:00:00Z",
+      "prompt": "What date should dispatch use for the Cooling installation? Use YYYY-MM-DD.",
+      "expected": {
+        "answer": "2027-02-09",
+        "support": [["a-siltmark-cooling-s6"]]
+      }
+    },
+    {
+      "id": "a-siltmark-cooling-q9",
+      "accountId": "a-siltmark-cooling",
+      "asOf": "2027-01-23T18:00:00Z",
+      "prompt": "Before we send dispatch the order, what exact installation date has Cooling agreed to? Use YYYY-MM-DD.",
+      "expected": {
+        "answer": null,
+        "support": []
+      }
+    },
+    {
+      "id": "a-siltmark-cooling-q10",
+      "accountId": "a-siltmark-cooling",
+      "asOf": "2027-01-10T18:00:00Z",
+      "prompt": "What's the first name of the Cooling supervisor who accepted the initial invitation?",
+      "expected": {
+        "answer": null,
+        "support": []
+      }
+    },
+    {
+      "id": "a-siltmark-controls-q1",
+      "accountId": "a-siltmark-controls",
+      "asOf": "2027-01-06T18:00:00Z",
+      "prompt": "For Controls, rather than the Cooling team, when was the commissioning demo first booked? Use YYYY-MM-DD.",
+      "expected": {
+        "answer": "2027-01-14",
+        "support": [["a-siltmark-controls-s1"]]
+      }
+    },
+    {
+      "id": "a-siltmark-controls-q2",
+      "accountId": "a-siltmark-controls",
+      "asOf": "2027-01-10T18:00:00Z",
+      "prompt": "How long was the evaluation in the quote procurement reviewed? Give the duration in days. Write the duration as a numeral followed by the word days.",
+      "expected": {
+        "answer": "90 days",
+        "support": [["a-siltmark-controls-s2"]]
+      }
+    },
+    {
+      "id": "a-siltmark-controls-q3",
+      "accountId": "a-siltmark-controls",
+      "asOf": "2027-01-13T18:00:00Z",
+      "prompt": "What happened to tomorrow's commissioning demo after the integrator called? Choose 'confirmed', 'canceled', or 'completed'.",
+      "expected": {
+        "answer": "canceled",
+        "support": [["a-siltmark-controls-s3"]]
+      }
+    },
+    {
+      "id": "a-siltmark-controls-q4",
+      "accountId": "a-siltmark-controls",
+      "asOf": "2027-01-15T18:00:00Z",
+      "prompt": "What is the exact replacement demo date we had agreed by this point? Use YYYY-MM-DD.",
+      "expected": {
+        "answer": null,
+        "support": []
+      }
+    },
+    {
+      "id": "a-siltmark-controls-q5",
+      "accountId": "a-siltmark-controls",
+      "asOf": "2027-01-20T18:00:00Z",
+      "prompt": "Now that their lab is open, what date goes on the replacement invite? Use YYYY-MM-DD.",
+      "expected": {
+        "answer": "2027-01-27",
+        "support": [["a-siltmark-controls-s4"]]
+      }
+    },
+    {
+      "id": "a-siltmark-controls-q6",
+      "accountId": "a-siltmark-controls",
+      "asOf": "2027-01-23T18:00:00Z",
+      "prompt": "What is the evaluation period in the signed paperwork? Give the duration in days. Write the duration as a numeral followed by the word days.",
+      "expected": {
+        "answer": "60 days",
+        "support": [["a-siltmark-controls-s5"]]
+      }
+    },
+    {
+      "id": "a-siltmark-controls-q7",
+      "accountId": "a-siltmark-controls",
+      "asOf": "2027-01-24T18:00:00Z",
+      "prompt": "How many days shorter is the accepted evaluation than the quote? Reply with a duration in days. Write the duration as a numeral followed by the word days.",
+      "expected": {
+        "answer": "30 days",
+        "support": [["a-siltmark-controls-s2", "a-siltmark-controls-s5"]]
+      }
+    },
+    {
+      "id": "a-siltmark-controls-q8",
+      "accountId": "a-siltmark-controls",
+      "asOf": "2027-01-28T18:00:00Z",
+      "prompt": "For the post-demo handoff, give the new deal stage and signed evaluation length, separated by a comma. Write the duration as a numeral followed by the word days. Use a space after the comma.",
+      "expected": {
+        "answer": "Proposal, 60 days",
+        "support": [["a-siltmark-controls-s5", "a-siltmark-controls-s6"]]
+      }
+    },
+    {
+      "id": "a-siltmark-controls-q9",
+      "accountId": "a-siltmark-controls",
+      "asOf": "2027-01-29T18:00:00Z",
+      "prompt": "What equipment did the Controls commissioning demo use? Give the rack name.",
+      "expected": {
+        "answer": "training rack",
+        "support": [["a-siltmark-controls-s6"]]
+      }
+    },
+    {
+      "id": "a-siltmark-controls-q10",
+      "accountId": "a-siltmark-controls",
+      "asOf": "2027-01-30T18:00:00Z",
+      "prompt": "Who is assigned to install for Siltmark Controls? Give the person's name.",
+      "expected": {
+        "answer": null,
+        "support": []
+      }
+    },
+    {
+      "id": "a-copperfen-freight-q1",
+      "accountId": "a-copperfen-freight",
+      "asOf": "2027-01-05T18:00:00Z",
+      "prompt": "On which day were we expecting the route file handoff? Answer YYYY-MM-DD.",
+      "expected": {
+        "answer": "2027-01-08",
+        "support": [["a-copperfen-freight-s1"]]
+      }
+    },
+    {
+      "id": "a-copperfen-freight-q2",
+      "accountId": "a-copperfen-freight",
+      "asOf": "2027-01-09T18:00:00Z",
+      "prompt": "Was the scheduled file deadline met? Answer yes or no.",
+      "expected": {
+        "answer": "yes",
+        "support": [["a-copperfen-freight-s1", "a-copperfen-freight-s2"]]
+      }
+    },
+    {
+      "id": "a-copperfen-freight-q3",
+      "accountId": "a-copperfen-freight",
+      "asOf": "2027-01-10T18:00:00Z",
+      "prompt": "When did dispatch training happen? Use YYYY-MM-DD.",
+      "expected": {
+        "answer": null,
+        "support": []
+      }
+    },
+    {
+      "id": "a-copperfen-freight-q4",
+      "accountId": "a-copperfen-freight",
+      "asOf": "2027-01-12T18:00:00Z",
+      "prompt": "Where in the sales pipeline was the freight opportunity left after dispatch training? Give the stage.",
+      "expected": {
+        "answer": "Evaluation",
+        "support": [["a-copperfen-freight-s3"]]
+      }
+    },
+    {
+      "id": "a-copperfen-freight-q5",
+      "accountId": "a-copperfen-freight",
+      "asOf": "2027-01-16T18:00:00Z",
+      "prompt": "At the first firm booking, what date did Copperfen choose to begin the trial? Use YYYY-MM-DD.",
+      "expected": {
+        "answer": "2027-02-02",
+        "support": [["a-copperfen-freight-s4"]]
+      }
+    },
+    {
+      "id": "a-copperfen-freight-q6",
+      "accountId": "a-copperfen-freight",
+      "asOf": "2027-01-19T18:00:00Z",
+      "prompt": "Would the approved optimizer trial include Saturday routes? Answer yes or no.",
+      "expected": {
+        "answer": "no",
+        "support": [["a-copperfen-freight-s4"]]
+      }
+    },
+    {
+      "id": "a-copperfen-freight-q7",
+      "accountId": "a-copperfen-freight",
+      "asOf": "2027-01-20T18:00:00Z",
+      "prompt": "Which yard appears in the signed change order as the trial site? Give the yard name.",
+      "expected": {
+        "answer": "South Yard",
+        "support": [["a-copperfen-freight-s5"]]
+      }
+    },
+    {
+      "id": "a-copperfen-freight-q8",
+      "accountId": "a-copperfen-freight",
+      "asOf": "2027-01-26T18:00:00Z",
+      "prompt": "Give the revised trial start date in YYYY-MM-DD and the trial site, separated by a comma. Use a space after the comma.",
+      "expected": {
+        "answer": "2027-02-08, South Yard",
+        "support": [["a-copperfen-freight-s5"], ["a-copperfen-freight-s6"]]
+      }
+    },
+    {
+      "id": "a-copperfen-freight-q9",
+      "accountId": "a-copperfen-freight",
+      "asOf": "2027-01-27T18:00:00Z",
+      "prompt": "What stage is Copperfen Freight at following the pipeline update? Use the stage name.",
+      "expected": {
+        "answer": "Procurement",
+        "support": [["a-copperfen-freight-s6"]]
+      }
+    },
+    {
+      "id": "a-copperfen-freight-q10",
+      "accountId": "a-copperfen-freight",
+      "asOf": "2027-01-28T18:00:00Z",
+      "prompt": "Through what exact date did Copperfen approve a trial extension? Use YYYY-MM-DD.",
+      "expected": {
+        "answer": null,
+        "support": []
+      }
+    },
+    {
+      "id": "a-birchkiln-labs-q1",
+      "accountId": "a-birchkiln-labs",
+      "asOf": "2027-01-04T18:00:00Z",
+      "prompt": "At the time of the hold, was the January 22 calibration review tentative or confirmed? Choose one word.",
+      "expected": {
+        "answer": "tentative",
+        "support": [["a-birchkiln-labs-s1"]]
+      }
+    },
+    {
+      "id": "a-birchkiln-labs-q2",
+      "accountId": "a-birchkiln-labs",
+      "asOf": "2027-01-05T18:00:00Z",
+      "prompt": "What date had the director personally confirmed for calibration by then? Return YYYY-MM-DD.",
+      "expected": {
+        "answer": null,
+        "support": []
+      }
+    },
+    {
+      "id": "a-birchkiln-labs-q3",
+      "accountId": "a-birchkiln-labs",
+      "asOf": "2027-01-07T18:00:00Z",
+      "prompt": "Which date did the lab director initially accept for calibration? Use YYYY-MM-DD.",
+      "expected": {
+        "answer": "2027-01-22",
+        "support": [["a-birchkiln-labs-s2"]]
+      }
+    },
+    {
+      "id": "a-birchkiln-labs-q4",
+      "accountId": "a-birchkiln-labs",
+      "asOf": "2027-01-13T18:00:00Z",
+      "prompt": "Name the city whose bench was added to the renewal.",
+      "expected": {
+        "answer": "Toronto",
+        "support": [["a-birchkiln-labs-s3"]]
+      }
+    },
+    {
+      "id": "a-birchkiln-labs-q5",
+      "accountId": "a-birchkiln-labs",
+      "asOf": "2027-01-17T18:00:00Z",
+      "prompt": "Two meetings were affected differently by the inspection. Give the calibration review date followed by the quote approval call date, using YYYY-MM-DD and a comma. Use a space after the comma.",
+      "expected": {
+        "answer": "2027-01-29, 2027-01-22",
+        "support": [["a-birchkiln-labs-s4"]]
+      }
+    },
+    {
+      "id": "a-birchkiln-labs-q6",
+      "accountId": "a-birchkiln-labs",
+      "asOf": "2027-01-21T18:00:00Z",
+      "prompt": "What's the name of the person who approved the quote on the January 22 call?",
+      "expected": {
+        "answer": null,
+        "support": []
+      }
+    },
+    {
+      "id": "a-birchkiln-labs-q7",
+      "accountId": "a-birchkiln-labs",
+      "asOf": "2027-01-24T18:00:00Z",
+      "prompt": "For the renewal handoff, give the stage after quote approval and the city added to scope, in that order, separated by a comma. Use a space after the comma.",
+      "expected": {
+        "answer": "Contracting, Toronto",
+        "support": [["a-birchkiln-labs-s3", "a-birchkiln-labs-s5"]]
+      }
+    },
+    {
+      "id": "a-birchkiln-labs-q8",
+      "accountId": "a-birchkiln-labs",
+      "asOf": "2027-01-24T18:00:00Z",
+      "prompt": "What day did the buyer approve the renewal quote? Give YYYY-MM-DD.",
+      "expected": {
+        "answer": "2027-01-22",
+        "support": [["a-birchkiln-labs-s5"]]
+      }
+    },
+    {
+      "id": "a-birchkiln-labs-q9",
+      "accountId": "a-birchkiln-labs",
+      "asOf": "2027-01-31T18:00:00Z",
+      "prompt": "Did we run the optional temperature cycle during the calibration review? Answer yes or no.",
+      "expected": {
+        "answer": "no",
+        "support": [["a-birchkiln-labs-s6"]]
+      }
+    },
+    {
+      "id": "a-birchkiln-labs-q10",
+      "accountId": "a-birchkiln-labs",
+      "asOf": "2027-01-31T18:00:00Z",
+      "prompt": "Which two cities' benches were represented in the completed review? List Toronto first if it appears, separated by a comma. Use a space after the comma.",
+      "expected": {
+        "answer": "Toronto, Calgary",
+        "support": [["a-birchkiln-labs-s6"]]
+      }
+    },
+    {
+      "id": "a-reedharbor-stationery-q1",
+      "accountId": "a-reedharbor-stationery",
+      "asOf": "2027-01-05T18:00:00Z",
+      "prompt": "Which stock was the paper trial booked to test initially? Reply with the stock description.",
+      "expected": {
+        "answer": "recycled stock",
+        "support": [["a-reedharbor-stationery-s1"]]
+      }
+    },
+    {
+      "id": "a-reedharbor-stationery-q2",
+      "accountId": "a-reedharbor-stationery",
+      "asOf": "2027-01-09T18:00:00Z",
+      "prompt": "Give the substitute stock Reedharbor accepted for the paper trial.",
+      "expected": {
+        "answer": "uncoated stock",
+        "support": [["a-reedharbor-stationery-s2"]]
+      }
+    },
+    {
+      "id": "a-reedharbor-stationery-q3",
+      "accountId": "a-reedharbor-stationery",
+      "asOf": "2027-01-10T18:00:00Z",
+      "prompt": "Did agreeing to substitute the stock change the kickoff date? Answer yes or no.",
+      "expected": {
+        "answer": "no",
+        "support": [["a-reedharbor-stationery-s2"]]
+      }
+    },
+    {
+      "id": "a-reedharbor-stationery-q4",
+      "accountId": "a-reedharbor-stationery",
+      "asOf": "2027-01-14T18:00:00Z",
+      "prompt": "When did the trial get underway? Answer YYYY-MM-DD.",
+      "expected": {
+        "answer": "2027-01-13",
+        "support": [["a-reedharbor-stationery-s3"]]
+      }
+    },
+    {
+      "id": "a-reedharbor-stationery-q5",
+      "accountId": "a-reedharbor-stationery",
+      "asOf": "2027-01-15T18:00:00Z",
+      "prompt": "What's the minimum number of mailers the folding machine needs to see before the customer will sign off? Give digits only.",
+      "expected": {
+        "answer": "200",
+        "support": [["a-reedharbor-stationery-s3"]]
+      }
+    },
+    {
+      "id": "a-reedharbor-stationery-q6",
+      "accountId": "a-reedharbor-stationery",
+      "asOf": "2027-01-18T18:00:00Z",
+      "prompt": "When was the press color check first going to happen? Give YYYY-MM-DD.",
+      "expected": {
+        "answer": "2027-01-21",
+        "support": [["a-reedharbor-stationery-s4"]]
+      }
+    },
+    {
+      "id": "a-reedharbor-stationery-q7",
+      "accountId": "a-reedharbor-stationery",
+      "asOf": "2027-01-20T18:00:00Z",
+      "prompt": "What's the updated booking for the color check after the press conflict? Use YYYY-MM-DD.",
+      "expected": {
+        "answer": "2027-01-26",
+        "support": [["a-reedharbor-stationery-s5"]]
+      }
+    },
+    {
+      "id": "a-reedharbor-stationery-q8",
+      "accountId": "a-reedharbor-stationery",
+      "asOf": "2027-01-22T18:00:00Z",
+      "prompt": "What date was booked for signing off the folding run? Use YYYY-MM-DD.",
+      "expected": {
+        "answer": null,
+        "support": []
+      }
+    },
+    {
+      "id": "a-reedharbor-stationery-q9",
+      "accountId": "a-reedharbor-stationery",
+      "asOf": "2027-01-28T18:00:00Z",
+      "prompt": "Pair the stage after color approval with the stock we actually trialed. Put the stage first and use a comma. Use a space after the comma.",
+      "expected": {
+        "answer": "Commercial Review, uncoated stock",
+        "support": [["a-reedharbor-stationery-s3", "a-reedharbor-stationery-s6"]]
+      }
+    },
+    {
+      "id": "a-reedharbor-stationery-q10",
+      "accountId": "a-reedharbor-stationery",
+      "asOf": "2027-01-29T18:00:00Z",
+      "prompt": "How many mailers did the folding machine actually process during the trial? Give digits only.",
+      "expected": {
+        "answer": null,
+        "support": []
+      }
+    },
+    {
+      "id": "a-nacrevale-catering-q1",
+      "accountId": "a-nacrevale-catering",
+      "asOf": "2027-01-06T18:00:00Z",
+      "prompt": "Which kitchen was originally proposed for the packaging pilot setup? Give the kitchen name.",
+      "expected": {
+        "answer": "West Kitchen",
+        "support": [["a-nacrevale-catering-s1"]]
+      }
+    },
+    {
+      "id": "a-nacrevale-catering-q2",
+      "accountId": "a-nacrevale-catering",
+      "asOf": "2027-01-07T18:00:00Z",
+      "prompt": "What date had the buyer agreed to for the contract review by this point? Use YYYY-MM-DD.",
+      "expected": {
+        "answer": null,
+        "support": []
+      }
+    },
+    {
+      "id": "a-nacrevale-catering-q3",
+      "accountId": "a-nacrevale-catering",
+      "asOf": "2027-01-10T18:00:00Z",
+      "prompt": "What's the buyer's deadline for getting the waste-clause revision? Give YYYY-MM-DD.",
+      "expected": {
+        "answer": "2027-01-18",
+        "support": [["a-nacrevale-catering-s2"]]
+      }
+    },
+    {
+      "id": "a-nacrevale-catering-q4",
+      "accountId": "a-nacrevale-catering",
+      "asOf": "2027-01-15T18:00:00Z",
+      "prompt": "How often must Nacrevale report disposal totals under the signed waste clause? Reply 'weekly' or 'monthly'.",
+      "expected": {
+        "answer": "weekly",
+        "support": [["a-nacrevale-catering-s3"]]
+      }
+    },
+    {
+      "id": "a-nacrevale-catering-q5",
+      "accountId": "a-nacrevale-catering",
+      "asOf": "2027-01-17T18:00:00Z",
+      "prompt": "How many calendar days before the deadline did we email the signed clause? Give digits only.",
+      "expected": {
+        "answer": "4",
+        "support": [["a-nacrevale-catering-s2", "a-nacrevale-catering-s3"]]
+      }
+    },
+    {
+      "id": "a-nacrevale-catering-q6",
+      "accountId": "a-nacrevale-catering",
+      "asOf": "2027-01-19T18:00:00Z",
+      "prompt": "Did moving setup to East Kitchen require a new date? Reply yes or no.",
+      "expected": {
+        "answer": "no",
+        "support": [["a-nacrevale-catering-s4"]]
+      }
+    },
+    {
+      "id": "a-nacrevale-catering-q7",
+      "accountId": "a-nacrevale-catering",
+      "asOf": "2027-01-22T18:00:00Z",
+      "prompt": "What date did we put the account in Pilot? Use YYYY-MM-DD.",
+      "expected": {
+        "answer": "2027-01-21",
+        "support": [["a-nacrevale-catering-s5"]]
+      }
+    },
+    {
+      "id": "a-nacrevale-catering-q8",
+      "accountId": "a-nacrevale-catering",
+      "asOf": "2027-01-23T18:00:00Z",
+      "prompt": "What kitchen actually hosted the setup, and what waste reporting frequency did the buyer accept? Give the kitchen and then the frequency, separated by a comma. Use a space after the comma.",
+      "expected": {
+        "answer": "East Kitchen, weekly",
+        "support": [["a-nacrevale-catering-s3", "a-nacrevale-catering-s5"]]
+      }
+    },
+    {
+      "id": "a-nacrevale-catering-q9",
+      "accountId": "a-nacrevale-catering",
+      "asOf": "2027-01-27T18:00:00Z",
+      "prompt": "February booking update: what's the buyer's new contract review date? Use YYYY-MM-DD.",
+      "expected": {
+        "answer": "2027-02-01",
+        "support": [["a-nacrevale-catering-s6"]]
+      }
+    },
+    {
+      "id": "a-nacrevale-catering-q10",
+      "accountId": "a-nacrevale-catering",
+      "asOf": "2027-01-28T18:00:00Z",
+      "prompt": "How many fewer staff per shift did the pilot need, according to the measured results? Give digits only.",
+      "expected": {
+        "answer": null,
+        "support": []
+      }
+    },
+    {
+      "id": "a-quillbarrow-water-q1",
+      "accountId": "a-quillbarrow-water",
+      "asOf": "2027-01-06T18:00:00Z",
+      "prompt": "What equipment work was confirmed for January 15 in the initial pilot? Reply 'inlet meter fitting' or 'outlet meter fitting'.",
+      "expected": {
+        "answer": "inlet meter fitting",
+        "support": [["a-quillbarrow-water-s1"]]
+      }
+    },
+    {
+      "id": "a-quillbarrow-water-q2",
+      "accountId": "a-quillbarrow-water",
+      "asOf": "2027-01-09T18:00:00Z",
+      "prompt": "What date had we booked for the outlet fitting at this point? Give YYYY-MM-DD.",
+      "expected": {
+        "answer": null,
+        "support": []
+      }
+    },
+    {
+      "id": "a-quillbarrow-water-q3",
+      "accountId": "a-quillbarrow-water",
+      "asOf": "2027-01-11T18:00:00Z",
+      "prompt": "When the second line entered scope, what was its first appointment date? Reply YYYY-MM-DD.",
+      "expected": {
+        "answer": "2027-01-22",
+        "support": [["a-quillbarrow-water-s2"]]
+      }
+    },
+    {
+      "id": "a-quillbarrow-water-q4",
+      "accountId": "a-quillbarrow-water",
+      "asOf": "2027-01-15T18:00:00Z",
+      "prompt": "Did the inspector's January change apply to the inlet or the outlet? Reply with the line name.",
+      "expected": {
+        "answer": "outlet",
+        "support": [["a-quillbarrow-water-s3"]]
+      }
+    },
+    {
+      "id": "a-quillbarrow-water-q5",
+      "accountId": "a-quillbarrow-water",
+      "asOf": "2027-01-16T18:00:00Z",
+      "prompt": "What day was the inlet meter actually fitted? Give YYYY-MM-DD.",
+      "expected": {
+        "answer": "2027-01-15",
+        "support": [["a-quillbarrow-water-s4"]]
+      }
+    },
+    {
+      "id": "a-quillbarrow-water-q6",
+      "accountId": "a-quillbarrow-water",
+      "asOf": "2027-01-18T18:00:00Z",
+      "prompt": "What turnaround in days did the lab commit to? Give digits only.",
+      "expected": {
+        "answer": null,
+        "support": []
+      }
+    },
+    {
+      "id": "a-quillbarrow-water-q7",
+      "accountId": "a-quillbarrow-water",
+      "asOf": "2027-01-28T18:00:00Z",
+      "prompt": "Give the stage entered when the outlet paperwork expired.",
+      "expected": {
+        "answer": "On Hold",
+        "support": [["a-quillbarrow-water-s5"]]
+      }
+    },
+    {
+      "id": "a-quillbarrow-water-q8",
+      "accountId": "a-quillbarrow-water",
+      "asOf": "2027-01-30T18:00:00Z",
+      "prompt": "Which line had its fitting postponed with no new date when the paperwork expired? Reply with the line name.",
+      "expected": {
+        "answer": "outlet",
+        "support": [["a-quillbarrow-water-s5"]]
+      }
+    },
+    {
+      "id": "a-quillbarrow-water-q9",
+      "accountId": "a-quillbarrow-water",
+      "asOf": "2027-01-31T18:00:00Z",
+      "prompt": "What's the reinstated outlet appointment date after they sorted out access? Use YYYY-MM-DD.",
+      "expected": {
+        "answer": "2027-02-05",
+        "support": [["a-quillbarrow-water-s6"]]
+      }
+    },
+    {
+      "id": "a-quillbarrow-water-q10",
+      "accountId": "a-quillbarrow-water",
+      "asOf": "2027-01-31T18:00:00Z",
+      "prompt": "Which stage applied immediately before the return to Field Review? Use the stage label.",
+      "expected": {
+        "answer": "On Hold",
+        "support": [["a-quillbarrow-water-s5", "a-quillbarrow-water-s6"]]
+      }
+    },
+    {
+      "id": "b-rivet-cove-opening",
+      "accountId": "rivet-cove",
+      "asOf": "2026-10-04T16:00:00Z",
+      "prompt": "I’m filling in the original line monitoring request. Give me the amount as USD followed by whole dollars without commas.",
+      "expected": {
+        "answer": "USD 90000",
+        "support": [["b-rivet-cove-ask"]]
+      }
+    },
+    {
+      "id": "b-rivet-cove-sponsor",
+      "accountId": "rivet-cove",
+      "asOf": "2026-10-09T16:00:00Z",
+      "prompt": "Whose request was the line monitoring money? Use the department's name alone.",
+      "expected": {
+        "answer": "Production Engineering",
+        "support": [["b-rivet-cove-ask"]]
+      }
+    },
+    {
+      "id": "b-rivet-cove-first-clearance",
+      "accountId": "rivet-cove",
+      "asOf": "2026-10-11T16:00:00Z",
+      "prompt": "The quote and the clearance are different. What dollar limit did Finance actually clear for line monitoring by this point? Use USD then digits.",
+      "expected": {
+        "answer": "USD 60000",
+        "support": [["b-rivet-cove-approval"]]
+      }
+    },
+    {
+      "id": "b-rivet-cove-replacement",
+      "accountId": "rivet-cove",
+      "asOf": "2026-10-18T16:00:00Z",
+      "prompt": "Update the sheet with the revised line monitoring ceiling. Write USD followed by the number, no separators.",
+      "expected": {
+        "answer": "USD 72000",
+        "support": [["b-rivet-cove-revision"], ["b-rivet-cove-receipt"]]
+      }
+    },
+    {
+      "id": "b-rivet-cove-difference",
+      "accountId": "rivet-cove",
+      "asOf": "2026-10-18T16:00:00Z",
+      "prompt": "How much higher was the revised monitoring ceiling than the first approval? State the increase as USD plus digits.",
+      "expected": {
+        "answer": "USD 12000",
+        "support": [
+          ["b-rivet-cove-approval", "b-rivet-cove-revision"],
+          ["b-rivet-cove-approval", "b-rivet-cove-receipt"]
+        ]
+      }
+    },
+    {
+      "id": "b-rivet-cove-install-quote",
+      "accountId": "rivet-cove",
+      "asOf": "2026-10-18T16:00:00Z",
+      "prompt": "Which amount was quoted for the separate installation, in USD plus digits?",
+      "expected": {
+        "answer": "USD 18000",
+        "support": [["b-rivet-cove-split"]]
+      }
+    },
+    {
+      "id": "b-rivet-cove-install-authority-early",
+      "accountId": "rivet-cove",
+      "asOf": "2026-10-10T16:00:00Z",
+      "prompt": "Who signed off on the install budget by this point? Reply with the approval role only.",
+      "expected": {
+        "answer": null,
+        "support": []
+      }
+    },
+    {
+      "id": "b-rivet-cove-install-final",
+      "accountId": "rivet-cove",
+      "asOf": "2026-10-24T16:00:00Z",
+      "prompt": "Maintenance got install approval later. Enter the signed amount as USD plus digits, with no comma.",
+      "expected": {
+        "answer": "USD 15000",
+        "support": [["b-rivet-cove-install"]]
+      }
+    },
+    {
+      "id": "b-rivet-cove-who-controls",
+      "accountId": "rivet-cove",
+      "asOf": "2026-10-18T16:00:00Z",
+      "prompt": "If the monitoring limit has to move again, which department controls it? Give its name only.",
+      "expected": {
+        "answer": "Finance",
+        "support": [["b-rivet-cove-receipt"]]
+      }
+    },
+    {
+      "id": "b-rivet-cove-invoice",
+      "accountId": "rivet-cove",
+      "asOf": "2026-10-27T16:00:00Z",
+      "prompt": "How much was actually paid to the installer? Enter USD and whole dollars if known.",
+      "expected": {
+        "answer": null,
+        "support": []
+      }
+    },
+    {
+      "id": "b-bracken-orbit-before",
+      "accountId": "bracken-orbit",
+      "asOf": "2026-10-03T16:00:00Z",
+      "prompt": "What was the signed EU warehouse scanner ceiling as of today? Format the reply as EUR plus whole euros.",
+      "expected": {
+        "answer": null,
+        "support": []
+      }
+    },
+    {
+      "id": "b-bracken-orbit-original",
+      "accountId": "bracken-orbit",
+      "asOf": "2026-10-10T16:00:00Z",
+      "prompt": "Pull the amount Site Operations originally asked for the EU warehouse scanners. EUR and digits only, please.",
+      "expected": {
+        "answer": "EUR 48000",
+        "support": [["b-bracken-orbit-eu-proposal"], ["b-bracken-orbit-eu-yes"]]
+      }
+    },
+    {
+      "id": "b-bracken-orbit-first-signed",
+      "accountId": "bracken-orbit",
+      "asOf": "2026-10-10T16:00:00Z",
+      "prompt": "I need the signed EU warehouse scanner line for an October 10 snapshot. Use EUR and digits.",
+      "expected": {
+        "answer": "EUR 36000",
+        "support": [["b-bracken-orbit-eu-yes"]]
+      }
+    },
+    {
+      "id": "b-bracken-orbit-pounds",
+      "accountId": "bracken-orbit",
+      "asOf": "2026-10-21T16:00:00Z",
+      "prompt": "Isolate the signed UK repair-stock pot for me. Give the figure in GBP followed by digits.",
+      "expected": {
+        "answer": "GBP 26000",
+        "support": [["b-bracken-orbit-uk"]]
+      }
+    },
+    {
+      "id": "b-bracken-orbit-training-request",
+      "accountId": "bracken-orbit",
+      "asOf": "2026-10-15T16:00:00Z",
+      "prompt": "The training line went to a meeting. What amount was floated for it, in EUR plus digits?",
+      "expected": {
+        "answer": "EUR 12000",
+        "support": [["b-bracken-orbit-stage2"]]
+      }
+    },
+    {
+      "id": "b-bracken-orbit-training-early",
+      "accountId": "bracken-orbit",
+      "asOf": "2026-10-15T16:00:00Z",
+      "prompt": "Had the Controller actually approved the EU scanner training by October 15? Answer Yes or No.",
+      "expected": {
+        "answer": "No",
+        "support": [["b-bracken-orbit-stage2"]]
+      }
+    },
+    {
+      "id": "b-bracken-orbit-cut",
+      "accountId": "bracken-orbit",
+      "asOf": "2026-10-22T16:00:00Z",
+      "prompt": "By how many euros did the Controller cut the signed scanner ceiling on October 20? Give EUR followed by the decrease as a positive number.",
+      "expected": {
+        "answer": "EUR 6000",
+        "support": [["b-bracken-orbit-eu-yes", "b-bracken-orbit-eu-fix"]]
+      }
+    },
+    {
+      "id": "b-bracken-orbit-two-eu-lines",
+      "accountId": "bracken-orbit",
+      "asOf": "2026-10-30T16:00:00Z",
+      "prompt": "List the current signed EU amounts, scanners first and training second, exactly like EUR 1000 / EUR 2000.",
+      "expected": {
+        "answer": "EUR 30000 / EUR 9000",
+        "support": [["b-bracken-orbit-eu-fix", "b-bracken-orbit-training-yes"]]
+      }
+    },
+    {
+      "id": "b-bracken-orbit-uk-in-euros",
+      "accountId": "bracken-orbit",
+      "asOf": "2026-10-30T16:00:00Z",
+      "prompt": "What EUR equivalent did Bracken Orbit give for the approved UK repair-stock budget? Format EUR plus digits.",
+      "expected": {
+        "answer": null,
+        "support": []
+      }
+    },
+    {
+      "id": "b-opal-gantry-route",
+      "accountId": "opal-gantry",
+      "asOf": "2026-10-02T16:00:00Z",
+      "prompt": "Who has authority to approve the badge trial? Use the exact role name, with no leading article.",
+      "expected": {
+        "answer": "Facilities Director",
+        "support": [["b-opal-gantry-trial"]]
+      }
+    },
+    {
+      "id": "b-opal-gantry-trial-amount",
+      "accountId": "opal-gantry",
+      "asOf": "2026-10-10T16:00:00Z",
+      "prompt": "In the trial row I need authorized funds. Give the number as CAD followed by digits.",
+      "expected": {
+        "answer": "CAD 6000",
+        "support": [["b-opal-gantry-trial-ok"]]
+      }
+    },
+    {
+      "id": "b-opal-gantry-committee",
+      "accountId": "opal-gantry",
+      "asOf": "2026-10-19T16:00:00Z",
+      "prompt": "Who signed the rollout approval? Use the approving body's name alone, without the article.",
+      "expected": {
+        "answer": "Capital Committee",
+        "support": [["b-opal-gantry-rollout-ok"]]
+      }
+    },
+    {
+      "id": "b-opal-gantry-rollout-held",
+      "accountId": "opal-gantry",
+      "asOf": "2026-10-12T16:00:00Z",
+      "prompt": "What amount is in the held rollout request? Format it as CAD plus digits.",
+      "expected": {
+        "answer": "CAD 95000",
+        "support": [["b-opal-gantry-rollout"]]
+      }
+    },
+    {
+      "id": "b-opal-gantry-running-rollout",
+      "accountId": "opal-gantry",
+      "asOf": "2026-10-20T16:00:00Z",
+      "prompt": "Snapshot the rollout approval on October 20. I need currency code and whole dollars, e.g. CAD 1000.",
+      "expected": {
+        "answer": "CAD 70000",
+        "support": [["b-opal-gantry-rollout-ok"]]
+      }
+    },
+    {
+      "id": "b-opal-gantry-rescinded",
+      "accountId": "opal-gantry",
+      "asOf": "2026-10-22T16:00:00Z",
+      "prompt": "Does the rollout still have an approved budget after the rescission? Reply Yes or No.",
+      "expected": {
+        "answer": "No",
+        "support": [["b-opal-gantry-freeze"]]
+      }
+    },
+    {
+      "id": "b-opal-gantry-spend",
+      "accountId": "opal-gantry",
+      "asOf": "2026-10-28T16:00:00Z",
+      "prompt": "What did the completed trial actually cost? Enter CAD and digits.",
+      "expected": {
+        "answer": "CAD 4800",
+        "support": [["b-opal-gantry-trial-close"]]
+      }
+    },
+    {
+      "id": "b-opal-gantry-underspend",
+      "accountId": "opal-gantry",
+      "asOf": "2026-10-28T16:00:00Z",
+      "prompt": "How much of the signed trial allocation went unused? Give CAD followed by digits.",
+      "expected": {
+        "answer": "CAD 1200",
+        "support": [["b-opal-gantry-trial-close"]]
+      }
+    },
+    {
+      "id": "b-opal-gantry-champion",
+      "accountId": "opal-gantry",
+      "asOf": "2026-10-09T16:00:00Z",
+      "prompt": "Which organizational unit is bringing the rollout request back to the committee? Give its name alone.",
+      "expected": {
+        "answer": "Security Office",
+        "support": [["b-opal-gantry-rollout"]]
+      }
+    },
+    {
+      "id": "b-opal-gantry-replacement",
+      "accountId": "opal-gantry",
+      "asOf": "2026-10-28T16:00:00Z",
+      "prompt": "What replacement budget did the Capital Committee sign after rescinding the rollout approval? Use CAD plus digits for a known replacement.",
+      "expected": {
+        "answer": null,
+        "support": []
+      }
+    },
+    {
+      "id": "b-saffron-keel-first-proposal",
+      "accountId": "saffron-keel",
+      "asOf": "2026-10-05T16:00:00Z",
+      "prompt": "Before they shortened the route, what did Field Services expect the pilot to cost? Give AUD and whole-dollar digits.",
+      "expected": {
+        "answer": "AUD 24000",
+        "support": [["b-saffron-keel-initial"]]
+      }
+    },
+    {
+      "id": "b-saffron-keel-sponsor",
+      "accountId": "saffron-keel",
+      "asOf": "2026-10-09T16:00:00Z",
+      "prompt": "Who championed the mobile inspection pilot? Answer with the team's name.",
+      "expected": {
+        "answer": "Field Services",
+        "support": [["b-saffron-keel-initial"], ["b-saffron-keel-shortening"]]
+      }
+    },
+    {
+      "id": "b-saffron-keel-revised-request",
+      "accountId": "saffron-keel",
+      "asOf": "2026-10-09T16:00:00Z",
+      "prompt": "For the shorter route, what went into the funding request? Enter AUD plus digits.",
+      "expected": {
+        "answer": "AUD 19000",
+        "support": [["b-saffron-keel-shortening"]]
+      }
+    },
+    {
+      "id": "b-saffron-keel-reduction",
+      "accountId": "saffron-keel",
+      "asOf": "2026-10-09T16:00:00Z",
+      "prompt": "What was the drop from the initial cost estimate to the shorter route request? State AUD and digits, as a positive amount.",
+      "expected": {
+        "answer": "AUD 5000",
+        "support": [["b-saffron-keel-initial", "b-saffron-keel-shortening"]]
+      }
+    },
+    {
+      "id": "b-saffron-keel-sign-condition",
+      "accountId": "saffron-keel",
+      "asOf": "2026-10-12T16:00:00Z",
+      "prompt": "What condition did the General Manager set before signing? Use the format '[type of clearance] from [team]'.",
+      "expected": {
+        "answer": "written clearance from Insurance",
+        "support": [["b-saffron-keel-conditional"]]
+      }
+    },
+    {
+      "id": "b-saffron-keel-still-waiting",
+      "accountId": "saffron-keel",
+      "asOf": "2026-10-17T16:00:00Z",
+      "prompt": "Was the signature in by the time Insurance had provided its clearance? Answer Yes or No.",
+      "expected": {
+        "answer": "No",
+        "support": [["b-saffron-keel-insurance"]]
+      }
+    },
+    {
+      "id": "b-saffron-keel-signed-amount",
+      "accountId": "saffron-keel",
+      "asOf": "2026-10-20T16:00:00Z",
+      "prompt": "The signature is now in. Put the pilot authorization in AUD plus digits, no comma.",
+      "expected": {
+        "answer": "AUD 19000",
+        "support": [["b-saffron-keel-signed"]]
+      }
+    },
+    {
+      "id": "b-saffron-keel-early-amount",
+      "accountId": "saffron-keel",
+      "asOf": "2026-10-17T16:00:00Z",
+      "prompt": "At the October 17 cutoff, what pilot amount did the General Manager authorize? Give AUD followed by digits if one was authorized.",
+      "expected": {
+        "answer": null,
+        "support": []
+      }
+    },
+    {
+      "id": "b-saffron-keel-kit-ask",
+      "accountId": "saffron-keel",
+      "asOf": "2026-10-27T16:00:00Z",
+      "prompt": "What's the proposed dollar figure for the separate field kits? Use AUD and digits if it was given.",
+      "expected": {
+        "answer": null,
+        "support": []
+      }
+    },
+    {
+      "id": "b-tamarind-flume-either",
+      "accountId": "tamarind-flume",
+      "asOf": "2026-10-04T16:00:00Z",
+      "prompt": "Which amount did they request for doing both phases of the upgrade at once? Use JPY followed by digits, without commas.",
+      "expected": {
+        "answer": "JPY 20000000",
+        "support": [["b-tamarind-flume-routes"]]
+      }
+    },
+    {
+      "id": "b-tamarind-flume-estimate",
+      "accountId": "tamarind-flume",
+      "asOf": "2026-10-04T16:00:00Z",
+      "prompt": "Pull the smaller option from the firmware submission. Enter JPY and whole-yen digits.",
+      "expected": {
+        "answer": "JPY 12000000",
+        "support": [["b-tamarind-flume-routes"]]
+      }
+    },
+    {
+      "id": "b-tamarind-flume-post-cut",
+      "accountId": "tamarind-flume",
+      "asOf": "2026-10-09T16:00:00Z",
+      "prompt": "At the first approval, what was signed for phase one of the upgrade? Give JPY plus digits.",
+      "expected": {
+        "answer": "JPY 11000000",
+        "support": [["b-tamarind-flume-phase1"]]
+      }
+    },
+    {
+      "id": "b-tamarind-flume-phase2-grant",
+      "accountId": "tamarind-flume",
+      "asOf": "2026-10-11T16:00:00Z",
+      "prompt": "Did the grant award phase-two money? Answer Yes or No.",
+      "expected": {
+        "answer": "No",
+        "support": [["b-tamarind-flume-external"]]
+      }
+    },
+    {
+      "id": "b-tamarind-flume-calibration-signatory",
+      "accountId": "tamarind-flume",
+      "asOf": "2026-10-13T16:00:00Z",
+      "prompt": "Who approved the separate annual calibration service? Answer with the approval role only.",
+      "expected": {
+        "answer": "lab manager",
+        "support": [["b-tamarind-flume-separate"]]
+      }
+    },
+    {
+      "id": "b-tamarind-flume-later-phase1",
+      "accountId": "tamarind-flume",
+      "asOf": "2026-10-26T16:00:00Z",
+      "prompt": "What should I book as the current approved total for phase one of the lab firmware upgrade? Format JPY plus digits.",
+      "expected": {
+        "answer": "JPY 12000000",
+        "support": [
+          ["b-tamarind-flume-phase1", "b-tamarind-flume-topup"],
+          ["b-tamarind-flume-rollup"]
+        ]
+      }
+    },
+    {
+      "id": "b-tamarind-flume-all-approved",
+      "accountId": "tamarind-flume",
+      "asOf": "2026-10-27T16:00:00Z",
+      "prompt": "Add the approved calibration amount and the current approved firmware amount. Enter JPY and digits for the total.",
+      "expected": {
+        "answer": "JPY 15000000",
+        "support": [
+          ["b-tamarind-flume-phase1", "b-tamarind-flume-topup", "b-tamarind-flume-separate"],
+          ["b-tamarind-flume-rollup", "b-tamarind-flume-separate"]
+        ]
+      }
+    },
+    {
+      "id": "b-tamarind-flume-phase2-cost",
+      "accountId": "tamarind-flume",
+      "asOf": "2026-10-08T16:00:00Z",
+      "prompt": "What standalone price did the original submission quote for phase two? Give JPY plus digits for a standalone quote.",
+      "expected": {
+        "answer": null,
+        "support": []
+      }
+    },
+    {
+      "id": "b-tamarind-flume-wiring",
+      "accountId": "tamarind-flume",
+      "asOf": "2026-10-29T16:00:00Z",
+      "prompt": "How much of the phase-one firmware funding has actually been transferred to the vendor? Format JPY and digits if recorded.",
+      "expected": {
+        "answer": null,
+        "support": []
+      }
+    },
+    {
+      "id": "b-mica-lantern-approved-before",
+      "accountId": "mica-lantern",
+      "asOf": "2026-10-07T16:00:00Z",
+      "prompt": "For the before-transfer column, what did the VP approve for migration? Use USD plus digits.",
+      "expected": {
+        "answer": "USD 40000",
+        "support": [["b-mica-lantern-approval"]]
+      }
+    },
+    {
+      "id": "b-mica-lantern-initiator",
+      "accountId": "mica-lantern",
+      "asOf": "2026-10-02T16:00:00Z",
+      "prompt": "Who brought forward the original migration proposal? Give the team name alone.",
+      "expected": {
+        "answer": "Support Enablement",
+        "support": [["b-mica-lantern-idea"]]
+      }
+    },
+    {
+      "id": "b-mica-lantern-request-owner",
+      "accountId": "mica-lantern",
+      "asOf": "2026-10-08T16:00:00Z",
+      "prompt": "Who put in the translation request? Answer with the role title alone.",
+      "expected": {
+        "answer": "Localization Lead",
+        "support": [["b-mica-lantern-translation"]]
+      }
+    },
+    {
+      "id": "b-mica-lantern-remaining",
+      "accountId": "mica-lantern",
+      "asOf": "2026-10-20T16:00:00Z",
+      "prompt": "What funding remained authorized for the migration once money moved to translations? Give USD and digits.",
+      "expected": {
+        "answer": "USD 30000",
+        "support": [["b-mica-lantern-approval", "b-mica-lantern-shift"], ["b-mica-lantern-vendor"]]
+      }
+    },
+    {
+      "id": "b-mica-lantern-rejected",
+      "accountId": "mica-lantern",
+      "asOf": "2026-10-18T16:00:00Z",
+      "prompt": "What part of the translation request did the VP reject? Report the amount as USD followed by digits.",
+      "expected": {
+        "answer": "USD 5000",
+        "support": [["b-mica-lantern-extra"]]
+      }
+    },
+    {
+      "id": "b-mica-lantern-approved-translations",
+      "accountId": "mica-lantern",
+      "asOf": "2026-10-18T16:00:00Z",
+      "prompt": "The whole translation request didn't go through. Enter the approved allocation as USD plus digits.",
+      "expected": {
+        "answer": "USD 10000",
+        "support": [["b-mica-lantern-shift"], ["b-mica-lantern-extra"]]
+      }
+    },
+    {
+      "id": "b-mica-lantern-sum",
+      "accountId": "mica-lantern",
+      "asOf": "2026-10-20T16:00:00Z",
+      "prompt": "What is the combined current approval for migration and translations? Enter USD and digits.",
+      "expected": {
+        "answer": "USD 40000",
+        "support": [
+          ["b-mica-lantern-approval", "b-mica-lantern-shift"],
+          ["b-mica-lantern-vendor", "b-mica-lantern-shift"],
+          ["b-mica-lantern-vendor", "b-mica-lantern-extra"]
+        ]
+      }
+    },
+    {
+      "id": "b-mica-lantern-translation-early",
+      "accountId": "mica-lantern",
+      "asOf": "2026-10-10T16:00:00Z",
+      "prompt": "Prior to the transfer, what signed amount could the Localization Lead use for translations? Format as USD plus digits for a known approval.",
+      "expected": {
+        "answer": null,
+        "support": []
+      }
+    },
+    {
+      "id": "b-mica-lantern-vendor-quote",
+      "accountId": "mica-lantern",
+      "asOf": "2026-10-20T16:00:00Z",
+      "prompt": "What amount did the selected migration vendor quote? Give USD plus digits for a known quote.",
+      "expected": {
+        "answer": null,
+        "support": []
+      }
+    },
+    {
+      "id": "b-juniper-ballast-term",
+      "accountId": "juniper-ballast",
+      "asOf": "2026-10-26T16:00:00Z",
+      "prompt": "Through which month did the committee keep the dashboard approval in place? Give the month name only.",
+      "expected": {
+        "answer": "December",
+        "support": [["b-juniper-ballast-letter"]]
+      }
+    },
+    {
+      "id": "b-juniper-ballast-commercial",
+      "accountId": "juniper-ballast",
+      "asOf": "2026-10-11T16:00:00Z",
+      "prompt": "The committee approves the spend. Which role is sponsoring the dashboard? Use the role as spoken, without the article.",
+      "expected": {
+        "answer": "Head of Commercial",
+        "support": [["b-juniper-ballast-ask"]]
+      }
+    },
+    {
+      "id": "b-juniper-ballast-mx-workshops",
+      "accountId": "juniper-ballast",
+      "asOf": "2026-10-26T16:00:00Z",
+      "prompt": "Put the signed distributor workshop amount into the Mexico row as MXN followed by digits.",
+      "expected": {
+        "answer": "MXN 220000",
+        "support": [["b-juniper-ballast-local"]]
+      }
+    },
+    {
+      "id": "b-juniper-ballast-quote",
+      "accountId": "juniper-ballast",
+      "asOf": "2026-10-14T16:00:00Z",
+      "prompt": "What's the vendor's dashboard quote with training included? Enter USD and digits.",
+      "expected": {
+        "answer": "USD 60000",
+        "support": [["b-juniper-ballast-upsell"]]
+      }
+    },
+    {
+      "id": "b-juniper-ballast-expected-gap",
+      "accountId": "juniper-ballast",
+      "asOf": "2026-10-17T16:00:00Z",
+      "prompt": "How far above the current approved dashboard limit is the figure the committee is considering? Give USD followed by digits.",
+      "expected": {
+        "answer": "USD 10000",
+        "support": [["b-juniper-ballast-basket", "b-juniper-ballast-review"]]
+      }
+    },
+    {
+      "id": "b-juniper-ballast-committed-after-review",
+      "accountId": "juniper-ballast",
+      "asOf": "2026-10-25T16:00:00Z",
+      "prompt": "Following the committee's letter, what ceiling should I use for the dashboard, in USD plus digits?",
+      "expected": {
+        "answer": "USD 55000",
+        "support": [["b-juniper-ballast-letter"]]
+      }
+    },
+    {
+      "id": "b-juniper-ballast-workshop-role",
+      "accountId": "juniper-ballast",
+      "asOf": "2026-10-07T16:00:00Z",
+      "prompt": "Who approved the Mexico-only workshop budget? Answer with the role name alone.",
+      "expected": {
+        "answer": "Regional Director",
+        "support": [["b-juniper-ballast-local"]]
+      }
+    },
+    {
+      "id": "b-juniper-ballast-training-approval",
+      "accountId": "juniper-ballast",
+      "asOf": "2026-10-14T16:00:00Z",
+      "prompt": "What standalone training amount has the committee approved for the distributor dashboard? Format USD plus digits if known.",
+      "expected": {
+        "answer": null,
+        "support": []
+      }
+    },
+    {
+      "id": "b-juniper-ballast-licenses",
+      "accountId": "juniper-ballast",
+      "asOf": "2026-10-25T16:00:00Z",
+      "prompt": "How many extra distributor licenses were actually purchased? Give the count as digits if reported.",
+      "expected": {
+        "answer": null,
+        "support": []
+      }
+    },
+    {
+      "id": "c-q001",
+      "accountId": "c-wickglass",
+      "asOf": "2026-03-02T20:00:00Z",
+      "prompt": "Which item did Mara put a date against, the glaze card or the kiln diagram?",
+      "expected": {
+        "answer": "kiln diagram",
+        "support": [["c-s001"]]
+      }
+    },
+    {
+      "id": "c-q002",
+      "accountId": "c-wickglass",
+      "asOf": "2026-03-04T20:00:00Z",
+      "prompt": "How did the buyer get the glaze card: email or pickup?",
+      "expected": {
+        "answer": "pickup",
+        "support": [["c-s002"]]
+      }
+    },
+    {
+      "id": "c-q003",
+      "accountId": "c-wickglass",
+      "asOf": "2026-03-04T20:00:00Z",
+      "prompt": "When did Mara actually send the diagram? Give the month and day.",
+      "expected": {
+        "answer": null,
+        "support": []
+      }
+    },
+    {
+      "id": "c-q004",
+      "accountId": "c-wickglass",
+      "asOf": "2026-03-06T20:00:00Z",
+      "prompt": "What is the revised due date for the diagram? Give the month and day.",
+      "expected": {
+        "answer": "March 10",
+        "support": [["c-s003"]]
+      }
+    },
+    {
+      "id": "c-q005",
+      "accountId": "c-wickglass",
+      "asOf": "2026-03-09T20:00:00Z",
+      "prompt": "Was the diagram emailed before, on, or after the original due date?",
+      "expected": {
+        "answer": "after",
+        "support": [["c-s001", "c-s004"]]
+      }
+    },
+    {
+      "id": "c-q006",
+      "accountId": "c-wickglass",
+      "asOf": "2026-03-09T20:00:00Z",
+      "prompt": "Against the revised date, did Mara send the diagram before, on, or after it?",
+      "expected": {
+        "answer": "before",
+        "support": [["c-s003", "c-s004"]]
+      }
+    },
+    {
+      "id": "c-q007",
+      "accountId": "c-wickglass",
+      "asOf": "2026-03-12T20:00:00Z",
+      "prompt": "How many calendar days elapsed from sending the diagram to its arrival? Give a numeral.",
+      "expected": {
+        "answer": "1",
+        "support": [["c-s004", "c-s005"]]
+      }
+    },
+    {
+      "id": "c-q008",
+      "accountId": "c-wickglass",
+      "asOf": "2026-03-12T20:00:00Z",
+      "prompt": "What part of the diagram does the buyer want bigger? Give the part name.",
+      "expected": {
+        "answer": "legend",
+        "support": [["c-s005"]]
+      }
+    },
+    {
+      "id": "c-q009",
+      "accountId": "c-wickglass",
+      "asOf": "2026-03-12T20:00:00Z",
+      "prompt": "Who drew the kiln diagram? Give the person's name.",
+      "expected": {
+        "answer": null,
+        "support": []
+      }
+    },
+    {
+      "id": "c-q010",
+      "accountId": "c-wickglass",
+      "asOf": "2026-03-12T20:00:00Z",
+      "prompt": "Which reached the buyer first: kiln diagram or glaze card?",
+      "expected": {
+        "answer": "glaze card",
+        "support": [["c-s002", "c-s005"]]
+      }
+    },
+    {
+      "id": "c-q011",
+      "accountId": "c-bracken-relay",
+      "asOf": "2026-03-02T20:00:00Z",
+      "prompt": "What was due on March 8? Use the file name.",
+      "expected": {
+        "answer": "radio log",
+        "support": [["c-s006"]]
+      }
+    },
+    {
+      "id": "c-q012",
+      "accountId": "c-bracken-relay",
+      "asOf": "2026-03-05T20:00:00Z",
+      "prompt": "What date replaced the dispatcher's withdrawn radio log deadline?",
+      "expected": {
+        "answer": null,
+        "support": []
+      }
+    },
+    {
+      "id": "c-q013",
+      "accountId": "c-bracken-relay",
+      "asOf": "2026-03-05T20:00:00Z",
+      "prompt": "Which file lost its deadline: route map or radio log?",
+      "expected": {
+        "answer": "radio log",
+        "support": [["c-s007"]]
+      }
+    },
+    {
+      "id": "c-q014",
+      "accountId": "c-bracken-relay",
+      "asOf": "2026-03-07T20:00:00Z",
+      "prompt": "As of the March 6 dispatch, was the radio log sent or still in the office? Answer sent or in office.",
+      "expected": {
+        "answer": "in office",
+        "support": [["c-s008"]]
+      }
+    },
+    {
+      "id": "c-q015",
+      "accountId": "c-bracken-relay",
+      "asOf": "2026-03-07T20:00:00Z",
+      "prompt": "Did the route map go out before, on, or after the promised date?",
+      "expected": {
+        "answer": "on",
+        "support": [["c-s006", "c-s008"]]
+      }
+    },
+    {
+      "id": "c-q016",
+      "accountId": "c-bracken-relay",
+      "asOf": "2026-03-10T20:00:00Z",
+      "prompt": "What was the pickup date for the radio log? Month and day only.",
+      "expected": {
+        "answer": "March 9",
+        "support": [["c-s009"]]
+      }
+    },
+    {
+      "id": "c-q017",
+      "accountId": "c-bracken-relay",
+      "asOf": "2026-03-13T20:00:00Z",
+      "prompt": "What day did the dispatcher collect the log? Month and day only.",
+      "expected": {
+        "answer": "March 9",
+        "support": [["c-s009"], ["c-s010"]]
+      }
+    },
+    {
+      "id": "c-q018",
+      "accountId": "c-bracken-relay",
+      "asOf": "2026-03-13T20:00:00Z",
+      "prompt": "How many calendar days separated map dispatch and log pickup? Give the numeral.",
+      "expected": {
+        "answer": "3",
+        "support": [["c-s008", "c-s009"], ["c-s008", "c-s010"]]
+      }
+    },
+    {
+      "id": "c-q019",
+      "accountId": "c-bracken-relay",
+      "asOf": "2026-03-13T20:00:00Z",
+      "prompt": "Which file did the dispatcher sign for, route map or radio log?",
+      "expected": {
+        "answer": "radio log",
+        "support": [["c-s010"]]
+      }
+    },
+    {
+      "id": "c-q020",
+      "accountId": "c-bracken-relay",
+      "asOf": "2026-03-13T20:00:00Z",
+      "prompt": "What time of day was the route map emailed?",
+      "expected": {
+        "answer": null,
+        "support": []
+      }
+    },
+    {
+      "id": "c-q021",
+      "accountId": "c-hushloom",
+      "asOf": "2026-03-03T20:00:00Z",
+      "prompt": "Which had a firm date in Tess's first offer, loom settings or yarn sample?",
+      "expected": {
+        "answer": "loom settings",
+        "support": [["c-s011"]]
+      }
+    },
+    {
+      "id": "c-q022",
+      "accountId": "c-hushloom",
+      "asOf": "2026-03-06T20:00:00Z",
+      "prompt": "Which date did the mill suggest for the yarn sample? Month and day only.",
+      "expected": {
+        "answer": "March 8",
+        "support": [["c-s012"]]
+      }
+    },
+    {
+      "id": "c-q023",
+      "accountId": "c-hushloom",
+      "asOf": "2026-03-06T20:00:00Z",
+      "prompt": "How did Tess respond to the proposed March 8 pickup date? Choose accepted, declined, or deferred.",
+      "expected": {
+        "answer": "deferred",
+        "support": [["c-s012"]]
+      }
+    },
+    {
+      "id": "c-q024",
+      "accountId": "c-hushloom",
+      "asOf": "2026-03-08T20:00:00Z",
+      "prompt": "What had to happen before the mill would pick a sample day? Use the event name.",
+      "expected": {
+        "answer": "loom trial",
+        "support": [["c-s013"]]
+      }
+    },
+    {
+      "id": "c-q025",
+      "accountId": "c-hushloom",
+      "asOf": "2026-03-11T20:00:00Z",
+      "prompt": "Were the settings sent before, on, or after the agreed date?",
+      "expected": {
+        "answer": "before",
+        "support": [["c-s011", "c-s014"]]
+      }
+    },
+    {
+      "id": "c-q026",
+      "accountId": "c-hushloom",
+      "asOf": "2026-03-13T20:00:00Z",
+      "prompt": "What pickup day did the mill ultimately name? Month and day only.",
+      "expected": {
+        "answer": "March 16",
+        "support": [["c-s015"]]
+      }
+    },
+    {
+      "id": "c-q027",
+      "accountId": "c-hushloom",
+      "asOf": "2026-03-13T20:00:00Z",
+      "prompt": "When did the mill actually collect the yarn sample?",
+      "expected": {
+        "answer": null,
+        "support": []
+      }
+    },
+    {
+      "id": "c-q028",
+      "accountId": "c-hushloom",
+      "asOf": "2026-03-13T20:00:00Z",
+      "prompt": "Where was the sample at the March 12 check-in? Answer with Tess or at the mill.",
+      "expected": {
+        "answer": "with Tess",
+        "support": [["c-s015"]]
+      }
+    },
+    {
+      "id": "c-q029",
+      "accountId": "c-hushloom",
+      "asOf": "2026-03-13T20:00:00Z",
+      "prompt": "Who ran the loom trial?",
+      "expected": {
+        "answer": null,
+        "support": []
+      }
+    },
+    {
+      "id": "c-q030",
+      "accountId": "c-oriole-sump",
+      "asOf": "2026-03-02T20:00:00Z",
+      "prompt": "Who took responsibility for the chart? First name only.",
+      "expected": {
+        "answer": "Finn",
+        "support": [["c-s016"]]
+      }
+    },
+    {
+      "id": "c-q031",
+      "accountId": "c-oriole-sump",
+      "asOf": "2026-03-05T20:00:00Z",
+      "prompt": "What color folder did the chart come in?",
+      "expected": {
+        "answer": "blue",
+        "support": [["c-s017"]]
+      }
+    },
+    {
+      "id": "c-q032",
+      "accountId": "c-oriole-sump",
+      "asOf": "2026-03-06T20:00:00Z",
+      "prompt": "What date did the shop accept for the delayed seal kit? Month and day only.",
+      "expected": {
+        "answer": "March 7",
+        "support": [["c-s018"]]
+      }
+    },
+    {
+      "id": "c-q033",
+      "accountId": "c-oriole-sump",
+      "asOf": "2026-03-08T20:00:00Z",
+      "prompt": "Who actually made the seal kit drop? First name only.",
+      "expected": {
+        "answer": "Jo",
+        "support": [["c-s019"]]
+      }
+    },
+    {
+      "id": "c-q034",
+      "accountId": "c-oriole-sump",
+      "asOf": "2026-03-08T20:00:00Z",
+      "prompt": "Did the kit land before, on, or after the revised date?",
+      "expected": {
+        "answer": "on",
+        "support": [["c-s018", "c-s019"]]
+      }
+    },
+    {
+      "id": "c-q035",
+      "accountId": "c-oriole-sump",
+      "asOf": "2026-03-10T20:00:00Z",
+      "prompt": "How many calendar days after chart delivery did the kit arrive? Give a numeral.",
+      "expected": {
+        "answer": "3",
+        "support": [["c-s017", "c-s019"]]
+      }
+    },
+    {
+      "id": "c-q036",
+      "accountId": "c-oriole-sump",
+      "asOf": "2026-03-10T20:00:00Z",
+      "prompt": "Which part did Jo still owe after the kit arrived? Name the part.",
+      "expected": {
+        "answer": "washer",
+        "support": [["c-s020"]]
+      }
+    },
+    {
+      "id": "c-q037",
+      "accountId": "c-oriole-sump",
+      "asOf": "2026-03-10T20:00:00Z",
+      "prompt": "Who made the missing washer?",
+      "expected": {
+        "answer": null,
+        "support": []
+      }
+    },
+    {
+      "id": "c-q038",
+      "accountId": "c-oriole-sump",
+      "asOf": "2026-03-10T20:00:00Z",
+      "prompt": "When did Jo deliver the replacement washer?",
+      "expected": {
+        "answer": null,
+        "support": []
+      }
+    },
+    {
+      "id": "c-q039",
+      "accountId": "c-moth-quay",
+      "asOf": "2026-03-03T20:00:00Z",
+      "prompt": "Which two items were due together? Give their names in alphabetical order, separated by a comma.",
+      "expected": {
+        "answer": "berth sketch, tide table",
+        "support": [["c-s021"]]
+      }
+    },
+    {
+      "id": "c-q040",
+      "accountId": "c-moth-quay",
+      "asOf": "2026-03-07T20:00:00Z",
+      "prompt": "Was Ivo still waiting for the berth sketch or the tide table at the March 6 check-in? Give the document name.",
+      "expected": {
+        "answer": "tide table",
+        "support": [["c-s022"]]
+      }
+    },
+    {
+      "id": "c-q041",
+      "accountId": "c-moth-quay",
+      "asOf": "2026-03-09T20:00:00Z",
+      "prompt": "Did Ivo receive the first tide table before, on, or after its due date?",
+      "expected": {
+        "answer": "on",
+        "support": [["c-s021", "c-s023"]]
+      }
+    },
+    {
+      "id": "c-q042",
+      "accountId": "c-moth-quay",
+      "asOf": "2026-03-10T20:00:00Z",
+      "prompt": "What did Ivo say was wrong with the first table? Give the noun.",
+      "expected": {
+        "answer": "datum",
+        "support": [["c-s023"]]
+      }
+    },
+    {
+      "id": "c-q043",
+      "accountId": "c-moth-quay",
+      "asOf": "2026-03-10T20:00:00Z",
+      "prompt": "When did we agree the correction was due? Month and day only.",
+      "expected": {
+        "answer": "March 12",
+        "support": [["c-s024"]]
+      }
+    },
+    {
+      "id": "c-q044",
+      "accountId": "c-moth-quay",
+      "asOf": "2026-03-14T20:00:00Z",
+      "prompt": "How many calendar days late was the corrected table? Give a numeral.",
+      "expected": {
+        "answer": "1",
+        "support": [["c-s024", "c-s025"]]
+      }
+    },
+    {
+      "id": "c-q045",
+      "accountId": "c-moth-quay",
+      "asOf": "2026-03-14T20:00:00Z",
+      "prompt": "Which version did Ivo sign off on, original or corrected?",
+      "expected": {
+        "answer": "corrected",
+        "support": [["c-s025"]]
+      }
+    },
+    {
+      "id": "c-q046",
+      "accountId": "c-moth-quay",
+      "asOf": "2026-03-14T20:00:00Z",
+      "prompt": "Who checked the berth sketch for errors?",
+      "expected": {
+        "answer": null,
+        "support": []
+      }
+    },
+    {
+      "id": "c-q047",
+      "accountId": "c-moth-quay",
+      "asOf": "2026-03-14T20:00:00Z",
+      "prompt": "What time did Ivo sign off on the figures?",
+      "expected": {
+        "answer": null,
+        "support": []
+      }
+    },
+    {
+      "id": "c-q048",
+      "accountId": "c-fallow-spindle",
+      "asOf": "2026-03-02T20:00:00Z",
+      "prompt": "At the outset who owed the packing slip? First name only.",
+      "expected": {
+        "answer": "Ari",
+        "support": [["c-s026"]]
+      }
+    },
+    {
+      "id": "c-q049",
+      "accountId": "c-fallow-spindle",
+      "asOf": "2026-03-04T20:00:00Z",
+      "prompt": "After the swap, who had the tension card? First name only.",
+      "expected": {
+        "answer": "Ari",
+        "support": [["c-s027"]]
+      }
+    },
+    {
+      "id": "c-q050",
+      "accountId": "c-fallow-spindle",
+      "asOf": "2026-03-04T20:00:00Z",
+      "prompt": "After the ownership swap, what deadline did Ari inherit for the tension card? Month and day only.",
+      "expected": {
+        "answer": "March 4",
+        "support": [["c-s026", "c-s027"]]
+      }
+    },
+    {
+      "id": "c-q051",
+      "accountId": "c-fallow-spindle",
+      "asOf": "2026-03-05T20:00:00Z",
+      "prompt": "Was the card with the client at the March 4 update? Answer yes or no.",
+      "expected": {
+        "answer": "no",
+        "support": [["c-s028"]]
+      }
+    },
+    {
+      "id": "c-q052",
+      "accountId": "c-fallow-spindle",
+      "asOf": "2026-03-07T20:00:00Z",
+      "prompt": "How many calendar days separated bagging the card and client receipt? Give a numeral.",
+      "expected": {
+        "answer": "1",
+        "support": [["c-s028", "c-s029"]]
+      }
+    },
+    {
+      "id": "c-q053",
+      "accountId": "c-fallow-spindle",
+      "asOf": "2026-03-08T20:00:00Z",
+      "prompt": "When did Nell send the slip? Month and day only.",
+      "expected": {
+        "answer": "March 7",
+        "support": [["c-s030"]]
+      }
+    },
+    {
+      "id": "c-q054",
+      "accountId": "c-fallow-spindle",
+      "asOf": "2026-03-08T20:00:00Z",
+      "prompt": "Did the slip go out before, on, or after the original packing slip deadline?",
+      "expected": {
+        "answer": "after",
+        "support": [["c-s026", "c-s030"]]
+      }
+    },
+    {
+      "id": "c-q055",
+      "accountId": "c-fallow-spindle",
+      "asOf": "2026-03-08T20:00:00Z",
+      "prompt": "What was the final carton count?",
+      "expected": {
+        "answer": null,
+        "support": []
+      }
+    },
+    {
+      "id": "c-q056",
+      "accountId": "c-fallow-spindle",
+      "asOf": "2026-03-08T20:00:00Z",
+      "prompt": "Who signed for the tension card?",
+      "expected": {
+        "answer": null,
+        "support": []
+      }
+    },
+    {
+      "id": "c-q057",
+      "accountId": "c-copper-tern-annex",
+      "asOf": "2026-03-03T20:00:00Z",
+      "prompt": "Which item was still just an idea at the first check-in, sample tile or cost sheet?",
+      "expected": {
+        "answer": "cost sheet",
+        "support": [["c-s031"]]
+      }
+    },
+    {
+      "id": "c-q058",
+      "accountId": "c-copper-tern-annex",
+      "asOf": "2026-03-05T20:00:00Z",
+      "prompt": "Which tile date did the buyer refuse? Month and day only.",
+      "expected": {
+        "answer": "March 11",
+        "support": [["c-s032"]]
+      }
+    },
+    {
+      "id": "c-q059",
+      "accountId": "c-copper-tern-annex",
+      "asOf": "2026-03-05T20:00:00Z",
+      "prompt": "What tile date remained in force after the buyer replied? Month and day only.",
+      "expected": {
+        "answer": "March 7",
+        "support": [["c-s032"]]
+      }
+    },
+    {
+      "id": "c-q060",
+      "accountId": "c-copper-tern-annex",
+      "asOf": "2026-03-07T20:00:00Z",
+      "prompt": "Who turned the cost sheet suggestion into a commitment? First name only.",
+      "expected": {
+        "answer": "Luz",
+        "support": [["c-s033"]]
+      }
+    },
+    {
+      "id": "c-q061",
+      "accountId": "c-copper-tern-annex",
+      "asOf": "2026-03-09T20:00:00Z",
+      "prompt": "Did the tile reach the buyer before, on, or after the date the buyer insisted on?",
+      "expected": {
+        "answer": "after",
+        "support": [["c-s032", "c-s034"]]
+      }
+    },
+    {
+      "id": "c-q062",
+      "accountId": "c-copper-tern-annex",
+      "asOf": "2026-03-11T20:00:00Z",
+      "prompt": "Did Luz send her sheet before, on, or after the deadline she agreed to?",
+      "expected": {
+        "answer": "before",
+        "support": [["c-s033", "c-s035"]]
+      }
+    },
+    {
+      "id": "c-q063",
+      "accountId": "c-copper-tern-annex",
+      "asOf": "2026-03-11T20:00:00Z",
+      "prompt": "How many calendar days separated tile receipt and cost sheet dispatch? Give a numeral.",
+      "expected": {
+        "answer": "1",
+        "support": [["c-s034", "c-s035"]]
+      }
+    },
+    {
+      "id": "c-q064",
+      "accountId": "c-copper-tern-annex",
+      "asOf": "2026-03-11T20:00:00Z",
+      "prompt": "What finish did the delivered tile have? Give the finish only.",
+      "expected": {
+        "answer": "matte",
+        "support": [["c-s034"]]
+      }
+    },
+    {
+      "id": "c-q065",
+      "accountId": "c-copper-tern-annex",
+      "asOf": "2026-03-11T20:00:00Z",
+      "prompt": "When did the buyer open the cost sheet?",
+      "expected": {
+        "answer": null,
+        "support": []
+      }
+    }
+  ]
+}

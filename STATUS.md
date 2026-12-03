@@ -52,7 +52,7 @@ The stack:
 | 4. Understanding: proposals, entity linking, two witnesses | Built |
 | 5. The trust layer: review inbox and approval policies | Built (#52 to #70); some checks wait on the owner (below) |
 | 6. Real CRM sync | The $0 gates and live HubSpot G1 passed. The authorized Attio live check is deferred until the owner verifies workspace access. Hosted verification and the beta decision remain pending. |
-| 7. Memory, commitments, and briefs | The first local account timeline scored 14/14 on the development seed. The broader faithfulness gate remains open. |
+| 7. Memory, commitments, and briefs | The local timeline scored 14/14 on the development seed, then 40/200 on independent questions, with 0/160 supported answers. The faithfulness gate remains open. |
 | 8 to 10 | Not started |
 
 Hosted Earshot verification remains pending. Each phase's status note in [ROADMAP.md](ROADMAP.md) says what shipped, what was cut or moved, and what's still to run.
@@ -90,7 +90,11 @@ The earlier gates continue to run offline. The Phase 4 linking baseline records 
 
 ## Phase 7 and later
 
-The offline fixture tests what a rep could know at a given date and checks candidate answers against local transcript evidence. Manual review checked all 14 expected outcomes and their evidence, and the CLI correctly handled deliberately invalid citations and a valid alternative. The local timeline now answers questions at a selected cutoff and links each citation to a transcript turn. Its first run scored 7/14. After corrections it returned supported answers on 10/10 answerable questions and correctly abstained on 4/4. In separate probes it missed an explicitly named budget approver and an informal description of delivery. Next, collect independent questions across more accounts and wording before expanding extraction. [All 14 answers, citations and observed gaps](packages/evals/memory/timeline.v1.results.md) [Local timeline decision](docs/adr/0054-local-account-timeline.md) [Fixture and scorer](docs/adr/0053-memory-eval-seed.md) · [Phase 7 scope and gates](ROADMAP.md#phase-7-memory-commitments-and-briefs-weeks-17-19)
+The development seed established cutoff and citation behavior on 14 questions. The independent evaluation then froze 200 questions from 21 new account histories. The first run at `f5d38c6` correctly abstained on all 40 unanswerable questions and gave zero fully supported answers on the other 160. One stage answer was correct but lacked the citation establishing the later transition. Three recent turns contained complete evidence on 148/160 questions, compared with 146/160 for lexical search. [Results and reproduction](packages/evals/memory/independent.v1.results.md) · [Evaluation decision](docs/adr/0055-independent-timeline-evaluation.md)
+
+1. Keep the frozen questions and first submission available as a baseline.
+2. Build time-aware facts for the requested deliverable or budget, tracking approvals, amendments and withdrawals with links to each contributing turn. Check answer extraction separately from which evidence was retrieved.
+3. Verify improvements on fresh histories with more distractors before accepting the 95% gate. The brief latency and fake-clock nudge checks also remain open. [Phase 7 gates](ROADMAP.md#phase-7-memory-commitments-and-briefs-weeks-17-19)
 
 | Phase | Goal | Done when |
 |---|---|---|
