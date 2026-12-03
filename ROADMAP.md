@@ -2,7 +2,7 @@
 
 Earshot v2 is a rebuild in ten phases. Each phase ships something that can be demoed and ends with a pass/fail gate. Targets such as latency and error rates are goals, not results.
 
-**Current status.** Phases 1–5 are built. Phase 6 passed the local and CI release gates and the live HubSpot sandbox check. The invite-only beta awaits the deferred Attio live check, hosted verification and the owner’s release decision. Phase 7’s local account timeline scored 14/14 on its development seed. The independent 200-question run scored 40/200 overall and 0/160 supported answers. The gate remains open. The five-person review pilot and screen-reader checks also remain with the owner. [Release evidence and owner decisions](STATUS.md)
+**Current status.** Phases 1–5 are built. Phase 6 passed the local and CI release gates and the live HubSpot sandbox check. The invite-only beta awaits the deferred Attio live check, hosted verification and the owner’s release decision. Phase 7’s local account timeline scored 14/14 on its development seed. The cross-turn reader scores 85/200 overall and 45/160 supported answers on the frozen 200-question benchmark. The gate remains open. The five-person review pilot and screen-reader checks also remain with the owner. [Release evidence and owner decisions](STATUS.md)
 
 The core loop is **capture, understand, verify, sync, remember**. The design principles behind it are in the README, and the decisions are in [docs/adr](docs/adr/README.md).
 
@@ -143,7 +143,7 @@ The core loop is **capture, understand, verify, sync, remember**. The design pri
 
 **Offline seed complete.** The synthetic 14-question timeline fixture and candidate scorer were built before beta acceptance. These checks establish evaluator behavior. The owner moved the first local account timeline ahead of beta acceptance. The browser and CLI share an offline answer function. It scored 14/14 after an initial 7/14. Follow-up probes examined attribution and informal delivery wording. [Per-question results](packages/evals/memory/timeline.v1.results.md) [Local timeline decision](docs/adr/0054-local-account-timeline.md) [Fixture and scorer](docs/adr/0053-memory-eval-seed.md)
 
-The independent account-memory benchmark now covers 200 questions on 21 new accounts. All 40 correct answers were abstentions. The answer engine needs to recover and cite facts across turns before the gate can pass. [Independent results](packages/evals/memory/independent.v1.results.md)
+The independent account-memory benchmark now covers 200 questions on 21 new accounts. The first run produced 40 correct abstentions. The cross-turn reader preserves those and adds 45 answers with sufficient evidence, including 11 that cite multiple turns. Schedule amendments and fresh histories are next. [Question-level results](packages/evals/memory/cross-turn.v1.results.md)
 
 **What ships**
 - Account timelines and facts stored with the dates they held, with hybrid search and cited answers.

@@ -562,3 +562,39 @@ describe("direct assertions about approvals and delivery", () => {
       expect(query([line("x", 9, text)], prompt)).toEqual(none);
   });
 });
+
+describe("cross-turn answers through the public timeline", () => {
+  const rows = [
+    line("d", 2, "Nico agreed to send the wiring plan by August 8."),
+    line("r", 4, "Nico got a revised date: the wiring plan can wait until August 12."),
+    line("s", 10, "Nico emailed the wiring plan on August 9."),
+    line("foreign", 10, "Nico emailed the wiring plan on August 7.", "birch"),
+  ];
+  function query(prompt: string, day: number) {
+    return answerTimeline([...rows].reverse(), {
+      accountId: "elm",
+      asOf: line("", day, "").recordedAt,
+      prompt,
+    });
+  }
+  it("cites each required event in order regardless of import order", () => {
+    const prompt = "Did Nico send the wiring plan before, on, or after the revised date?";
+    expect(query(prompt, 10)).toEqual({ answer: "before", citations: ["r", "s"] });
+    expect(query(prompt, 9)).toEqual({ answer: null, citations: [] });
+    expect(query(`For Birch, ${prompt}`, 10)).toEqual({ answer: null, citations: [] });
+  });
+  it("does not join a promise for one item to delivery of a different one", () => {
+    const answer = answerTimeline(
+      [
+        line("promise", 2, "Nico agreed to send the wiring plan by August 8."),
+        line("dispatch", 10, "Nico emailed the staffing plan on August 9."),
+      ],
+      {
+        accountId: "elm",
+        asOf: line("", 10, "").recordedAt,
+        prompt: "Did Nico send the wiring plan before, on, or after the original due date?",
+      },
+    );
+    expect(answer).toEqual({ answer: null, citations: [] });
+  });
+});

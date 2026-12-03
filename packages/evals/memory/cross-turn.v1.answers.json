@@ -1,0 +1,1002 @@
+[
+  {
+    "questionId": "a-siltmark-cooling-q1",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "a-siltmark-cooling-q2",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "a-siltmark-cooling-q3",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "a-siltmark-cooling-q4",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "a-siltmark-cooling-q5",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "a-siltmark-cooling-q6",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "a-siltmark-cooling-q7",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "a-siltmark-cooling-q8",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "a-siltmark-cooling-q9",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "a-siltmark-cooling-q10",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "a-siltmark-controls-q1",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "a-siltmark-controls-q2",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "a-siltmark-controls-q3",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "a-siltmark-controls-q4",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "a-siltmark-controls-q5",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "a-siltmark-controls-q6",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "a-siltmark-controls-q7",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "a-siltmark-controls-q8",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "a-siltmark-controls-q9",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "a-siltmark-controls-q10",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "a-copperfen-freight-q1",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "a-copperfen-freight-q2",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "a-copperfen-freight-q3",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "a-copperfen-freight-q4",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "a-copperfen-freight-q5",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "a-copperfen-freight-q6",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "a-copperfen-freight-q7",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "a-copperfen-freight-q8",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "a-copperfen-freight-q9",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "a-copperfen-freight-q10",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "a-birchkiln-labs-q1",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "a-birchkiln-labs-q2",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "a-birchkiln-labs-q3",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "a-birchkiln-labs-q4",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "a-birchkiln-labs-q5",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "a-birchkiln-labs-q6",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "a-birchkiln-labs-q7",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "a-birchkiln-labs-q8",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "a-birchkiln-labs-q9",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "a-birchkiln-labs-q10",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "a-reedharbor-stationery-q1",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "a-reedharbor-stationery-q2",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "a-reedharbor-stationery-q3",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "a-reedharbor-stationery-q4",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "a-reedharbor-stationery-q5",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "a-reedharbor-stationery-q6",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "a-reedharbor-stationery-q7",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "a-reedharbor-stationery-q8",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "a-reedharbor-stationery-q9",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "a-reedharbor-stationery-q10",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "a-nacrevale-catering-q1",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "a-nacrevale-catering-q2",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "a-nacrevale-catering-q3",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "a-nacrevale-catering-q4",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "a-nacrevale-catering-q5",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "a-nacrevale-catering-q6",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "a-nacrevale-catering-q7",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "a-nacrevale-catering-q8",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "a-nacrevale-catering-q9",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "a-nacrevale-catering-q10",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "a-quillbarrow-water-q1",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "a-quillbarrow-water-q2",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "a-quillbarrow-water-q3",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "a-quillbarrow-water-q4",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "a-quillbarrow-water-q5",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "a-quillbarrow-water-q6",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "a-quillbarrow-water-q7",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "a-quillbarrow-water-q8",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "a-quillbarrow-water-q9",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "a-quillbarrow-water-q10",
+    "answer": "On Hold",
+    "citations": ["a-quillbarrow-water-s5", "a-quillbarrow-water-s6"]
+  },
+  {
+    "questionId": "b-rivet-cove-opening",
+    "answer": "USD 90000",
+    "citations": ["b-rivet-cove-ask"]
+  },
+  {
+    "questionId": "b-rivet-cove-sponsor",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "b-rivet-cove-first-clearance",
+    "answer": "USD 60000",
+    "citations": ["b-rivet-cove-approval"]
+  },
+  {
+    "questionId": "b-rivet-cove-replacement",
+    "answer": "USD 72000",
+    "citations": ["b-rivet-cove-receipt"]
+  },
+  {
+    "questionId": "b-rivet-cove-difference",
+    "answer": "USD 12000",
+    "citations": ["b-rivet-cove-approval", "b-rivet-cove-receipt"]
+  },
+  {
+    "questionId": "b-rivet-cove-install-quote",
+    "answer": "USD 18000",
+    "citations": ["b-rivet-cove-split"]
+  },
+  {
+    "questionId": "b-rivet-cove-install-authority-early",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "b-rivet-cove-install-final",
+    "answer": "USD 15000",
+    "citations": ["b-rivet-cove-install"]
+  },
+  {
+    "questionId": "b-rivet-cove-who-controls",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "b-rivet-cove-invoice",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "b-bracken-orbit-before",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "b-bracken-orbit-original",
+    "answer": "EUR 48000",
+    "citations": ["b-bracken-orbit-eu-proposal"]
+  },
+  {
+    "questionId": "b-bracken-orbit-first-signed",
+    "answer": "EUR 36000",
+    "citations": ["b-bracken-orbit-eu-yes"]
+  },
+  {
+    "questionId": "b-bracken-orbit-pounds",
+    "answer": "GBP 26000",
+    "citations": ["b-bracken-orbit-uk"]
+  },
+  {
+    "questionId": "b-bracken-orbit-training-request",
+    "answer": "EUR 12000",
+    "citations": ["b-bracken-orbit-stage2"]
+  },
+  {
+    "questionId": "b-bracken-orbit-training-early",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "b-bracken-orbit-cut",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "b-bracken-orbit-two-eu-lines",
+    "answer": "EUR 30000 / EUR 9000",
+    "citations": ["b-bracken-orbit-eu-fix", "b-bracken-orbit-training-yes"]
+  },
+  {
+    "questionId": "b-bracken-orbit-uk-in-euros",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "b-opal-gantry-route",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "b-opal-gantry-trial-amount",
+    "answer": "CAD 6000",
+    "citations": ["b-opal-gantry-trial-ok"]
+  },
+  {
+    "questionId": "b-opal-gantry-committee",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "b-opal-gantry-rollout-held",
+    "answer": "CAD 95000",
+    "citations": ["b-opal-gantry-rollout"]
+  },
+  {
+    "questionId": "b-opal-gantry-running-rollout",
+    "answer": "CAD 70000",
+    "citations": ["b-opal-gantry-rollout-ok"]
+  },
+  {
+    "questionId": "b-opal-gantry-rescinded",
+    "answer": "No",
+    "citations": ["b-opal-gantry-freeze"]
+  },
+  {
+    "questionId": "b-opal-gantry-spend",
+    "answer": "CAD 4800",
+    "citations": ["b-opal-gantry-trial-close"]
+  },
+  {
+    "questionId": "b-opal-gantry-underspend",
+    "answer": "CAD 1200",
+    "citations": ["b-opal-gantry-trial-close"]
+  },
+  {
+    "questionId": "b-opal-gantry-champion",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "b-opal-gantry-replacement",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "b-saffron-keel-first-proposal",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "b-saffron-keel-sponsor",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "b-saffron-keel-revised-request",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "b-saffron-keel-reduction",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "b-saffron-keel-sign-condition",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "b-saffron-keel-still-waiting",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "b-saffron-keel-signed-amount",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "b-saffron-keel-early-amount",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "b-saffron-keel-kit-ask",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "b-tamarind-flume-either",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "b-tamarind-flume-estimate",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "b-tamarind-flume-post-cut",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "b-tamarind-flume-phase2-grant",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "b-tamarind-flume-calibration-signatory",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "b-tamarind-flume-later-phase1",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "b-tamarind-flume-all-approved",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "b-tamarind-flume-phase2-cost",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "b-tamarind-flume-wiring",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "b-mica-lantern-approved-before",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "b-mica-lantern-initiator",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "b-mica-lantern-request-owner",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "b-mica-lantern-remaining",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "b-mica-lantern-rejected",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "b-mica-lantern-approved-translations",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "b-mica-lantern-sum",
+    "answer": "USD 40000",
+    "citations": ["b-mica-lantern-vendor", "b-mica-lantern-shift"]
+  },
+  {
+    "questionId": "b-mica-lantern-translation-early",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "b-mica-lantern-vendor-quote",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "b-juniper-ballast-term",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "b-juniper-ballast-commercial",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "b-juniper-ballast-mx-workshops",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "b-juniper-ballast-quote",
+    "answer": "USD 60000",
+    "citations": ["b-juniper-ballast-upsell"]
+  },
+  {
+    "questionId": "b-juniper-ballast-expected-gap",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "b-juniper-ballast-committed-after-review",
+    "answer": "USD 55000",
+    "citations": ["b-juniper-ballast-letter"]
+  },
+  {
+    "questionId": "b-juniper-ballast-workshop-role",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "b-juniper-ballast-training-approval",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "b-juniper-ballast-licenses",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "c-q001",
+    "answer": "kiln diagram",
+    "citations": ["c-s001"]
+  },
+  {
+    "questionId": "c-q002",
+    "answer": "pickup",
+    "citations": ["c-s002"]
+  },
+  {
+    "questionId": "c-q003",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "c-q004",
+    "answer": "March 10",
+    "citations": ["c-s003"]
+  },
+  {
+    "questionId": "c-q005",
+    "answer": "after",
+    "citations": ["c-s001", "c-s004"]
+  },
+  {
+    "questionId": "c-q006",
+    "answer": "before",
+    "citations": ["c-s003", "c-s004"]
+  },
+  {
+    "questionId": "c-q007",
+    "answer": "1",
+    "citations": ["c-s004", "c-s005"]
+  },
+  {
+    "questionId": "c-q008",
+    "answer": "legend",
+    "citations": ["c-s005"]
+  },
+  {
+    "questionId": "c-q009",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "c-q010",
+    "answer": "glaze card",
+    "citations": ["c-s002", "c-s005"]
+  },
+  {
+    "questionId": "c-q011",
+    "answer": "radio log",
+    "citations": ["c-s006"]
+  },
+  {
+    "questionId": "c-q012",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "c-q013",
+    "answer": "radio log",
+    "citations": ["c-s007"]
+  },
+  {
+    "questionId": "c-q014",
+    "answer": "in office",
+    "citations": ["c-s008"]
+  },
+  {
+    "questionId": "c-q015",
+    "answer": "on",
+    "citations": ["c-s006", "c-s008"]
+  },
+  {
+    "questionId": "c-q016",
+    "answer": "March 9",
+    "citations": ["c-s009"]
+  },
+  {
+    "questionId": "c-q017",
+    "answer": "March 9",
+    "citations": ["c-s010"]
+  },
+  {
+    "questionId": "c-q018",
+    "answer": "3",
+    "citations": ["c-s008", "c-s010"]
+  },
+  {
+    "questionId": "c-q019",
+    "answer": "radio log",
+    "citations": ["c-s010"]
+  },
+  {
+    "questionId": "c-q020",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "c-q021",
+    "answer": "loom settings",
+    "citations": ["c-s011"]
+  },
+  {
+    "questionId": "c-q022",
+    "answer": "March 8",
+    "citations": ["c-s012"]
+  },
+  {
+    "questionId": "c-q023",
+    "answer": "deferred",
+    "citations": ["c-s012"]
+  },
+  {
+    "questionId": "c-q024",
+    "answer": "loom trial",
+    "citations": ["c-s013"]
+  },
+  {
+    "questionId": "c-q025",
+    "answer": "before",
+    "citations": ["c-s011", "c-s014"]
+  },
+  {
+    "questionId": "c-q026",
+    "answer": "March 16",
+    "citations": ["c-s015"]
+  },
+  {
+    "questionId": "c-q027",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "c-q028",
+    "answer": "with Tess",
+    "citations": ["c-s015"]
+  },
+  {
+    "questionId": "c-q029",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "c-q030",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "c-q031",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "c-q032",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "c-q033",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "c-q034",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "c-q035",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "c-q036",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "c-q037",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "c-q038",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "c-q039",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "c-q040",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "c-q041",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "c-q042",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "c-q043",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "c-q044",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "c-q045",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "c-q046",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "c-q047",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "c-q048",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "c-q049",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "c-q050",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "c-q051",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "c-q052",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "c-q053",
+    "answer": "March 7",
+    "citations": ["c-s030"]
+  },
+  {
+    "questionId": "c-q054",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "c-q055",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "c-q056",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "c-q057",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "c-q058",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "c-q059",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "c-q060",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "c-q061",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "c-q062",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "c-q063",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "c-q064",
+    "answer": null,
+    "citations": []
+  },
+  {
+    "questionId": "c-q065",
+    "answer": null,
+    "citations": []
+  }
+]

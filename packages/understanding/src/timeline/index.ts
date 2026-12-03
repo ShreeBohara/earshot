@@ -1,4 +1,8 @@
 import { findAmounts, findDates } from "../normalize";
+import { answerDeliveryLedger } from "./delivery-ledger";
+import { timelineInstant as instant } from "./instant";
+import { answerMoneyLedger } from "./money-ledger";
+import { answerStageLedger } from "./stage-ledger";
 
 export interface TimelineSource {
   id: string;
@@ -7,20 +11,6 @@ export interface TimelineSource {
   utteranceId: string;
   recordedAt: string;
   text: string;
-}
-
-// Keep all fractional digits. Date.parse alone silently rounds evidence to milliseconds.
-function instant(value: string): string | null {
-  if (typeof value !== "string") return null;
-  const match = /^(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)(?:\.(\d+))?Z$/.exec(value);
-  if (!match) return null;
-  const seconds = match[1];
-  const date = new Date(`${seconds}Z`);
-  if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 19) !== seconds) return null;
-  const digits = match[2] ?? "";
-  let end = digits.length;
-  while (end > 0 && digits[end - 1] === "0") end--;
-  return seconds + digits.slice(0, end);
 }
 
 export function isTimelineInstant(value: string): boolean {
@@ -579,6 +569,14 @@ export function answerTimeline(
 ): { answer: string | null; citations: string[] } {
   const prompt = query.prompt.toLowerCase().trim();
   if (namesOtherAccount(sources, query.accountId, prompt)) return empty();
+  const eligible = timelineAt(sources, query.accountId, query.asOf);
+  const ledgerAnswers = [
+    answerMoneyLedger(eligible, query.prompt),
+    answerDeliveryLedger(eligible, query.prompt),
+    answerStageLedger(eligible, query.prompt),
+  ].filter((result) => result !== undefined);
+  if (ledgerAnswers.length > 1) return empty();
+  if (ledgerAnswers[0]) return ledgerAnswers[0];
   const question =
     prompt.split(/[?]|\b(?:answer|respond|reply|return|format) (?:in|with|as|only)\b/)[0] ?? "";
   const actorQuestion = /^who (?:approved|authorized|signed off on) (.+)$/.exec(
@@ -592,9 +590,7 @@ export function answerTimeline(
       ? `${actorQuestion.slice(0, amount.start)}#${actorQuestion.slice(amount.end)}`
       : actorQuestion;
     if (!budgetPhrase(phrase)) return empty();
-    const budgets = timelineAt(sources, query.accountId, query.asOf)
-      .flatMap(facts)
-      .filter((fact) => fact.topic === "budget");
+    const budgets = eligible.flatMap(facts).filter((fact) => fact.topic === "budget");
     const rows = scopedFacts(budgets, "budget", question, query.accountId);
     const last = rows.at(-1);
     if (!last?.approver || (amount && last.value !== `${amount.value} ${amount.currency}`))
@@ -615,7 +611,7 @@ export function answerTimeline(
     )
   )
     return empty();
-  const all = timelineAt(sources, query.accountId, query.asOf).flatMap(facts);
+  const all = eligible.flatMap(facts);
   const subjects: Topic[] = [];
   if (/\bstage\b/.test(prompt)) subjects.push("stage");
   if (kickoff.test(prompt)) subjects.push("kickoff");

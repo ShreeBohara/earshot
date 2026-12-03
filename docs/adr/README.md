@@ -60,3 +60,4 @@ Earshot records architectural decisions as short MADR files, one per decision. S
 | [0053](0053-memory-eval-seed.md) | Seed and score the offline Phase 7 account-timeline eval before beta acceptance | Implemented and validated offline |
 | [0054](0054-local-account-timeline.md) | Build and evaluate the first local account timeline before beta acceptance | Accepted |
 | [0055](0055-independent-timeline-evaluation.md) | Freeze an independent account-memory benchmark before extending the reader | Accepted |
+| [0056](0056-cross-turn-timeline-evidence.md) | Carry source turns through local account timeline calculations | Accepted |
