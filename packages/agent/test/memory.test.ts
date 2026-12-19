@@ -450,6 +450,25 @@ describe("checkAnswer", () => {
     expect(euros.trace.outcome).toBe("value_unsupported");
   });
 
+  it("reads any ISO 4217 code as a currency, so an amount in a rarer one is still checked", () => {
+    const turns = [
+      {
+        label: "T1",
+        source: source(21, "2027-01-08T18:00:00Z", "The Manama pilot is BHD 1,000 a month."),
+      },
+      { label: "T2", source: source(22, "2027-01-08T18:00:00Z", "Kuwait signed for 2,500 KWD.") },
+    ];
+    const outcome = (text: string, turn: string, quote: string) =>
+      checkAnswer({ output: { answer: text, citations: [{ turn, quote }] }, turns, asOf: AS_OF })
+        .trace.outcome;
+    expect(outcome("BHD 1,000", "T1", "The Manama pilot is BHD 1,000 a month")).toBe("answered");
+    expect(outcome("BHD 9,000", "T1", "The Manama pilot is BHD 1,000 a month")).toBe(
+      "value_unsupported",
+    );
+    expect(outcome("KWD 2,500", "T2", "Kuwait signed for 2,500 KWD")).toBe("answered");
+    expect(outcome("KWD 2,600", "T2", "Kuwait signed for 2,500 KWD")).toBe("value_unsupported");
+  });
+
   it("reads a quote's dates against its turn's time, and a yearless answer by month and day", () => {
     const turns = [
       { label: "T1", source: source(11, "2027-01-08T18:00:00Z", "We ran the demo this morning.") },
