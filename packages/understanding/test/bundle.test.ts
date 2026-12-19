@@ -21,6 +21,7 @@ const ENTRIES = {
   tiers: "src/tiers/index.ts",
   correct: "src/correct/index.ts",
   followups: "src/followups/index.ts",
+  commitments: "src/commitments/index.ts",
 };
 const DOUBLE_METAPHONE = /node_modules\/(?:\.pnpm\/[^/]+\/node_modules\/)?double-metaphone\//;
 const CHRONO_LOCALE =
