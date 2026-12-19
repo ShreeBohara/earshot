@@ -1,11 +1,20 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AccountTimeline } from "@/components/timeline/account-timeline";
+import { SCRIPTED_MODEL } from "@/lib/timeline/model-reader";
 
 export const metadata: Metadata = { title: "Account timeline · Earshot" };
 
-export default async function LocalTimelinePage() {
+type SearchParams = Promise<Record<string, string | string[] | undefined>>;
+
+/**
+ * Development only. Asks the rule-based reader (no key) or, on a key saved on this device, the
+ * model reader (Phase 7 WP1; ADR 0057). `?model=scripted` adds an offline test double that needs
+ * no key, for the e2e test.
+ */
+export default async function LocalTimelinePage({ searchParams }: { searchParams: SearchParams }) {
   if (process.env.NODE_ENV !== "development") notFound();
+  const { model } = await searchParams;
   const { default: fixture } = await import("@earshot/evals/memory/timeline.v1.json");
   const sources = fixture.sources.map(
     ({ id, accountId, sessionId, utteranceId, recordedAt, text }) => ({
@@ -17,5 +26,5 @@ export default async function LocalTimelinePage() {
       text,
     }),
   );
-  return <AccountTimeline seed={sources} />;
+  return <AccountTimeline seed={sources} scripted={model === SCRIPTED_MODEL} />;
 }
