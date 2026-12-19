@@ -1,11 +1,13 @@
 "use server";
 
-import { importSessionLog } from "@earshot/db";
+import { importSessionLog, loadDemoCrm } from "@earshot/db";
 import { revalidatePath } from "next/cache";
+import { hasCrmConnection } from "@/lib/accounts/load";
 import { log } from "@/lib/auth";
 import { MODE } from "@/lib/auth/config";
 import { requireViewer, withViewerTenant } from "@/lib/auth/viewer";
 import {
+  ACCOUNT_HISTORIES,
   FINISHING_SAMPLE,
   SAMPLE_DEBRIEFS,
   type SampleDebrief,
@@ -54,6 +56,54 @@ async function loadDebriefs(
 /** Settings → Data's "Load sample debriefs": pilot.v1's ten sessions (WP7). */
 export async function loadSampleDebriefsAction(): Promise<SampleDebriefsResult> {
   return loadDebriefs(SAMPLE_DEBRIEFS, "sample");
+}
+
+/**
+ * Settings → Data's and /accounts' "Load sample account histories" (Phase 7 WP3): accounts.v1's 21
+ * debriefs on four demo companies, each recorded on its company. They need the demo CRM, so it's
+ * loaded first when it isn't (adding only what's missing), unless a CRM is connected: then the
+ * workspace's accounts are that CRM's, and the samples would only add a second, made-up set.
+ */
+export async function loadSampleAccountHistoriesAction(): Promise<SampleDebriefsResult> {
+  // Outside the try: a missing session redirects to sign-in, which must not be caught.
+  const viewer = await requireViewer("/accounts");
+  try {
+    const outcome = await withViewerTenant(async (tx) => {
+      if (await hasCrmConnection(tx, viewer.workspaceId)) return null;
+      await loadDemoCrm(tx);
+      const imported = [];
+      for (const history of ACCOUNT_HISTORIES) {
+        imported.push(
+          await importSessionLog(tx, history.jsonl, {
+            mapDemoIds: true,
+            focusEntityId: history.focus,
+          }),
+        );
+      }
+      return imported;
+    }, viewer);
+    if (outcome === null) {
+      return {
+        status: "error",
+        message:
+          "The sample account histories use the demo CRM, and this workspace is connected to a CRM.",
+      };
+    }
+    revalidatePath("/settings/data");
+    revalidatePath("/accounts");
+    const created = outcome.filter((result) => result.created).length;
+    const accounts = new Set(ACCOUNT_HISTORIES.map((history) => history.focus)).size;
+    return {
+      status: "done",
+      message:
+        created === 0
+          ? "The sample account histories are already loaded."
+          : `Loaded ${created} sample debrief${created === 1 ? "" : "s"} on ${accounts} accounts.`,
+    };
+  } catch (error) {
+    log.error("sample account histories load failed", { error });
+    return { status: "error", message: "The sample account histories didn't load. Try again." };
+  }
 }
 
 /**

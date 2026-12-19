@@ -23,7 +23,7 @@ import {
 import { DEMO_CRM_EXTERNAL_ID_PREFIX, schema } from "@earshot/db";
 import type { ProposalStatus, SessionRecap } from "@earshot/events";
 import type { TimelineSource } from "@earshot/understanding/timeline";
-import { and, asc, eq, inArray, isNull, notInArray, or, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, ne, notInArray, or, sql } from "drizzle-orm";
 import type { TenantTx } from "../auth/viewer";
 import { isClosedStage } from "./copy";
 import {
@@ -51,6 +51,22 @@ import {
   type TimelineProposal,
   type TimelineTurn,
 } from "./types";
+
+/**
+ * Whether the workspace is connected to a CRM (a connection not disconnected): then its accounts
+ * are that CRM's, and the sample account histories, which need the demo CRM, aren't offered.
+ */
+export async function hasCrmConnection(tx: TenantTx, workspaceId: string): Promise<boolean> {
+  const { crmConnections } = schema;
+  const [row] = await tx
+    .select({ id: crmConnections.id })
+    .from(crmConnections)
+    .where(
+      and(eq(crmConnections.workspaceId, workspaceId), ne(crmConnections.status, "disconnected")),
+    )
+    .limit(1);
+  return row !== undefined;
+}
 
 /** The most companies /accounts reads (target: a workspace holds a few hundred). */
 export const ACCOUNT_LIST_LIMIT = 500;
