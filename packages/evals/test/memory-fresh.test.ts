@@ -4,10 +4,9 @@ import { describe, expect, it } from "vitest";
 import { readFixture, scoreAnswers } from "../src/memory";
 
 // fresh.v2 is Phase 7's fresh account-memory benchmark, written blind to the reader under test.
-// It is frozen once its independent review is done: its digest goes here, and from then on any
-// edit to the file fails this test.
-// TODO(freeze): set to the SHA-256 of fresh.v2.json's bytes when the benchmark is frozen.
-const FRESH_V2_SHA256 = "TODO(freeze)";
+// It was frozen after its independent review (see fresh.v2.md): this is the SHA-256 of its bytes,
+// so any edit to the file fails this test.
+const FRESH_V2_SHA256 = "7cf3c78f4f1da5f66936e2a4e824cb7479e044ca88a58450b45f50b892e70a3f";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const file = (name: string) => readFileSync(new URL(`../memory/${name}`, import.meta.url));
@@ -110,7 +109,7 @@ describe("fresh.v2 memory benchmark", () => {
     }
   });
 
-  it.skipIf(FRESH_V2_SHA256 === "TODO(freeze)")("matches its frozen digest", () => {
+  it("matches its frozen digest", () => {
     expect(createHash("sha256").update(raw).digest("hex")).toBe(FRESH_V2_SHA256);
   });
 });

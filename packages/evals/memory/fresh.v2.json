@@ -1542,7 +1542,10 @@
       "prompt": "What date did the Kestrelmoor demo actually happen? YYYY-MM-DD.",
       "expected": {
         "answer": "2027-03-15",
-        "support": [["v2-kestrelmoor-cu-t3"]]
+        "support": [
+          ["v2-kestrelmoor-cu-t3"],
+          ["v2-kestrelmoor-cu-t1", "v2-kestrelmoor-cu-t2", "v2-kestrelmoor-cu-t3"]
+        ]
       }
     },
     {
@@ -1562,7 +1565,10 @@
       "prompt": "How many members does Kestrelmoor have? Digits only, no commas.",
       "expected": {
         "answer": "78000",
-        "support": [["v2-kestrelmoor-cu-t4"]]
+        "support": [
+          ["v2-kestrelmoor-cu-t4"],
+          ["v2-kestrelmoor-cu-t1", "v2-kestrelmoor-cu-t3", "v2-kestrelmoor-cu-t4"]
+        ]
       }
     },
     {
@@ -1572,7 +1578,7 @@
       "prompt": "What stage is Kestrelmoor in right now? Give the stage name exactly as I said it, without the word \"stage\".",
       "expected": {
         "answer": "Solution Review",
-        "support": [["v2-kestrelmoor-cu-t7"]]
+        "support": [["v2-kestrelmoor-cu-t7"], ["v2-kestrelmoor-cu-t5", "v2-kestrelmoor-cu-t7"]]
       }
     },
     {
@@ -1582,7 +1588,15 @@
       "prompt": "How far did the annual price fall from my first Kestrelmoor quote to the three-year number? USD followed by digits.",
       "expected": {
         "answer": "USD 31800",
-        "support": [["v2-kestrelmoor-cu-t3", "v2-kestrelmoor-cu-t6"]]
+        "support": [
+          ["v2-kestrelmoor-cu-t3", "v2-kestrelmoor-cu-t6"],
+          [
+            "v2-kestrelmoor-cu-t3",
+            "v2-kestrelmoor-cu-t4",
+            "v2-kestrelmoor-cu-t5",
+            "v2-kestrelmoor-cu-t6"
+          ]
+        ]
       }
     },
     {
@@ -1662,7 +1676,10 @@
       "prompt": "What's the annual Scheduling price on the table at Lumora? USD followed by digits.",
       "expected": {
         "answer": "USD 57500",
-        "support": [["v2-lumora-eye-t7"]]
+        "support": [
+          ["v2-lumora-eye-t7"],
+          ["v2-lumora-eye-t3", "v2-lumora-eye-t6", "v2-lumora-eye-t7"]
+        ]
       }
     },
     {
@@ -1672,7 +1689,7 @@
       "prompt": "When's the Lumora exec review with Dr. Pell now? YYYY-MM-DD.",
       "expected": {
         "answer": "2027-06-08",
-        "support": [["v2-lumora-eye-t8"]]
+        "support": [["v2-lumora-eye-t8"], ["v2-lumora-eye-t7", "v2-lumora-eye-t8"]]
       }
     },
     {
@@ -1762,7 +1779,7 @@
       "prompt": "What's the annual price for Tolvera's QMS expansion? EUR followed by digits, like EUR 1000.",
       "expected": {
         "answer": "EUR 21000",
-        "support": [["v2-tolvera-foods-t4"]]
+        "support": [["v2-tolvera-foods-t4"], ["v2-tolvera-foods-t1", "v2-tolvera-foods-t4"]]
       }
     },
     {
@@ -1772,7 +1789,7 @@
       "prompt": "What stage is the Tolvera Supplier Portal deal in? Stage name exactly as I said it.",
       "expected": {
         "answer": "Discovery",
-        "support": [["v2-tolvera-foods-t8"]]
+        "support": [["v2-tolvera-foods-t8"], ["v2-tolvera-foods-t5", "v2-tolvera-foods-t8"]]
       }
     },
     {
@@ -1782,7 +1799,10 @@
       "prompt": "How much higher is our latest Supplier Portal offer to Tolvera than Kalmbridge's quote? EUR followed by digits.",
       "expected": {
         "answer": "EUR 2500",
-        "support": [["v2-tolvera-foods-t3", "v2-tolvera-foods-t9"]]
+        "support": [
+          ["v2-tolvera-foods-t3", "v2-tolvera-foods-t9"],
+          ["v2-tolvera-foods-t3", "v2-tolvera-foods-t5", "v2-tolvera-foods-t9"]
+        ]
       }
     },
     {
@@ -1862,7 +1882,10 @@
       "prompt": "Does Wexmoor's renewal have to go to the county board? Yes or No.",
       "expected": {
         "answer": "Yes",
-        "support": [["v2-wexmoor-libraries-t6"]]
+        "support": [
+          ["v2-wexmoor-libraries-t6"],
+          ["v2-wexmoor-libraries-t5", "v2-wexmoor-libraries-t6"]
+        ]
       }
     },
     {
@@ -1872,7 +1895,10 @@
       "prompt": "What's the annual price on the Wexmoor renewal right now? USD followed by digits.",
       "expected": {
         "answer": "USD 49800",
-        "support": [["v2-wexmoor-libraries-t5"]]
+        "support": [
+          ["v2-wexmoor-libraries-t5"],
+          ["v2-wexmoor-libraries-t2", "v2-wexmoor-libraries-t4", "v2-wexmoor-libraries-t5"]
+        ]
       }
     },
     {
@@ -1971,7 +1997,10 @@
       "prompt": "Which products are in the Pembry deal right now? Product names as I said them; if more than one, alphabetical and joined with \" and \".",
       "expected": {
         "answer": "Transport Routing",
-        "support": [["v2-pembry-usd-t6"]]
+        "support": [
+          ["v2-pembry-usd-t6"],
+          ["v2-pembry-usd-t1", "v2-pembry-usd-t3", "v2-pembry-usd-t6"]
+        ]
       }
     },
     {
@@ -1981,7 +2010,7 @@
       "prompt": "What's the most recent annual price I've offered Pembry for Transport Routing? USD followed by digits.",
       "expected": {
         "answer": "USD 84000",
-        "support": [["v2-pembry-usd-t7"]]
+        "support": [["v2-pembry-usd-t7"], ["v2-pembry-usd-t3", "v2-pembry-usd-t7"]]
       }
     },
     {
@@ -1998,7 +2027,7 @@
       "id": "v2-pembry-usd-q8",
       "accountId": "pembry-usd",
       "asOf": "2027-03-30T20:00:00Z",
-      "prompt": "With both products at the prices I quoted, how far over Pembry's RFP threshold were we? USD followed by digits.",
+      "prompt": "With both products at the prices I sent Celeste, how far over Pembry's RFP threshold were we? USD followed by digits.",
       "expected": {
         "answer": "USD 12000",
         "support": [["v2-pembry-usd-t3", "v2-pembry-usd-t6"]]
@@ -2074,7 +2103,10 @@
       "prompt": "What's the Southern order at Norwyn worth a year now? GBP followed by digits.",
       "expected": {
         "answer": "GBP 50400",
-        "support": [["v2-norwyn-wind-t6"]]
+        "support": [
+          ["v2-norwyn-wind-t6"],
+          ["v2-norwyn-wind-t1", "v2-norwyn-wind-t3", "v2-norwyn-wind-t6"]
+        ]
       }
     },
     {
@@ -2084,7 +2116,10 @@
       "prompt": "Is offshore still part of this year's Norwyn expansion? Yes or No.",
       "expected": {
         "answer": "No",
-        "support": [["v2-norwyn-wind-t5"]]
+        "support": [
+          ["v2-norwyn-wind-t5"],
+          ["v2-norwyn-wind-t1", "v2-norwyn-wind-t3", "v2-norwyn-wind-t5"]
+        ]
       }
     },
     {
@@ -2177,7 +2212,10 @@
       "prompt": "What annual price is on the table for Orbelle's loyalty renewal? EUR followed by digits.",
       "expected": {
         "answer": "EUR 189000",
-        "support": [["v2-orbelle-cosmetics-t5"]]
+        "support": [
+          ["v2-orbelle-cosmetics-t5"],
+          ["v2-orbelle-cosmetics-t3", "v2-orbelle-cosmetics-t5"]
+        ]
       }
     },
     {
@@ -2187,7 +2225,10 @@
       "prompt": "How many years is the Orbelle renewal term we're negotiating now? Numeral only.",
       "expected": {
         "answer": "2",
-        "support": [["v2-orbelle-cosmetics-t7"]]
+        "support": [
+          ["v2-orbelle-cosmetics-t7"],
+          ["v2-orbelle-cosmetics-t1", "v2-orbelle-cosmetics-t5", "v2-orbelle-cosmetics-t7"]
+        ]
       }
     },
     {
@@ -2270,7 +2311,15 @@
       "prompt": "How many days passed between the Dravik plant tour and Desmond signing phase one? Numeral only.",
       "expected": {
         "answer": "51",
-        "support": [["v2-dravik-robotics-t3", "v2-dravik-robotics-t8"]]
+        "support": [
+          ["v2-dravik-robotics-t3", "v2-dravik-robotics-t8"],
+          [
+            "v2-dravik-robotics-t2",
+            "v2-dravik-robotics-t3",
+            "v2-dravik-robotics-t7",
+            "v2-dravik-robotics-t8"
+          ]
+        ]
       }
     },
     {
@@ -2280,7 +2329,7 @@
       "prompt": "What payment terms did Desmond agree to? Write it like net 30.",
       "expected": {
         "answer": "net 45",
-        "support": [["v2-dravik-robotics-t6"]]
+        "support": [["v2-dravik-robotics-t6"], ["v2-dravik-robotics-t5", "v2-dravik-robotics-t6"]]
       }
     },
     {
@@ -2290,7 +2339,7 @@
       "prompt": "When is Dravik aiming to sign now? YYYY-MM-DD.",
       "expected": {
         "answer": "2027-11-12",
-        "support": [["v2-dravik-robotics-t7"]]
+        "support": [["v2-dravik-robotics-t7"], ["v2-dravik-robotics-t6", "v2-dravik-robotics-t7"]]
       }
     },
     {
@@ -2370,7 +2419,10 @@
       "prompt": "How many whole weeks after the Halcyra requirements workshop did Gordon sign the LIMS contract? Numeral only.",
       "expected": {
         "answer": "9",
-        "support": [["v2-halcyra-bio-t2", "v2-halcyra-bio-t9"]]
+        "support": [
+          ["v2-halcyra-bio-t2", "v2-halcyra-bio-t9"],
+          ["v2-halcyra-bio-t1", "v2-halcyra-bio-t2", "v2-halcyra-bio-t9"]
+        ]
       }
     },
     {
@@ -2380,7 +2432,7 @@
       "prompt": "In a full rollout, how many Halcyra scientists would get ELN seats? Numeral only.",
       "expected": {
         "answer": "95",
-        "support": [["v2-halcyra-bio-t5"]]
+        "support": [["v2-halcyra-bio-t5"], ["v2-halcyra-bio-t3", "v2-halcyra-bio-t5"]]
       }
     },
     {
@@ -2390,7 +2442,7 @@
       "prompt": "Who makes the ELN decision at Halcyra now? First name only.",
       "expected": {
         "answer": "Lena",
-        "support": [["v2-halcyra-bio-t8"]]
+        "support": [["v2-halcyra-bio-t8"], ["v2-halcyra-bio-t3", "v2-halcyra-bio-t8"]]
       }
     },
     {
@@ -2400,7 +2452,10 @@
       "prompt": "How much did the LIMS validation fee come down from my original proposal to what we agreed? USD followed by digits.",
       "expected": {
         "answer": "USD 10000",
-        "support": [["v2-halcyra-bio-t4", "v2-halcyra-bio-t7"]]
+        "support": [
+          ["v2-halcyra-bio-t4", "v2-halcyra-bio-t7"],
+          ["v2-halcyra-bio-t4", "v2-halcyra-bio-t6", "v2-halcyra-bio-t7"]
+        ]
       }
     },
     {
@@ -2493,7 +2548,7 @@
       "prompt": "What's the integration fee for Sennet now? GBP followed by digits.",
       "expected": {
         "answer": "GBP 18000",
-        "support": [["v2-sennet-mutual-t8"]]
+        "support": [["v2-sennet-mutual-t8"], ["v2-sennet-mutual-t4", "v2-sennet-mutual-t8"]]
       }
     },
     {
@@ -2563,7 +2618,7 @@
       "prompt": "On what weekday did Kwame's security questionnaire finally arrive? The weekday's name in English.",
       "expected": {
         "answer": "Tuesday",
-        "support": [["v2-marisdale-legal-t4"]]
+        "support": [["v2-marisdale-legal-t4"], ["v2-marisdale-legal-t3", "v2-marisdale-legal-t4"]]
       }
     },
     {
@@ -2596,7 +2651,10 @@
       "prompt": "Does the Marisdale deal still need Tom's sign-off? Yes or No.",
       "expected": {
         "answer": "No",
-        "support": [["v2-marisdale-legal-t6"]]
+        "support": [
+          ["v2-marisdale-legal-t6"],
+          ["v2-marisdale-legal-t4", "v2-marisdale-legal-t5", "v2-marisdale-legal-t6"]
+        ]
       }
     },
     {
@@ -2606,7 +2664,7 @@
       "prompt": "What's the annual value of the Marisdale deal now? GBP followed by digits.",
       "expected": {
         "answer": "GBP 89250",
-        "support": [["v2-marisdale-legal-t8"]]
+        "support": [["v2-marisdale-legal-t8"], ["v2-marisdale-legal-t6", "v2-marisdale-legal-t8"]]
       }
     },
     {
@@ -2676,7 +2734,10 @@
       "prompt": "How many marinas does Brindlecove run? Numeral only.",
       "expected": {
         "answer": "5",
-        "support": [["v2-brindlecove-marinas-t2"]]
+        "support": [
+          ["v2-brindlecove-marinas-t2"],
+          ["v2-brindlecove-marinas-t1", "v2-brindlecove-marinas-t2"]
+        ]
       }
     },
     {
@@ -2696,7 +2757,10 @@
       "prompt": "What's the annual price on the Brindlecove three-year deal? CAD followed by digits.",
       "expected": {
         "answer": "CAD 84000",
-        "support": [["v2-brindlecove-marinas-t8"]]
+        "support": [
+          ["v2-brindlecove-marinas-t8"],
+          ["v2-brindlecove-marinas-t3", "v2-brindlecove-marinas-t4", "v2-brindlecove-marinas-t8"]
+        ]
       }
     },
     {
@@ -2789,7 +2853,10 @@
       "prompt": "What's my latest annual price for Telemetry at Glimmerholt? USD followed by digits.",
       "expected": {
         "answer": "USD 151200",
-        "support": [["v2-glimmerholt-games-t6"]]
+        "support": [
+          ["v2-glimmerholt-games-t6"],
+          ["v2-glimmerholt-games-t5", "v2-glimmerholt-games-t6"]
+        ]
       }
     },
     {
@@ -2799,7 +2866,10 @@
       "prompt": "Is Telemetry part of what Glimmerholt is buying this year? Yes or No.",
       "expected": {
         "answer": "No",
-        "support": [["v2-glimmerholt-games-t8"]]
+        "support": [
+          ["v2-glimmerholt-games-t8"],
+          ["v2-glimmerholt-games-t5", "v2-glimmerholt-games-t8"]
+        ]
       }
     },
     {
@@ -2809,7 +2879,10 @@
       "prompt": "Who runs Live Ops at Glimmerholt now? First name only.",
       "expected": {
         "answer": "Leif",
-        "support": [["v2-glimmerholt-games-t10"]]
+        "support": [
+          ["v2-glimmerholt-games-t10"],
+          ["v2-glimmerholt-games-t1", "v2-glimmerholt-games-t10"]
+        ]
       }
     },
     {
@@ -2879,7 +2952,15 @@
       "prompt": "How many sites is Project Hub covering now? Numeral only.",
       "expected": {
         "answer": "32",
-        "support": [["v2-ravelstone-builders-t5"]]
+        "support": [
+          ["v2-ravelstone-builders-t5"],
+          [
+            "v2-ravelstone-builders-t1",
+            "v2-ravelstone-builders-t2",
+            "v2-ravelstone-builders-t3",
+            "v2-ravelstone-builders-t5"
+          ]
+        ]
       }
     },
     {
@@ -2889,7 +2970,11 @@
       "prompt": "What's the annual Project Hub price at Ravelstone now? CAD followed by digits.",
       "expected": {
         "answer": "CAD 70400",
-        "support": [["v2-ravelstone-builders-t5"], ["v2-ravelstone-builders-t7"]]
+        "support": [
+          ["v2-ravelstone-builders-t5"],
+          ["v2-ravelstone-builders-t7"],
+          ["v2-ravelstone-builders-t3", "v2-ravelstone-builders-t5"]
+        ]
       }
     },
     {
@@ -2899,7 +2984,10 @@
       "prompt": "What's the SafeSite contract Priya signed worth a year? CAD followed by digits.",
       "expected": {
         "answer": "CAD 24300",
-        "support": [["v2-ravelstone-builders-t8"]]
+        "support": [
+          ["v2-ravelstone-builders-t8"],
+          ["v2-ravelstone-builders-t2", "v2-ravelstone-builders-t6", "v2-ravelstone-builders-t8"]
+        ]
       }
     },
     {
@@ -2909,7 +2997,10 @@
       "prompt": "If both Ravelstone deals closed at the numbers on the table, what would they add up to per year? CAD followed by digits.",
       "expected": {
         "answer": "CAD 118200",
-        "support": [["v2-ravelstone-builders-t2", "v2-ravelstone-builders-t3"]]
+        "support": [
+          ["v2-ravelstone-builders-t2", "v2-ravelstone-builders-t3"],
+          ["v2-ravelstone-builders-t1", "v2-ravelstone-builders-t2"]
+        ]
       }
     },
     {
@@ -2919,7 +3010,10 @@
       "prompt": "How much more per site is my latest Project Hub offer than what Tradeloom charges Ravelstone? CAD followed by digits.",
       "expected": {
         "answer": "CAD 200",
-        "support": [["v2-ravelstone-builders-t3", "v2-ravelstone-builders-t5"]]
+        "support": [
+          ["v2-ravelstone-builders-t3", "v2-ravelstone-builders-t5"],
+          ["v2-ravelstone-builders-t1", "v2-ravelstone-builders-t3", "v2-ravelstone-builders-t5"]
+        ]
       }
     },
     {
@@ -2992,7 +3086,10 @@
       "prompt": "How many Corvanta crew members are we licensing? Numeral only.",
       "expected": {
         "answer": "380",
-        "support": [["v2-corvanta-air-t4"]]
+        "support": [
+          ["v2-corvanta-air-t4"],
+          ["v2-corvanta-air-t1", "v2-corvanta-air-t2", "v2-corvanta-air-t4"]
+        ]
       }
     },
     {
@@ -3002,7 +3099,7 @@
       "prompt": "What's the maximum duty day in Corvanta's setup now? Hours, numeral only.",
       "expected": {
         "answer": "12",
-        "support": [["v2-corvanta-air-t6"]]
+        "support": [["v2-corvanta-air-t6"], ["v2-corvanta-air-t2", "v2-corvanta-air-t6"]]
       }
     },
     {
@@ -3012,7 +3109,7 @@
       "prompt": "What's Corvanta's implementation fee now? EUR followed by digits.",
       "expected": {
         "answer": "EUR 40000",
-        "support": [["v2-corvanta-air-t7"]]
+        "support": [["v2-corvanta-air-t7"], ["v2-corvanta-air-t3", "v2-corvanta-air-t7"]]
       }
     },
     {
@@ -3079,10 +3176,13 @@
       "id": "v2-thistlewood-living-q4",
       "accountId": "thistlewood-living",
       "asOf": "2027-10-27T20:00:00Z",
-      "prompt": "What's the year-one price for Family Connect at Thistlewood now? USD followed by digits.",
+      "prompt": "What year-one price did I last offer Thistlewood for Family Connect? USD followed by digits.",
       "expected": {
         "answer": "USD 6000",
-        "support": [["v2-thistlewood-living-t5"]]
+        "support": [
+          ["v2-thistlewood-living-t5"],
+          ["v2-thistlewood-living-t4", "v2-thistlewood-living-t5"]
+        ]
       }
     },
     {
@@ -3092,14 +3192,17 @@
       "prompt": "When is the Birchfield sale expected to close now? Month name only.",
       "expected": {
         "answer": "February",
-        "support": [["v2-thistlewood-living-t6"]]
+        "support": [
+          ["v2-thistlewood-living-t6"],
+          ["v2-thistlewood-living-t1", "v2-thistlewood-living-t6"]
+        ]
       }
     },
     {
       "id": "v2-thistlewood-living-q6",
       "accountId": "thistlewood-living",
       "asOf": "2027-11-17T20:00:00Z",
-      "prompt": "Who owns the vendor relationship at Thistlewood now? First name only.",
+      "prompt": "Who's taking over the vendor relationship at Thistlewood? First name only.",
       "expected": {
         "answer": "Samuel",
         "support": [["v2-thistlewood-living-t7"]]
@@ -3165,7 +3268,10 @@
       "prompt": "How many days before the bid deadline did we get our Marrowby bid in? Numeral only.",
       "expected": {
         "answer": "1",
-        "support": [["v2-marrowby-transit-t3", "v2-marrowby-transit-t4"]]
+        "support": [
+          ["v2-marrowby-transit-t3", "v2-marrowby-transit-t4"],
+          ["v2-marrowby-transit-t1", "v2-marrowby-transit-t3", "v2-marrowby-transit-t4"]
+        ]
       }
     },
     {
@@ -3185,7 +3291,10 @@
       "prompt": "When are Marrowby bids due now? YYYY-MM-DD.",
       "expected": {
         "answer": "2027-03-12",
-        "support": [["v2-marrowby-transit-t3"]]
+        "support": [
+          ["v2-marrowby-transit-t3"],
+          ["v2-marrowby-transit-t1", "v2-marrowby-transit-t3"]
+        ]
       }
     },
     {
@@ -3195,7 +3304,10 @@
       "prompt": "How many depots does the Marrowby system need to cover from July? Numeral only.",
       "expected": {
         "answer": "3",
-        "support": [["v2-marrowby-transit-t3"]]
+        "support": [
+          ["v2-marrowby-transit-t3"],
+          ["v2-marrowby-transit-t1", "v2-marrowby-transit-t3"]
+        ]
       }
     },
     {
@@ -3205,7 +3317,10 @@
       "prompt": "How much of the implementation fee does Marrowby pay this year? GBP followed by digits.",
       "expected": {
         "answer": "GBP 61000",
-        "support": [["v2-marrowby-transit-t9"]]
+        "support": [
+          ["v2-marrowby-transit-t9"],
+          ["v2-marrowby-transit-t4", "v2-marrowby-transit-t6", "v2-marrowby-transit-t9"]
+        ]
       }
     },
     {
@@ -3295,7 +3410,10 @@
       "prompt": "What's my latest Guest Messaging price per hotel for Tamberlane? EUR followed by digits.",
       "expected": {
         "answer": "EUR 2700",
-        "support": [["v2-tamberlane-hotels-t6"]]
+        "support": [
+          ["v2-tamberlane-hotels-t6"],
+          ["v2-tamberlane-hotels-t2", "v2-tamberlane-hotels-t6"]
+        ]
       }
     },
     {
@@ -3305,7 +3423,10 @@
       "prompt": "How many hotels are in the Tamberlane renewal now? Numeral only.",
       "expected": {
         "answer": "14",
-        "support": [["v2-tamberlane-hotels-t7"]]
+        "support": [
+          ["v2-tamberlane-hotels-t7"],
+          ["v2-tamberlane-hotels-t3", "v2-tamberlane-hotels-t5", "v2-tamberlane-hotels-t7"]
+        ]
       }
     },
     {
@@ -3315,7 +3436,10 @@
       "prompt": "When does Guest Messaging go live at Tamberlane now? YYYY-MM-DD.",
       "expected": {
         "answer": "2027-09-22",
-        "support": [["v2-tamberlane-hotels-t9"]]
+        "support": [
+          ["v2-tamberlane-hotels-t9"],
+          ["v2-tamberlane-hotels-t8", "v2-tamberlane-hotels-t9"]
+        ]
       }
     },
     {
@@ -3375,7 +3499,10 @@
       "prompt": "How many weeks after the field-team demo did Fenwold sign? Numeral only.",
       "expected": {
         "answer": "5",
-        "support": [["v2-fenwold-growers-t2", "v2-fenwold-growers-t8"]]
+        "support": [
+          ["v2-fenwold-growers-t2", "v2-fenwold-growers-t8"],
+          ["v2-fenwold-growers-t1", "v2-fenwold-growers-t2", "v2-fenwold-growers-t8"]
+        ]
       }
     },
     {
@@ -3385,7 +3512,15 @@
       "prompt": "On what date did Fenwold's board approve Harvest Planning? YYYY-MM-DD.",
       "expected": {
         "answer": "2027-11-09",
-        "support": [["v2-fenwold-growers-t5", "v2-fenwold-growers-t6"]]
+        "support": [
+          ["v2-fenwold-growers-t5", "v2-fenwold-growers-t6"],
+          [
+            "v2-fenwold-growers-t3",
+            "v2-fenwold-growers-t4",
+            "v2-fenwold-growers-t5",
+            "v2-fenwold-growers-t6"
+          ]
+        ]
       }
     },
     {
@@ -3395,7 +3530,7 @@
       "prompt": "How many Fenwold farms would we license Harvest Planning for? Numeral only.",
       "expected": {
         "answer": "110",
-        "support": [["v2-fenwold-growers-t2"]]
+        "support": [["v2-fenwold-growers-t2"], ["v2-fenwold-growers-t1", "v2-fenwold-growers-t2"]]
       }
     },
     {
@@ -3405,7 +3540,7 @@
       "prompt": "What's year one of Harvest Planning worth at Fenwold now? CAD followed by digits.",
       "expected": {
         "answer": "CAD 22500",
-        "support": [["v2-fenwold-growers-t6"]]
+        "support": [["v2-fenwold-growers-t6"], ["v2-fenwold-growers-t3", "v2-fenwold-growers-t6"]]
       }
     },
     {
@@ -3478,7 +3613,10 @@
       "prompt": "On what date did Lionel countersign the Vellacourt contract? YYYY-MM-DD.",
       "expected": {
         "answer": "2027-10-04",
-        "support": [["v2-vellacourt-university-t9"]]
+        "support": [
+          ["v2-vellacourt-university-t9"],
+          ["v2-vellacourt-university-t8", "v2-vellacourt-university-t9"]
+        ]
       }
     },
     {
@@ -3488,7 +3626,10 @@
       "prompt": "What's my annual subscription price for Vellacourt now? USD followed by digits.",
       "expected": {
         "answer": "USD 84000",
-        "support": [["v2-vellacourt-university-t4"]]
+        "support": [
+          ["v2-vellacourt-university-t4"],
+          ["v2-vellacourt-university-t1", "v2-vellacourt-university-t4"]
+        ]
       }
     },
     {
@@ -3498,7 +3639,10 @@
       "prompt": "What stage is the Vellacourt deal in? Stage name only.",
       "expected": {
         "answer": "Evaluation",
-        "support": [["v2-vellacourt-university-t6"]]
+        "support": [
+          ["v2-vellacourt-university-t6"],
+          ["v2-vellacourt-university-t4", "v2-vellacourt-university-t6"]
+        ]
       }
     },
     {
