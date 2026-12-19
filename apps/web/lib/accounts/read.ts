@@ -4,14 +4,22 @@
 import "server-only";
 import { withViewerTenant } from "../auth/viewer";
 import type { Viewer } from "../auth/viewer-core";
-import { listAccounts, loadAccount, loadAccountTimeline } from "./load";
+import { hasCrmConnection, listAccounts, loadAccount, loadAccountTimeline } from "./load";
 import type { AccountList, AccountView, TimelinePage } from "./types";
 
 const ofViewer = (viewer: Viewer) => ({ userId: viewer.user.id, workspaceId: viewer.workspaceId });
 
-/** /accounts: the workspace's companies. */
-export function readAccounts(viewer: Viewer): Promise<AccountList> {
-  return withViewerTenant((tx) => listAccounts(tx, ofViewer(viewer)), viewer);
+/** /accounts: the workspace's companies, and whether a CRM is connected (then no samples). */
+export function readAccounts(
+  viewer: Viewer,
+): Promise<{ readonly list: AccountList; readonly crmConnected: boolean }> {
+  return withViewerTenant(
+    async (tx) => ({
+      list: await listAccounts(tx, ofViewer(viewer)),
+      crmConnected: await hasCrmConnection(tx, viewer.workspaceId),
+    }),
+    viewer,
+  );
 }
 
 /** /accounts/[id]: the account, or null when the workspace holds no such company (a 404). */

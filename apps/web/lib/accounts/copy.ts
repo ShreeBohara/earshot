@@ -184,9 +184,9 @@ export function changeWords(change: {
   return change.old === null ? `${label} set to ${to}` : `${label}: ${from} → ${to}`;
 }
 
-/** "1 debrief", "6 debriefs". */
-export function debriefCount(count: number): string {
-  return count === 1 ? "1 debrief" : `${count.toLocaleString("en-US")} debriefs`;
+/** "debrief" after 1, "debriefs" after any other count. */
+export function debriefWord(count: number): string {
+  return count === 1 ? "debrief" : "debriefs";
 }
 
 /** "Showing 3 of 60 accounts", for the search's live status. */
@@ -202,9 +202,80 @@ export function noMatches(query: string): string {
   return `No account matches “${query.trim()}”.`;
 }
 
-/** Where a debrief recorded on another record sits, for a section that shows only some turns. */
-export function elsewhereWords(focus: string | null): string {
-  return focus
-    ? `From a debrief on ${focus}: only the turns about this account.`
-    : "From a debrief on no account: only the turns about this account.";
+/** The title of a debrief recorded on another record, which lends only its turns about this one. */
+export function elsewhereTitle(focus: string | null): string {
+  return focus ? `A debrief on ${focus}` : "A debrief on no account";
+}
+
+/** The line under that title. */
+export const ELSEWHERE_NOTE = "Only its turns about this account are shown.";
+
+/** "History (2)": a field's changes, behind a disclosure. */
+export function historyLabel(count: number): string {
+  return `History (${count})`;
+}
+
+/** The facts under an account's name: "acme-dynamics.example · Manufacturing · Columbus". */
+export function accountFacts(account: {
+  readonly domain: string | null;
+  readonly industry?: string | null;
+  readonly city?: string | null;
+}): string {
+  return [account.domain, account.industry, account.city].filter(Boolean).join(" · ");
+}
+
+/** A row's open deal in words: "Appointment scheduled · $6,000", or that there's none. */
+export function openDealWords(
+  deal: {
+    readonly stage: string | null;
+    readonly amount: number | null;
+    readonly currency: string | null;
+  } | null,
+): string {
+  if (!deal) return ACCOUNTS_COPY.noDeal;
+  const parts = [
+    deal.stage ? stageWords(deal.stage) : null,
+    deal.amount === null ? null : valueWords("amount", deal.amount, deal.currency),
+  ].filter(Boolean);
+  return parts.length > 0 ? parts.join(" · ") : "Open deal";
+}
+
+const formats = new Map<string, Intl.DateTimeFormat>();
+
+/** A formatter, made once per option set: in UTC for the server's render, else the viewer's zone. */
+function formatter(options: Intl.DateTimeFormatOptions, utc: boolean): Intl.DateTimeFormat {
+  const key = `${JSON.stringify(options)}|${utc}`;
+  let format = formats.get(key);
+  if (!format) {
+    format = new Intl.DateTimeFormat("en-US", utc ? { ...options, timeZone: "UTC" } : options);
+    formats.set(key, format);
+  }
+  return format;
+}
+
+/** am and pm in lower case, with an ordinary space before them. */
+function lowerHalf(text: string): string {
+  let out = "";
+  for (let i = 0; i < text.length; i++) {
+    const code = text.charCodeAt(i);
+    // Intl puts a narrow no-break space (U+202F) or a no-break space before AM and PM.
+    out += code === 0x202f || code === 0xa0 ? " " : text[i];
+  }
+  return out.replace("AM", "am").replace("PM", "pm");
+}
+
+/** "Feb 23, 2027". */
+export function dayLabel(iso: string, utc = false): string {
+  return formatter({ month: "short", day: "numeric", year: "numeric" }, utc).format(new Date(iso));
+}
+
+/** "Feb 23, 2027, 2:10 pm". */
+export function dayTimeLabel(iso: string, utc = false): string {
+  const date = new Date(iso);
+  return `${dayLabel(iso, utc)}, ${clockLabel(date.toISOString(), utc)}`;
+}
+
+/** "2:10 pm". */
+export function clockLabel(iso: string, utc = false): string {
+  return lowerHalf(formatter({ hour: "numeric", minute: "2-digit" }, utc).format(new Date(iso)));
 }
