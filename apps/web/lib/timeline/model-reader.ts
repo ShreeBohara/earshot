@@ -121,10 +121,14 @@ export function failureText(failure: MemoryAnswerFailure): string {
   }
 }
 
-/** What the panel shows for a result, numbering citations by the evidence list's sources. */
+/**
+ * What the panel shows for a result, numbering citations by the evidence list's sources. An
+ * abstention says `notFound` (the account pages say "your debriefs").
+ */
 export function modelAnswerView(
   result: MemoryAnswer,
   rows: readonly TimelineSource[],
+  notFound: string = NOT_FOUND,
 ): ModelAnswerView {
   const meta = answerMeta(result);
   if (result.failure || !result.answer) {
@@ -136,7 +140,7 @@ export function modelAnswerView(
   }
   const answer = result.answer;
   if (answer.status !== "answered" || answer.answer === null) {
-    return { kind: "abstained", text: NOT_FOUND, meta };
+    return { kind: "abstained", text: notFound, meta };
   }
   const byId = new Map(rows.map((row, i) => [row.id, { row, number: i + 1 }]));
   return {
