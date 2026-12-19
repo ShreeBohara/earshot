@@ -39,6 +39,11 @@ import {
 
 async function main(): Promise<void> {
   const args = parseArgs(process.argv.slice(2), ["check", "offline"], ["summary"]);
+  if (!args.flags.has("offline")) {
+    throw new Error(
+      "This eval only replays cassettes: pass --offline. memory:live asks real models.",
+    );
+  }
   const chosen = flag(args, "provider") ?? "all";
   const providers: LlmProvider[] =
     chosen === "all"
