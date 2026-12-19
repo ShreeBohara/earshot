@@ -1,0 +1,210 @@
+// What the account pages say (Phase 7 WP3): the list, the header's values and where they came
+// from, the timeline's proposals and CRM changes, and the reader's lines. Pure, so a node test
+// covers the words and both pages share them.
+import type { FieldValue, ProposalTypeV2 } from "@earshot/core";
+import type { ProposalStatus } from "@earshot/events";
+import { fieldLabel, PROPOSAL_TYPE_LABELS, spokenValue } from "@/lib/capture/copy";
+import { DEAL_STAGE_LABELS } from "@/lib/inbox/copy";
+import type { Provenance } from "./types";
+
+export const ACCOUNTS_COPY = {
+  title: "Accounts",
+  description: "The companies in your CRM, with what your debriefs say about each.",
+  searchLabel: "Search accounts",
+  searchHint: "By name or domain. Results update as you type.",
+  emptyTitle: "No accounts yet",
+  emptyDetail:
+    "Accounts are the companies in your CRM. Load the demo CRM with months of sample debriefs, or connect your CRM and debrief a call.",
+  capture: "Debrief a call",
+  truncated: "Showing the first 500 companies. Search to find the rest.",
+  noDeal: "No open deal",
+  never: "No debriefs yet",
+} as const;
+
+export const ACCOUNT_COPY = {
+  notFound: "Earshot can’t find this account in your workspace.",
+  deal: "Deal",
+  noDeals: "No deals in the CRM for this account.",
+  otherDeals: "Other deals",
+  people: "People",
+  noPeople: "No contacts in the CRM for this account.",
+  timeline: "Timeline",
+  timelineEmpty:
+    "No debriefs on this account yet. Debrief a call about it, and its turns show up here.",
+  loadOlder: "Load older",
+  loadingOlder: "Loading older…",
+  olderFailed: "Couldn’t load older debriefs. Try again.",
+  commitments: "Commitments",
+  commitmentsSlot:
+    "What you and the customer promised each other, from your debriefs, will be listed here.",
+  ask: "Ask about this account",
+  askLabel: "Question",
+  askHint: "Answers come only from your debriefs, each quoting the turns it rests on.",
+  askButton: "Ask",
+  noKey: "Add a model key in Settings → Keys to ask questions about this account.",
+  noKeyLink: "Settings → Keys",
+  keysUnavailable: "This browser can’t read the keys saved on this device.",
+  readingKeys: "Reading this device’s keys…",
+  derived: "Derived: computed from the quoted figures, which no turn states as one.",
+  showTurn: "Show in timeline",
+} as const;
+
+/** What the reader says when the debriefs don't hold an answer the checks keep. */
+export const NOT_IN_DEBRIEFS = "Earshot can’t find this in your debriefs.";
+
+/** Letters and digits only, in lower case. */
+function compact(text: string): string {
+  let out = "";
+  for (let i = 0; i < text.length; i++) {
+    const code = text.charCodeAt(i);
+    if (code >= 65 && code <= 90) out += String.fromCharCode(code + 32);
+    else if ((code >= 97 && code <= 122) || (code >= 48 && code <= 57)) out += text[i];
+  }
+  return out;
+}
+
+/** Whether a stage closes its deal: won or lost, however the CRM spells it. */
+export function isClosedStage(stage: string | null): boolean {
+  return stage !== null && compact(stage).startsWith("closed");
+}
+
+/** A stage in words: the demo CRM's labels by id or by words, else the words, capitalized. */
+export function stageWords(stage: string): string {
+  const key = compact(stage);
+  const label = DEAL_STAGE_LABELS[key];
+  if (label) return label;
+  const trimmed = stage.trim();
+  return trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
+}
+
+const dayFormat = new Intl.DateTimeFormat("en-US", {
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+/** A calendar day ("2027-01-04") as "Jan 4, 2027"; anything else as it is. */
+function dayWords(value: string): string {
+  const day = value.slice(0, 10);
+  const date = new Date(`${day}T00:00:00Z`);
+  return day.length === 10 && !Number.isNaN(date.getTime()) ? dayFormat.format(date) : value;
+}
+
+/** A CRM value as the account page shows it: stages in words, money, days with their year. */
+export function valueWords(field: string, value: FieldValue, currency?: string | null): string {
+  if (value === null || value === "") return "None";
+  if (field === "stage" && typeof value === "string") return stageWords(value);
+  if (typeof value === "boolean") return value ? "Yes" : "No";
+  if (field === "amount") return spokenValue("amount", value, currency ?? undefined);
+  if (
+    (field === "closeDate" || field === "dueDate" || field === "date") &&
+    typeof value === "string"
+  )
+    return dayWords(value);
+  if (field === "time") return spokenValue("time", value);
+  return String(value);
+}
+
+/** A field's name in the header and the timeline: "Close date". */
+export function fieldWords(field: string): string {
+  return fieldLabel(field);
+}
+
+/** The words before a provenance's date ("from your debrief on"), or all of them ("from the CRM"). */
+export function provenanceWords(provenance: Provenance): string {
+  switch (provenance.kind) {
+    case "debrief":
+      return "from your debrief on";
+    case "crm":
+      return "changed in the CRM on";
+    case "mirror":
+      return "from the CRM";
+  }
+}
+
+/** The instant a provenance's words end with, if any. */
+export function provenanceAt(provenance: Provenance): string | null {
+  switch (provenance.kind) {
+    case "debrief":
+      return provenance.debriefAt;
+    case "crm":
+      return provenance.changedAt;
+    case "mirror":
+      return null;
+  }
+}
+
+/** How the timeline marks a proposal's review: a state pill's state and its words. */
+export function reviewState(status: ProposalStatus): {
+  readonly state: "proposed" | "synced" | "failed" | "neutral";
+  readonly label: string;
+  readonly decided: "pending" | "approved" | "rejected" | "replaced";
+} {
+  switch (status) {
+    case "proposed":
+      return { state: "proposed", label: "Pending review", decided: "pending" };
+    case "approved":
+      return { state: "synced", label: "Approved", decided: "approved" };
+    case "edited":
+      return { state: "synced", label: "Edited and approved", decided: "approved" };
+    case "synced":
+      return { state: "synced", label: "Approved and synced", decided: "approved" };
+    case "failed":
+      return { state: "failed", label: "Approved, didn’t sync", decided: "approved" };
+    case "rejected":
+      return { state: "neutral", label: "Rejected", decided: "rejected" };
+    case "superseded":
+      return { state: "neutral", label: "Replaced by a correction", decided: "replaced" };
+  }
+}
+
+/** "Deal update for Acme Dynamics - Expansion", "Task", "Contact for a new record". */
+export function proposalWords(type: ProposalTypeV2, record: string | null): string {
+  const label = PROPOSAL_TYPE_LABELS[type];
+  return record ? `${label} for ${record}` : label;
+}
+
+/** A CRM change in words, before its provenance: "Stage: Appointment scheduled → Contract sent". */
+export function changeWords(change: {
+  readonly entityName: string;
+  readonly field: string;
+  readonly old: FieldValue;
+  readonly new: FieldValue;
+  readonly currency: string | null;
+}): string {
+  if (change.field === "name") {
+    return change.old === null
+      ? `${change.entityName} added to the CRM`
+      : `Renamed from ${valueWords("name", change.old)} to ${valueWords("name", change.new)}`;
+  }
+  const label = fieldWords(change.field);
+  const from = valueWords(change.field, change.old, change.currency);
+  const to = valueWords(change.field, change.new, change.currency);
+  return change.old === null ? `${label} set to ${to}` : `${label}: ${from} → ${to}`;
+}
+
+/** "1 debrief", "6 debriefs". */
+export function debriefCount(count: number): string {
+  return count === 1 ? "1 debrief" : `${count.toLocaleString("en-US")} debriefs`;
+}
+
+/** "Showing 3 of 60 accounts", for the search's live status. */
+export function shownCount(shown: number, total: number): string {
+  const noun = total === 1 ? "account" : "accounts";
+  return shown === total
+    ? `${total.toLocaleString("en-US")} ${noun}`
+    : `Showing ${shown.toLocaleString("en-US")} of ${total.toLocaleString("en-US")} ${noun}`;
+}
+
+/** The empty search's line. */
+export function noMatches(query: string): string {
+  return `No account matches “${query.trim()}”.`;
+}
+
+/** Where a debrief recorded on another record sits, for a section that shows only some turns. */
+export function elsewhereWords(focus: string | null): string {
+  return focus
+    ? `From a debrief on ${focus}: only the turns about this account.`
+    : "From a debrief on no account: only the turns about this account.";
+}
