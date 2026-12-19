@@ -143,6 +143,19 @@ the wider sets), a confidence and a note. Their findings, and what was done with
   account's other prices are in dollars. `v2-pembry-usd-q7` asks what Pembry "would" pay after a
   grant that is applied for but not yet awarded.
 
+## Baselines
+
+Measured after the freeze, before any model reader ran on the benchmark:
+
+- **The rule-based reader** (`timeline:answer`, the keyless baseline): 40/200 overall and 0/160
+  supported. It abstains on 199 questions and gets its one answer wrong, so its 40 are the
+  abstention questions. It was built around v1's question templates, which this set doesn't share.
+- **The reference answers through the model reader's checks**: each reference answer, citing its
+  first support set, passes `@earshot/agent`'s checks on 157 of the 160 answerable questions. The
+  checks refuse `v2-lumora-eye-q5`, `q7` and `q8`, whose amounts rest on "fifty-seven five a year",
+  spoken shorthand for 57,500 that their amount reader doesn't parse. Under these checks a reader
+  can score at most 197/200 overall and 157/160 supported.
+
 ## IDs
 
 Source IDs are `v2-<account>-t<n>` and question IDs `v2-<account>-q<n>`. Each turn's session and
