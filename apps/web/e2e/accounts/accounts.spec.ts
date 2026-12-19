@@ -38,6 +38,29 @@ async function expectNoViolations(page: Page, state: string): Promise<void> {
   await page.emulateMedia({ colorScheme: "light" });
 }
 
+/**
+ * A screenshot of the whole page, once it has laid out at the viewport's size: from the top, two
+ * frames on, with nothing moving. (Taken straight after a resize, Chromium can tile a stale frame.)
+ */
+async function fullPageShot(page: Page, path: string): Promise<void> {
+  await page.evaluate(async () => {
+    window.scrollTo(0, 0);
+    await new Promise<void>((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+    );
+  });
+  await settled(page);
+  await page.screenshot({ path, fullPage: true, animations: "disabled" });
+}
+
+/** Sets the viewport `width` px wide, and checks the page doesn't scroll sideways there. */
+async function expectNoSidewaysScroll(page: Page, width: number): Promise<void> {
+  await page.setViewportSize({ width, height: 812 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+    width,
+  );
+}
+
 function rows(page: Page): Locator {
   return page.locator("[data-slot=account-row]");
 }
@@ -229,24 +252,16 @@ test("lists, searches, and opens an account, with where its values came from and
   await expect(debriefs(page).last()).toContainText("Ping Preeya Nair over at Acme");
   await expect(page.getByRole("button", { name: "Load older" })).toHaveCount(0);
 
-  // Screenshots, and no sideways scrolling at 375 px.
+  // Screenshots, and no sideways scrolling at 375 px or at the narrowest supported, 360 px.
   await page.goto(path);
   await hydrated(page);
   for (const colorScheme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
     await page.setViewportSize({ width: 1280, height: 900 });
-    await page.screenshot({
-      path: info.outputPath(`account-desktop-${colorScheme}.png`),
-      fullPage: true,
-    });
-    await page.setViewportSize({ width: 375, height: 812 });
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
-      375,
-    );
-    await page.screenshot({
-      path: info.outputPath(`account-375-${colorScheme}.png`),
-      fullPage: true,
-    });
+    await fullPageShot(page, info.outputPath(`account-desktop-${colorScheme}.png`));
+    await expectNoSidewaysScroll(page, 360);
+    await expectNoSidewaysScroll(page, 375);
+    await fullPageShot(page, info.outputPath(`account-375-${colorScheme}.png`));
   }
   await expectNoViolations(page, "an account page at 375 px");
   await page.goto("/accounts");
@@ -254,18 +269,10 @@ test("lists, searches, and opens an account, with where its values came from and
   for (const colorScheme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
     await page.setViewportSize({ width: 1280, height: 900 });
-    await page.screenshot({
-      path: info.outputPath(`accounts-desktop-${colorScheme}.png`),
-      fullPage: true,
-    });
-    await page.setViewportSize({ width: 375, height: 812 });
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
-      375,
-    );
-    await page.screenshot({
-      path: info.outputPath(`accounts-375-${colorScheme}.png`),
-      fullPage: true,
-    });
+    await fullPageShot(page, info.outputPath(`accounts-desktop-${colorScheme}.png`));
+    await expectNoSidewaysScroll(page, 360);
+    await expectNoSidewaysScroll(page, 375);
+    await fullPageShot(page, info.outputPath(`accounts-375-${colorScheme}.png`));
   }
   await expectNoViolations(page, "the accounts list at 375 px");
 });
@@ -303,10 +310,7 @@ test("asks about an account: a cited turn is shown and highlighted, an abstentio
       ["375", 375, 812],
     ] as const) {
       await page.setViewportSize({ width, height });
-      await page.screenshot({
-        path: info.outputPath(`account-answer-${size}-${colorScheme}.png`),
-        fullPage: true,
-      });
+      await fullPageShot(page, info.outputPath(`account-answer-${size}-${colorScheme}.png`));
     }
   }
   await page.emulateMedia({ colorScheme: "light" });
