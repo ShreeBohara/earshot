@@ -903,7 +903,7 @@
       "sessionId": "b43bcad9-6b6a-45b4-bd40-281a3afc8e0e",
       "utteranceId": "66a482c8-1723-4b94-bcdd-d26bbc90798f",
       "recordedAt": "2027-11-03T14:30:00Z",
-      "text": "First call with Sabine Ortiz, Northgale's CFO, now that the acquisition's closed, on schedule. She's sharp and very portfolio-minded. Northgale has fourteen other marinas, some on Moorly, some on spreadsheets. She said if we priced something for all nineteen marinas she might standardize on us, might, but she wants Brindlecove sorted first, on its own. She floated a portfolio review in Toronto sometime early December, nothing booked. Jolene was on the call and stayed quiet."
+      "text": "First call with Sabine Ortiz, Northgale's CFO, now that the acquisition's closed, on schedule. She's sharp and very portfolio-minded. Northgale has fourteen other marinas, some on Moorly, some on spreadsheets. She said if we priced something for all nineteen marinas she might standardize on us, might, but she wants Brindlecove sorted first, on its own. She floated a portfolio review in Halifax sometime early December, nothing booked. Jolene was on the call and stayed quiet."
     },
     {
       "id": "v2-brindlecove-marinas-t8",
@@ -999,7 +999,7 @@
       "sessionId": "6db9121e-a207-4b03-8fcc-ed04c9a2dd84",
       "utteranceId": "4636272b-a376-499e-85cd-e75e01b3bec2",
       "recordedAt": "2027-08-10T17:20:00Z",
-      "text": "Glimmerholt update. Crashwatch went live on Hollowmere on Monday the 2nd, and Starfall Run is planned for the 16th. And people news: Kasia's been promoted to Studio Director, congrats to her, and the new Head of Live Ops is Oren Falk, who came over from a mobile studio. Oren's my day-to-day now. Kasia says she'll still be the exec sponsor when we revisit Telemetry in the spring."
+      "text": "Glimmerholt update. Crashwatch went live on Hollowmere on Monday the 2nd, and Starfall Run is planned for the 16th. And people news: Kasia's been promoted to Studio Director, congrats to her, and the new Head of Live Ops is Leif Falk, who came over from a mobile studio. Leif's my day-to-day now. Kasia says she'll still be the exec sponsor when we revisit Telemetry in the spring."
     },
     {
       "id": "v2-ravelstone-builders-t1",
@@ -2808,7 +2808,7 @@
       "asOf": "2027-08-11T20:00:00Z",
       "prompt": "Who runs Live Ops at Glimmerholt now? First name only.",
       "expected": {
-        "answer": "Oren",
+        "answer": "Leif",
         "support": [["v2-glimmerholt-games-t10"]]
       }
     },
