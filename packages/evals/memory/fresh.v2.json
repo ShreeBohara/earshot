@@ -1,0 +1,1804 @@
+{
+  "version": 1,
+  "sources": [
+    {
+      "id": "v2-kestrelmoor-cu-t1",
+      "accountId": "kestrelmoor-cu",
+      "sessionId": "332488b0-99f2-4044-8b7a-dcb92755ad11",
+      "utteranceId": "fa1cc601-d7b1-4eb8-8520-ed9cc5fac479",
+      "recordedAt": "2027-03-02T15:20:00Z",
+      "text": "Okay, Kestrelmoor Credit Union, first real call. I talked with Odette Varga, she's VP of Risk over there. So they're losing, um, roughly four hundred thousand a year to card fraud, and their current tool is Sablewatch, which they're pretty lukewarm on. The Sablewatch contract runs through June 30th. They've got about eighty-four thousand members. She wants to see the real-time rules engine, so we penciled in a demo for next Thursday, the 11th, with her fraud analysts. I told her I'd send our case study from the other credit union by Friday. Stage-wise I'm calling this Discovery. Oh, and she mentioned they've never done a pilot with a vendor before, so, we'll see."
+    },
+    {
+      "id": "v2-kestrelmoor-cu-t2",
+      "accountId": "kestrelmoor-cu",
+      "sessionId": "dc7fde24-1d0a-4eaa-9753-ede91d29da6c",
+      "utteranceId": "49b2854a-d786-44c6-9a90-bd1b0143b3b1",
+      "recordedAt": "2027-03-05T18:05:00Z",
+      "text": "Quick one on Kestrelmoor. I sent Odette the case study this morning, so that's done. She called back because Thursday doesn't work for her analysts anymore, one of them's out that week, so the demo moved to Monday the 15th, ten a.m. their time. Same invite, I just updated it. She also said Lorne, that's their CFO, Lorne Beckett, will want to see pricing before anything goes to their board, so I should, uh, have a number ready on the 15th. Still Discovery for now."
+    },
+    {
+      "id": "v2-kestrelmoor-cu-t3",
+      "accountId": "kestrelmoor-cu",
+      "sessionId": "16746d22-db60-4bb7-abca-1cf74c9ba403",
+      "utteranceId": "81cde59d-3205-43ca-9f0d-c4fa8a2a9bfa",
+      "recordedAt": "2027-03-15T17:40:00Z",
+      "text": "Demo with Kestrelmoor just wrapped. Odette was there, plus two of her analysts, Kenji and Bea, and Marisol from procurement joined about halfway in. The rules engine landed really well, Kenji wants to tune the velocity rules himself, which is a good sign. Pricing: I quoted one ninety-two, so a hundred and ninety-two thousand a year at list, based on the eighty-four thousand members. Marisol asked whether Sablewatch would match it, and honestly, I think Sablewatch is going to come in with a renewal discount. Moving them to Solution Review. Odette's sending me their data export spec by the end of next week, so Friday the 26th."
+    },
+    {
+      "id": "v2-kestrelmoor-cu-t4",
+      "accountId": "kestrelmoor-cu",
+      "sessionId": "37e9be68-144d-4b87-ae1b-ae869d6d2275",
+      "utteranceId": "7c44182b-f404-4b50-a836-4cd2f049ca8a",
+      "recordedAt": "2027-03-24T14:30:00Z",
+      "text": "Kestrelmoor update. Odette sent the data spec today, so early, nice. And looking at it, I had the member count wrong last week. It's seventy-eight thousand, not eighty-four. The eighty-four included closed accounts. So I re-ran the quote and it comes down to one seventy-eight, a hundred seventy-eight thousand a year, and I emailed that to Odette and Marisol this afternoon. Kenji had questions about our API rate limits, I've got one of our engineers on that. Totally separate, Pellby Savings signed their order form today at ninety-four thousand, so that's a nice way to close out my quarter."
+    },
+    {
+      "id": "v2-kestrelmoor-cu-t5",
+      "accountId": "kestrelmoor-cu",
+      "sessionId": "a80f093a-980f-4bf3-9ef2-dd187ef10cd0",
+      "utteranceId": "34355103-2a2c-4f92-b063-478596d8d7f5",
+      "recordedAt": "2027-04-01T16:10:00Z",
+      "text": "First call with Lorne Beckett, the CFO at Kestrelmoor. He's sharp. He wants a three-year term and asked for twelve percent off for committing three years. I told him I'd need to take that to my VP, I didn't promise anything. He said if we land around one fifty-nine he might be able to sign before they owe Sablewatch their non-renewal notice, which is due May 1st. Might. We booked a pricing review for Tuesday the 20th, him, Odette and me. I'm moving the deal to Proposal."
+    },
+    {
+      "id": "v2-kestrelmoor-cu-t6",
+      "accountId": "kestrelmoor-cu",
+      "sessionId": "34d36904-a256-4dd7-990a-217f87a46d6f",
+      "utteranceId": "91eac3fd-171e-429f-8dc6-aeb138b1c0a9",
+      "recordedAt": "2027-04-01T19:25:00Z",
+      "text": "Follow-up on Kestrelmoor from earlier today. My VP came back: we can do ten percent for the three-year term, not twelve. So the annual comes to one sixty thousand two hundred. I called Odette and walked her through it, she thinks Lorne will grumble but it's workable. She's going to brief him before the review on the 20th. I also promised Odette a redlined MSA by next Wednesday, the 7th, so that's on me."
+    },
+    {
+      "id": "v2-kestrelmoor-cu-t7",
+      "accountId": "kestrelmoor-cu",
+      "sessionId": "5bc89c89-8f1f-46c9-95c8-216061ae3775",
+      "utteranceId": "aab9493d-4b75-4eb9-be47-40c8176998fb",
+      "recordedAt": "2027-04-13T15:50:00Z",
+      "text": "Not great news on Kestrelmoor. Their regulator's exam got moved up, and Lorne's put every new contract on hold until it's done, sometime in May. So the pricing review on the 20th is off, Lorne cancelled it, no new date. I'm moving the deal back to Solution Review, honestly Proposal was premature. And Odette told me, kind of off the record, she's leaving. Her last day's April 30th, she's going to another credit union. She said Ruth Okafor, the Director of Card Services, will pick this up. Oh, and I did get the redlined MSA over to Odette, on the 9th."
+    },
+    {
+      "id": "v2-kestrelmoor-cu-t8",
+      "accountId": "kestrelmoor-cu",
+      "sessionId": "ec04379b-47b3-4185-ae83-b86a40a75cd5",
+      "utteranceId": "f35c0055-be3b-4332-b4bb-18a1a0abf00e",
+      "recordedAt": "2027-04-27T18:15:00Z",
+      "text": "Met Ruth Okafor at Kestrelmoor today, she's taking over from Odette. Different energy. She doesn't want to commit to a full contract during the exam, and she was clear they're not signing a three-year deal this quarter. What she does want is a sixty-day pilot on debit cards only. We landed on a pilot fee of fifteen thousand, credited against year one if they sign. She'll confirm by Friday. Also, instead of sending Sablewatch the non-renewal notice by May 1st, she's asking them for a ninety-day extension, which, fine, that keeps them covered while we pilot."
+    },
+    {
+      "id": "v2-kestrelmoor-cu-t9",
+      "accountId": "kestrelmoor-cu",
+      "sessionId": "c37904e8-5c52-4492-800e-c90d4b9af524",
+      "utteranceId": "53cb2c60-3862-4f21-9f83-c3c4b217797c",
+      "recordedAt": "2027-05-11T16:30:00Z",
+      "text": "Kestrelmoor's moving again. Ruth confirmed the pilot last Tuesday, the 4th. Lorne approved the pilot PO, fifteen thousand, so that's real money. The pilot kicks off Monday the 17th, debit cards only, like we said. I'm putting the stage at Pilot. Ruth thinks the full contract decision lands in July, once the exam report is out. Sablewatch did give them the ninety-day extension, so the clock's on us now. Kenji's already asking for sandbox access, which I'll sort out this week."
+    },
+    {
+      "id": "v2-lumora-eye-t1",
+      "accountId": "lumora-eye",
+      "sessionId": "979e31c6-dcf2-437d-911a-1253599e6cd1",
+      "utteranceId": "c030c838-d021-4f39-bb2f-469d43298115",
+      "recordedAt": "2027-04-06T14:45:00Z",
+      "text": "New one, Lumora Eye Clinics. I had the intro with Gwen Tallis, she's their Director of Operations. They run fourteen clinics, and the big pain is no-shows, she said around eighteen percent across the network. They're on Quillpath for scheduling right now, month to month, so nothing's locking them in. She's mainly interested in our Scheduling product, Reminders maybe later. We talked about doing a discovery workshop with her clinic managers sometime the week of the 19th, but nothing's booked, she has to check calendars. I'll call it Discovery."
+    },
+    {
+      "id": "v2-lumora-eye-t2",
+      "accountId": "lumora-eye",
+      "sessionId": "310c57c6-2aab-4f46-a7e6-09feb08ae59d",
+      "utteranceId": "73163e36-498e-4c96-9982-6e43590496bf",
+      "recordedAt": "2027-04-09T17:30:00Z",
+      "text": "Lumora, quick update. Gwen got back to me, the workshop's booked for Wednesday the 21st, nine a.m., at their Harlow Street clinic, which is their biggest site. And, um, she wants Reminders scoped too now, not just Scheduling, because the front desk staff spend hours on confirmation calls. I promised her rough budgetary numbers for both by Monday, the 12th. She mentioned their purchasing guy, Benji, will want to be in the loop once there's a number."
+    },
+    {
+      "id": "v2-lumora-eye-t3",
+      "accountId": "lumora-eye",
+      "sessionId": "d68459ee-79ed-4c65-ba5a-3446ce85a44b",
+      "utteranceId": "5ec23b6c-2d3c-43f0-873c-0ed53fd069ce",
+      "recordedAt": "2027-04-12T19:10:00Z",
+      "text": "Sent Lumora their budgetary numbers today. Scheduling's sixty-four thousand a year and Reminders is eighteen thousand a year, so eighty-two together, before any discounting. Gwen said thanks, and she cleared something up: the budget holder is actually Dr. Arjun Pell, their medical director. Gwen runs ops but Arjun signs. Totally unrelated, the Corran Optometry folks called me asking about Reminders pricing, and I told them I'd circle back next month."
+    },
+    {
+      "id": "v2-lumora-eye-t4",
+      "accountId": "lumora-eye",
+      "sessionId": "77d52086-7ccc-494c-895d-92da8f1b4563",
+      "utteranceId": "2cfa69f3-fb08-4699-a738-f69cf932b4de",
+      "recordedAt": "2027-04-21T18:20:00Z",
+      "text": "Workshop at Lumora's Harlow Street clinic this morning. Nine clinic managers came, which is honestly more than I expected. Biggest thing I learned, the two downtown clinics are way worse on no-shows, like twenty-two percent, so that's where they'd roll out first. People really liked the self-rebooking flow. I'm moving it to Evaluation. Next step, Sefa from their IT team is going to send the EHR integration requirements by Friday the 30th."
+    },
+    {
+      "id": "v2-lumora-eye-t5",
+      "accountId": "lumora-eye",
+      "sessionId": "8e55c37f-210a-4e0c-bdfb-95fc773cf849",
+      "utteranceId": "6a231315-0e35-498b-a16c-8dd03d73c10e",
+      "recordedAt": "2027-04-29T15:00:00Z",
+      "text": "Sefa sent over Lumora's integration requirements this morning. They're on Medrona for the EHR, so we'd need our HL7 connector, and that adds a nine-thousand-dollar one-time implementation fee. Then the not-so-fun part. Gwen called after and said Reminders is off the table for this fiscal year, budget's too tight, so it's Scheduling only. She was pretty firm about it. So I'm not quoting Reminders anymore, um, for now. Still Evaluation."
+    },
+    {
+      "id": "v2-lumora-eye-t6",
+      "accountId": "lumora-eye",
+      "sessionId": "6ec8e4d0-3a06-4015-9b21-0030ec3214d0",
+      "utteranceId": "69e60036-5a57-4bba-aff0-90bcf04d31ba",
+      "recordedAt": "2027-05-13T16:40:00Z",
+      "text": "First real conversation with Dr. Pell at Lumora. He's comparing us against just staying on Quillpath, and Quillpath's come back with fifty-two thousand a year to keep them. He asked if we could get within ten percent of that. He said if we got to around fifty-seven he'd probably go with us, but he wants it on a three-year term. He floated an exec review maybe the first week of June, nothing set. I said I'd work on the number."
+    },
+    {
+      "id": "v2-lumora-eye-t7",
+      "accountId": "lumora-eye",
+      "sessionId": "0d8859d5-c611-4f31-bab9-ae1f98c2ad38",
+      "utteranceId": "4bc4483a-b2e6-44bd-a56c-997df6c0893e",
+      "recordedAt": "2027-05-25T18:00:00Z",
+      "text": "Lumora. My VP signed off, so I got Scheduling down to fifty-seven five a year on a three-year term. I couldn't move the implementation fee at all, that stays where it was. Gwen and I booked the exec review with Dr. Pell for Thursday, June 3rd, at two. I sent the proposal over this afternoon, so I'm putting them in Proposal. Benji from purchasing is cc'd now, finally."
+    },
+    {
+      "id": "v2-lumora-eye-t8",
+      "accountId": "lumora-eye",
+      "sessionId": "35fe1cda-daf6-4408-8e19-dc461791f387",
+      "utteranceId": "30e523c7-e387-41f5-b160-830ceb46a233",
+      "recordedAt": "2027-06-03T15:30:00Z",
+      "text": "Lumora, small hiccup. Gwen called first thing, Dr. Pell's out sick, so today's exec review is off. We moved it to Tuesday, the 8th, same time, two o'clock. She sounded apologetic, but nothing's changed on their end, she says. Meanwhile, Sefa's been testing our sandbox against their Medrona test environment and says the appointment sync looks clean. So that's at least one less risk to worry about."
+    },
+    {
+      "id": "v2-lumora-eye-t9",
+      "accountId": "lumora-eye",
+      "sessionId": "d8374ea7-8422-4e35-b1cd-5cc174d56449",
+      "utteranceId": "b414c5c9-f103-4c54-a7dc-cba058d461d5",
+      "recordedAt": "2027-06-08T19:45:00Z",
+      "text": "Exec review with Dr. Pell at Lumora happened today, finally. He gave us a verbal yes on Scheduling at fifty-seven five, three-year term. He did say Reminders gets revisited when their next fiscal year starts, October 1st, not before. So I'm calling it Verbal Commit. Benji's going to send their contract paper by the 15th, and their legal will want to redline our liability cap, apparently they always do. Gwen was thrilled."
+    },
+    {
+      "id": "v2-lumora-eye-t10",
+      "accountId": "lumora-eye",
+      "sessionId": "95ae0765-06c7-41a2-927b-b4f841d56e8a",
+      "utteranceId": "7f697658-29c4-4c30-b2ac-86fc2020a77d",
+      "recordedAt": "2027-06-22T17:15:00Z",
+      "text": "Lumora paperwork. Benji sent their contract paper on the 18th, and their legal did go after the liability cap, they want two times fees instead of one. I've passed it to our legal team. Gwen still wants it signed by June 30th so the downtown clinics can start in August. Oh, and Sefa mentioned they might add a fifteenth clinic next year, but that's not part of this deal."
+    },
+    {
+      "id": "v2-tolvera-foods-t1",
+      "accountId": "tolvera-foods",
+      "sessionId": "b8c346cd-829e-4ecd-a423-470abad9746a",
+      "utteranceId": "f4647527-9e60-4644-a32f-4b53f0160970",
+      "recordedAt": "2027-05-04T13:30:00Z",
+      "text": "Check-in with Henrike Vos at Tolvera Foods, she's Head of Quality and our main QMS user. They've got QMS running at their three plants today and she's happy, renewal's not until next year anyway. The news is they want to add the two new plants, Kessel and Moorbrück. I said, roughly, nineteen thousand euros a plant per year, so thirty-eight for both. Separately, she said Jonas Albers, their Supply Chain Director, wants to hear about our Supplier Portal. I've got an intro with him next Tuesday, the 11th. So, two things going on at Tolvera now."
+    },
+    {
+      "id": "v2-tolvera-foods-t2",
+      "accountId": "tolvera-foods",
+      "sessionId": "4cf06768-223f-4c83-b27b-c2e8c53e4794",
+      "utteranceId": "4bf1c1ef-4841-481c-a349-e1a190feec42",
+      "recordedAt": "2027-05-11T15:00:00Z",
+      "text": "Supplier Portal intro with Jonas at Tolvera. They've got about three hundred and forty suppliers, and onboarding is all email and spreadsheets, it's painful. Certificates expire and nobody notices. They're also talking to Kalmbridge, so we've got competition. I'll put the portal in Discovery. I promised Jonas a quote by Friday. Just to keep it straight in my head, the QMS expansion is a totally separate deal, Henrike owns that one, and Jonas doesn't care about it at all."
+    },
+    {
+      "id": "v2-tolvera-foods-t3",
+      "accountId": "tolvera-foods",
+      "sessionId": "ea943872-c953-4b10-90a6-e1b82bb080fa",
+      "utteranceId": "440e5862-6036-4a94-8bde-77310d745e41",
+      "recordedAt": "2027-05-14T17:20:00Z",
+      "text": "Sent the Supplier Portal quote to Jonas at Tolvera, fifty-four thousand euros a year, up to four hundred suppliers. He came straight back and said Kalmbridge quoted forty-seven, so, um, we're seven higher. He's not scared of the gap, he said, if the risk scoring is as good as we claim. On the QMS side, Henrike emailed that the expansion order form has to go through Matteo from procurement, so I'll loop him in on that one."
+    },
+    {
+      "id": "v2-tolvera-foods-t4",
+      "accountId": "tolvera-foods",
+      "sessionId": "65614709-7c4a-42fd-8d96-b0c38a6712db",
+      "utteranceId": "fc82a3ce-686b-41c1-86f2-30db871f83a2",
+      "recordedAt": "2027-05-26T14:10:00Z",
+      "text": "Tolvera QMS update. Henrike says the Moorbrück plant opening slipped to next spring, so the expansion is just Kessel for now. Kessel on its own is twenty-one thousand euros a year, not nineteen, because the per-plant discount only kicks in at two plants. I'd said nineteen before, so I corrected that with her. She approved it in principle. Matteo from procurement is going to send the PO by the end of next week, so Friday the 4th."
+    },
+    {
+      "id": "v2-tolvera-foods-t5",
+      "accountId": "tolvera-foods",
+      "sessionId": "ebd66c60-9fea-4672-a26b-f45e8aeeffd5",
+      "utteranceId": "b50bf55e-2a53-4531-97ce-177055f0c204",
+      "recordedAt": "2027-05-26T18:40:00Z",
+      "text": "Second Tolvera call today, this one's the Supplier Portal. Jonas pulled in two people from procurement. They want a pilot with fifty suppliers first. On price, I said if they commit to the annual by July I can probably get to fifty thousand, but that's not approved, I was careful to say probably. Moving the portal to Evaluation. We booked a workshop with their category managers for Wednesday, June 9th."
+    },
+    {
+      "id": "v2-tolvera-foods-t6",
+      "accountId": "tolvera-foods",
+      "sessionId": "73dc6abe-c4f9-4340-80ca-69a1fc137880",
+      "utteranceId": "7201ae04-1922-45c0-b777-d62ba058c72a",
+      "recordedAt": "2027-06-04T16:00:00Z",
+      "text": "Matteo sent the PO for Tolvera's QMS expansion today, twenty-one thousand euros, Kessel only. So that one's closed won, nice. While I had him on the phone, he mentioned a rule I didn't know about. Any new vendor contract over fifty thousand euros a year needs sign-off from their CFO, Ilse Kramer. That matters for the portal, obviously. He said Ilse is pretty hands-on and she doesn't love new vendors."
+    },
+    {
+      "id": "v2-tolvera-foods-t7",
+      "accountId": "tolvera-foods",
+      "sessionId": "0c1b73ad-147b-447e-8331-d9ab3fcc4d43",
+      "utteranceId": "e11f101b-b338-4e83-beb6-d70c9e6ca500",
+      "recordedAt": "2027-06-09T19:00:00Z",
+      "text": "Supplier Portal workshop at Tolvera this afternoon. Six category managers, and they clearly liked our supplier risk scoring better than Kalmbridge's, one of them actually said so out loud. Then Jonas dropped a surprise at the end. He's being promoted to COO, effective July 1st, and the portal's going to Petra Lindqvist, she's Head of Procurement Excellence. Jonas says Petra's thorough. I'm reading that as slow."
+    },
+    {
+      "id": "v2-tolvera-foods-t8",
+      "accountId": "tolvera-foods",
+      "sessionId": "267eefbd-2082-4ebd-bb17-eff29ce9208d",
+      "utteranceId": "fddd7928-f81d-4527-97c8-7a34c6460074",
+      "recordedAt": "2027-06-22T15:45:00Z",
+      "text": "First call with Petra at Tolvera. She's skeptical. She wants to redo the comparison with Kalmbridge from scratch, her own scoring, so honestly I'm moving the portal back to Discovery. She asked for two customer references, and I said I'd get them to her by Friday, the 25th. She also said whatever we land on has to stay under Ilse's fifty-thousand threshold, she's not taking it to the CFO."
+    },
+    {
+      "id": "v2-tolvera-foods-t9",
+      "accountId": "tolvera-foods",
+      "sessionId": "78988515-5d2a-48b8-8b09-4ad6611fd3f4",
+      "utteranceId": "b06e8185-4ef2-405e-b8f4-efca0a04fc73",
+      "recordedAt": "2027-07-01T17:30:00Z",
+      "text": "Tolvera portal. I sent Petra the two customer references on Tuesday, the 29th, and she's already spoken to one of them. Then on price, I offered forty-nine thousand five hundred euros a year on a two-year term, which keeps it under the CFO threshold. Petra said if the second reference checks out, they could sign by the end of July. That's the first time she's sounded positive, so I'm putting it in Proposal."
+    },
+    {
+      "id": "v2-tolvera-foods-t10",
+      "accountId": "tolvera-foods",
+      "sessionId": "ee1f835f-6e3b-46c2-a872-262510254d5c",
+      "utteranceId": "cf8d80cb-14c5-482c-82fd-3ffd94925359",
+      "recordedAt": "2027-07-20T16:20:00Z",
+      "text": "Good news from Tolvera. Petra confirmed they're going with us for the Supplier Portal, verbal for now, forty-nine five a year, two years. Since it's under fifty, Ilse doesn't need to sign, Petra can. She's targeting signature on Monday, August 2nd. And Henrike mentioned Moorbrück is now opening in March, so we'll pick up QMS for that plant early next year. Not this quarter."
+    },
+    {
+      "id": "v2-wexmoor-libraries-t1",
+      "accountId": "wexmoor-libraries",
+      "sessionId": "fde1a065-4250-4c7a-b982-ec68c2eb3bed",
+      "utteranceId": "a26947db-5e7e-4e5a-a9d6-c4168b4cc6af",
+      "recordedAt": "2027-06-01T15:30:00Z",
+      "text": "Okay, Wexmoor County Libraries, renewal kickoff with Corinne Mabry, the library director. So, they pay us seventy-two thousand a year today and the contract ends September 30th, which is their fiscal year end. The county cut their budget fifteen percent, so she was upfront, they can't renew as-is. Also two of their eleven branches, Millbrook and Ferris Road, are closing at the end of August. One more thing that'll matter: anything over fifty thousand a year has to go to the county board, and the board meets the third Thursday of every month. I told her I'd send a renewal quote by Friday. Um, I'd put this at maybe sixty percent likely to renew, honestly."
+    },
+    {
+      "id": "v2-wexmoor-libraries-t2",
+      "accountId": "wexmoor-libraries",
+      "sessionId": "6b8b791d-a60f-4126-9d34-5636873137e8",
+      "utteranceId": "35bcfdb9-e858-46ae-8b77-85fa9039314c",
+      "recordedAt": "2027-06-04T18:00:00Z",
+      "text": "Sent Corinne the Wexmoor renewal quote this morning, for the nine branches that stay open: sixty-one thousand five hundred a year. She thinks the board's going to balk at that. And then she told me Lanternbook pitched them last month at forty thousand a year, which, they'd lose all their event history, but forty's forty. She wants the renewal on the July board agenda, and the agenda closes July 1st, so we've got about four weeks to land a number. I'm calling it Renewal Review for now."
+    },
+    {
+      "id": "v2-wexmoor-libraries-t3",
+      "accountId": "wexmoor-libraries",
+      "sessionId": "383e3bdc-ae14-4a63-b149-73cb2f5b51f4",
+      "utteranceId": "53cb7ff0-36ad-4397-bf18-cf13787122d6",
+      "recordedAt": "2027-06-17T16:45:00Z",
+      "text": "Call with Felix Duarte, the IT manager at Wexmoor. He's an ally. He walked through what a switch to Lanternbook would actually mean, and they can't import our event data, so they'd lose six years of program history. He's going to put that in writing for Corinne. Felix also mentioned, kind of as gossip, that Ashby Public Library, over in the next county, just renewed with us at eighty thousand. I didn't confirm or deny, that's not his business. Anyway, good call, he's on our side."
+    },
+    {
+      "id": "v2-wexmoor-libraries-t4",
+      "accountId": "wexmoor-libraries",
+      "sessionId": "8522e633-2eaf-455c-8e89-fef3ceec062a",
+      "utteranceId": "b22cc7d3-23c5-435e-9969-86fe05b0c40d",
+      "recordedAt": "2027-06-29T19:20:00Z",
+      "text": "Wexmoor. Corinne came back with a revised ask. Events stays at every branch, but Room Booking drops at the four smallest branches. I re-ran it and that's fifty-four thousand a year. She asked, pretty directly, if we could get under fifty, because then it doesn't need the board at all and she can sign it herself. I said I'd ask, no promises. I'm moving it to Negotiation, we're clearly there."
+    },
+    {
+      "id": "v2-wexmoor-libraries-t5",
+      "accountId": "wexmoor-libraries",
+      "sessionId": "220753bb-b5b8-43e6-9b2c-e9ffe24c12ee",
+      "utteranceId": "bb67d0a2-c3e7-408f-9930-4c6406e586ab",
+      "recordedAt": "2027-06-30T14:15:00Z",
+      "text": "Quick Wexmoor follow-up. My VP approved forty-nine thousand eight hundred a year, on a two-year term. I called Corinne and she was relieved, because that's under the fifty-thousand threshold, so she says no board vote, she can sign it herself. So we don't need the July agenda after all. She's sending it over to Nadia in county purchasing to paper it. If this holds, we could be done in two weeks, which, for a county, is a miracle."
+    },
+    {
+      "id": "v2-wexmoor-libraries-t6",
+      "accountId": "wexmoor-libraries",
+      "sessionId": "a1d6a96b-ff46-4055-a97f-df6cf4545caa",
+      "utteranceId": "327ebcb0-0050-457c-a792-90741fdb0748",
+      "recordedAt": "2027-07-13T17:00:00Z",
+      "text": "Bad news on Wexmoor. Nadia from county purchasing called. County counsel looked at it, and because it's a two-year term, they count the full contract value, ninety-nine six, against the threshold. So it does need the board after all. And since the July agenda closed on the 1st, it goes to the August board meeting. Corinne was apologetic, she really thought she could sign it. Still Negotiation. Two more months of this, great."
+    },
+    {
+      "id": "v2-wexmoor-libraries-t7",
+      "accountId": "wexmoor-libraries",
+      "sessionId": "3c241459-f299-46ca-a844-f038829da65a",
+      "utteranceId": "6b36f89d-6235-419a-abd6-0b18aad60dd9",
+      "recordedAt": "2027-07-27T15:10:00Z",
+      "text": "Wexmoor, talked to Corinne about the board packet. She did float switching to a one-year term at forty-nine eight, which she could sign herself, but she decided against it, she wants the two-year price locked in. So it stays two years and goes to the board. Felix sent his memo about the event history, and Corinne's attaching it to the packet. Also she warned me one board member, Gerald Whitlow, always votes against software contracts, so don't expect it to be unanimous."
+    },
+    {
+      "id": "v2-wexmoor-libraries-t8",
+      "accountId": "wexmoor-libraries",
+      "sessionId": "6ad3c777-fb89-4cf8-9f62-188ee18a888a",
+      "utteranceId": "08fd8983-430c-4fec-96c4-25974461f92a",
+      "recordedAt": "2027-08-19T20:00:00Z",
+      "text": "County board met this afternoon and approved the Wexmoor renewal, two years at forty-nine thousand eight hundred a year. It passed five to two, Gerald voted no like Corinne said he would. So I'm marking it Closed Won, pending signature. Corinne said she'll sign by the 27th, once Nadia finishes the paperwork. Honestly, this one took way longer than it should've, but we kept it."
+    },
+    {
+      "id": "v2-wexmoor-libraries-t9",
+      "accountId": "wexmoor-libraries",
+      "sessionId": "e1803d0d-eb9f-47e3-9f45-d43e5044c071",
+      "utteranceId": "6181cbfc-cee5-424a-a935-95ea4d1775e9",
+      "recordedAt": "2027-08-31T16:30:00Z",
+      "text": "Wexmoor's done. Corinne signed the renewal on Wednesday the 25th. Millbrook closed last Friday like planned. Felix asked for a refresher training for the staff moving from Millbrook and Ferris Road to other branches, so we booked that for Thursday, September 9th. And, side note, Lanternbook apparently picked up the library system in the county to the south, so they're not going away."
+    },
+    {
+      "id": "v2-pembry-usd-t1",
+      "accountId": "pembry-usd",
+      "sessionId": "64186c43-2397-409a-b38e-1b29b2d9d671",
+      "utteranceId": "3ec584a3-675f-4312-8b9b-aa734ec0ef2d",
+      "recordedAt": "2027-02-08T16:00:00Z",
+      "text": "New logo, Pembry Unified School District. I met with Dr. Celeste Ambrose, she's the Assistant Superintendent for Operations. Twenty-three schools, about fourteen and a half thousand students. Their routing is all spreadsheets, and they're short on drivers, so every time someone's out, parents get no warning and the buses run late. She's interested in two things, our Transport Routing product and Parent Messaging. RouteRiver pitched them last year and, um, she said it didn't go anywhere, their pricing was weird. Next step is to meet Hollis Grant, their transportation director, on Wednesday the 17th. I'll put it in Discovery. Oh, and she asked me not to call the superintendent directly, everything goes through her."
+    },
+    {
+      "id": "v2-pembry-usd-t2",
+      "accountId": "pembry-usd",
+      "sessionId": "4453ffd8-09d8-4214-98ab-548373f698f1",
+      "utteranceId": "27fb6b24-c49c-46cc-ac10-a8259688a594",
+      "recordedAt": "2027-02-17T19:30:00Z",
+      "text": "Met Hollis at Pembry today. He runs ninety-six routes with seventy-one buses, some buses do double runs, which is part of the problem. He's skeptical of software in general, but he got interested when I offered a free route study, where we run their data and show them what we'd cut. He said he'd send the route data by Friday the 26th. He also wants to see what the drivers' app looks like on an old phone, which, fair."
+    },
+    {
+      "id": "v2-pembry-usd-t3",
+      "accountId": "pembry-usd",
+      "sessionId": "fa53b021-4731-439a-a423-110e0dc2c201",
+      "utteranceId": "8e09c408-0d38-4a94-89e4-6cf31fc2d736",
+      "recordedAt": "2027-02-26T17:10:00Z",
+      "text": "Pembry, a bit of a slip. The route data from Hollis that was due today didn't come, their export broke, and now he says Wednesday, March 3rd. Meanwhile I sent Celeste the pricing she asked for. Transport Routing is eighty-eight thousand a year and Parent Messaging is twenty-four thousand a year. She didn't flinch, but she said, um, procurement will have opinions. Still Discovery."
+    },
+    {
+      "id": "v2-pembry-usd-t4",
+      "accountId": "pembry-usd",
+      "sessionId": "f76bb685-096c-4d59-960f-d0290c59c145",
+      "utteranceId": "53e163d6-e309-45c3-acc1-ec89767f59fb",
+      "recordedAt": "2027-03-04T15:20:00Z",
+      "text": "Hollis's route data came in yesterday, Wednesday, like he said the second time. Our team ran it overnight, and first pass, we can cut nine routes. Celeste is excited. She told me this needs school board approval, and the board meets on the second and fourth Mondays, but she hasn't picked which meeting yet, she wants the full study first. So I'm moving it to Evaluation."
+    },
+    {
+      "id": "v2-pembry-usd-t5",
+      "accountId": "pembry-usd",
+      "sessionId": "1b332ce0-0272-451b-91d6-e1af1b79ac81",
+      "utteranceId": "aa91bc7c-35a3-4759-9ba5-af3d9f692317",
+      "recordedAt": "2027-03-16T18:40:00Z",
+      "text": "Presented the route study to Celeste and Hollis. Nine routes cut, and Hollis's own estimate is that saves around five hundred forty thousand a year in drivers and fuel. That landed. And there's a state transportation grant that covers forty percent of Transport Routing in year one, which Celeste is going to apply for. She wants to take it to the board on April 12th. She also asked for a reference visit, so I set one up with Calloway Schools for April 6th. Moving it to Proposal."
+    },
+    {
+      "id": "v2-pembry-usd-t6",
+      "accountId": "pembry-usd",
+      "sessionId": "be953446-798c-4254-8404-99ce0a513e4b",
+      "utteranceId": "67aac9d7-7ec3-4657-bbec-0c3f28fde555",
+      "recordedAt": "2027-03-29T16:30:00Z",
+      "text": "Pembry hit a procurement wall. Wendell from purchasing called. Anything over a hundred thousand total needs a formal RFP, and both products together put us over. An RFP would take, like, four months. So Celeste's workaround is to buy Transport Routing now, which is under the line on its own, and push Parent Messaging to the next fiscal year, which starts July 1st. So the deal's just routing for now. Kind of a bummer, but it keeps us out of an RFP."
+    },
+    {
+      "id": "v2-pembry-usd-t7",
+      "accountId": "pembry-usd",
+      "sessionId": "a41f7094-f177-4eee-9906-14702b0b26cc",
+      "utteranceId": "1dd215ec-f91e-4923-8b05-9c7408cc32e0",
+      "recordedAt": "2027-03-29T19:45:00Z",
+      "text": "Second Pembry call today, Hollis this time. RouteRiver heard about the study and came back in with seventy-nine thousand for routing. Hollis says he still prefers us because we actually showed him the cuts. To close it out, I offered eighty-four thousand a year if they sign before April 30th. Also, the Calloway reference visit on the 6th is off, their transport guy is on medical leave, and we didn't reschedule, Hollis said he's seen enough anyway."
+    },
+    {
+      "id": "v2-pembry-usd-t8",
+      "accountId": "pembry-usd",
+      "sessionId": "ec04e6c6-c00b-4b51-8365-da897343e99e",
+      "utteranceId": "3499afff-fa2a-4776-b339-3209a103ce6d",
+      "recordedAt": "2027-04-13T17:00:00Z",
+      "text": "Pembry. At last night's board meeting, the routing item got tabled. One board member wanted a side-by-side with RouteRiver before voting, so Celeste has to put one together. It's pushed to the next board meeting. Celeste was annoyed, she thought it was a formality. I offered to help with the side-by-side and she took me up on it. Still in Proposal. She thinks the board will be fine once they see the numbers side by side."
+    },
+    {
+      "id": "v2-pembry-usd-t9",
+      "accountId": "pembry-usd",
+      "sessionId": "fb571f50-6c5a-40d3-836b-1cb5b6036b42",
+      "utteranceId": "bc15cac0-b005-4ad9-9c01-f68127026a7e",
+      "recordedAt": "2027-04-27T18:30:00Z",
+      "text": "The Pembry board approved Transport Routing last night, the 26th, at eighty-four thousand a year. Four to one. Celeste's side-by-side did the job. Parent Messaging gets revisited in July with the new budget, like she said. So, Closed Won on routing. Wendell's issuing the PO by Monday, May 3rd. Hollis already asked when we can start loading routes. Honestly, I'll believe it when the PO's in hand, but it's real."
+    },
+    {
+      "id": "v2-pembry-usd-t10",
+      "accountId": "pembry-usd",
+      "sessionId": "568bfce6-6e26-4684-af5d-ce9b5a3c7899",
+      "utteranceId": "cb1a3bea-2a97-4f95-abce-12fd6f8c54c6",
+      "recordedAt": "2027-05-04T16:45:00Z",
+      "text": "Pembry PO came in this morning. We booked the implementation kickoff for Tuesday, May 18th. And news on people: Hollis is retiring at the end of June. His deputy, Marta Quiñones, takes over transportation on July 1st, and she'll be on the kickoff so she's not starting cold. Celeste says Marta's more of a tech person than Hollis, which helps. Also, side note, I heard RouteRiver just lost a district up north, so they'll be hungry."
+    },
+    {
+      "id": "v2-norwyn-wind-t1",
+      "accountId": "norwyn-wind",
+      "sessionId": "5c6864c9-ee94-4e12-a575-1dadc5465d51",
+      "utteranceId": "d6b2c4bb-9693-4c19-ac6f-02eec5a2c564",
+      "recordedAt": "2027-07-06T13:40:00Z",
+      "text": "Norwyn Wind Services, expansion call with Callum Reid, their Operations Director. Quick background for future me: they've had our field app in the Northern region for a year, sixty technicians, at twelve hundred pounds per tech per year. Callum wants to roll it out to the Southern region, forty-five techs, and to the offshore team, thirty techs. I told him we'd hold the same rate where we can. The offshore lot are the tricky bit, they're on vessels for days, so they need offline mode. He wants their offshore lead to see a demo, so we set it for Thursday the 15th. I'm opening it at Discovery."
+    },
+    {
+      "id": "v2-norwyn-wind-t2",
+      "accountId": "norwyn-wind",
+      "sessionId": "adc4311e-3306-40ae-b5b2-aca54c1872c7",
+      "utteranceId": "3650ba8a-0a32-44bc-8cef-8b34d912c81a",
+      "recordedAt": "2027-07-15T15:30:00Z",
+      "text": "Offshore demo for Norwyn this afternoon. Ruairi, the offshore lead, was there, and Bethan Lowry, who manages the Southern region, dialed in. Offline mode was fine, but Ruairi needs satellite sync when the vessels have a connection, so that's an add-on. They use Fieldmarque on the vessels right now and he's lukewarm on it. Bethan was more focused on timing, she wants Southern live by September 1st, because that's when their autumn maintenance push starts. Moving to Evaluation."
+    },
+    {
+      "id": "v2-norwyn-wind-t3",
+      "accountId": "norwyn-wind",
+      "sessionId": "6d1aa19b-2905-4de4-95b0-f4fdc2b98d45",
+      "utteranceId": "a0501752-d20c-4822-8ff6-bc498f76758d",
+      "recordedAt": "2027-07-21T14:00:00Z",
+      "text": "Sent Norwyn the expansion quote. Southern's forty-five techs at the same rate the Northern team pays, and offshore is thirty techs at thirteen fifty each, because of the satellite sync. Callum read it on the call and said fine, but, um, anything over seventy-five thousand pounds needs sign-off from Ewan Hartley, their Finance Director, and this is over. So Ewan's the next hurdle. Callum's going to brief him first."
+    },
+    {
+      "id": "v2-norwyn-wind-t4",
+      "accountId": "norwyn-wind",
+      "sessionId": "b9602488-4e61-422e-a1e7-5860374b6605",
+      "utteranceId": "e9f8a668-01a9-4214-880b-73c7ca504418",
+      "recordedAt": "2027-07-21T18:20:00Z",
+      "text": "Second Norwyn call today, Siobhan from procurement. Paperwork thing: offshore is actually a separate legal entity, Norwyn Offshore, so it can't go on the same order form as Southern. Two order forms, two signatures. She's fine with our terms because they're the same as the Northern contract. She asked me not to send anything to Ewan directly, it goes through her. Noted."
+    },
+    {
+      "id": "v2-norwyn-wind-t5",
+      "accountId": "norwyn-wind",
+      "sessionId": "b6041ec3-4aec-406b-8b49-280d7eb5592c",
+      "utteranceId": "0e9908c2-e90d-4955-9f0e-5cdb1c1a5aa5",
+      "recordedAt": "2027-08-03T16:10:00Z",
+      "text": "Call with Ewan Hartley at Norwyn, with Callum. Ewan approved Southern on the call, good. But offshore's out for this year. They're renegotiating their vessel charters and he won't add anything offshore until that's sorted, so he said, quote, not this year, maybe never. So it's Southern only. Callum was a bit deflated. I'm putting Southern in Commit, and offshore, I'll just park it."
+    },
+    {
+      "id": "v2-norwyn-wind-t6",
+      "accountId": "norwyn-wind",
+      "sessionId": "97b94270-5e20-4ce3-a2fb-19bde56b6ad9",
+      "utteranceId": "b78c8250-86e3-4256-af9a-ef830897bf37",
+      "recordedAt": "2027-08-12T13:50:00Z",
+      "text": "Norwyn correction. I had the Southern headcount wrong. Bethan says it's forty-two techs, not forty-five, three left in July. So I fixed the order form and it's now fifty thousand four hundred a year. Siobhan has it. Bethan also wants to do training before go-live, she floated the 25th and 26th of August, but she has to check the turbine retrofit schedule first, so that's not locked."
+    },
+    {
+      "id": "v2-norwyn-wind-t7",
+      "accountId": "norwyn-wind",
+      "sessionId": "0f6f6ed6-8b33-474d-8b67-a08fbf58bb24",
+      "utteranceId": "d40ee678-b8ae-45b5-9499-545b425eb9d1",
+      "recordedAt": "2027-08-19T17:00:00Z",
+      "text": "Siobhan sent the signed Southern order form this morning, so Norwyn's expansion is done on paper. Training is set for the 31st, not the 25th, the retrofit ate that week. And because of that Bethan pushed go-live to Monday, September 6th. She wasn't stressed about it. Ruairi emailed separately asking to stay in touch about offshore, so, maybe not never."
+    },
+    {
+      "id": "v2-norwyn-wind-t8",
+      "accountId": "norwyn-wind",
+      "sessionId": "b4c90582-696f-4318-a6ea-b9aa52ca83a0",
+      "utteranceId": "26f52e93-7f66-4e96-b644-ad33008793fb",
+      "recordedAt": "2027-09-01T15:20:00Z",
+      "text": "Southern training at Norwyn was yesterday. Thirty-eight techs showed up, which, Bethan said the rest were on call-outs. People picked up the job flow fast, and Bethan wants a short video session later for the ones who missed it, which is easy. Go-live's still Monday the 6th. Ruairi mentioned their Fieldmarque contract on the vessels comes up in January, and he wants to revisit offshore in November, before that. That's a real opening."
+    },
+    {
+      "id": "v2-norwyn-wind-t9",
+      "accountId": "norwyn-wind",
+      "sessionId": "de85a1ae-bdec-40df-8241-ca1e4ac2ee25",
+      "utteranceId": "bb057223-c0b4-4644-b4a3-4aafc30cc9bc",
+      "recordedAt": "2027-09-14T14:40:00Z",
+      "text": "First week of Southern live at Norwyn. One sync bug on older tablets, which our support team fixed Friday. Callum's happy. He's hiring ten more techs in the North and said, if the hiring plan gets signed off, he'd add them at the same rate. Not approved, just, if. And Callum's mate over at Kelderby Energy wants an intro. Apparently Kelderby's about to sign a three-year deal with Fieldmarque at ninety thousand pounds a year, but they're wobbling."
+    },
+    {
+      "id": "v2-norwyn-wind-t10",
+      "accountId": "norwyn-wind",
+      "sessionId": "4b6f8a03-340b-458f-a812-db74cc79b641",
+      "utteranceId": "1807d0ff-c6a2-4b42-9eb1-d661a1ed7d24",
+      "recordedAt": "2027-10-12T15:00:00Z",
+      "text": "Norwyn surprise. Ewan reopened offshore early, the vessel charters got sorted faster than he expected. Ruairi says it's twenty-eight techs now, not thirty. So I'm requoting offshore at thirteen fifty, which is thirty-seven thousand eight hundred a year, and it'll be the separate Norwyn Offshore order form, like Siobhan said. I'm opening it back up at Discovery, since it's basically a new deal. Not bad for, quote, maybe never."
+    },
+    {
+      "id": "v2-orbelle-cosmetics-t1",
+      "accountId": "orbelle-cosmetics",
+      "sessionId": "ce5bbdce-ea27-4535-b62a-bfb285c2dda8",
+      "utteranceId": "b3295c94-8465-4946-867e-53ff9d014cda",
+      "recordedAt": "2027-08-03T14:20:00Z",
+      "text": "Orbelle Cosmetics, renewal planning with Margaux Fèvre, their Head of CRM. So the loyalty program's at two point one million members now, which is up a lot since last year, and they pay us two hundred ten thousand euros a year. Renewal date's October 31st. Margaux wants a three-year renewal, she's happy, but she warned me Inès in procurement will push hard on price, and Crestloop has been taking them to lunch, basically. Totally separate thing, their Head of Data, Tobias Lund, wants to hear about Insights, our analytics product. I've got an intro with him next Thursday, the 12th. So I'm tracking two deals here, the renewal and Insights, and I'll keep them apart."
+    },
+    {
+      "id": "v2-orbelle-cosmetics-t2",
+      "accountId": "orbelle-cosmetics",
+      "sessionId": "9569736b-ba0f-4015-a235-e6d94412873d",
+      "utteranceId": "05caf8af-48f1-4366-ab5d-b1aa371c0370",
+      "recordedAt": "2027-08-12T15:10:00Z",
+      "text": "Insights intro with Tobias at Orbelle. He's got four analysts and they're drowning in, um, ad hoc churn requests. He's honestly torn between buying and having his team build something. List for Insights is sixty-five thousand euros a year, and I told him that. He'd want a thirty-day proof of concept on their own data, starting maybe around September 6th, after their summer sale ends, but he hasn't committed to a date. I've got Insights in Discovery. He didn't seem to know much about the loyalty renewal, which is fine, different budget."
+    },
+    {
+      "id": "v2-orbelle-cosmetics-t3",
+      "accountId": "orbelle-cosmetics",
+      "sessionId": "16e2eb16-1dbf-44b6-9300-31acaab5c1d0",
+      "utteranceId": "ae541b0b-a604-472c-8159-b94244eceec2",
+      "recordedAt": "2027-08-24T13:30:00Z",
+      "text": "Orbelle renewal, call with Inès from procurement and Margaux. Inès opened with fifteen percent off for a three-year term. And she said Crestloop quoted one seventy-five for the same scope, a hundred seventy-five thousand a year, so she's using that. I said I'd come back to her, nothing more. Margaux was quiet, which I read as, she wants us but can't say it in front of Inès. Oh, side note, Saskia at Brunholt Beauty signed their loyalty renewal with us yesterday at one forty, so at least one beauty brand likes us."
+    },
+    {
+      "id": "v2-orbelle-cosmetics-t4",
+      "accountId": "orbelle-cosmetics",
+      "sessionId": "147ae677-1f89-412a-a239-8906a309dde5",
+      "utteranceId": "ebbfcfd3-9e96-4ed8-a189-4580f357ec6f",
+      "recordedAt": "2027-08-24T18:50:00Z",
+      "text": "Second Orbelle call today, Tobias on Insights. He's in. The proof of concept starts Monday, September 6th, and runs four weeks, wrapping Friday, October 1st. He's giving us read access to their loyalty and order data, and his two senior analysts will work with our team. Honestly, I didn't think he'd move this fast, given all the build-it-ourselves talk. Big step. I'm moving Insights to Evaluation."
+    },
+    {
+      "id": "v2-orbelle-cosmetics-t5",
+      "accountId": "orbelle-cosmetics",
+      "sessionId": "b7098dec-4567-4828-9bd3-997ec7edbecc",
+      "utteranceId": "4dd254d5-818e-4f1c-ac11-0d4151578092",
+      "recordedAt": "2027-09-02T16:00:00Z",
+      "text": "Orbelle renewal. My VP approved ten percent off for a three-year term, so that's one eighty-nine, a hundred eighty-nine thousand euros a year. I took it to Margaux and Inès. Margaux's fine with it, Inès wants twelve, of course. And my VP gave me one more lever: if they sign by September 30th, we'll include the SMS module free for year one. I told them that, and I was clear it's only if they sign by the 30th. Moving the renewal to Negotiation."
+    },
+    {
+      "id": "v2-orbelle-cosmetics-t6",
+      "accountId": "orbelle-cosmetics",
+      "sessionId": "72151cf8-21f6-4409-a1cf-ccdd228f3cbe",
+      "utteranceId": "c984c0f3-3b3b-4688-9b68-95b4e998f909",
+      "recordedAt": "2027-09-15T14:40:00Z",
+      "text": "Insights check-in at Orbelle. The proof of concept hit a snag, their order data had duplicate customer IDs from an old migration, so we lost about a week cleaning it. Tobias agreed to extend by a week, so it now wraps on October 8th. Then the worrying bit. Tobias said Raphaël, their CFO, has frozen new software spend until January unless it replaces something they already pay for. So Insights might be dead on arrival even if the results are great."
+    },
+    {
+      "id": "v2-orbelle-cosmetics-t7",
+      "accountId": "orbelle-cosmetics",
+      "sessionId": "92a00713-fe60-41b4-bd73-d060c4911d06",
+      "utteranceId": "b3ec8644-aea5-4dd9-89d6-231e056b786f",
+      "recordedAt": "2027-09-30T17:20:00Z",
+      "text": "Orbelle renewal didn't get signed by today, so the free SMS offer's gone, I told Margaux. The new wrinkle is Raphaël, the CFO, wants a two-year term, not three, he doesn't want to lock in that long. My VP will only do seven percent on two years, so that's one ninety-five three, a hundred ninety-five thousand three hundred a year. Margaux thinks Inès will accept it. Still Negotiation. This is taking forever."
+    },
+    {
+      "id": "v2-orbelle-cosmetics-t8",
+      "accountId": "orbelle-cosmetics",
+      "sessionId": "32fa4035-e983-4098-9ed9-fec3ec737232",
+      "utteranceId": "2044b003-4cbb-4875-b3d3-c56039f81bd7",
+      "recordedAt": "2027-10-08T15:00:00Z",
+      "text": "Insights proof of concept at Orbelle wrapped today, and it went really well. We found about one point four million euros of revenue at risk from members drifting away, and Tobias's analysts were genuinely impressed. Because of the freeze, Tobias wants to position Insights as replacing their old BI dashboards, which cost them forty thousand a year. So I sent him a proposal at fifty-eight thousand euros a year. He'll pitch it to Raphaël next week. Fingers crossed."
+    },
+    {
+      "id": "v2-orbelle-cosmetics-t9",
+      "accountId": "orbelle-cosmetics",
+      "sessionId": "6a0008e1-314c-4a40-a5a7-53e522fc68f5",
+      "utteranceId": "3b8a20f7-e12a-4abf-a606-04dfc1c76a9b",
+      "recordedAt": "2027-10-20T13:45:00Z",
+      "text": "Orbelle renewal's approved. Raphaël signed off on the two-year term at a hundred ninety-five thousand three hundred a year. Margaux said she'll sign by the 27th. And news on people: Margaux's being promoted to VP of Customer, starting November, and her deputy, Lise, will run the loyalty program day to day. Margaux stays our exec sponsor, so it's fine, I just need to build a relationship with Lise. No word yet on Insights from Raphaël."
+    },
+    {
+      "id": "v2-orbelle-cosmetics-t10",
+      "accountId": "orbelle-cosmetics",
+      "sessionId": "0955c068-92eb-4a3b-8f21-f5aa68815b7d",
+      "utteranceId": "1a32b20c-b92d-48d0-9ce3-f6136b4a72d9",
+      "recordedAt": "2027-10-26T16:30:00Z",
+      "text": "Margaux signed the Orbelle renewal today. Done, two years. On Insights, not great. Raphaël didn't buy the argument that it replaces the BI dashboards, he says the dashboards stay, so it's new spend, and the freeze holds until January. Tobias was pretty embarrassed. I'm moving Insights back to Discovery and we'll pick it up in the new year. At least the renewal's in."
+    },
+    {
+      "id": "v2-dravik-robotics-t1",
+      "accountId": "dravik-robotics",
+      "sessionId": "c68cf074-c87f-402f-93f8-c92c8c1e62ce",
+      "utteranceId": "003ceb14-787a-4515-9d48-7c011c791b94",
+      "recordedAt": "2027-09-07T15:00:00Z",
+      "text": "New logo, Dravik Robotics. I had the intro with Anika Sorensen, she's VP of Manufacturing. They build autonomous pallet movers, one plant, three assembly lines, and their scrap rate is running around six percent, which is way above where she wants it. She's looking for line monitoring, basically what we do. She said the budget for this fiscal year is about two hundred thousand Canadian, and their fiscal year ends January 31st. Quellmark already demoed for them in the summer, so we're not first in. She wants us to tour the plant, sometime the week of the 20th, she'll come back with a day. I'll put it in Discovery."
+    },
+    {
+      "id": "v2-dravik-robotics-t2",
+      "accountId": "dravik-robotics",
+      "sessionId": "279711fe-801a-47bb-9f23-2f1e9d774e5f",
+      "utteranceId": "821ba7e9-0cdb-4abb-998e-42f60d57a044",
+      "recordedAt": "2027-09-16T17:30:00Z",
+      "text": "Dravik, quick one. Anika booked the plant tour for Wednesday the 22nd, with Paulo, the plant manager, walking us through the lines. Also, Yusuf from their IT security team emailed, he needs our SOC 2 report before anyone plugs anything into their network, and I told him he'd have it by Monday, the 20th. Anika wants a proposal after the tour, not before, which makes sense. She, um, she sounded more serious than on the first call."
+    },
+    {
+      "id": "v2-dravik-robotics-t3",
+      "accountId": "dravik-robotics",
+      "sessionId": "e19137ff-00f3-4359-991e-e76ee41e29fc",
+      "utteranceId": "71533bbc-572b-45ff-9673-4ebeaf26dc6d",
+      "recordedAt": "2027-09-22T20:00:00Z",
+      "text": "Plant tour at Dravik today. Paulo walked us through all three lines. Line 2 is the problem child, scrap's around nine percent there, so Paulo wants to start with line 2 only and prove it. Oh, and I sent Yusuf the SOC 2 report on Monday, so that's off my list. I put together the proposal tonight: two hundred forty thousand Canadian for all three lines, and, as an option, line 2 by itself at ninety-five thousand. Moving to Evaluation."
+    },
+    {
+      "id": "v2-dravik-robotics-t4",
+      "accountId": "dravik-robotics",
+      "sessionId": "ab7a7815-b4cb-46c8-bd2c-2f63c21c423a",
+      "utteranceId": "570d7a25-bead-493a-b988-b0c0aa3a845e",
+      "recordedAt": "2027-10-05T14:15:00Z",
+      "text": "Dravik. Anika came back on the proposal. The all-three-lines number blows her budget, so she wants to split it. Phase one is line 2 now, at ninety-five thousand, out of this fiscal year. Phase two is lines 1 and 3 next fiscal year, and phase two prices at a hundred fifty-two thousand, because it's a separate deployment for us. She also let slip that Quellmark quoted two ten, two hundred ten thousand, for all three lines. She says she prefers us, but, you know. Moving to Proposal."
+    },
+    {
+      "id": "v2-dravik-robotics-t5",
+      "accountId": "dravik-robotics",
+      "sessionId": "6012e1d8-4259-4703-a9f6-c7194ad2f56e",
+      "utteranceId": "e3cdf971-8a55-4c46-b581-dcf3f1ec1df1",
+      "recordedAt": "2027-10-14T16:40:00Z",
+      "text": "First call with Desmond, Dravik's CFO. He's fine with phase one at ninety-five, but he wants net sixty payment terms, and we do net thirty. He said if we agree to net sixty he'd sign phase one this month. I said I'd check with our finance team. And he was very clear on phase two, no commitment, none, he won't even talk about it until next fiscal year. So phase two isn't approved, full stop."
+    },
+    {
+      "id": "v2-dravik-robotics-t6",
+      "accountId": "dravik-robotics",
+      "sessionId": "76b0a01b-4c2a-4eac-bc54-f246d94bcae5",
+      "utteranceId": "458b70de-40c7-43b0-97c8-7451b47255fe",
+      "recordedAt": "2027-10-14T19:55:00Z",
+      "text": "Dravik update, same day. Our finance team won't do net sixty, but they'll do net forty-five. I called Desmond back and he took it, net forty-five. So we're sending the phase one contract tomorrow. Anika was cc'd and sent a thumbs up. If it goes smoothly, we could have signature in a week or so, which would be a record for a manufacturing deal, for me anyway."
+    },
+    {
+      "id": "v2-dravik-robotics-t7",
+      "accountId": "dravik-robotics",
+      "sessionId": "48b8cb07-83c3-4edb-bac2-0a1964636777",
+      "utteranceId": "9bc1e3be-5749-44ba-a450-ade763ff2081",
+      "recordedAt": "2027-10-26T15:30:00Z",
+      "text": "Dravik's slipping a bit. Yusuf from IT security flagged that our edge device sits on their OT network, the plant floor network, so he wants a full security review, and that takes two weeks. So no signature this month. Anika says they're now targeting signature on Friday, November 12th. She's apologetic, but honestly it's normal. Unrelated, but Halberd Logistics asked me about the same edge device setup this morning, so I'll reuse whatever Yusuf asks for."
+    },
+    {
+      "id": "v2-dravik-robotics-t8",
+      "accountId": "dravik-robotics",
+      "sessionId": "b7e1e87b-2b25-42d6-ba2a-348dcca7fbb2",
+      "utteranceId": "7d4861dc-89d7-4111-8eba-ec8fa3b7628d",
+      "recordedAt": "2027-11-12T18:10:00Z",
+      "text": "Desmond signed Dravik's phase one today. Ninety-five thousand Canadian, line 2, net forty-five. Yusuf's security review passed on Wednesday the 10th, so that cleared the way. I'm marking phase one Closed Won. Kickoff on line 2 is set for Monday the 22nd, with Paulo and his line leads. Phase two's still a next-year conversation, nothing more. Anika called it a good day, and Desmond actually said thanks, which from a CFO is a lot."
+    },
+    {
+      "id": "v2-dravik-robotics-t9",
+      "accountId": "dravik-robotics",
+      "sessionId": "33d730af-9bf9-495e-bad2-b4d81e7d3fc2",
+      "utteranceId": "a9911eef-54c9-4dd9-853a-c14271a08712",
+      "recordedAt": "2027-11-23T16:20:00Z",
+      "text": "Dravik kickoff happened yesterday, went well, Paulo's line leads asked good questions. One correction for my notes, I said line 2 scrap was nine percent, Paulo says it's eight and a half, I'd rounded up. Anika says the phase two budget request goes in January, and, um, she'll ask Quellmark to bid on it too, just to keep us honest. Fair enough. I'll keep it warm."
+    },
+    {
+      "id": "v2-halcyra-bio-t1",
+      "accountId": "halcyra-bio",
+      "sessionId": "f9081bf5-f418-4d62-a264-3d2396ab4635",
+      "utteranceId": "e7ffacb2-3943-48c6-9366-e076e356c069",
+      "recordedAt": "2027-03-09T14:00:00Z",
+      "text": "Halcyra Biologics, first call, with Dr. Imogen Achterberg, she runs the QC labs. So their QC is still paper and spreadsheets, which, for a company their size, is kind of wild. Forty-five QC users across their two sites, the main site and Riverside. The big driver is they're expecting a regulatory inspection in the fall and she does not want to walk an inspector through binders. They've also looked at Crucibyte. She wants a requirements workshop with her analysts, and we set it for Thursday the 18th, in person. I'll put LIMS in Discovery. She seems decisive, which I like."
+    },
+    {
+      "id": "v2-halcyra-bio-t2",
+      "accountId": "halcyra-bio",
+      "sessionId": "7f9a9445-e070-4ed9-8c13-796da31db332",
+      "utteranceId": "4f39d313-7bf8-4ab2-98b9-8f000102638c",
+      "recordedAt": "2027-03-18T18:30:00Z",
+      "text": "Requirements workshop at Halcyra this morning. Imogen plus six of her QC analysts. The must-have is stability studies, they run a ton of them, and they want the sample pull reminders automated. Went well. And here's a new thread: Imogen mentioned that Dr. Nate Oduya, who runs Discovery Research, has been asking about an electronic lab notebook. Totally separate budget and a separate deal from LIMS. She set up an intro for me with Nate on Tuesday the 23rd."
+    },
+    {
+      "id": "v2-halcyra-bio-t3",
+      "accountId": "halcyra-bio",
+      "sessionId": "2c298ad6-e727-4d39-a4ac-d81b0264a0b0",
+      "utteranceId": "a02cc7f3-1ad0-447a-8e26-8e9e71d814eb",
+      "recordedAt": "2027-03-23T15:45:00Z",
+      "text": "ELN intro with Nate at Halcyra. He's got about a hundred twenty scientists, and right now they're on a free Quirelab trial that's about to run out. Our ELN is three hundred dollars per user per year, I gave him that. He wants something live by July, before their summer interns arrive. I'm opening a separate deal for the ELN in Discovery. He doesn't care at all about LIMS, which is good, keeps things clean."
+    },
+    {
+      "id": "v2-halcyra-bio-t4",
+      "accountId": "halcyra-bio",
+      "sessionId": "40d11eab-24bf-4ece-aea7-426453525555",
+      "utteranceId": "512f9432-9f0c-4bc3-9826-001ed6202853",
+      "recordedAt": "2027-03-31T17:10:00Z",
+      "text": "Sent Halcyra the LIMS proposal. Subscription is a hundred thirty-eight thousand a year, and validation services are sixty thousand, one time. Imogen said the budget holder is Gordon Vance, VP of Finance, so he'll need to see it. She also said Crucibyte quoted a hundred twenty-five thousand a year, but their validation is extra too, so it's not apples to apples. Moving LIMS to Proposal."
+    },
+    {
+      "id": "v2-halcyra-bio-t5",
+      "accountId": "halcyra-bio",
+      "sessionId": "65f3d0fb-7812-4d40-a0e5-14585b98101c",
+      "utteranceId": "00bca200-e6b2-47ab-ae43-17c8ea8902ad",
+      "recordedAt": "2027-04-13T16:00:00Z",
+      "text": "Halcyra ELN. Nate corrected his headcount, it's ninety-five scientists, not a hundred twenty. The hundred twenty included contractors who won't get seats. So the full rollout's smaller. He also wants to start with a twenty-seat pilot for sixty days, starting early May, before he commits to the whole group. Honestly, a pilot's the right call with scientists, they hate being told what to use. Moving the ELN to Evaluation."
+    },
+    {
+      "id": "v2-halcyra-bio-t6",
+      "accountId": "halcyra-bio",
+      "sessionId": "adeae260-5968-4cec-b4d3-f6956ac3a49d",
+      "utteranceId": "b1c1d092-5cba-4909-8993-f080a6ce018f",
+      "recordedAt": "2027-04-13T19:20:00Z",
+      "text": "Second Halcyra call today, this one's LIMS, with Gordon Vance. He's okay with the subscription in principle but wants validation cut to forty-five thousand, and he wants a three-year term. I said I'd see what I could do on validation, our services team is pretty firm on it. We booked a final pricing call for Monday the 26th, Gordon, Imogen and me. He also asked who else we've done stability studies for, so I need to dig up a reference."
+    },
+    {
+      "id": "v2-halcyra-bio-t7",
+      "accountId": "halcyra-bio",
+      "sessionId": "6662f516-c539-42f7-9a5e-1f5c94c75e56",
+      "utteranceId": "e0d81c0c-6146-444f-8df2-b6f7c0a66e72",
+      "recordedAt": "2027-04-26T18:00:00Z",
+      "text": "Final pricing call with Halcyra on LIMS. We landed it. Subscription is a hundred thirty-one thousand a year on a three-year term, and validation is fifty thousand, so Gordon met us partway. He approved it on the call. Priscilla from procurement is sending their redlines by Friday, May 7th. Moving LIMS to Negotiation, which is really just paperwork now. Imogen hung back after Gordon dropped off and said, um, that's the fastest she's seen him approve anything."
+    },
+    {
+      "id": "v2-halcyra-bio-t8",
+      "accountId": "halcyra-bio",
+      "sessionId": "44c1a0bb-d6a1-4935-a639-bca3220b74fb",
+      "utteranceId": "1ee1d78e-4333-4447-a62e-2c413168eda4",
+      "recordedAt": "2027-05-11T15:30:00Z",
+      "text": "Halcyra. Priscilla's redlines came in yesterday, the 10th. The only real issue is data residency, they want everything hosted in-region, which we can do. On the ELN side, the twenty-seat pilot started on the 3rd and people are actually using it. But, people news: Nate's moving to run the Riverside site, and Dr. Lena Farrow is taking over Discovery Research, so she makes the ELN call now. I haven't met her yet."
+    },
+    {
+      "id": "v2-halcyra-bio-t9",
+      "accountId": "halcyra-bio",
+      "sessionId": "48cb5143-cd86-45d8-ab1b-673ec0291e1a",
+      "utteranceId": "dce88af1-1477-4e1d-bc4a-13eeff8c1356",
+      "recordedAt": "2027-05-20T16:50:00Z",
+      "text": "Gordon signed the Halcyra LIMS contract today, three years. Closed Won, finally. Imogen's thrilled, she wants to start before the summer. On ELN, I met Lena Farrow. She's, um, cautious. She liked Quirelab's chemistry drawing tools and wants a proper side-by-side before going further. So the ELN's not slipping, exactly, but it's not moving either. I offered her a session with our product team on the drawing tools, and she said maybe, after the pilot readout."
+    },
+    {
+      "id": "v2-halcyra-bio-t10",
+      "accountId": "halcyra-bio",
+      "sessionId": "01bbfed0-0e25-46d5-bbae-0663f579f4b2",
+      "utteranceId": "b14b3d7b-ff89-49e0-808c-98e88466c3bf",
+      "recordedAt": "2027-06-01T17:40:00Z",
+      "text": "Halcyra, mixed news. LIMS kickoff is booked for Tuesday, June 8th, with Imogen's team. But Lena's pausing the ELN. She's ending the pilot early, this Friday the 4th, and putting the ELN on hold till the fall, she wants to sort out her org first. I'm moving the ELN back to Discovery. Nate, from Riverside, texted me that he's disappointed, for what it's worth."
+    },
+    {
+      "id": "v2-sennet-mutual-t1",
+      "accountId": "sennet-mutual",
+      "sessionId": "ee34efae-8e6a-4dd5-96aa-8448b24f769d",
+      "utteranceId": "ce7dbe91-199c-40fb-9ee1-c16d46fba9f2",
+      "recordedAt": "2027-10-05T13:20:00Z",
+      "text": "Okay, Sennet Mutual. First call with Rob Kitson, he's Head of Claims Operations. They're a mutual, home and motor mostly, and they've got a hundred and eighty claims handlers on a system that's, his words, older than some of the handlers. Average claim takes twenty-three days to settle and the board wants it under fifteen. They want to replace the whole thing by the end of next year. Velbrook Systems is the other vendor on their shortlist, and Rob says Velbrook's been in twice already, so we're behind. He wants a scripted demo for the claims team, maybe the 14th or 15th, he'll confirm. I'm putting it in Discovery and, honestly, I want to move fast on this one."
+    },
+    {
+      "id": "v2-sennet-mutual-t2",
+      "accountId": "sennet-mutual",
+      "sessionId": "a456a502-4b36-470e-954a-2f535256945f",
+      "utteranceId": "ae4704e6-0c15-4b1e-9517-2cc2df680852",
+      "recordedAt": "2027-10-08T16:00:00Z",
+      "text": "Sennet, the demo's booked, Thursday the 14th at ten, in their office. Rob also sent over their, um, RFP-lite questionnaire, sixty questions, mostly security and data stuff, and it's due back to Neil in procurement by Friday the 22nd. I said we'd have it in on time, I'll get our security team on it Monday. Rob was pretty chatty, he mentioned the motor team is the one that's really suffering, the home team's a bit more comfortable with the old system."
+    },
+    {
+      "id": "v2-sennet-mutual-t3",
+      "accountId": "sennet-mutual",
+      "sessionId": "a0d16899-841f-442c-90b4-5cfc1705fdcb",
+      "utteranceId": "c1fbe8db-cde0-41a3-9fe0-013371bc7ae9",
+      "recordedAt": "2027-10-14T15:30:00Z",
+      "text": "Sennet demo this morning. Twelve people in the room, mostly from the motor team, and they loved the photo triage, like, audibly. Dev, who leads home claims, was skeptical, he kept asking about edge cases. Pricing came up: we're nine hundred pounds per handler per year, so a hundred sixty-two thousand at list. Rob said their budget's around one-fifty, so we're not crazy far off. Moving it to Evaluation. Good morning overall."
+    },
+    {
+      "id": "v2-sennet-mutual-t4",
+      "accountId": "sennet-mutual",
+      "sessionId": "c5b07133-b57f-4d7c-b0ac-1e822f88ef5d",
+      "utteranceId": "0a3e5c2f-0542-4de6-9f72-05bf6ab109d8",
+      "recordedAt": "2027-10-21T18:45:00Z",
+      "text": "Sennet. We submitted the questionnaire to Neil today, which, for us, is fast. Then I had a call with Amara Blythe, their IT architect. Their policy admin system is called Hollin, and it's ancient, so we'd need to build the integration. Our services team says that's thirty thousand pounds, one time. Amara was fine with the approach, she just wants the API docs, which I'll send tomorrow. She asked whether Velbrook would need the same work, and I said, probably, but that's their problem."
+    },
+    {
+      "id": "v2-sennet-mutual-t5",
+      "accountId": "sennet-mutual",
+      "sessionId": "88cbadca-ca92-4306-9194-6ff91d45a678",
+      "utteranceId": "52414370-c4a0-4fd4-8ecc-2eed85dc3656",
+      "recordedAt": "2027-11-03T14:10:00Z",
+      "text": "Sennet pricing call with Rob. Velbrook came in at a hundred twenty-eight thousand a year, and they're throwing in the integration for free, which hurts. Rob wants us under a hundred forty-five. I said a hundred fifty on a two-year term, and then, um, I said if they sign by December 17th my VP might be able to do one forty. Might. I was clear it's not approved. Rob said he'll take it to Neil. Still Evaluation."
+    },
+    {
+      "id": "v2-sennet-mutual-t6",
+      "accountId": "sennet-mutual",
+      "sessionId": "707b7c4d-a0ca-4757-a68e-6af6847e3a00",
+      "utteranceId": "e2831c17-c398-4cbd-b739-db07c438d0b6",
+      "recordedAt": "2027-11-03T17:30:00Z",
+      "text": "Sennet, second call today, Neil from procurement. We're shortlisted, it's us and Velbrook, and final presentations are on Thursday, November 18th. We get the morning slot, Velbrook gets the afternoon. Neil wants the commercial proposal in writing by the 15th. He also said, off the record, that price matters but the board cares more about the settlement time, so lead with that."
+    },
+    {
+      "id": "v2-sennet-mutual-t7",
+      "accountId": "sennet-mutual",
+      "sessionId": "92d34877-f0b1-4250-9d60-ddd75b4ad047",
+      "utteranceId": "ec2bb8ae-3b63-49e6-887a-7647acaefaf0",
+      "recordedAt": "2027-11-16T15:20:00Z",
+      "text": "Big change at Sennet. Rob's leaving, he's going to another insurer, his last day is November 26th. He was our champion, so that hurts. The decision now sits with Harriet Osei, their new COO, she's only been there a month. And Harriet wants to be in the final presentation, so it's moved from the 18th to Tuesday the 30th. Velbrook moved too, Neil says. I need to get in front of Harriet before then if I can."
+    },
+    {
+      "id": "v2-sennet-mutual-t8",
+      "accountId": "sennet-mutual",
+      "sessionId": "ded91551-bbed-4880-b4e8-f576eea5cb54",
+      "utteranceId": "cc9b5bc6-d4cb-453f-9ed3-3c579238defd",
+      "recordedAt": "2027-11-30T17:50:00Z",
+      "text": "Final presentation at Sennet today. Harriet, Amara, Neil and Dev were there. I led with settlement time like Neil said, and Harriet really engaged. On commercials, she pushed on the integration fee, so we agreed a hundred forty-two thousand a year on two years, and integration comes down to eighteen thousand. She said she's leaning our way, unless Velbrook drops again. Moving to Negotiation."
+    },
+    {
+      "id": "v2-sennet-mutual-t9",
+      "accountId": "sennet-mutual",
+      "sessionId": "30b10305-0dce-4a18-a980-d96535159b48",
+      "utteranceId": "ecec71ac-6394-4946-b00b-ddf75ac0fabc",
+      "recordedAt": "2027-12-08T14:30:00Z",
+      "text": "Harriet called. Sennet's going with us, verbal. They want the contract signed by December 17th. Neil's sending their supplier onboarding forms this week, he says. And Dev from home claims is going to be the project lead, which is funny, given how skeptical he was at the demo. I'm keeping it in Negotiation until the paper's done, but this feels real."
+    },
+    {
+      "id": "v2-sennet-mutual-t10",
+      "accountId": "sennet-mutual",
+      "sessionId": "f03e45c6-596d-4aa2-8622-6088a677bb2f",
+      "utteranceId": "01592222-baeb-4a16-85d4-ecd4ed46d0fb",
+      "recordedAt": "2027-12-14T16:10:00Z",
+      "text": "Sennet's paperwork is dragging. Neil never sent the onboarding forms last week, I chased him twice and they finally came today. Then Harriet told me their December board meeting got cancelled, and the contract needs board approval, so signature is stuck, there's no new board date yet. She thinks January, but nothing's scheduled. So the 17th is not happening. Annoying, but the verbal's solid, she says."
+    }
+  ],
+  "questions": [
+    {
+      "id": "v2-kestrelmoor-cu-q1",
+      "accountId": "kestrelmoor-cu",
+      "asOf": "2027-03-02T21:00:00Z",
+      "prompt": "Roughly how much is Kestrelmoor losing to card fraud a year? Answer as USD followed by digits, like USD 1000.",
+      "expected": {
+        "answer": "USD 400000",
+        "support": [["v2-kestrelmoor-cu-t1"]]
+      }
+    },
+    {
+      "id": "v2-kestrelmoor-cu-q2",
+      "accountId": "kestrelmoor-cu",
+      "asOf": "2027-04-02T20:30:00Z",
+      "prompt": "Who from procurement sat in on the Kestrelmoor demo? First name only.",
+      "expected": {
+        "answer": "Marisol",
+        "support": [["v2-kestrelmoor-cu-t3"]]
+      }
+    },
+    {
+      "id": "v2-kestrelmoor-cu-q3",
+      "accountId": "kestrelmoor-cu",
+      "asOf": "2027-03-20T15:00:00Z",
+      "prompt": "What date did the Kestrelmoor demo actually happen? YYYY-MM-DD.",
+      "expected": {
+        "answer": "2027-03-15",
+        "support": [["v2-kestrelmoor-cu-t3"]]
+      }
+    },
+    {
+      "id": "v2-kestrelmoor-cu-q4",
+      "accountId": "kestrelmoor-cu",
+      "asOf": "2027-04-14T20:00:00Z",
+      "prompt": "How many days past the date I promised did the redlined MSA reach Odette? Reply with a numeral.",
+      "expected": {
+        "answer": "2",
+        "support": [["v2-kestrelmoor-cu-t6", "v2-kestrelmoor-cu-t7"]]
+      }
+    },
+    {
+      "id": "v2-kestrelmoor-cu-q5",
+      "accountId": "kestrelmoor-cu",
+      "asOf": "2027-03-26T20:00:00Z",
+      "prompt": "How many members does Kestrelmoor have? Digits only, no commas.",
+      "expected": {
+        "answer": "78000",
+        "support": [["v2-kestrelmoor-cu-t4"]]
+      }
+    },
+    {
+      "id": "v2-kestrelmoor-cu-q6",
+      "accountId": "kestrelmoor-cu",
+      "asOf": "2027-04-20T21:00:00Z",
+      "prompt": "What stage is Kestrelmoor in right now? Give the stage name exactly as I said it, without the word \"stage\".",
+      "expected": {
+        "answer": "Solution Review",
+        "support": [["v2-kestrelmoor-cu-t7"]]
+      }
+    },
+    {
+      "id": "v2-kestrelmoor-cu-q7",
+      "accountId": "kestrelmoor-cu",
+      "asOf": "2027-04-02T20:30:00Z",
+      "prompt": "How far did the annual price fall from my first Kestrelmoor quote to the three-year number? USD followed by digits.",
+      "expected": {
+        "answer": "USD 31800",
+        "support": [["v2-kestrelmoor-cu-t3", "v2-kestrelmoor-cu-t6"]]
+      }
+    },
+    {
+      "id": "v2-kestrelmoor-cu-q8",
+      "accountId": "kestrelmoor-cu",
+      "asOf": "2027-03-31T18:00:00Z",
+      "prompt": "Did the person who showed up halfway through the Kestrelmoor demo get the revised quote by email? Yes or No.",
+      "expected": {
+        "answer": "Yes",
+        "support": [["v2-kestrelmoor-cu-t3", "v2-kestrelmoor-cu-t4"]]
+      }
+    },
+    {
+      "id": "v2-kestrelmoor-cu-q9",
+      "accountId": "kestrelmoor-cu",
+      "asOf": "2027-04-22T20:00:00Z",
+      "prompt": "Lorne's pricing review got moved. What's the new date? YYYY-MM-DD.",
+      "expected": {
+        "answer": null,
+        "support": []
+      }
+    },
+    {
+      "id": "v2-kestrelmoor-cu-q10",
+      "accountId": "kestrelmoor-cu",
+      "asOf": "2027-03-25T21:00:00Z",
+      "prompt": "What amount did Kestrelmoor sign their order form at? USD followed by digits.",
+      "expected": {
+        "answer": null,
+        "support": []
+      }
+    },
+    {
+      "id": "v2-lumora-eye-q1",
+      "accountId": "lumora-eye",
+      "asOf": "2027-04-13T21:00:00Z",
+      "prompt": "What budgetary figure did I give Lumora for Reminders? USD followed by digits.",
+      "expected": {
+        "answer": "USD 18000",
+        "support": [["v2-lumora-eye-t3"]]
+      }
+    },
+    {
+      "id": "v2-lumora-eye-q2",
+      "accountId": "lumora-eye",
+      "asOf": "2027-05-03T20:00:00Z",
+      "prompt": "Which EHR are Lumora's clinics on? The system name only.",
+      "expected": {
+        "answer": "Medrona",
+        "support": [["v2-lumora-eye-t5"]]
+      }
+    },
+    {
+      "id": "v2-lumora-eye-q3",
+      "accountId": "lumora-eye",
+      "asOf": "2027-05-03T20:00:00Z",
+      "prompt": "How many days ahead of his deadline did Sefa get us the integration requirements? Numeral only.",
+      "expected": {
+        "answer": "1",
+        "support": [["v2-lumora-eye-t4", "v2-lumora-eye-t5"]]
+      }
+    },
+    {
+      "id": "v2-lumora-eye-q4",
+      "accountId": "lumora-eye",
+      "asOf": "2027-06-23T20:00:00Z",
+      "prompt": "How many days after the date he'd promised did Benji's contract paper show up? Numeral only.",
+      "expected": {
+        "answer": "3",
+        "support": [["v2-lumora-eye-t9", "v2-lumora-eye-t10"]]
+      }
+    },
+    {
+      "id": "v2-lumora-eye-q5",
+      "accountId": "lumora-eye",
+      "asOf": "2027-05-27T20:00:00Z",
+      "prompt": "What's the annual Scheduling price on the table at Lumora? USD followed by digits.",
+      "expected": {
+        "answer": "USD 57500",
+        "support": [["v2-lumora-eye-t7"]]
+      }
+    },
+    {
+      "id": "v2-lumora-eye-q6",
+      "accountId": "lumora-eye",
+      "asOf": "2027-06-04T20:00:00Z",
+      "prompt": "When's the Lumora exec review with Dr. Pell now? YYYY-MM-DD.",
+      "expected": {
+        "answer": "2027-06-08",
+        "support": [["v2-lumora-eye-t8"]]
+      }
+    },
+    {
+      "id": "v2-lumora-eye-q7",
+      "accountId": "lumora-eye",
+      "asOf": "2027-05-27T20:00:00Z",
+      "prompt": "How much more a year is our Scheduling price than what Quillpath offered to keep Lumora? USD followed by digits.",
+      "expected": {
+        "answer": "USD 5500",
+        "support": [["v2-lumora-eye-t6", "v2-lumora-eye-t7"]]
+      }
+    },
+    {
+      "id": "v2-lumora-eye-q8",
+      "accountId": "lumora-eye",
+      "asOf": "2027-06-01T20:00:00Z",
+      "prompt": "At the price now on the table, what would Lumora pay for Scheduling in year one, implementation included? USD followed by digits.",
+      "expected": {
+        "answer": "USD 66500",
+        "support": [["v2-lumora-eye-t5", "v2-lumora-eye-t7"]]
+      }
+    },
+    {
+      "id": "v2-lumora-eye-q9",
+      "accountId": "lumora-eye",
+      "asOf": "2027-04-07T21:00:00Z",
+      "prompt": "What date is the Lumora clinic managers' workshop? YYYY-MM-DD.",
+      "expected": {
+        "answer": null,
+        "support": []
+      }
+    },
+    {
+      "id": "v2-lumora-eye-q10",
+      "accountId": "lumora-eye",
+      "asOf": "2027-06-10T20:00:00Z",
+      "prompt": "What annual price did Lumora agree to for Reminders on the three-year deal? USD followed by digits.",
+      "expected": {
+        "answer": null,
+        "support": []
+      }
+    },
+    {
+      "id": "v2-tolvera-foods-q1",
+      "accountId": "tolvera-foods",
+      "asOf": "2027-05-12T20:00:00Z",
+      "prompt": "Roughly how many suppliers does Tolvera have to onboard and track? Numeral only.",
+      "expected": {
+        "answer": "340",
+        "support": [["v2-tolvera-foods-t2"]]
+      }
+    },
+    {
+      "id": "v2-tolvera-foods-q2",
+      "accountId": "tolvera-foods",
+      "asOf": "2027-06-05T20:00:00Z",
+      "prompt": "Who's the CFO at Tolvera? First name only.",
+      "expected": {
+        "answer": "Ilse",
+        "support": [["v2-tolvera-foods-t6"]]
+      }
+    },
+    {
+      "id": "v2-tolvera-foods-q3",
+      "accountId": "tolvera-foods",
+      "asOf": "2027-07-02T20:00:00Z",
+      "prompt": "How many days late were the customer references I owed Petra? Numeral only.",
+      "expected": {
+        "answer": "4",
+        "support": [["v2-tolvera-foods-t8", "v2-tolvera-foods-t9"]]
+      }
+    },
+    {
+      "id": "v2-tolvera-foods-q4",
+      "accountId": "tolvera-foods",
+      "asOf": "2027-06-07T20:00:00Z",
+      "prompt": "Did Matteo get us the QMS expansion PO by the day he'd said? Yes or No.",
+      "expected": {
+        "answer": "Yes",
+        "support": [["v2-tolvera-foods-t4", "v2-tolvera-foods-t6"]]
+      }
+    },
+    {
+      "id": "v2-tolvera-foods-q5",
+      "accountId": "tolvera-foods",
+      "asOf": "2027-05-27T20:00:00Z",
+      "prompt": "What's the annual price for Tolvera's QMS expansion? EUR followed by digits, like EUR 1000.",
+      "expected": {
+        "answer": "EUR 21000",
+        "support": [["v2-tolvera-foods-t4"]]
+      }
+    },
+    {
+      "id": "v2-tolvera-foods-q6",
+      "accountId": "tolvera-foods",
+      "asOf": "2027-06-24T20:00:00Z",
+      "prompt": "What stage is the Tolvera Supplier Portal deal in? Stage name exactly as I said it.",
+      "expected": {
+        "answer": "Discovery",
+        "support": [["v2-tolvera-foods-t8"]]
+      }
+    },
+    {
+      "id": "v2-tolvera-foods-q7",
+      "accountId": "tolvera-foods",
+      "asOf": "2027-07-02T20:00:00Z",
+      "prompt": "How much higher is our latest Supplier Portal offer to Tolvera than Kalmbridge's quote? EUR followed by digits.",
+      "expected": {
+        "answer": "EUR 2500",
+        "support": [["v2-tolvera-foods-t3", "v2-tolvera-foods-t9"]]
+      }
+    },
+    {
+      "id": "v2-tolvera-foods-q8",
+      "accountId": "tolvera-foods",
+      "asOf": "2027-05-27T20:00:00Z",
+      "prompt": "Once the QMS expansion goes through, how many Tolvera plants will be running QMS? Numeral only.",
+      "expected": {
+        "answer": "4",
+        "support": [["v2-tolvera-foods-t1", "v2-tolvera-foods-t4"]]
+      }
+    },
+    {
+      "id": "v2-tolvera-foods-q9",
+      "accountId": "tolvera-foods",
+      "asOf": "2027-06-05T20:00:00Z",
+      "prompt": "What amount was on the PO Matteo sent for Tolvera's Supplier Portal? EUR followed by digits.",
+      "expected": {
+        "answer": null,
+        "support": []
+      }
+    },
+    {
+      "id": "v2-tolvera-foods-q10",
+      "accountId": "tolvera-foods",
+      "asOf": "2027-06-05T20:00:00Z",
+      "prompt": "Who's taking the Supplier Portal over from Jonas at Tolvera? First name only.",
+      "expected": {
+        "answer": null,
+        "support": []
+      }
+    },
+    {
+      "id": "v2-wexmoor-libraries-q1",
+      "accountId": "wexmoor-libraries",
+      "asOf": "2027-06-02T20:00:00Z",
+      "prompt": "What does Wexmoor pay us a year today, before the renewal? USD followed by digits.",
+      "expected": {
+        "answer": "USD 72000",
+        "support": [["v2-wexmoor-libraries-t1"]]
+      }
+    },
+    {
+      "id": "v2-wexmoor-libraries-q2",
+      "accountId": "wexmoor-libraries",
+      "asOf": "2027-06-18T20:00:00Z",
+      "prompt": "What annual price did Lanternbook pitch to Wexmoor? USD followed by digits.",
+      "expected": {
+        "answer": "USD 40000",
+        "support": [["v2-wexmoor-libraries-t2"]]
+      }
+    },
+    {
+      "id": "v2-wexmoor-libraries-q3",
+      "accountId": "wexmoor-libraries",
+      "asOf": "2027-07-14T20:00:00Z",
+      "prompt": "On what date is the board meeting that Wexmoor's renewal now goes to? YYYY-MM-DD.",
+      "expected": {
+        "answer": "2027-08-19",
+        "support": [["v2-wexmoor-libraries-t1", "v2-wexmoor-libraries-t6"]]
+      }
+    },
+    {
+      "id": "v2-wexmoor-libraries-q4",
+      "accountId": "wexmoor-libraries",
+      "asOf": "2027-09-01T20:00:00Z",
+      "prompt": "How many days ahead of her own deadline did Corinne sign the Wexmoor renewal? Numeral only.",
+      "expected": {
+        "answer": "2",
+        "support": [["v2-wexmoor-libraries-t8", "v2-wexmoor-libraries-t9"]]
+      }
+    },
+    {
+      "id": "v2-wexmoor-libraries-q5",
+      "accountId": "wexmoor-libraries",
+      "asOf": "2027-07-20T20:00:00Z",
+      "prompt": "Does Wexmoor's renewal have to go to the county board? Yes or No.",
+      "expected": {
+        "answer": "Yes",
+        "support": [["v2-wexmoor-libraries-t6"]]
+      }
+    },
+    {
+      "id": "v2-wexmoor-libraries-q6",
+      "accountId": "wexmoor-libraries",
+      "asOf": "2027-06-30T21:00:00Z",
+      "prompt": "What's the annual price on the Wexmoor renewal right now? USD followed by digits.",
+      "expected": {
+        "answer": "USD 49800",
+        "support": [["v2-wexmoor-libraries-t5"]]
+      }
+    },
+    {
+      "id": "v2-wexmoor-libraries-q7",
+      "accountId": "wexmoor-libraries",
+      "asOf": "2027-07-01T20:00:00Z",
+      "prompt": "At the renewal price we've got now, how much less a year would Wexmoor pay than they do today? USD followed by digits.",
+      "expected": {
+        "answer": "USD 22200",
+        "support": [["v2-wexmoor-libraries-t1", "v2-wexmoor-libraries-t5"]]
+      }
+    },
+    {
+      "id": "v2-wexmoor-libraries-q8",
+      "accountId": "wexmoor-libraries",
+      "asOf": "2027-06-30T21:00:00Z",
+      "prompt": "Under Corinne's revised ask, how many Wexmoor branches keep Room Booking? Numeral only.",
+      "expected": {
+        "answer": "5",
+        "support": [
+          ["v2-wexmoor-libraries-t1", "v2-wexmoor-libraries-t4"],
+          ["v2-wexmoor-libraries-t2", "v2-wexmoor-libraries-t4"]
+        ]
+      }
+    },
+    {
+      "id": "v2-wexmoor-libraries-q9",
+      "accountId": "wexmoor-libraries",
+      "asOf": "2027-06-25T20:00:00Z",
+      "prompt": "What did Wexmoor end up renewing at? USD followed by digits.",
+      "expected": {
+        "answer": null,
+        "support": []
+      }
+    },
+    {
+      "id": "v2-wexmoor-libraries-q10",
+      "accountId": "wexmoor-libraries",
+      "asOf": "2027-08-20T20:00:00Z",
+      "prompt": "When's the refresher training for Wexmoor's staff? YYYY-MM-DD.",
+      "expected": {
+        "answer": null,
+        "support": []
+      }
+    },
+    {
+      "id": "v2-pembry-usd-q1",
+      "accountId": "pembry-usd",
+      "asOf": "2027-02-18T20:00:00Z",
+      "prompt": "How many buses does Pembry run? Numeral only.",
+      "expected": {
+        "answer": "71",
+        "support": [["v2-pembry-usd-t2"]]
+      }
+    },
+    {
+      "id": "v2-pembry-usd-q2",
+      "accountId": "pembry-usd",
+      "asOf": "2027-03-17T20:00:00Z",
+      "prompt": "What share of Transport Routing would the state grant cover in Pembry's first year? A whole-number percent with the sign, like 25%.",
+      "expected": {
+        "answer": "40%",
+        "support": [["v2-pembry-usd-t5"]]
+      }
+    },
+    {
+      "id": "v2-pembry-usd-q3",
+      "accountId": "pembry-usd",
+      "asOf": "2027-03-05T20:00:00Z",
+      "prompt": "Counting from the first date Hollis promised, how many days late was Pembry's route data? Numeral only.",
+      "expected": {
+        "answer": "5",
+        "support": [
+          ["v2-pembry-usd-t2", "v2-pembry-usd-t4"],
+          ["v2-pembry-usd-t3", "v2-pembry-usd-t4"]
+        ]
+      }
+    },
+    {
+      "id": "v2-pembry-usd-q4",
+      "accountId": "pembry-usd",
+      "asOf": "2027-04-28T20:00:00Z",
+      "prompt": "How many days after the board date Celeste first aimed for did Pembry's board actually approve routing? Numeral only.",
+      "expected": {
+        "answer": "14",
+        "support": [
+          ["v2-pembry-usd-t5", "v2-pembry-usd-t9"],
+          ["v2-pembry-usd-t8", "v2-pembry-usd-t9"]
+        ]
+      }
+    },
+    {
+      "id": "v2-pembry-usd-q5",
+      "accountId": "pembry-usd",
+      "asOf": "2027-03-30T20:00:00Z",
+      "prompt": "Which products are in the Pembry deal right now? Product names as I said them; if more than one, alphabetical and joined with \" and \".",
+      "expected": {
+        "answer": "Transport Routing",
+        "support": [["v2-pembry-usd-t6"]]
+      }
+    },
+    {
+      "id": "v2-pembry-usd-q6",
+      "accountId": "pembry-usd",
+      "asOf": "2027-04-14T20:00:00Z",
+      "prompt": "What's the most recent annual price I've offered Pembry for Transport Routing? USD followed by digits.",
+      "expected": {
+        "answer": "USD 84000",
+        "support": [["v2-pembry-usd-t7"]]
+      }
+    },
+    {
+      "id": "v2-pembry-usd-q7",
+      "accountId": "pembry-usd",
+      "asOf": "2027-03-17T20:00:00Z",
+      "prompt": "After the grant, what would Pembry pay out of pocket for Transport Routing in year one at the price I quoted? USD followed by digits.",
+      "expected": {
+        "answer": "USD 52800",
+        "support": [["v2-pembry-usd-t3", "v2-pembry-usd-t5"]]
+      }
+    },
+    {
+      "id": "v2-pembry-usd-q8",
+      "accountId": "pembry-usd",
+      "asOf": "2027-03-30T20:00:00Z",
+      "prompt": "With both products at the prices I quoted, how far over Pembry's RFP threshold were we? USD followed by digits.",
+      "expected": {
+        "answer": "USD 12000",
+        "support": [["v2-pembry-usd-t3", "v2-pembry-usd-t6"]]
+      }
+    },
+    {
+      "id": "v2-pembry-usd-q9",
+      "accountId": "pembry-usd",
+      "asOf": "2027-03-10T20:00:00Z",
+      "prompt": "When does Pembry's school board vote on our deal? YYYY-MM-DD.",
+      "expected": {
+        "answer": null,
+        "support": []
+      }
+    },
+    {
+      "id": "v2-pembry-usd-q10",
+      "accountId": "pembry-usd",
+      "asOf": "2027-04-14T20:00:00Z",
+      "prompt": "What day is the Calloway reference visit for Pembry? YYYY-MM-DD.",
+      "expected": {
+        "answer": null,
+        "support": []
+      }
+    },
+    {
+      "id": "v2-norwyn-wind-q1",
+      "accountId": "norwyn-wind",
+      "asOf": "2027-07-07T20:00:00Z",
+      "prompt": "How many Norwyn technicians are on our app today? Numeral only.",
+      "expected": {
+        "answer": "60",
+        "support": [["v2-norwyn-wind-t1"]]
+      }
+    },
+    {
+      "id": "v2-norwyn-wind-q2",
+      "accountId": "norwyn-wind",
+      "asOf": "2027-07-22T20:00:00Z",
+      "prompt": "Above what amount does Ewan have to sign off on Norwyn deals? GBP followed by digits, like GBP 1000.",
+      "expected": {
+        "answer": "GBP 75000",
+        "support": [["v2-norwyn-wind-t3"]]
+      }
+    },
+    {
+      "id": "v2-norwyn-wind-q3",
+      "accountId": "norwyn-wind",
+      "asOf": "2027-09-02T20:00:00Z",
+      "prompt": "How many days later than Bethan's original target is Southern's go-live now set? Numeral only.",
+      "expected": {
+        "answer": "5",
+        "support": [
+          ["v2-norwyn-wind-t2", "v2-norwyn-wind-t7"],
+          ["v2-norwyn-wind-t2", "v2-norwyn-wind-t8"]
+        ]
+      }
+    },
+    {
+      "id": "v2-norwyn-wind-q4",
+      "accountId": "norwyn-wind",
+      "asOf": "2027-08-20T20:00:00Z",
+      "prompt": "How many days passed between Ewan approving Southern and Siobhan sending the signed order form? Numeral only.",
+      "expected": {
+        "answer": "16",
+        "support": [["v2-norwyn-wind-t5", "v2-norwyn-wind-t7"]]
+      }
+    },
+    {
+      "id": "v2-norwyn-wind-q5",
+      "accountId": "norwyn-wind",
+      "asOf": "2027-08-13T20:00:00Z",
+      "prompt": "What's the Southern order at Norwyn worth a year now? GBP followed by digits.",
+      "expected": {
+        "answer": "GBP 50400",
+        "support": [["v2-norwyn-wind-t6"]]
+      }
+    },
+    {
+      "id": "v2-norwyn-wind-q6",
+      "accountId": "norwyn-wind",
+      "asOf": "2027-08-04T20:00:00Z",
+      "prompt": "Is offshore still part of this year's Norwyn expansion? Yes or No.",
+      "expected": {
+        "answer": "No",
+        "support": [["v2-norwyn-wind-t5"]]
+      }
+    },
+    {
+      "id": "v2-norwyn-wind-q7",
+      "accountId": "norwyn-wind",
+      "asOf": "2027-07-22T20:00:00Z",
+      "prompt": "As I quoted it, what's the total yearly value of the Southern plus offshore expansion at Norwyn? GBP followed by digits.",
+      "expected": {
+        "answer": "GBP 94500",
+        "support": [["v2-norwyn-wind-t1", "v2-norwyn-wind-t3"]]
+      }
+    },
+    {
+      "id": "v2-norwyn-wind-q8",
+      "accountId": "norwyn-wind",
+      "asOf": "2027-09-15T20:00:00Z",
+      "prompt": "How many of the Southern techs we're licensing didn't make it to training? Numeral only.",
+      "expected": {
+        "answer": "4",
+        "support": [["v2-norwyn-wind-t6", "v2-norwyn-wind-t8"]]
+      }
+    },
+    {
+      "id": "v2-norwyn-wind-q9",
+      "accountId": "norwyn-wind",
+      "asOf": "2027-08-13T20:00:00Z",
+      "prompt": "What date is the Southern training at Norwyn? YYYY-MM-DD.",
+      "expected": {
+        "answer": null,
+        "support": []
+      }
+    },
+    {
+      "id": "v2-norwyn-wind-q10",
+      "accountId": "norwyn-wind",
+      "asOf": "2027-09-15T20:00:00Z",
+      "prompt": "What's Norwyn paying Fieldmarque a year? GBP followed by digits.",
+      "expected": {
+        "answer": null,
+        "support": []
+      }
+    },
+    {
+      "id": "v2-orbelle-cosmetics-q1",
+      "accountId": "orbelle-cosmetics",
+      "asOf": "2027-08-04T20:00:00Z",
+      "prompt": "How many members are in Orbelle's loyalty program? Digits only, no commas or words.",
+      "expected": {
+        "answer": "2100000",
+        "support": [["v2-orbelle-cosmetics-t1"]]
+      }
+    },
+    {
+      "id": "v2-orbelle-cosmetics-q2",
+      "accountId": "orbelle-cosmetics",
+      "asOf": "2027-08-25T20:00:00Z",
+      "prompt": "What did Crestloop quote Orbelle per year for the loyalty scope? EUR followed by digits.",
+      "expected": {
+        "answer": "EUR 175000",
+        "support": [["v2-orbelle-cosmetics-t3"]]
+      }
+    },
+    {
+      "id": "v2-orbelle-cosmetics-q3",
+      "accountId": "orbelle-cosmetics",
+      "asOf": "2027-10-27T20:00:00Z",
+      "prompt": "Did Margaux sign the Orbelle renewal before the deadline she gave herself? Yes or No.",
+      "expected": {
+        "answer": "Yes",
+        "support": [["v2-orbelle-cosmetics-t9", "v2-orbelle-cosmetics-t10"]]
+      }
+    },
+    {
+      "id": "v2-orbelle-cosmetics-q4",
+      "accountId": "orbelle-cosmetics",
+      "asOf": "2027-10-12T20:00:00Z",
+      "prompt": "How many days past its original end date did the Insights proof of concept actually wrap? Numeral only.",
+      "expected": {
+        "answer": "7",
+        "support": [
+          ["v2-orbelle-cosmetics-t4", "v2-orbelle-cosmetics-t8"],
+          ["v2-orbelle-cosmetics-t6", "v2-orbelle-cosmetics-t8"]
+        ]
+      }
+    },
+    {
+      "id": "v2-orbelle-cosmetics-q5",
+      "accountId": "orbelle-cosmetics",
+      "asOf": "2027-09-03T20:00:00Z",
+      "prompt": "What annual price is on the table for Orbelle's loyalty renewal? EUR followed by digits.",
+      "expected": {
+        "answer": "EUR 189000",
+        "support": [["v2-orbelle-cosmetics-t5"]]
+      }
+    },
+    {
+      "id": "v2-orbelle-cosmetics-q6",
+      "accountId": "orbelle-cosmetics",
+      "asOf": "2027-10-01T20:00:00Z",
+      "prompt": "How many years is the Orbelle renewal term we're negotiating now? Numeral only.",
+      "expected": {
+        "answer": "2",
+        "support": [["v2-orbelle-cosmetics-t7"]]
+      }
+    },
+    {
+      "id": "v2-orbelle-cosmetics-q7",
+      "accountId": "orbelle-cosmetics",
+      "asOf": "2027-10-21T20:00:00Z",
+      "prompt": "Once the renewal's signed, how much less a year will Orbelle pay us than under their current contract? EUR followed by digits.",
+      "expected": {
+        "answer": "EUR 14700",
+        "support": [
+          ["v2-orbelle-cosmetics-t1", "v2-orbelle-cosmetics-t7"],
+          ["v2-orbelle-cosmetics-t1", "v2-orbelle-cosmetics-t9"]
+        ]
+      }
+    },
+    {
+      "id": "v2-orbelle-cosmetics-q8",
+      "accountId": "orbelle-cosmetics",
+      "asOf": "2027-10-09T20:00:00Z",
+      "prompt": "How far below the Insights list price is the proposal I sent Tobias? EUR followed by digits.",
+      "expected": {
+        "answer": "EUR 7000",
+        "support": [["v2-orbelle-cosmetics-t2", "v2-orbelle-cosmetics-t8"]]
+      }
+    },
+    {
+      "id": "v2-orbelle-cosmetics-q9",
+      "accountId": "orbelle-cosmetics",
+      "asOf": "2027-08-13T20:00:00Z",
+      "prompt": "What date does the Insights proof of concept at Orbelle start? YYYY-MM-DD.",
+      "expected": {
+        "answer": null,
+        "support": []
+      }
+    },
+    {
+      "id": "v2-orbelle-cosmetics-q10",
+      "accountId": "orbelle-cosmetics",
+      "asOf": "2027-08-25T20:00:00Z",
+      "prompt": "What did Orbelle sign their loyalty renewal at? EUR followed by digits.",
+      "expected": {
+        "answer": null,
+        "support": []
+      }
+    },
+    {
+      "id": "v2-dravik-robotics-q1",
+      "accountId": "dravik-robotics",
+      "asOf": "2027-09-08T20:00:00Z",
+      "prompt": "What's Dravik's scrap rate across the plant? A whole-number percent with the sign, like 3%.",
+      "expected": {
+        "answer": "6%",
+        "support": [["v2-dravik-robotics-t1"]]
+      }
+    },
+    {
+      "id": "v2-dravik-robotics-q2",
+      "accountId": "dravik-robotics",
+      "asOf": "2027-10-06T20:00:00Z",
+      "prompt": "What did Quellmark quote Dravik for all three lines? CAD followed by digits, like CAD 1000.",
+      "expected": {
+        "answer": "CAD 210000",
+        "support": [["v2-dravik-robotics-t4"]]
+      }
+    },
+    {
+      "id": "v2-dravik-robotics-q3",
+      "accountId": "dravik-robotics",
+      "asOf": "2027-09-23T20:00:00Z",
+      "prompt": "Did Yusuf get our SOC 2 report by the day I promised it? Yes or No.",
+      "expected": {
+        "answer": "Yes",
+        "support": [["v2-dravik-robotics-t2", "v2-dravik-robotics-t3"]]
+      }
+    },
+    {
+      "id": "v2-dravik-robotics-q4",
+      "accountId": "dravik-robotics",
+      "asOf": "2027-11-13T20:00:00Z",
+      "prompt": "How many days passed between the Dravik plant tour and Desmond signing phase one? Numeral only.",
+      "expected": {
+        "answer": "51",
+        "support": [["v2-dravik-robotics-t3", "v2-dravik-robotics-t8"]]
+      }
+    },
+    {
+      "id": "v2-dravik-robotics-q5",
+      "accountId": "dravik-robotics",
+      "asOf": "2027-10-15T20:00:00Z",
+      "prompt": "What payment terms did Desmond agree to? Write it like net 30.",
+      "expected": {
+        "answer": "net 45",
+        "support": [["v2-dravik-robotics-t6"]]
+      }
+    },
+    {
+      "id": "v2-dravik-robotics-q6",
+      "accountId": "dravik-robotics",
+      "asOf": "2027-10-27T20:00:00Z",
+      "prompt": "When is Dravik aiming to sign now? YYYY-MM-DD.",
+      "expected": {
+        "answer": "2027-11-12",
+        "support": [["v2-dravik-robotics-t7"]]
+      }
+    },
+    {
+      "id": "v2-dravik-robotics-q7",
+      "accountId": "dravik-robotics",
+      "asOf": "2027-10-06T20:00:00Z",
+      "prompt": "How much lower is Quellmark's three-line quote than my original three-line proposal to Dravik? CAD followed by digits.",
+      "expected": {
+        "answer": "CAD 30000",
+        "support": [["v2-dravik-robotics-t3", "v2-dravik-robotics-t4"]]
+      }
+    },
+    {
+      "id": "v2-dravik-robotics-q8",
+      "accountId": "dravik-robotics",
+      "asOf": "2027-09-24T20:00:00Z",
+      "prompt": "By how much did my all-three-lines proposal overshoot Anika's budget for this fiscal year? CAD followed by digits.",
+      "expected": {
+        "answer": "CAD 40000",
+        "support": [["v2-dravik-robotics-t1", "v2-dravik-robotics-t3"]]
+      }
+    },
+    {
+      "id": "v2-dravik-robotics-q9",
+      "accountId": "dravik-robotics",
+      "asOf": "2027-09-10T20:00:00Z",
+      "prompt": "What day is the Dravik plant tour? YYYY-MM-DD.",
+      "expected": {
+        "answer": null,
+        "support": []
+      }
+    },
+    {
+      "id": "v2-dravik-robotics-q10",
+      "accountId": "dravik-robotics",
+      "asOf": "2027-11-13T20:00:00Z",
+      "prompt": "What amount did Desmond approve for Dravik's phase two? CAD followed by digits.",
+      "expected": {
+        "answer": null,
+        "support": []
+      }
+    },
+    {
+      "id": "v2-halcyra-bio-q1",
+      "accountId": "halcyra-bio",
+      "asOf": "2027-03-19T20:00:00Z",
+      "prompt": "How many of Imogen's QC analysts came to the Halcyra workshop? Numeral only.",
+      "expected": {
+        "answer": "6",
+        "support": [["v2-halcyra-bio-t2"]]
+      }
+    },
+    {
+      "id": "v2-halcyra-bio-q2",
+      "accountId": "halcyra-bio",
+      "asOf": "2027-04-01T20:00:00Z",
+      "prompt": "What did Crucibyte quote Halcyra a year for LIMS? USD followed by digits.",
+      "expected": {
+        "answer": "USD 125000",
+        "support": [["v2-halcyra-bio-t4"]]
+      }
+    },
+    {
+      "id": "v2-halcyra-bio-q3",
+      "accountId": "halcyra-bio",
+      "asOf": "2027-05-12T20:00:00Z",
+      "prompt": "How many days late were Priscilla's redlines? Numeral only.",
+      "expected": {
+        "answer": "3",
+        "support": [["v2-halcyra-bio-t7", "v2-halcyra-bio-t8"]]
+      }
+    },
+    {
+      "id": "v2-halcyra-bio-q4",
+      "accountId": "halcyra-bio",
+      "asOf": "2027-05-21T20:00:00Z",
+      "prompt": "How many whole weeks after the Halcyra requirements workshop did Gordon sign the LIMS contract? Numeral only.",
+      "expected": {
+        "answer": "9",
+        "support": [["v2-halcyra-bio-t2", "v2-halcyra-bio-t9"]]
+      }
+    },
+    {
+      "id": "v2-halcyra-bio-q5",
+      "accountId": "halcyra-bio",
+      "asOf": "2027-04-14T20:00:00Z",
+      "prompt": "In a full rollout, how many Halcyra scientists would get ELN seats? Numeral only.",
+      "expected": {
+        "answer": "95",
+        "support": [["v2-halcyra-bio-t5"]]
+      }
+    },
+    {
+      "id": "v2-halcyra-bio-q6",
+      "accountId": "halcyra-bio",
+      "asOf": "2027-05-12T20:00:00Z",
+      "prompt": "Who makes the ELN decision at Halcyra now? First name only.",
+      "expected": {
+        "answer": "Lena",
+        "support": [["v2-halcyra-bio-t8"]]
+      }
+    },
+    {
+      "id": "v2-halcyra-bio-q7",
+      "accountId": "halcyra-bio",
+      "asOf": "2027-04-27T20:00:00Z",
+      "prompt": "How much did the LIMS validation fee come down from my original proposal to what we agreed? USD followed by digits.",
+      "expected": {
+        "answer": "USD 10000",
+        "support": [["v2-halcyra-bio-t4", "v2-halcyra-bio-t7"]]
+      }
+    },
+    {
+      "id": "v2-halcyra-bio-q8",
+      "accountId": "halcyra-bio",
+      "asOf": "2027-04-14T20:00:00Z",
+      "prompt": "At the corrected headcount, what would a full ELN rollout at Halcyra cost a year? USD followed by digits.",
+      "expected": {
+        "answer": "USD 28500",
+        "support": [["v2-halcyra-bio-t3", "v2-halcyra-bio-t5"]]
+      }
+    },
+    {
+      "id": "v2-halcyra-bio-q9",
+      "accountId": "halcyra-bio",
+      "asOf": "2027-04-27T20:00:00Z",
+      "prompt": "What validation fee did we agree with Halcyra for the ELN? USD followed by digits.",
+      "expected": {
+        "answer": null,
+        "support": []
+      }
+    },
+    {
+      "id": "v2-halcyra-bio-q10",
+      "accountId": "halcyra-bio",
+      "asOf": "2027-05-21T20:00:00Z",
+      "prompt": "When's the Halcyra LIMS kickoff? YYYY-MM-DD.",
+      "expected": {
+        "answer": null,
+        "support": []
+      }
+    },
+    {
+      "id": "v2-sennet-mutual-q1",
+      "accountId": "sennet-mutual",
+      "asOf": "2027-10-06T20:00:00Z",
+      "prompt": "How many claims handlers does Sennet have? Numeral only.",
+      "expected": {
+        "answer": "180",
+        "support": [["v2-sennet-mutual-t1"]]
+      }
+    },
+    {
+      "id": "v2-sennet-mutual-q2",
+      "accountId": "sennet-mutual",
+      "asOf": "2027-10-22T20:00:00Z",
+      "prompt": "What's Sennet's policy admin system called? The name only.",
+      "expected": {
+        "answer": "Hollin",
+        "support": [["v2-sennet-mutual-t4"]]
+      }
+    },
+    {
+      "id": "v2-sennet-mutual-q3",
+      "accountId": "sennet-mutual",
+      "asOf": "2027-10-22T20:00:00Z",
+      "prompt": "Did our questionnaire reach Neil before his deadline? Yes or No.",
+      "expected": {
+        "answer": "Yes",
+        "support": [["v2-sennet-mutual-t2", "v2-sennet-mutual-t4"]]
+      }
+    },
+    {
+      "id": "v2-sennet-mutual-q4",
+      "accountId": "sennet-mutual",
+      "asOf": "2027-12-01T20:00:00Z",
+      "prompt": "How many days later than first booked did the Sennet final presentation happen? Numeral only.",
+      "expected": {
+        "answer": "12",
+        "support": [
+          ["v2-sennet-mutual-t6", "v2-sennet-mutual-t8"],
+          ["v2-sennet-mutual-t7", "v2-sennet-mutual-t8"]
+        ]
+      }
+    },
+    {
+      "id": "v2-sennet-mutual-q5",
+      "accountId": "sennet-mutual",
+      "asOf": "2027-11-17T20:00:00Z",
+      "prompt": "Who's making the call at Sennet now? First name only.",
+      "expected": {
+        "answer": "Harriet",
+        "support": [["v2-sennet-mutual-t7"]]
+      }
+    },
+    {
+      "id": "v2-sennet-mutual-q6",
+      "accountId": "sennet-mutual",
+      "asOf": "2027-12-01T20:00:00Z",
+      "prompt": "What's the integration fee for Sennet now? GBP followed by digits.",
+      "expected": {
+        "answer": "GBP 18000",
+        "support": [["v2-sennet-mutual-t8"]]
+      }
+    },
+    {
+      "id": "v2-sennet-mutual-q7",
+      "accountId": "sennet-mutual",
+      "asOf": "2027-11-04T20:00:00Z",
+      "prompt": "How far below our list price for Sennet is Velbrook's annual number? GBP followed by digits.",
+      "expected": {
+        "answer": "GBP 34000",
+        "support": [["v2-sennet-mutual-t3", "v2-sennet-mutual-t5"]]
+      }
+    },
+    {
+      "id": "v2-sennet-mutual-q8",
+      "accountId": "sennet-mutual",
+      "asOf": "2027-12-01T20:00:00Z",
+      "prompt": "How much did the Sennet integration fee drop from what our services team first priced it at? GBP followed by digits.",
+      "expected": {
+        "answer": "GBP 12000",
+        "support": [["v2-sennet-mutual-t4", "v2-sennet-mutual-t8"]]
+      }
+    },
+    {
+      "id": "v2-sennet-mutual-q9",
+      "accountId": "sennet-mutual",
+      "asOf": "2027-12-15T20:00:00Z",
+      "prompt": "When's the Sennet board meeting that approves our contract? YYYY-MM-DD.",
+      "expected": {
+        "answer": null,
+        "support": []
+      }
+    },
+    {
+      "id": "v2-sennet-mutual-q10",
+      "accountId": "sennet-mutual",
+      "asOf": "2027-11-04T20:00:00Z",
+      "prompt": "What annual price did my VP sign off on for Sennet if they sign by December 17th? GBP followed by digits.",
+      "expected": {
+        "answer": null,
+        "support": []
+      }
+    }
+  ]
+}
