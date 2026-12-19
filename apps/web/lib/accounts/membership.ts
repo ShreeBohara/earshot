@@ -11,10 +11,11 @@
 //
 // A proposal was made by the turn whose words its evidence quotes: any field's evidence, or the
 // words that named its record or its company. It targets the record the reviewer chose, else the
-// record the linker linked; a new record (a contact the rep met) targets the company the linker put
-// it at. A proposal another replaced (`superseded`) targets nothing, and neither does one the rep
-// rejected: a rejection says the proposal is wrong, and a wrong account is the commonest reason. A
-// debrief belongs to the account when any of its turns does, and shows only those turns.
+// record the linker linked; a new record (a contact the rep met), or a record still in question
+// (the second witness's "which one?"), targets the company the linker put it at, if any. A
+// proposal another replaced (`superseded`) targets nothing, and neither does one the rep rejected:
+// a rejection says the proposal is wrong, and a wrong account is the commonest reason. A debrief
+// belongs to the account when any of its turns does, and shows only those turns.
 import type { ProposalStatus } from "@earshot/events";
 
 /** What the rule reads of a proposal: its status, its targets, and its evidence. */
