@@ -179,7 +179,7 @@ function textOf(content: unknown): string {
 }
 
 /** The system prompt and the user message of an Anthropic or Groq request body. */
-function readPrompt(body: Record<string, unknown>): { system: string; user: string } {
+export function readPrompt(body: Record<string, unknown>): { system: string; user: string } {
   const messages = (body.messages as { role?: string; content?: unknown }[] | undefined) ?? [];
   const system =
     textOf(body.system) +
@@ -308,7 +308,8 @@ export function scriptedRecapInput(
   return { sentences, lens };
 }
 
-function abortableDelay(ms: number, signal: AbortSignal | null | undefined): Promise<void> {
+/** Waits `ms`, or rejects with the signal's reason if it aborts first. */
+export function abortableDelay(ms: number, signal: AbortSignal | null | undefined): Promise<void> {
   return new Promise((resolve, reject) => {
     if (signal?.aborted) return reject(signal.reason);
     const timer = setTimeout(resolve, ms);

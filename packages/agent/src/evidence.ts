@@ -54,6 +54,30 @@ export function locateQuote(
   return null;
 }
 
+/** Where a quote sits in one text: `[start, end)` in UTF-16 code units, and the rule that found it. */
+export interface TextQuoteLocation {
+  readonly span: readonly [number, number];
+  readonly match: QuoteMatch;
+}
+
+/**
+ * Finds a quote in one text by `locateQuote`'s three rules, strictest first: exact; then case
+ * ignored and runs of whitespace counted as one space; then word for word, with punctuation at
+ * the edges of words ignored and curly quotes and dashes counted as straight ones. Null for an
+ * empty quote, or one that isn't there. The memory reader's checks use it on an account's turns.
+ */
+export function locateInText(quote: string, text: string): TextQuoteLocation | null {
+  if (quote.trim() === "") return null;
+  const start = text.indexOf(quote);
+  if (start >= 0) return { span: [start, start + quote.length], match: "exact" };
+  const folded = findFolded(text, foldCaseAndSpace(quote).folded);
+  if (folded) return { span: folded, match: "case_whitespace" };
+  const quoteWords = words(quote).map((word) => word.key);
+  if (quoteWords.length === 0) return null;
+  const span = findWords(text, quoteWords);
+  return span ? { span, match: "word_edges" } : null;
+}
+
 /**
  * The evidence for a located quote.
  * - With word timings, when every word of the text the span touches lines up with a recognized

@@ -341,7 +341,9 @@ export function groqToolCall(
       reasoning:
         name === "submit_proposals"
           ? "The rep listed CRM changes; submitting them with quotes."
-          : "Writing the recap from the rep's own words, with quotes.",
+          : name === "submit_answer"
+            ? "Answering from the account's debrief turns, quoting their words."
+            : "Writing the recap from the rep's own words, with quotes.",
       tool_calls: [
         {
           id: `fc_earshot_${id}`,
