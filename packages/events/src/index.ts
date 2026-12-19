@@ -79,6 +79,7 @@ export {
   type SyncEventInput,
   type SyncRefusal,
 } from "./sync-rules";
+export { proposalTarget, recordTarget, type TargetedProposal } from "./targets";
 export {
   type FollowupAskedEvent,
   type FollowupClosedEvent,
