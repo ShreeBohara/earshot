@@ -18,6 +18,7 @@ import type { FinishingGroup, SessionItem } from "@/lib/inbox/groups";
 import type { InputEventLike } from "@/lib/inbox/input";
 import { capitalize, utcWords, whenWords } from "@/lib/inbox/time";
 import type { InboxEntity } from "@/lib/inbox/types";
+import { CaptureLink as Link } from "../capture/link";
 import { SyncStatus } from "./sync-status";
 
 const noSubscription = () => () => {};
@@ -47,6 +48,29 @@ export function accountName(
   accountId: string | null,
 ): string {
   return accountId ? (entities[accountId]?.name ?? "Debrief") : "Debrief";
+}
+
+/**
+ * The account's name, linking to its account page (Phase 7 WP3) when the account is a company in
+ * the CRM mirror; else the name alone. The inbox's keys never act on a link: Enter follows it.
+ */
+export function AccountNameLink({
+  entities,
+  accountId,
+}: {
+  entities: Readonly<Record<string, InboxEntity>>;
+  accountId: string | null;
+}) {
+  const name = accountName(entities, accountId);
+  if (!accountId || entities[accountId]?.kind !== "company") return name;
+  return (
+    <Link
+      href={`/accounts/${accountId}`}
+      className="inline-flex min-h-6 items-center rounded-sm underline-offset-4 outline-none hover:underline focus-visible:focus-ring"
+    >
+      {name}
+    </Link>
+  );
 }
 
 /**

@@ -49,6 +49,13 @@ export function AppHeader({
           <Suspense fallback={<InboxNavLink count={null} renderedAt="" />}>
             <InboxNavCount />
           </Suspense>
+          {/* Hidden under 640 px, where the header has no room for it: Home's card links there. */}
+          <Link
+            href="/accounts"
+            className="hidden rounded-md px-2 py-1.5 text-muted-foreground text-sm outline-none hover:bg-muted hover:text-foreground focus-visible:focus-ring sm:inline-flex"
+          >
+            Accounts
+          </Link>
           <Link
             href="/capture"
             className="rounded-md px-2 py-1.5 text-muted-foreground text-sm outline-none hover:bg-muted hover:text-foreground focus-visible:focus-ring"
