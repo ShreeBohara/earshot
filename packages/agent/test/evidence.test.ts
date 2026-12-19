@@ -1,6 +1,6 @@
 import type { UtteranceFinalV2 } from "@earshot/core";
 import { describe, expect, it } from "vitest";
-import { evidenceFor, locateQuote } from "../src/evidence";
+import { evidenceFor, locateInText, locateQuote } from "../src/evidence";
 import { DEMO_UTTERANCES } from "../src/testing/scenarios";
 
 function demo(index: number): UtteranceFinalV2 {
@@ -70,6 +70,30 @@ describe("locateQuote", () => {
     const location = locateQuote("send Dana the pricing", [first, task]);
     expect(location?.utterance.utteranceId).toBe(task.utteranceId);
     expect(location?.match).toBe("exact");
+  });
+});
+
+describe("locateInText", () => {
+  const text = "Dana’s team signed off on the “pilot” — six weeks.";
+
+  it("finds a quote by locateQuote's rules, strictest first, and gives its span", () => {
+    expect(locateInText("signed off", text)).toEqual({ span: [12, 22], match: "exact" });
+    expect(locateInText("SIGNED   OFF on", text)).toEqual({
+      span: [12, 25],
+      match: "case_whitespace",
+    });
+    const found = locateInText(`Dana's team signed off on the "pilot" - six weeks`, text);
+    expect(found?.match).toBe("word_edges");
+    expect(found && text.slice(...found.span)).toBe(
+      "Dana’s team signed off on the “pilot” — six weeks",
+    );
+  });
+
+  it("finds nothing for an empty quote, punctuation alone, or words the text doesn't hold", () => {
+    expect(locateInText("  ", text)).toBeNull();
+    expect(locateInText("—", "a — b")).toEqual({ span: [2, 3], match: "exact" });
+    expect(locateInText("…", text)).toBeNull();
+    expect(locateInText("signed on", text)).toBeNull();
   });
 });
 

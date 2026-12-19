@@ -24,6 +24,20 @@ export {
 } from "./cassette";
 export { generateCassetteFiles, recordScenario } from "./generate";
 export {
+  type MemoryScenario,
+  type MemoryScenarioInput,
+  memoryResponse,
+  memoryStatus,
+  memoryTokens,
+  readMemoryPrompt,
+  recordMemory,
+  type ScriptedMemoryFetch,
+  type ScriptedMemoryMode,
+  type ScriptedMemoryOptions,
+  scriptedMemoryFetch,
+  scriptedMemoryInput,
+} from "./memory";
+export {
   type RecapScenario,
   type RecapScenarioInput,
   recapResponse,

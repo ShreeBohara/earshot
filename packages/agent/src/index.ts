@@ -12,7 +12,14 @@ export {
   type ExtractionFailure,
   retryAfterMs,
 } from "./errors";
-export { evidenceFor, locateQuote, type QuoteLocation, type QuoteMatch } from "./evidence";
+export {
+  evidenceFor,
+  locateInText,
+  locateQuote,
+  type QuoteLocation,
+  type QuoteMatch,
+  type TextQuoteLocation,
+} from "./evidence";
 export {
   createProposalExtractor,
   type ExtractInput,

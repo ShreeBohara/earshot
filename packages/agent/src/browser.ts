@@ -7,6 +7,7 @@ import {
   type RecapLensId,
   type UtteranceFinalV2,
 } from "@earshot/core";
+import { directProviderFetch } from "./direct";
 import { ExtractionError } from "./errors";
 import { createProposalExtractor } from "./extractor";
 import { type RecapProposal, recapProposals } from "./recap/prompt";
@@ -48,23 +49,7 @@ export async function deviceModelCall(input: DeviceCall): Promise<DeviceProvider
     if (!utterances.length) return { ...empty, status: "error", error: "invalid_output" };
     const apiKey = await input.key();
     if (!apiKey) return { ...empty, status: "error", error: "key_rejected" };
-    const endpoint =
-      input.llm.provider === "anthropic"
-        ? "https://api.anthropic.com/v1/messages"
-        : "https://api.groq.com/openai/v1/chat/completions";
-    const direct: typeof fetch = (url, init) => {
-      const request = new Request(url, init);
-      if (request.url !== endpoint) throw new Error("Unexpected device model endpoint");
-      if (input.llm.provider === "anthropic")
-        request.headers.set("anthropic-dangerous-direct-browser-access", "true");
-      return input.fetch(request, {
-        redirect: "error",
-        credentials: "omit",
-        cache: "no-store",
-        referrerPolicy: "no-referrer",
-        mode: "cors",
-      });
-    };
+    const direct = directProviderFetch(input.llm.provider, input.fetch);
     const options = { ...input.llm, fetch: direct };
     const common = { utterances, apiKey, signal };
     const invoke =

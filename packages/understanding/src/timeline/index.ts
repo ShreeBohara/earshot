@@ -4,6 +4,8 @@ import { timelineInstant as instant } from "./instant";
 import { answerMoneyLedger } from "./money-ledger";
 import { answerStageLedger } from "./stage-ledger";
 
+export { lexicalRank, lexicalTokens } from "./lexical";
+
 export interface TimelineSource {
   id: string;
   accountId: string;

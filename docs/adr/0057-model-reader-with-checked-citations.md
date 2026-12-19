@@ -50,3 +50,13 @@ The plan named this design from the start: citation-checked answers, with plain 
 - The browser receives the account's turns. They are the user's own data, read under row-level security.
 - An answer costs a fraction of a cent. On Claude Haiku 5.5, 200 benchmark questions take about 1,000 input tokens and 150 output tokens each, about $0.05 per run at $0.10 and $0.50 per million tokens. Every run Phase 7 needs on both providers fits under $1. Groq's free tier for gpt-oss-20b allows 1,000 requests and 200,000 tokens a day, which is enough for one run every day or two at $0. Either way needs the owner's key and approval, so the gate's measurement waits on the owner.
 - A model can be confidently wrong while quoting real words. The checks bound what can be shown, the fresh benchmark measures the rest, and the screen always shows the quoted words beside the answer.
+
+## Amendment (2026-12-19, WP1)
+
+Building the reader settled details this decision left open:
+
+- **Context.** The budget is 6,000 estimated tokens (characters ÷ 4). Past it, the most recent turns fill half, BM25 on the question adds older ones, and recency fills the rest. Turns show oldest first, labelled with weekday, date and UTC time.
+- **Values.** A quote's amounts take their currency from the turn's own words around the quote: ISO codes, symbols, dollar prefixes like `C$`, and spoken names like "Canadian dollars". Dates read against the turn's time. "This morning" or "tonight" means the turn's own day, and a date without a year also reads as the year before. A bare year is never an amount. A derived answer needs two or more different located values of its kind, and never mixes currencies.
+- **Calls.** Invalid output gets one retry, with the problems as feedback. A 429 or 5xx is returned as a failure without a retry, and the caller decides. Each question has a 20 s deadline. The device wrapper won't show a result that contains the key.
+- **Seeded faults.** The faults are an invented quote, a label the prompt didn't have, an answer value changed so no quote holds it, an answer with no citations, and an extra citation of a real but irrelevant turn. Each goes on a seeded 10% of the questions it fits. Code catches the first four. Code can't catch the fifth, so the gate requires the scorer to fail it as an unsupported citation.
+- **Live budget.** The budget is $1 unless given and at most $2, the phase's whole API budget. The worst case assumes both attempts on every question, plus 25%. It is checked before any key is read. Before every question, the run also reserves that question's ceiling (both attempts at the output limit, plus 25%) on top of what was actually billed, so long answers can't pass the budget.

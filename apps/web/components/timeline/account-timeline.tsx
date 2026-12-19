@@ -8,6 +8,7 @@ import {
   timelineAt,
 } from "@earshot/understanding/timeline";
 import { useRef, useState } from "react";
+import { AskModelButton, ModelAnswer, ModelPicker, useModelReader } from "./model-reader";
 
 const control =
   "mt-1 block min-h-10 w-full rounded-lg border bg-background px-3 py-2 text-base focus-visible:focus-ring";
@@ -47,7 +48,7 @@ function latest(sources: TimelineSource[]) {
   return Number.isFinite(time) ? new Date(time).toISOString().slice(0, -1) : "";
 }
 
-function Explorer({ sources }: { sources: TimelineSource[] }) {
+function Explorer({ sources, scripted }: { sources: TimelineSource[]; scripted: boolean }) {
   const accounts = [...new Set(sources.map((row) => row.accountId))].sort();
   const [accountId, setAccount] = useState(accounts[0] ?? "");
   const [cutoff, setCutoff] = useState(() => latest(sources));
@@ -57,6 +58,8 @@ function Explorer({ sources }: { sources: TimelineSource[] }) {
   const asOf = cutoff ? `${cutoff.length === 16 ? `${cutoff}:00` : cutoff}Z` : "";
   const rows = asOf ? timelineAt(sources, accountId, asOf) : [];
   const rowNumbers = new Map(rows.map((row, i) => [row.id, i + 1]));
+  const model = useModelReader(scripted);
+  const ready = Boolean(prompt.trim() && asOf && accountId);
 
   return (
     <>
@@ -69,6 +72,7 @@ function Explorer({ sources }: { sources: TimelineSource[] }) {
             onChange={(e) => {
               setAccount(e.target.value);
               setResult(null);
+              model.reset();
             }}
           >
             {accounts.map((id) => (
@@ -86,6 +90,7 @@ function Explorer({ sources }: { sources: TimelineSource[] }) {
             onChange={(e) => {
               setCutoff(e.target.value);
               setResult(null);
+              model.reset();
             }}
           />
         </label>
@@ -112,17 +117,27 @@ function Explorer({ sources }: { sources: TimelineSource[] }) {
                 onChange={(e) => {
                   setPrompt(e.target.value);
                   setResult(null);
+                  model.reset();
                 }}
               />
             </label>
-            <Button
-              className="justify-self-start"
-              type="submit"
-              disabled={!prompt.trim() || !asOf || !accountId}
-            >
-              Find answer
-            </Button>
+            <ModelPicker reader={model} />
+            <div className="flex flex-wrap gap-3">
+              <AskModelButton
+                reader={model}
+                ready={ready}
+                question={{ sources, accountId, asOf, question: prompt.trim(), rows }}
+              />
+              <Button type="submit" variant="outline" disabled={!ready}>
+                Find answer
+              </Button>
+            </div>
+            <p className="text-muted-foreground text-sm">
+              The model’s answer must quote the turns it cites, or Earshot shows nothing. Find
+              answer is the rule-based reader: no key, no model.
+            </p>
           </form>
+          <ModelAnswer reader={model} />
           <div aria-live="polite">
             {result && (
               <div className="grid gap-3 border-t pt-4">
@@ -203,7 +218,14 @@ function Explorer({ sources }: { sources: TimelineSource[] }) {
   );
 }
 
-export function AccountTimeline({ seed }: { seed: TimelineSource[] }) {
+export function AccountTimeline({
+  seed,
+  scripted = false,
+}: {
+  seed: TimelineSource[];
+  /** Offer the offline scripted model too (development only; `?model=scripted`). */
+  scripted?: boolean;
+}) {
   const [sources, setSources] = useState(seed);
   const [name, setName] = useState("Synthetic transcripts");
   const [revision, setRevision] = useState(0);
@@ -280,7 +302,7 @@ export function AccountTimeline({ seed }: { seed: TimelineSource[] }) {
       ) : loading ? (
         <p role="status">Reading transcripts…</p>
       ) : (
-        <Explorer key={revision} sources={sources} />
+        <Explorer key={revision} sources={sources} scripted={scripted} />
       )}
     </main>
   );

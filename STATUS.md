@@ -101,8 +101,8 @@ The benchmark so far: a 14-question development seed, then 200 questions on 21 i
 | WP | What it builds | State |
 |---|---|---|
 | 0 | This decision and plan | Done |
-| 1 | The model reader: the prompt, a forced `submit_answer` call, the checks in code, and cassettes. A $0 gate proves the checks catch seeded faults. A live runner has an estimate mode and a budget guard. | Next |
-| 2 | Fresh benchmark v2: about 20 accounts with 8 to 10 debriefs each, plausible distractors and about 200 questions, written without access to the reader and frozen by digest | |
+| 1 | The model reader: the prompt, a forced `submit_answer` call, the checks in code, and cassettes. A $0 gate proves the checks catch seeded faults. A live runner has an estimate mode and a budget guard. | Done: CI keeps all 200 reference answers and catches all 67 seeded faults; no live numbers yet ([how to run](packages/evals/memory/model-reader.md)) |
+| 2 | Fresh benchmark v2: about 20 accounts with 8 to 10 debriefs each, plausible distractors and about 200 questions, written without access to the reader and frozen by digest | Next |
 | 3 | Account pages: the timeline read model, the Accounts list, and each account's page with its facts as they changed and cited answers | |
 | 4 | The commitment ledger: commitments from approved proposals, with due dates, status, kept rate and its own page | |
 | 5 | Calendar and briefs: an ICS feed, attendee domains mapped to accounts, a cited pre-call brief, and the Today screen | |
