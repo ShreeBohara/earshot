@@ -15,7 +15,7 @@
       "sessionId": "dc7fde24-1d0a-4eaa-9753-ede91d29da6c",
       "utteranceId": "49b2854a-d786-44c6-9a90-bd1b0143b3b1",
       "recordedAt": "2027-03-05T18:05:00Z",
-      "text": "Quick one on Kestrelmoor. I sent Odette the case study this morning, so that's done. She called back because Thursday doesn't work for her analysts anymore, one of them's out that week, so the demo moved to Monday the 15th, ten a.m. their time. Same invite, I just updated it. She also said Lorne, that's their CFO, Lorne Beckett, will want to see pricing before anything goes to their board, so I should, uh, have a number ready on the 15th. Still Discovery for now."
+      "text": "Quick one on Kestrelmoor. I sent Odette the case study this morning, so that's done. She called back because Thursday doesn't work for her analysts anymore, one of them's out that week, so the demo moved to Monday the 15th, ten a.m. their time. Same invite, I just updated it. She also said Lorne, that's their CFO, Lorne Beckett, will want to see pricing before anything goes to their board, so I should, uh, have a number ready on the 15th. Still Discovery for now. Oh, and Odette asked if we can run the demo on the big screen in their boardroom, because the analysts like to see the case screens full size, so I'm bringing my own adapter this time. Learned that one the hard way."
     },
     {
       "id": "v2-kestrelmoor-cu-t3",
@@ -63,7 +63,7 @@
       "sessionId": "ec04379b-47b3-4185-ae83-b86a40a75cd5",
       "utteranceId": "f35c0055-be3b-4332-b4bb-18a1a0abf00e",
       "recordedAt": "2027-04-27T18:15:00Z",
-      "text": "Met Ruth Okafor at Kestrelmoor today, she's taking over from Odette. Different energy. She doesn't want to commit to a full contract during the exam, and she was clear they're not signing a three-year deal this quarter. What she does want is a sixty-day pilot on debit cards only. We landed on a pilot fee of fifteen thousand, credited against year one if they sign. She'll confirm by Friday. Also, instead of sending Sablewatch the non-renewal notice by May 1st, she's asking them for a ninety-day extension, which, fine, that keeps them covered while we pilot."
+      "text": "Met Ruth Okafor at Kestrelmoor today, she's taking over from Odette. Different energy. She doesn't want to commit to a full contract during the exam, and she was clear they're not signing a three-year deal this quarter. What she does want is a sixty-day pilot on debit cards only. We landed on a pilot fee of fifteen thousand, credited against year one if they sign. She'll confirm by Friday. Also, instead of sending Sablewatch the non-renewal notice by May 1st, she's asking them for a ninety-day extension, which, fine, that keeps them covered while we pilot. She also asked a lot about how our alerts reach branch staff. Apparently Sablewatch only emails the fraud team and the tellers never hear about it, so that's a real hook for us. And she said Odette left on good terms, which, honestly, I was worried about."
     },
     {
       "id": "v2-kestrelmoor-cu-t9",
@@ -79,7 +79,7 @@
       "sessionId": "979e31c6-dcf2-437d-911a-1253599e6cd1",
       "utteranceId": "c030c838-d021-4f39-bb2f-469d43298115",
       "recordedAt": "2027-04-06T14:45:00Z",
-      "text": "New one, Lumora Eye Clinics. I had the intro with Gwen Tallis, she's their Director of Operations. They run fourteen clinics, and the big pain is no-shows, she said around eighteen percent across the network. They're on Quillpath for scheduling right now, month to month, so nothing's locking them in. She's mainly interested in our Scheduling product, Reminders maybe later. We talked about doing a discovery workshop with her clinic managers sometime the week of the 19th, but nothing's booked, she has to check calendars. I'll call it Discovery."
+      "text": "New one, Lumora Eye Clinics. I had the intro with Gwen Tallis, she's their Director of Operations. They run fourteen clinics, and the big pain is no-shows, she said around eighteen percent across the network. They're on Quillpath for scheduling right now, month to month, so nothing's locking them in. She's mainly interested in our Scheduling product, Reminders maybe later. We talked about doing a discovery workshop with her clinic managers sometime the week of the 19th, but nothing's booked, she has to check calendars. I'll call it Discovery. Gwen also told me their scheduling vendor before Quillpath went under halfway through a contract, so she's going to be very careful about vendor stability. She asked for our financials, which finance has as a standard pack. Fair enough."
     },
     {
       "id": "v2-lumora-eye-t2",
@@ -87,7 +87,7 @@
       "sessionId": "310c57c6-2aab-4f46-a7e6-09feb08ae59d",
       "utteranceId": "73163e36-498e-4c96-9982-6e43590496bf",
       "recordedAt": "2027-04-09T17:30:00Z",
-      "text": "Lumora, quick update. Gwen got back to me, the workshop's booked for Wednesday the 21st, nine a.m., at their Harlow Street clinic, which is their biggest site. And, um, she wants Reminders scoped too now, not just Scheduling, because the front desk staff spend hours on confirmation calls. I promised her rough budgetary numbers for both by Monday, the 12th. She mentioned their purchasing guy, Benji, will want to be in the loop once there's a number."
+      "text": "Lumora, quick update. Gwen got back to me, the workshop's booked for Wednesday the 21st, nine a.m., at their Harlow Street clinic, which is their biggest site. And, um, she wants Reminders scoped too now, not just Scheduling, because the front desk staff spend hours on confirmation calls. I promised her rough budgetary numbers for both by Monday, the 12th. She mentioned their purchasing guy, Benji, will want to be in the loop once there's a number. She also asked if we could bring someone who's actually run a clinic front desk, so I'm going to ask Colette from customer success, she ran front desks for an optometry group before she joined us."
     },
     {
       "id": "v2-lumora-eye-t3",
@@ -191,7 +191,7 @@
       "sessionId": "ebd66c60-9fea-4672-a26b-f45e8aeeffd5",
       "utteranceId": "b50bf55e-2a53-4531-97ce-177055f0c204",
       "recordedAt": "2027-05-26T18:40:00Z",
-      "text": "Second Tolvera call today, this one's the Supplier Portal. Jonas pulled in two people from procurement. They want a pilot with fifty suppliers first. On price, I said if they commit to the annual by July I can probably get to fifty thousand, but that's not approved, I was careful to say probably. Moving the portal to Evaluation. We booked a workshop with their category managers for Wednesday, June 9th."
+      "text": "Second Tolvera call today, this one's the Supplier Portal. Jonas pulled in two people from procurement. They want a pilot with fifty suppliers first. On price, I said if they commit to the annual by July I can probably get to fifty thousand, but that's not approved, I was careful to say probably. Moving the portal to Evaluation. We booked a workshop with their category managers for Wednesday, June 9th. One of the procurement people said half their suppliers still send certificates as email attachments, or even by fax, which, wow. So the onboarding piece is going to matter more than the dashboards, and I'll make sure the workshop leans on that."
     },
     {
       "id": "v2-tolvera-foods-t6",
@@ -207,7 +207,7 @@
       "sessionId": "0c1b73ad-147b-447e-8331-d9ab3fcc4d43",
       "utteranceId": "e11f101b-b338-4e83-beb6-d70c9e6ca500",
       "recordedAt": "2027-06-09T19:00:00Z",
-      "text": "Supplier Portal workshop at Tolvera this afternoon. Six category managers, and they clearly liked our supplier risk scoring better than Kalmbridge's, one of them actually said so out loud. Then Jonas dropped a surprise at the end. He's being promoted to COO, effective July 1st, and the portal's going to Petra Lindqvist, she's Head of Procurement Excellence. Jonas says Petra's thorough. I'm reading that as slow."
+      "text": "Supplier Portal workshop at Tolvera this afternoon. Six category managers, and they clearly liked our supplier risk scoring better than Kalmbridge's, one of them actually said so out loud. Then Jonas dropped a surprise at the end. He's being promoted to COO, effective July 1st, and the portal's going to Petra Lindqvist, she's Head of Procurement Excellence. Jonas says Petra's thorough. I'm reading that as slow. The category managers also want supplier scorecards in German and Dutch, since a lot of their suppliers are across the border, and we have both, so that's easy. I left them a demo login so they can poke around before the next round."
     },
     {
       "id": "v2-tolvera-foods-t8",
@@ -255,7 +255,7 @@
       "sessionId": "383e3bdc-ae14-4a63-b149-73cb2f5b51f4",
       "utteranceId": "53cb7ff0-36ad-4397-bf18-cf13787122d6",
       "recordedAt": "2027-06-17T16:45:00Z",
-      "text": "Call with Felix Duarte, the IT manager at Wexmoor. He's an ally. He walked through what a switch to Lanternbook would actually mean, and they can't import our event data, so they'd lose six years of program history. He's going to put that in writing for Corinne. Felix also mentioned, kind of as gossip, that Ashby Public Library, over in the next county, just renewed with us at eighty thousand. I didn't confirm or deny, that's not his business. Anyway, good call, he's on our side."
+      "text": "Call with Felix Duarte, the IT manager at Wexmoor. He's an ally. He walked through what a switch to Lanternbook would actually mean, and they can't import our event data, so they'd lose six years of program history. He's going to put that in writing for Corinne. Felix also mentioned, kind of as gossip, that Ashby Public Library, over in the next county, just renewed with us at eighty thousand. I didn't confirm or deny, that's not his business. Anyway, good call, he's on our side. He also vented for ten minutes about their self-checkout kiosks crashing every Monday morning, which isn't us, it's their hardware vendor, but I let him. People remember that stuff. And he'd be the one running any migration, so his opinion counts for more than his title suggests."
     },
     {
       "id": "v2-wexmoor-libraries-t4",
@@ -287,7 +287,7 @@
       "sessionId": "3c241459-f299-46ca-a844-f038829da65a",
       "utteranceId": "6b36f89d-6235-419a-abd6-0b18aad60dd9",
       "recordedAt": "2027-07-27T15:10:00Z",
-      "text": "Wexmoor, talked to Corinne about the board packet. She did float switching to a one-year term at forty-nine eight, which she could sign herself, but she decided against it, she wants the two-year price locked in. So it stays two years and goes to the board. Felix sent his memo about the event history, and Corinne's attaching it to the packet. Also she warned me one board member, Gerald Whitlow, always votes against software contracts, so don't expect it to be unanimous."
+      "text": "Wexmoor, talked to Corinne about the board packet. She did float switching to a one-year term at forty-nine eight, which she could sign herself, but she decided against it, she wants the two-year price locked in. So it stays two years and goes to the board. Felix sent his memo about the event history, and Corinne's attaching it to the packet. Also she warned me one board member, Gerald Whitlow, always votes against software contracts, so don't expect it to be unanimous. Corinne also wants a one-page summary in plain English for the packet, no jargon, because the board's mostly retired teachers and a couple of local business owners. I'll write it this week and run it past Felix first."
     },
     {
       "id": "v2-wexmoor-libraries-t8",
@@ -383,7 +383,7 @@
       "sessionId": "568bfce6-6e26-4684-af5d-ce9b5a3c7899",
       "utteranceId": "cb1a3bea-2a97-4f95-abce-12fd6f8c54c6",
       "recordedAt": "2027-05-04T16:45:00Z",
-      "text": "Pembry PO came in this morning. We booked the implementation kickoff for Tuesday, May 18th. And news on people: Hollis is retiring at the end of June. His deputy, Marta Quiñones, takes over transportation on July 1st, and she'll be on the kickoff so she's not starting cold. Celeste says Marta's more of a tech person than Hollis, which helps. Also, side note, I heard RouteRiver just lost a district up north, so they'll be hungry."
+      "text": "Pembry PO came in this morning. We booked the implementation kickoff for Tuesday, May 18th. And news on people: Hollis is retiring at the end of June. His deputy, Marta Quiñones, takes over transportation on July 1st, and she'll be on the kickoff so she's not starting cold. Marta asked what she needs to prepare before the kickoff, mostly bell schedules and the special-ed transport rules, so I'll send her our checklist tomorrow. Celeste says Marta's more of a tech person than Hollis, which helps. Also, side note, I heard RouteRiver just lost a district up north, so they'll be hungry."
     },
     {
       "id": "v2-norwyn-wind-t1",
@@ -415,7 +415,7 @@
       "sessionId": "b9602488-4e61-422e-a1e7-5860374b6605",
       "utteranceId": "e9f8a668-01a9-4214-880b-73c7ca504418",
       "recordedAt": "2027-07-21T18:20:00Z",
-      "text": "Second Norwyn call today, Siobhan from procurement. Paperwork thing: offshore is actually a separate legal entity, Norwyn Offshore, so it can't go on the same order form as Southern. Two order forms, two signatures. She's fine with our terms because they're the same as the Northern contract. She asked me not to send anything to Ewan directly, it goes through her. Noted."
+      "text": "Second Norwyn call today, Siobhan from procurement. Paperwork thing: offshore is actually a separate legal entity, Norwyn Offshore, so it can't go on the same order form as Southern. Two order forms, two signatures. She's fine with our terms because they're the same as the Northern contract. She asked me not to send anything to Ewan directly, it goes through her. Noted. She also wants our insurance certificates on file before anything's signed, and the data processing agreement on their template, not ours. Legal won't love that, but it's the same one they accepted for Northern, so it should be quick."
     },
     {
       "id": "v2-norwyn-wind-t5",
@@ -463,7 +463,7 @@
       "sessionId": "4b6f8a03-340b-458f-a812-db74cc79b641",
       "utteranceId": "1807d0ff-c6a2-4b42-9eb1-d661a1ed7d24",
       "recordedAt": "2027-10-12T15:00:00Z",
-      "text": "Norwyn surprise. Ewan reopened offshore early, the vessel charters got sorted faster than he expected. Ruairi says it's twenty-eight techs now, not thirty. So I'm requoting offshore at thirteen fifty, which is thirty-seven thousand eight hundred a year, and it'll be the separate Norwyn Offshore order form, like Siobhan said. I'm opening it back up at Discovery, since it's basically a new deal. Not bad for, quote, maybe never."
+      "text": "Norwyn surprise. Ewan reopened offshore early, the vessel charters got sorted faster than he expected. Ruairi says it's twenty-eight techs now, not thirty. So I'm requoting offshore at thirteen fifty, which is thirty-seven thousand eight hundred a year, and it'll be the separate Norwyn Offshore order form, like Siobhan said. I'm opening it back up at Discovery, since it's basically a new deal. Not bad for, quote, maybe never. Ruairi wants the offshore crew leads to see a demo first, on the simulator they've got at the port, which sounds fun. I'm not booking anything until he sends dates, though, they're out at sea half the month."
     },
     {
       "id": "v2-orbelle-cosmetics-t1",
@@ -583,7 +583,7 @@
       "sessionId": "6012e1d8-4259-4703-a9f6-c7194ad2f56e",
       "utteranceId": "e3cdf971-8a55-4c46-b581-dcf3f1ec1df1",
       "recordedAt": "2027-10-14T16:40:00Z",
-      "text": "First call with Desmond, Dravik's CFO. He's fine with phase one at ninety-five, but he wants net sixty payment terms, and we do net thirty. He said if we agree to net sixty he'd sign phase one this month. I said I'd check with our finance team. And he was very clear on phase two, no commitment, none, he won't even talk about it until next fiscal year. So phase two isn't approved, full stop."
+      "text": "First call with Desmond, Dravik's CFO. He's fine with phase one at ninety-five, but he wants net sixty payment terms, and we do net thirty. He said if we agree to net sixty he'd sign phase one this month. I said I'd check with our finance team. And he was very clear on phase two, no commitment, none, he won't even talk about it until next fiscal year. So phase two isn't approved, full stop. He also asked how many of our customers are in automotive, because their biggest customer is a car-parts maker, so I'll pull a list. He's the kind of CFO who reads the whole contract himself, which I respect, but it'll slow things down."
     },
     {
       "id": "v2-dravik-robotics-t6",
@@ -615,7 +615,7 @@
       "sessionId": "33d730af-9bf9-495e-bad2-b4d81e7d3fc2",
       "utteranceId": "a9911eef-54c9-4dd9-853a-c14271a08712",
       "recordedAt": "2027-11-23T16:20:00Z",
-      "text": "Dravik kickoff happened yesterday, went well, Paulo's line leads asked good questions. One correction for my notes, I said line 2 scrap was nine percent, Paulo says it's eight and a half, I'd rounded up. Anika says the phase two budget request goes in January, and, um, she'll ask Quellmark to bid on it too, just to keep us honest. Fair enough. I'll keep it warm."
+      "text": "Dravik kickoff happened yesterday, went well, Paulo's line leads asked good questions. One correction for my notes, I said line 2 scrap was nine percent, Paulo says it's eight and a half, I'd rounded up. Anika says the phase two budget request goes in January, and, um, she'll ask Quellmark to bid on it too, just to keep us honest. Fair enough. I'll keep it warm. Paulo also wants a separate session for the night-shift leads, who couldn't make it, and our trainer can do that remotely. And Yusuf asked whether the audit logs can feed their security monitoring tool, which, yes, that's built in."
     },
     {
       "id": "v2-halcyra-bio-t1",
@@ -623,7 +623,7 @@
       "sessionId": "f9081bf5-f418-4d62-a264-3d2396ab4635",
       "utteranceId": "e7ffacb2-3943-48c6-9366-e076e356c069",
       "recordedAt": "2027-03-09T14:00:00Z",
-      "text": "Halcyra Biologics, first call, with Dr. Imogen Achterberg, she runs the QC labs. So their QC is still paper and spreadsheets, which, for a company their size, is kind of wild. Forty-five QC users across their two sites, the main site and Riverside. The big driver is they're expecting a regulatory inspection in the fall and she does not want to walk an inspector through binders. They've also looked at Crucibyte. She wants a requirements workshop with her analysts, and we set it for Thursday the 18th, in person. I'll put LIMS in Discovery. She seems decisive, which I like."
+      "text": "Halcyra Biologics, first call, with Dr. Imogen Achterberg, she runs the QC labs. So their QC is still paper and spreadsheets, which, for a company their size, is kind of wild. Forty-five QC users across their two sites, the main site and Riverside. The big driver is they're expecting a regulatory inspection in the fall and she does not want to walk an inspector through binders. They've also looked at Crucibyte. She wants a requirements workshop with her analysts, and we set it for Thursday the 18th, in person. I'll put LIMS in Discovery. She seems decisive, which I like. She also mentioned their stability study data lives in an old system nobody wants to touch, so we'll have to plan around that."
     },
     {
       "id": "v2-halcyra-bio-t2",
@@ -663,7 +663,7 @@
       "sessionId": "adeae260-5968-4cec-b4d3-f6956ac3a49d",
       "utteranceId": "b1c1d092-5cba-4909-8993-f080a6ce018f",
       "recordedAt": "2027-04-13T19:20:00Z",
-      "text": "Second Halcyra call today, this one's LIMS, with Gordon Vance. He's okay with the subscription in principle but wants validation cut to forty-five thousand, and he wants a three-year term. I said I'd see what I could do on validation, our services team is pretty firm on it. We booked a final pricing call for Monday the 26th, Gordon, Imogen and me. He also asked who else we've done stability studies for, so I need to dig up a reference."
+      "text": "Second Halcyra call today, this one's LIMS, with Gordon Vance. He's okay with the subscription in principle but wants validation cut to forty-five thousand, and he wants a three-year term. I said I'd see what I could do on validation, our services team is pretty firm on it. We booked a final pricing call for Monday the 26th, Gordon, Imogen and me. He also asked who else we've done stability studies for, so I need to dig up a reference. Gordon also asked if we can invoice annually in advance, lined up with their fiscal year, which starts in July, and our finance team does that all the time. He's careful, but he's not difficult, which is a nice change."
     },
     {
       "id": "v2-halcyra-bio-t7",
@@ -695,7 +695,7 @@
       "sessionId": "01bbfed0-0e25-46d5-bbae-0663f579f4b2",
       "utteranceId": "b14b3d7b-ff89-49e0-808c-98e88466c3bf",
       "recordedAt": "2027-06-01T17:40:00Z",
-      "text": "Halcyra, mixed news. LIMS kickoff is booked for Tuesday, June 8th, with Imogen's team. But Lena's pausing the ELN. She's ending the pilot early, this Friday the 4th, and putting the ELN on hold till the fall, she wants to sort out her org first. I'm moving the ELN back to Discovery. Nate, from Riverside, texted me that he's disappointed, for what it's worth."
+      "text": "Halcyra, mixed news. LIMS kickoff is booked for Tuesday, June 8th, with Imogen's team. But Lena's pausing the ELN. She's ending the pilot early, this Friday the 4th, and putting the ELN on hold till the fall, she wants to sort out her org first. I'm moving the ELN back to Discovery. Nate, from Riverside, texted me that he's disappointed, for what it's worth. Imogen, on the other hand, is all in on LIMS. She's already blocking her analysts' calendars for the configuration sessions, and she asked for our validation templates early so her QA team can review them."
     },
     {
       "id": "v2-sennet-mutual-t1",
@@ -767,7 +767,7 @@
       "sessionId": "30b10305-0dce-4a18-a980-d96535159b48",
       "utteranceId": "ecec71ac-6394-4946-b00b-ddf75ac0fabc",
       "recordedAt": "2027-12-08T14:30:00Z",
-      "text": "Harriet called. Sennet's going with us, verbal. They want the contract signed by December 17th. Neil's sending their supplier onboarding forms this week, he says. And Dev from home claims is going to be the project lead, which is funny, given how skeptical he was at the demo. I'm keeping it in Negotiation until the paper's done, but this feels real."
+      "text": "Harriet called. Sennet's going with us, verbal. They want the contract signed by December 17th. Neil's sending their supplier onboarding forms this week, he says. And Dev from home claims is going to be the project lead, which is funny, given how skeptical he was at the demo. I'm keeping it in Negotiation until the paper's done, but this feels real. Harriet also wants a joint announcement in their staff newsletter once it's signed, which our marketing team will love. And Amara's asked for a technical workshop on the policy system integration in January, nothing booked yet."
     },
     {
       "id": "v2-sennet-mutual-t10",
@@ -775,7 +775,7 @@
       "sessionId": "f03e45c6-596d-4aa2-8622-6088a677bb2f",
       "utteranceId": "01592222-baeb-4a16-85d4-ecd4ed46d0fb",
       "recordedAt": "2027-12-14T16:10:00Z",
-      "text": "Sennet's paperwork is dragging. Neil never sent the onboarding forms last week, I chased him twice and they finally came today. Then Harriet told me their December board meeting got cancelled, and the contract needs board approval, so signature is stuck, there's no new board date yet. She thinks January, but nothing's scheduled. So the 17th is not happening. Annoying, but the verbal's solid, she says."
+      "text": "Sennet's paperwork is dragging. Neil never sent the onboarding forms last week, I chased him twice and they finally came today. Then Harriet told me their December board meeting got cancelled, and the contract needs board approval, so signature is stuck, there's no new board date yet. She thinks January, but nothing's scheduled. So the 17th is not happening. Annoying, but the verbal's solid, she says. I've told my VP the forecast slips to next quarter, which he took better than I expected. Meanwhile, Amara's team can start on the security paperwork, since that doesn't need the board."
     },
     {
       "id": "v2-marisdale-legal-t1",
@@ -799,7 +799,7 @@
       "sessionId": "6dda61e1-0bc8-456f-815c-1635dba2b780",
       "utteranceId": "7c2eddd1-2075-44a0-8b75-957a170046c7",
       "recordedAt": "2027-02-17T15:15:00Z",
-      "text": "Call with Kwame Ellison, IT director at Marisdale. He needs to run us through their security questionnaire before any expansion, and SSO has to go through their identity provider. He'll send the questionnaire by next Wednesday, the 24th. Also, um, gossip, but relevant: Marisdale is merging with a smaller firm, Ainsley and Roe, and if it closes, which he thinks is May 1st, that's about twenty more property lawyers. Nothing's announced, so I can't mention it to Philippa yet."
+      "text": "Call with Kwame Ellison, IT director at Marisdale. He needs to run us through their security questionnaire before any expansion, and SSO has to go through their identity provider. He'll send the questionnaire by next Wednesday, the 24th. Also, um, gossip, but relevant: Marisdale is merging with a smaller firm, Ainsley and Roe, and if it closes, which he thinks is May 1st, that's about twenty more property lawyers. Nothing's announced, so I can't mention it to Philippa yet. Kwame also wants to know where our data's hosted, because some of the employment clients are touchy about it, and the answer's London, so that's fine. I'll send him our standard security pack today so he isn't waiting on us."
     },
     {
       "id": "v2-marisdale-legal-t4",
@@ -831,7 +831,7 @@
       "sessionId": "2c26d12f-e104-40df-9268-9b9b3f1e6403",
       "utteranceId": "ea803eb7-0669-4e66-ac2d-a9b874a48198",
       "recordedAt": "2027-03-30T15:00:00Z",
-      "text": "Lexorin's back in at Marisdale. They went straight to Imran with six hundred pounds per user for Employment, to try to split the firm. Imran's tempted, honestly. Philippa's line is one platform for the firm, and she says she'll hold it, but Imran reports to the employment partner, not to her. I sent Imran a note on the template work we've already scoped, which Lexorin doesn't have. Still Proposal."
+      "text": "Lexorin's back in at Marisdale. They went straight to Imran with six hundred pounds per user for Employment, to try to split the firm. Imran's tempted, honestly. Philippa's line is one platform for the firm, and she says she'll hold it, but Imran reports to the employment partner, not to her. I sent Imran a note on the template work we've already scoped, which Lexorin doesn't have. Still Proposal. I asked Philippa if I should go over Imran's head to the employment partner, and she said absolutely not, let him come round on his own. So I'm being patient. Our solutions guy is making a short video of the settlement templates, which might help."
     },
     {
       "id": "v2-marisdale-legal-t8",
@@ -919,7 +919,7 @@
       "sessionId": "e74289fe-69ee-4f84-8f5d-459e1802678e",
       "utteranceId": "43190865-c453-4159-955f-76106e9c6c40",
       "recordedAt": "2027-11-09T19:30:00Z",
-      "text": "Called Mitch at Pelican Point to give him the news about the fuel dock add-on getting cut. He's not happy, he says he'll keep reconciling by hand and make Sabine feel it, which, um, I didn't encourage. He also told me Northgale's moving two of his dock staff to another marina for the winter. And he asked if the add-on could come back next season. I said we'd look at it in the spring, no promises."
+      "text": "Called Mitch at Pelican Point to give him the news about the fuel dock add-on getting cut. He's not happy, he says he'll keep reconciling by hand and make Sabine feel it, which, um, I didn't encourage. He also told me Northgale's moving two of his dock staff to another marina for the winter. And he asked if the add-on could come back next season. I said we'd look at it in the spring, no promises. He also said Northgale has already changed the fuel prices at the dock twice, which isn't my business, but it tells you they're going to be hands-on owners. I've made a note to ask Sabine who'll run the system day to day once Jolene's team is folded in."
     },
     {
       "id": "v2-glimmerholt-games-t1",
@@ -935,7 +935,7 @@
       "sessionId": "a48e16f2-cc0b-49ae-8bbd-1aa2477e67fc",
       "utteranceId": "61590f45-6c3a-49ae-b697-5263461ada06",
       "recordedAt": "2027-05-24T18:00:00Z",
-      "text": "Glimmerholt, quick update. The deep-dive with Theo is booked for Thursday the 27th, two hours, at their studio. Kasia also sent their event volume, about one point eight billion events a month across both games, which is a lot but nothing crazy for us. She warned me Theo's skeptical of vendors after a bad experience with an ad network, so I should come with engineers, not slides. I'm bringing two of our solutions people."
+      "text": "Glimmerholt, quick update. The deep-dive with Theo is booked for Thursday the 27th, two hours, at their studio. Kasia also sent their event volume, about one point eight billion events a month across both games, which is a lot but nothing crazy for us. She warned me Theo's skeptical of vendors after a bad experience with an ad network, so I should come with engineers, not slides. I'm bringing two of our solutions people. Kasia also asked whether Crashwatch handles console builds, because they're thinking about porting Hollowmere to consoles next year, and it does. She's very organized, she sent me an agenda for the deep-dive before I'd even asked."
     },
     {
       "id": "v2-glimmerholt-games-t3",
@@ -975,7 +975,7 @@
       "sessionId": "315cfc86-bff6-4bd4-8b2b-72141a506067",
       "utteranceId": "1a690072-ae0a-43df-8cde-b13ddd39a720",
       "recordedAt": "2027-07-08T19:40:00Z",
-      "text": "Glimmerholt, not a great day. The exec sign-off with Dario got cancelled this morning, he's at a games conference in Europe and his calendar blew up. No new date, Kasia's going to try to get his approval async instead. Worse, Pixelmetric found out and offered to match, basically a hundred fifty thousand a year for their analytics, if Glimmerholt renews. So Telemetry's in trouble. Crashwatch is fine, Theo's still all in on that. I'm keeping it in Proposal and waiting on Kasia."
+      "text": "Glimmerholt, not a great day. The exec sign-off with Dario got cancelled this morning, he's at a games conference in Europe and his calendar blew up. No new date, Kasia's going to try to get his approval async instead. Worse, Pixelmetric found out and offered to match, basically a hundred fifty thousand a year for their analytics, if Glimmerholt renews. So Telemetry's in trouble. Crashwatch is fine, Theo's still all in on that. I'm keeping it in Proposal and waiting on Kasia. Theo messaged me separately, just to say he's still behind Crashwatch, which was nice of him. I'm sending Kasia a one-pager comparing our Telemetry dashboards with Pixelmetric's, in case it helps her make the case async."
     },
     {
       "id": "v2-glimmerholt-games-t8",
@@ -1031,7 +1031,7 @@
       "sessionId": "5f0ecf99-c15c-46ac-bef4-fa1de5ba8a77",
       "utteranceId": "5ca38a2e-1c88-4f3a-9809-d7f90db0eda5",
       "recordedAt": "2027-04-14T19:05:00Z",
-      "text": "Second Ravelstone call today, Priya on SafeSite. She wants a pilot on five sites through May, starting Monday, May 3rd. Her safety committee already approved up to thirty thousand a year for SafeSite if the pilot works, so she's got budget. She's way more organized than most buyers I deal with. She asked for a one-pager she can hand to her site safety officers, which I'll send tomorrow, and she wants weekly check-ins during the pilot. SafeSite's in Evaluation."
+      "text": "Second Ravelstone call today, Priya on SafeSite. She wants a pilot on five sites through May, starting Monday, May 3rd. Her safety committee already approved up to thirty thousand a year for SafeSite if the pilot works, so she's got budget. She's way more organized than most buyers I deal with. She asked for a one-pager she can hand to her site safety officers, which I'll send tomorrow, and she wants weekly check-ins during the pilot. SafeSite's in Evaluation. She also said a couple of the site supers on the pilot are, her words, old school, so she wants our trainer on site the first morning, not a video call. If those guys like it, everyone else will follow."
     },
     {
       "id": "v2-ravelstone-builders-t5",
@@ -1087,7 +1087,7 @@
       "sessionId": "49964196-0fe6-4a1f-b561-110f326bfc2f",
       "utteranceId": "10d91bff-bd7a-4f9f-befe-71962a3b06f7",
       "recordedAt": "2027-01-20T17:30:00Z",
-      "text": "Corvanta workshop today with Elin and six of her crew planners. The fatigue rules are the hard part, they've got layers of them, and right now their max duty day is thirteen hours. Captain Mauro Silvestri, the chief pilot, sat in for an hour and was very clear: nothing goes live until the pilots' union reviews the fatigue rule setup. Fair. For pricing I'm working with two hundred sixty euros per crew member per year, which, at four hundred ten crew, is a hundred six thousand six hundred a year. Moving to Evaluation."
+      "text": "Corvanta workshop today with Elin and six of her crew planners. The fatigue rules are the hard part, they've got layers of them, and right now their max duty day is thirteen hours. Captain Mauro Silvestri, the chief pilot, sat in for an hour and was very clear: nothing goes live until the pilots' union reviews the fatigue rule setup. Fair. For pricing I'm working with two hundred sixty euros per crew member per year, which, at four hundred ten crew, is a hundred six thousand six hundred a year. Moving to Evaluation. The planners showed me how they handle a sick call at five in the morning right now, three phone calls and a whiteboard. That's the demo story right there."
     },
     {
       "id": "v2-corvanta-air-t3",
@@ -1135,7 +1135,7 @@
       "sessionId": "6effcfa3-5ea7-47ea-84b0-d42bdea59c09",
       "utteranceId": "aecbdc95-36f6-457c-81a7-ef76d8f9d260",
       "recordedAt": "2027-03-31T17:00:00Z",
-      "text": "Pieter signed the Corvanta contract today. Three years, ninety-eight thousand eight hundred a year, implementation forty thousand. Closed Won. Kickoff is set for Tuesday, April 6th. Elin wants our project manager on site for the first two weeks, which we'd already planned. And Aerolune called Elin one last time this morning, apparently, with a lower number, but she'd already made up her mind and told them so."
+      "text": "Pieter signed the Corvanta contract today. Three years, ninety-eight thousand eight hundred a year, implementation forty thousand. Closed Won. Kickoff is set for Tuesday, April 6th. Elin wants our project manager on site for the first two weeks, which we'd already planned. And Aerolune called Elin one last time this morning, apparently, with a lower number, but she'd already made up her mind and told them so. Annika from procurement asked us to invoice in April rather than March, for their budget year, and our finance team's already sorted it."
     },
     {
       "id": "v2-corvanta-air-t9",
@@ -1159,7 +1159,7 @@
       "sessionId": "ac7dfcbe-59df-4bd5-a2c5-a1517528da71",
       "utteranceId": "38f7043c-1392-4822-9b94-947c68f76fdf",
       "recordedAt": "2027-09-23T18:20:00Z",
-      "text": "Thistlewood, first call with Bart Kowalczyk, the CFO. He opened with fifteen percent off, and he knows about the Hearthnote bundle, so that's his anchor. He'd also like a three-year term. I told him fifteen's not happening but I'd see what a three-year gets him. He wasn't rude about it, just, very CFO. Loretta and I booked a QBR with her community directors for Wednesday, October 6th, which should help, they love the product."
+      "text": "Thistlewood, first call with Bart Kowalczyk, the CFO. He opened with fifteen percent off, and he knows about the Hearthnote bundle, so that's his anchor. He'd also like a three-year term. I told him fifteen's not happening but I'd see what a three-year gets him. He wasn't rude about it, just, very CFO. Loretta and I booked a QBR with her community directors for Wednesday, October 6th, which should help, they love the product. He also asked for references from other senior living groups, so I'll send him three. Loretta warned me afterwards that Bart negotiates everything, even the coffee order, so not to take it personally."
     },
     {
       "id": "v2-thistlewood-living-t3",
@@ -1231,7 +1231,7 @@
       "sessionId": "022f5ddd-6fbb-4a62-afa8-b62b54f4a506",
       "utteranceId": "8f0a6240-0da0-4aad-994a-8a80f7b1529f",
       "recordedAt": "2027-02-10T16:30:00Z",
-      "text": "Sent Marrowby our clarification questions today, seven of them, mostly about depot Wi-Fi and getting the data out of their old system. Anwen says the answers go out to all bidders by Friday the 19th. Bid team is me, Priyanka on solutions, and Jules on pricing. Separately, a contact at Hollerton Buses told me they're tendering for the same kind of system in the spring, two depots, and they want to go live in October. Different account, I'll chase that one later."
+      "text": "Sent Marrowby our clarification questions today, seven of them, mostly about depot Wi-Fi and getting the data out of their old system. Anwen says the answers go out to all bidders by Friday the 19th. Bid team is me, Priyanka on solutions, and Jules on pricing. Priyanka thinks the depot Wi-Fi answer is where we'll beat the other bidders, because offline mode is hard and we've had it for years. I hope she's right. Separately, a contact at Hollerton Buses told me they're tendering for the same kind of system in the spring, two depots, and they want to go live in October. Different account, I'll chase that one later."
     },
     {
       "id": "v2-marrowby-transit-t3",
@@ -1279,7 +1279,7 @@
       "sessionId": "f9bee33e-b8f5-49f0-96d7-808134c919cc",
       "utteranceId": "ceb8ba73-d205-41a8-bd3f-7d9ff9a4e7bf",
       "recordedAt": "2027-05-05T16:45:00Z",
-      "text": "Ugh. Depotwise has challenged the Marrowby award. They've asked for a full debrief on the scoring, and while legal looks at it the standstill's extended, so signing tomorrow is off, and there's no new date. Anwen doesn't think the challenge has legs, our quality score was way ahead of theirs, but she can't promise anything. Gareth's frustrated, he wanted the mechanics trained before the summer timetable. I'm leaving it in Commit, but, you know, fingers crossed."
+      "text": "Ugh. Depotwise has challenged the Marrowby award. They've asked for a full debrief on the scoring, and while legal looks at it the standstill's extended, so signing tomorrow is off, and there's no new date. Anwen doesn't think the challenge has legs, our quality score was way ahead of theirs, but she can't promise anything. Gareth's frustrated, he wanted the mechanics trained before the summer timetable. I asked Anwen how long these challenges usually take, and she said anywhere from a week to a couple of months, depending on whether lawyers get involved, which, please no. I'm leaving it in Commit, but, you know, fingers crossed."
     },
     {
       "id": "v2-marrowby-transit-t9",
@@ -1319,7 +1319,7 @@
       "sessionId": "24c9570b-2eeb-4b46-9c46-3be66080770b",
       "utteranceId": "afac85da-561b-4f01-89ba-f7c92a2cc061",
       "recordedAt": "2027-07-06T15:10:00Z",
-      "text": "Tamberlane's messaging pilot started on Thursday, but only at Lisbon Baixa and Porto Ribeira. Madrid Centro's IT wasn't ready, something about their firewall, so Beatriz, their IT manager, says Madrid joins next Monday. Diego's not thrilled, but the first few days look good. Front desk staff at Porto are already asking to keep it. Also, my VP approved the flat renewal price for Sofia, so I'll get the proposal out this month."
+      "text": "Tamberlane's messaging pilot started on Thursday, but only at Lisbon Baixa and Porto Ribeira. Madrid Centro's IT wasn't ready, something about their firewall, so Beatriz, their IT manager, says Madrid joins next Monday. She was really apologetic, she's only been there a month, and the firewall was set up by an outside contractor years ago with no documentation. Classic. Diego's not thrilled, but the first few days look good. Front desk staff at Porto are already asking to keep it. Also, my VP approved the flat renewal price for Sofia, so I'll get the proposal out this month."
     },
     {
       "id": "v2-tamberlane-hotels-t5",
@@ -1327,7 +1327,7 @@
       "sessionId": "177790dc-c44d-4a5b-9de3-89ab18988ffe",
       "utteranceId": "7bd9c008-d5a9-4ef5-90a8-845c108e26d8",
       "recordedAt": "2027-07-21T16:00:00Z",
-      "text": "Sent Tamberlane the Revenue Management renewal proposal: fifteen hotels, flat at eight thousand four hundred, three-year term, so a hundred twenty-six thousand a year. Henrique Lobo, their CFO, wants sixty-day payment terms instead of thirty, which our finance team says is fine for a three-year deal. Sofia says Rateburst's gone quiet, which I take as a good sign. Moving the renewal to Proposal. The messaging pilot wraps at the end of the month."
+      "text": "Sent Tamberlane the Revenue Management renewal proposal: fifteen hotels, flat at eight thousand four hundred, three-year term, so a hundred twenty-six thousand a year. Henrique Lobo, their CFO, wants sixty-day payment terms instead of thirty, which our finance team says is fine for a three-year deal. Sofia says Rateburst's gone quiet, which I take as a good sign. Henrique also asked for our audited accounts, which is a first for a renewal, but he's new in the job, so I think he's just being thorough. Moving the renewal to Proposal. The messaging pilot wraps at the end of the month."
     },
     {
       "id": "v2-tamberlane-hotels-t6",
@@ -1391,7 +1391,7 @@
       "sessionId": "bc0bcb0a-6b2f-4d58-bfc0-04845237adb8",
       "utteranceId": "241c57d1-eb84-46ea-8d2f-ea2455eecff5",
       "recordedAt": "2027-10-28T19:40:00Z",
-      "text": "Fenwold's board meeting was supposed to be tonight, but it's off. There was a hard frost early this week and half the board are farmers dealing with it, so, fair enough. Marguerite doesn't want to wait for the regular meeting on the 25th. She's thinking a special meeting, maybe the week of November 8th, and she's going to poll the board. Separately, Hamish set up a farm tour for me and our product manager on Tuesday, November 16th, at the Brandt family farm. Wally Brandt chairs the board, so that's a good visit to have."
+      "text": "Fenwold's board meeting was supposed to be tonight, but it's off. There was a hard frost early this week and half the board are farmers dealing with it, so, fair enough. Hamish says the frost actually helps our case, it's exactly what the frost-risk alerts in Harvest Planning are for, and he's going to tell the board that. Marguerite doesn't want to wait for the regular meeting on the 25th. She's thinking a special meeting, maybe the week of November 8th, and she's going to poll the board. Separately, Hamish set up a farm tour for me and our product manager on Tuesday, November 16th, at the Brandt family farm. Wally Brandt chairs the board, so that's a good visit to have."
     },
     {
       "id": "v2-fenwold-growers-t5",
@@ -1415,7 +1415,7 @@
       "sessionId": "48f0b221-b0ab-47d9-aaf8-4006bc31ebc6",
       "utteranceId": "a8b32dcd-8146-4e13-965a-f9b95dbfb7bd",
       "recordedAt": "2027-11-16T14:30:00Z",
-      "text": "Fenwold farm tour got cancelled this morning. The Brandt farm had an irrigation main burst overnight and Wally's out in the field fixing it. No new date, Hamish says maybe after Christmas, we'll see. Shame, I was looking forward to it. On the paperwork, Delphine says the amendment's with their lawyer, there's a small question about the data clause, nothing scary."
+      "text": "Fenwold farm tour got cancelled this morning. The Brandt farm had an irrigation main burst overnight and Wally's out in the field fixing it. No new date, Hamish says maybe after Christmas, we'll see. Shame, I was looking forward to it, and Hamish was even more upset, he'd planned a whole lunch. He says Wally still wants to meet us, so it'll happen eventually. On the paperwork, Delphine says the amendment's with their lawyer, there's a small question about the data clause, nothing scary."
     },
     {
       "id": "v2-fenwold-growers-t8",
@@ -1455,7 +1455,7 @@
       "sessionId": "99db6b4c-f90f-4458-a1ee-677530b4aa40",
       "utteranceId": "f5139e94-bd33-4443-84e0-82b7051b7706",
       "recordedAt": "2027-08-03T14:15:00Z",
-      "text": "Vellacourt, IT security. Grace Liu, their security architect, needs our SOC 2 report, a data residency statement, and a review meeting before anything gets signed. I sent the report today. The review is booked for Tuesday the 17th. She also asked if we support their identity provider for single sign-on, and we do. Owen says Grace is thorough but fair, and nobody gets past her without the meeting."
+      "text": "Vellacourt, IT security. Grace Liu, their security architect, needs our SOC 2 report, a data residency statement, and a review meeting before anything gets signed. I sent the report today. The review is booked for Tuesday the 17th. She also asked if we support their identity provider for single sign-on, and we do. Owen says Grace is thorough but fair, and nobody gets past her without the meeting. Grace also mentioned they had a scare with another vendor last year, nothing serious, but it's why she's strict now. Fair enough, I'd rather deal with a strict security team than a sloppy one."
     },
     {
       "id": "v2-vellacourt-university-t4",
@@ -1495,7 +1495,7 @@
       "sessionId": "5b55377d-0077-46bb-8fd6-b994f3e39136",
       "utteranceId": "fffe4958-dd47-46a5-a2a7-daf2959f138e",
       "recordedAt": "2027-09-21T16:30:00Z",
-      "text": "Vellacourt, nearly there. Lionel Fairweather, their VP of Finance, wants the first year billed in two halves, which our finance team approved. Owen says the paperwork's with Lionel and they'll sign by the end of the month. Helena's already asking when kickoff can be, she's very focused on that January date. Totally separate, Harrowgate Community College called about grants software too, tiny, but nice."
+      "text": "Vellacourt, nearly there. Lionel Fairweather, their VP of Finance, wants the first year billed in two halves, which our finance team approved. Owen says the paperwork's with Lionel and they'll sign by the end of the month. Helena's already asking when kickoff can be, she's very focused on that January date. Owen also wants us to give a short overview to the faculty research committee in November, so the principal investigators know what's coming. I said of course. Totally separate, Harrowgate Community College called about grants software too, tiny, but nice."
     },
     {
       "id": "v2-vellacourt-university-t9",
