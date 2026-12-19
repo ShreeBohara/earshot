@@ -7,3 +7,5 @@ The local browser and the offline runner use the same reader. It first selects o
 This incremental design keeps calculations inspectable and runs entirely on the device. The language rules cover a limited range of transcript wording. Keep the first submission, the frozen questions and the original scorer, and publish the new submission alongside them. Evaluate generalization on fresh histories before accepting the Phase 7 gate.
 
 [Question-by-question results](../../packages/evals/memory/cross-turn.v1.results.md)
+
+[ADR 0057](0057-model-reader-with-checked-citations.md) replaces this reader as the path to the Phase 7 gate. The reader stays frozen as the keyless baseline, and its submissions stay published for comparison.

@@ -54,7 +54,7 @@ The local account timeline can quote an explicit budget approver and a direct 鈥
 | 4. Understanding: proposals, entity linking, two witnesses | Built |
 | 5. The trust layer: review inbox and approval policies | Built (#52 to #70); some checks wait on the owner (below) |
 | 6. Real CRM sync | The $0 gates and live HubSpot G1 passed. The authorized Attio live check is deferred until the owner verifies workspace access. Hosted verification and the beta decision remain pending. |
-| 7. Memory, commitments, and briefs | The local timeline scores 14/14 on the seed and 85/200 on the frozen benchmark. It now gives 45/160 fully supported answers, including 11 with multiple cited turns. The 95% gate remains open. |
+| 7. Memory, commitments, and briefs | Restarted on December 19, 2026 with a new reader design: a model on the user's key reads the account's debriefs, and code checks every citation ([ADR 0057](docs/adr/0057-model-reader-with-checked-citations.md)). The rule-based reader it replaces scored 85/200 on the frozen benchmark, with 45/160 fully supported answers. The 95% gate remains open. |
 | 8 to 10 | Not started |
 
 Hosted Earshot verification remains pending. Each phase's status note in [ROADMAP.md](ROADMAP.md) says what shipped, what was cut or moved, and what's still to run.
@@ -92,13 +92,29 @@ The earlier gates continue to run offline. The Phase 4 linking baseline records 
 
 ## Phase 7 and later
 
-The development seed established cutoff and citation behavior on 14 questions. The independent evaluation then froze 200 questions from 21 new account histories. The first run at `f5d38c6` correctly abstained on all 40 unanswerable questions and gave zero fully supported answers on the other 160. One stage answer was correct but lacked the citation establishing the later transition. Three recent turns contained complete evidence on 148/160 questions, compared with 146/160 for lexical search. [Results and reproduction](packages/evals/memory/independent.v1.results.md) 路 [Evaluation decision](docs/adr/0055-independent-timeline-evaluation.md)
+**Decision (December 19, 2026).** Claude Code took over Phase 7 from Codex. The rule-based reader passes 40 of 71 answerable questions on the nine histories its implementers saw, and 5 of 89 on the twelve they didn't. More rules can't plausibly reach 95% on fresh histories. A model on the user's key now reads the account's debriefs in full context, and code checks every citation before an answer is shown, as the recap does. The rule-based reader is frozen as the keyless baseline. [ADR 0057](docs/adr/0057-model-reader-with-checked-citations.md)
 
-The browser and offline runner now connect financial revisions, delivery promises and events, and deal-stage returns. On the same 200 questions they produced 45 fully supported answers and 40 correct abstentions. They declined the other 115 answerable questions. Eleven answers cite more than one turn, including the previously incomplete stage return. Of the 89 answerable questions across the twelve histories outside the examples supplied to implementers, five passed. [Every newly supported answer and its citations](packages/evals/memory/cross-turn.v1.results.md) 路 [Design decision](docs/adr/0056-cross-turn-timeline-evidence.md)
+The benchmark so far: a 14-question development seed, then 200 questions on 21 independent histories, frozen before the first run. The first run abstained correctly on all 40 unanswerable questions and supported none of the 160 others. The cross-turn reader then supported 45 of them. Both submissions stay published for comparison. [First run](packages/evals/memory/independent.v1.results.md) 路 [Cross-turn run](packages/evals/memory/cross-turn.v1.results.md) 路 [Evaluation decision](docs/adr/0055-independent-timeline-evaluation.md)
 
-1. Preserve the frozen benchmark, first submission and cross-turn submission so later changes can be compared question by question.
-2. Start with schedule amendments. Track the named appointment or deliverable through its original date, replacement and actual occurrence. Only one of 56 schedule and stage questions currently passes. Then extend role and approval attribution and test alternative phrasing for delivery events.
-3. Verify on fresh histories with plausible distractors before accepting the 95% gate. The brief latency and fake-clock nudge checks also remain open. [Phase 7 gates](ROADMAP.md#phase-7-memory-commitments-and-briefs-weeks-17-19)
+**The plan.** One work package per PR, in this order:
+
+| WP | What it builds | State |
+|---|---|---|
+| 0 | This decision and plan | Done |
+| 1 | The model reader: the prompt, a forced `submit_answer` call, the checks in code, and cassettes. A $0 gate proves the checks catch seeded faults. A live runner has an estimate mode and a budget guard. | Next |
+| 2 | Fresh benchmark v2: about 20 accounts with 8 to 10 debriefs each, plausible distractors and about 200 questions, written without access to the reader and frozen by digest | |
+| 3 | Account pages: the timeline read model, the Accounts list, and each account's page with its facts as they changed and cited answers | |
+| 4 | The commitment ledger: commitments from approved proposals, with due dates, status, kept rate and its own page | |
+| 5 | Calendar and briefs: an ICS feed, attendee domains mapped to accounts, a cited pre-call brief, and the Today screen | |
+| 6 | Nudges and the daily digest: a pure scheduler, delivery in the app, by web push and by email, and one cron | |
+| 7 | Docs: the threat model for calendar fetches and push, the architecture, and the gate report | |
+
+If time runs short, cut in this order: 鈱楰 with cited answers (the account page keeps its questions), follow-up drafts (moved here from Phase 5), Google and Microsoft calendar sign-in, spoken briefs, and the relationship graph.
+
+**How each gate is measured:**
+- **Faithful answers:** the unchanged scorer on v2 needs at least 95% of all questions right and at least 95% of answerable questions right with complete citations. Reports also give faithfulness, the share of given answers that are right and fully supported. This needs live model runs, which wait on the owner (below).
+- **Briefs under 3 s:** in CI, Playwright times the brief page on a seeded workspace from navigation to rendered brief, and the 95th percentile must stay under 3 s.
+- **Nudges:** a fake clock drives a full day, including a daylight-saving change, and each nudge must fire exactly once, on time.
 
 | Phase | Goal | Done when |
 |---|---|---|
@@ -128,6 +144,7 @@ These need the owner's people, devices, accounts, money, or judgment. Agents rep
   - Phase 4's confusion mining on real speech-to-text, under $0.50;
   - Phase 3's provider spike and latency gate, about $1.
 - **Hosted verification:** authorize Cloudflare and Neon configuration, a working tester sign-in and the shared audit signer on both Workers. On the deployed stack, check capture with real AI credentials, approved CRM delivery and exported signed checkpoints from both Workers. Publishing Storybook separately requires the owner鈥檚 Chromatic credentials. [Hosting guide](docs/beta-hosting.md)
+- **Phase 7's live reader runs:** measuring the model reader on the benchmarks needs a real AI key. After WP1 and WP2 land, one 200-question run costs about $0.05 on Claude Haiku 5.5, and every run Phase 7 needs fits under $1 behind a budget guard. A free Groq key can do it at $0, at a day or two per run. The recorded answers then replay in CI at $0. [Reader decision](docs/adr/0057-model-reader-with-checked-citations.md)
 - **Phase 6鈥檚 remaining live checks:** the owner will verify a work email later to set up the isolated Free workspace in Attio. The owner approved a temporary credential and one synthetic company note with independent association readback. The native write and readback are pending. Optional personal HubSpot OAuth needs a registered user-level app and its own verification. The owner decides whether to open the invite-only beta after reviewing the live and hosted evidence. [Owner runbook](docs/crm-live.md)
 
 ## The UI bar
