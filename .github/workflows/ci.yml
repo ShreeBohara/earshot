@@ -81,6 +81,11 @@ jobs:
       # second or so, and $0: no models, no providers.
       - name: Recap eval, the quote checks (200 debriefs, offline cassettes)
         run: pnpm --filter @earshot/evals eval:recap --check --summary
+      # The memory reader (Phase 7 WP1; ADR 0057): v1's 200 questions through @earshot/agent/memory
+      # on both adapters' synthetic cassettes. Fails unless every reference answer is kept with all
+      # its citations, the scorer gives them 200/200, and every seeded fault is caught. $0.
+      - name: Memory reader eval, the citation checks (v1, 200 questions, offline cassettes)
+        run: pnpm --filter @earshot/evals eval:memory-model --offline --check --summary
       - name: Local account timeline answers and citations (14 offline questions)
         run: |
           pnpm --filter @earshot/evals timeline:answer --output "$RUNNER_TEMP/timeline-answers.json"
