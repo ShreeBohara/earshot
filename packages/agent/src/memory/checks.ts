@@ -190,6 +190,7 @@ export function checkAnswer(input: CheckAnswerInput): AnswerCheck {
   };
 }
 
+export { locateInText, type QuoteMatch, type TextQuoteLocation } from "../evidence";
 export {
   type AmountValue,
   answerValues,

@@ -17,6 +17,7 @@ import {
   MAX_MEMORY_CITATIONS,
   MEMORY_CONTEXT_BUDGET_TOKENS,
   MEMORY_MAX_OUTPUT_TOKENS,
+  prepareQuestion,
   SUBMIT_ANSWER_JSON_SCHEMA,
   type SubmitAnswerInput,
   selectContext,
@@ -637,6 +638,35 @@ describe("answerQuestion", () => {
     const keyless = await answerQuestion({ ...base, question: QUESTION, apiKey: " " });
     expect(keyless.failure).toEqual({ code: "key_rejected", detail: "empty_key" });
     expect(fetch.requests).toBe(0);
+  });
+
+  it("sends the prompt prepareQuestion builds, so estimates and cassettes can build it too", async () => {
+    const bodies: string[] = [];
+    const scripted = scriptedMemoryFetch({ provider: "anthropic" });
+    const recorder = async (input: string | URL | Request, init?: RequestInit) => {
+      bodies.push(await new Request(input, init).text());
+      return scripted(input, init);
+    };
+    const input = { sources: SOURCES, accountId: ACCOUNT, asOf: AS_OF, question: ` ${QUESTION} ` };
+    const prepared = prepareQuestion(input);
+    expect(prepared.question).toBe(QUESTION);
+    expect(prepared.prompt).toEqual(prompt);
+    expect(prepared.selection.eligible).toBe(3);
+    await answerQuestion({
+      ...input,
+      provider: "anthropic",
+      apiKey: SCENARIO_API_KEY,
+      fetch: recorder as typeof fetch,
+      signal: new AbortController().signal,
+    });
+    const body = JSON.parse(bodies[0] ?? "{}") as {
+      system?: { text: string }[] | string;
+      messages: { content: { text: string }[] | string }[];
+    };
+    const text = (content: { text: string }[] | string | undefined) =>
+      typeof content === "string" ? content : (content ?? []).map((part) => part.text).join("");
+    expect(text(body.system)).toBe(prepared.prompt.instructions);
+    expect(text(body.messages[0]?.content)).toBe(prepared.prompt.prompt);
   });
 
   it("never puts the key in the request body or the result", async () => {

@@ -40,7 +40,7 @@ import {
   type SubmitAnswerInput,
   submitAnswerInput,
 } from "./schema";
-import { selectContext } from "./select";
+import { type ContextSelection, selectContext } from "./select";
 
 /** A question's deadline: no attempt starts or waits past it. */
 export const MEMORY_DEADLINE_MS = 20_000;
@@ -344,30 +344,60 @@ export interface MemoryAnswer {
   readonly latencyMs: number;
 }
 
+/** What `prepareQuestion` needs: the question and the turns it may read. */
+export type QuestionContextInput = Pick<
+  AnswerQuestionInput,
+  "sources" | "accountId" | "accountName" | "asOf" | "question" | "budgetTokens"
+>;
+
+export interface PreparedQuestion {
+  /** The question, trimmed. */
+  readonly question: string;
+  readonly selection: ContextSelection;
+  readonly prompt: MemoryPrompt;
+}
+
 /**
- * Answers a question about an account from its turns: selection, prompt, one forced call (and one
- * retry on invalid output), and the checks. Never throws for a provider or validation failure.
- * Throws a RangeError for an empty or overlong question, or a model with no adapter or price.
+ * The context and the prompt `answerQuestion` sends for a question, with no call: for the evals'
+ * cassettes and estimates, which must match the reader's requests exactly. Throws a RangeError for
+ * an empty or overlong question.
  */
-export async function answerQuestion(input: AnswerQuestionInput): Promise<MemoryAnswer> {
+export function prepareQuestion(input: QuestionContextInput): PreparedQuestion {
   const question = input.question.trim();
   if (question === "") throw new RangeError("ask a question");
   if (question.length > MAX_MEMORY_QUESTION_CHARS) {
     throw new RangeError(`a question is at most ${MAX_MEMORY_QUESTION_CHARS} characters`);
   }
-  const reader = createMemoryReader({
-    provider: input.provider,
-    ...(input.model === undefined ? {} : { model: input.model }),
-    ...(input.fetch === undefined ? {} : { fetch: input.fetch }),
-    ...(input.prices === undefined ? {} : { prices: input.prices }),
-    ...(input.now === undefined ? {} : { now: input.now }),
-  });
   const selection = selectContext({
     sources: input.sources,
     accountId: input.accountId,
     asOf: input.asOf,
     question,
     ...(input.budgetTokens === undefined ? {} : { budgetTokens: input.budgetTokens }),
+  });
+  const prompt = buildMemoryPrompt({
+    accountId: input.accountId,
+    accountName: input.accountName,
+    asOf: input.asOf,
+    question,
+    turns: selection.turns,
+  });
+  return { question, selection, prompt };
+}
+
+/**
+ * Answers a question about an account from its turns: selection, prompt, one forced call (and one
+ * retry on invalid output), and the checks. Never throws for a provider or validation failure.
+ * Throws a RangeError for an empty or overlong question, or a model with no adapter or price.
+ */
+export async function answerQuestion(input: AnswerQuestionInput): Promise<MemoryAnswer> {
+  const { selection, prompt } = prepareQuestion(input);
+  const reader = createMemoryReader({
+    provider: input.provider,
+    ...(input.model === undefined ? {} : { model: input.model }),
+    ...(input.fetch === undefined ? {} : { fetch: input.fetch }),
+    ...(input.prices === undefined ? {} : { prices: input.prices }),
+    ...(input.now === undefined ? {} : { now: input.now }),
   });
   const base = {
     provider: reader.provider,
@@ -391,14 +421,6 @@ export async function answerQuestion(input: AnswerQuestionInput): Promise<Memory
       latencyMs: 0,
     };
   }
-  const prompt = buildMemoryPrompt({
-    accountId: input.accountId,
-    accountName: input.accountName,
-    asOf: input.asOf,
-    question,
-    turns: selection.turns,
-  });
-
   // The deadline aborts with a TimeoutError, which the call reports as a provider timeout; the
   // caller's abort keeps its own reason.
   const controller = new AbortController();

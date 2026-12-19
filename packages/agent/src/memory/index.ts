@@ -41,6 +41,9 @@ export {
   type MemoryCallInput,
   type MemoryReader,
   type MemoryReaderOptions,
+  type PreparedQuestion,
+  prepareQuestion,
+  type QuestionContextInput,
 } from "./run";
 export {
   MAX_MEMORY_ANSWER_CHARS,
