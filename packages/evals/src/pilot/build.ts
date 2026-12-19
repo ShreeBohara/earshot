@@ -32,15 +32,8 @@
 //
 // If the 200 can't supply the errors as written, the builder throws rather than loosen the recipe.
 
-import { LLM_MODELS } from "@earshot/agent";
 import type { CassetteFile } from "@earshot/agent/testing";
-import type {
-  EventEnvelope,
-  ProposalCreatedV2,
-  TargetCandidate,
-  TargetV2,
-  UtteranceFinalV2,
-} from "@earshot/core";
+import type { ProposalCreatedV2, TargetCandidate, TargetV2 } from "@earshot/core";
 import { confusables, contacts, deals } from "@earshot/demo-crm";
 import { defaultProjections, fromJsonl, replay, toJsonl } from "@earshot/events";
 import { LINKER_PARAMS_V1 } from "@earshot/understanding/link";
@@ -49,6 +42,7 @@ import { createRng, subSeed } from "../channel/rng";
 import { DEBRIEF_FILES } from "../debriefs";
 import type { DebriefScript, ExpectedProposal } from "../schema";
 import { sessionContext } from "../session";
+import { round, sessionDrafts, withSetIds } from "../sessions/log";
 import type { ErrorLabels } from "../understanding/cassettes";
 import { matchTurn } from "../understanding/metrics";
 import { type FinalProposal, runScript, type ScriptRun } from "../understanding/run";
@@ -85,13 +79,6 @@ const MAX_CANDIDATES = 4;
 const MAX_DRAWS = 100_000;
 /** Confusable groups whose members sound alike; shared stems and abbreviations don't. */
 const SOUND_ALIKE = new Set(["phonetic", "spelling"]);
-
-/** The speech-to-text provider the logs name: Phase 3's default. */
-const SPEECH_TO_TEXT = { provider: "assemblyai", model: "universal-streaming-english" } as const;
-/** The second witness the logs name (`@earshot/voice`'s `WITNESS_MODEL`). */
-const WITNESS = { provider: "groq", model: "whisper-large-v3-turbo" } as const;
-/** SessionDO seals 60 s after `end` (spec §4.3, target). */
-const SEAL_GRACE_MS = 60_000;
 
 export interface PilotInputs {
   /** The 200 debriefs, d001–d200. */
@@ -417,11 +404,6 @@ function silentSwap(item: Analyzed, rng: ReturnType<typeof createRng>, groupId: 
   return { slot, shown, p, group: group.id, candidates };
 }
 
-/** Six decimal places: enough for a probability, and the same on every machine. */
-function round(value: number): number {
-  return Math.round(value * 1e6) / 1e6;
-}
-
 /** The silent error's proposal as the card receives it. */
 function swapped(proposal: ProposalCreatedV2, swap: Swap): ProposalCreatedV2 {
   return {
@@ -438,173 +420,9 @@ function swapped(proposal: ProposalCreatedV2, swap: Swap): ProposalCreatedV2 {
   };
 }
 
-type Draft = Omit<EventEnvelope, "id" | "sessionId" | "seq">;
-
-/** One session's events, as SessionDO writes them, with the run's own ids and the set's clocks. */
-function sessionDrafts(run: ScriptRun, swaps: ReadonlyMap<string, Swap>): Draft[] {
-  const { script } = run;
-  const start = Date.parse(sessionContext(script).callTime);
-  const at = (offsetMs: number) => new Date(start + offsetMs).toISOString();
-  const drafts: Draft[] = [
-    {
-      type: "session.started",
-      schemaVersion: 1,
-      ts: at(0),
-      payload: {
-        mode: "debrief",
-        engine: "cascaded",
-        providers: {
-          speechToText: { ...SPEECH_TO_TEXT },
-          llm: { provider: PILOT_PROVIDER, model: LLM_MODELS[PILOT_PROVIDER] },
-        },
-        startedAt: at(0),
-      },
-    },
-  ];
-  let costUsd = 0;
-  let lastEndMs = 0;
-  for (const turn of run.turns) {
-    const biased: UtteranceFinalV2 = turn.utterances.biased;
-    const unbiased: UtteranceFinalV2 = turn.utterances.unbiased;
-    if (!turn.completed) throw new Error(`${script.id}: a turn without turn.completed`);
-    lastEndMs = biased.endMs;
-    drafts.push({
-      type: "utterance.final",
-      schemaVersion: 2,
-      ts: at(biased.endMs + 300),
-      payload: { ...biased },
-    });
-    const done = at(biased.endMs + 1_500);
-    for (const proposal of turn.biased) {
-      const swap = swaps.get(proposal.proposalId);
-      drafts.push({
-        type: "proposal.created",
-        schemaVersion: 2,
-        ts: done,
-        payload: (swap ? swapped(proposal, swap) : proposal) as unknown as Record<string, unknown>,
-      });
-    }
-    if (turn.usage) {
-      costUsd += turn.usage.costUsd;
-      drafts.push({
-        type: "usage.recorded",
-        schemaVersion: 1,
-        ts: done,
-        payload: { ...turn.usage },
-      });
-    }
-    drafts.push({
-      type: "turn.completed",
-      schemaVersion: 1,
-      ts: done,
-      payload: { ...turn.completed },
-    });
-    const witnessed = at(biased.endMs + 2_100);
-    drafts.push({
-      type: "utterance.final",
-      schemaVersion: 2,
-      ts: witnessed,
-      payload: { ...unbiased },
-    });
-    for (const flagged of turn.flagged) {
-      drafts.push({
-        type: "proposal.flagged",
-        schemaVersion: 1,
-        ts: witnessed,
-        payload: flagged as unknown as Record<string, unknown>,
-      });
-    }
-    drafts.push({
-      type: "turn.witnessed",
-      schemaVersion: 1,
-      ts: witnessed,
-      payload: {
-        turnId: turn.completed.turnId,
-        outcome: "compared",
-        provider: WITNESS.provider,
-        model: WITNESS.model,
-        utteranceIds: [unbiased.utteranceId],
-        conflicts: turn.flagged.length,
-        latencyMs: null,
-        reason: null,
-      },
-    });
-  }
-  const endedAt = at(lastEndMs + 4_000);
-  const sealedAt = new Date(Date.parse(endedAt) + SEAL_GRACE_MS).toISOString();
-  drafts.push({
-    type: "session.ended",
-    schemaVersion: 1,
-    ts: endedAt,
-    payload: { endedAt, costUsd: round(costUsd) },
-  });
-  drafts.push({
-    type: "session.sealed",
-    schemaVersion: 1,
-    ts: sealedAt,
-    payload: { sealedAt, by: "session" },
-  });
-  return drafts;
-}
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-
 /** The set's ids: UUIDv7-shaped, one block per session (`slot`), numbered in order of use. */
 function pilotId(slot: number, n: number): string {
   return `01a1c6e9-${slot.toString(16).padStart(4, "0")}-7000-8000-${n.toString(16).padStart(12, "0")}`;
-}
-
-/** Every UUID in a payload, in canonical key order (as `toJsonl` writes it). */
-function uuidsIn(value: unknown, into: string[]): void {
-  if (typeof value === "string") {
-    if (UUID.test(value)) into.push(value);
-  } else if (Array.isArray(value)) {
-    for (const item of value) uuidsIn(item, into);
-  } else if (value !== null && typeof value === "object") {
-    const record = value as Record<string, unknown>;
-    for (const key of Object.keys(record).sort()) uuidsIn(record[key], into);
-  }
-}
-
-function rewriteIds(value: unknown, ids: ReadonlyMap<string, string>): unknown {
-  if (typeof value === "string") return ids.get(value) ?? value;
-  if (Array.isArray(value)) return value.map((item) => rewriteIds(item, ids));
-  if (value !== null && typeof value === "object") {
-    return Object.fromEntries(
-      Object.entries(value).map(([key, item]) => [key, rewriteIds(item, ids)]),
-    );
-  }
-  return value;
-}
-
-/**
- * The session's events with the set's ids: the session `pilotId(slot, 0)`, then each event and
- * each id its payload names, numbered in the order the log first uses them. Returns the map too,
- * so the manifest can name the proposals by their new ids.
- */
-function withSetIds(
-  drafts: readonly Draft[],
-  slot: number,
-): { events: EventEnvelope[]; ids: Map<string, string> } {
-  const sessionId = pilotId(slot, 0);
-  const ids = new Map<string, string>();
-  let next = 1;
-  const events = drafts.map((draft, seq) => {
-    const id = pilotId(slot, next++);
-    const found: string[] = [];
-    uuidsIn(draft.payload, found);
-    for (const original of found) if (!ids.has(original)) ids.set(original, pilotId(slot, next++));
-    return {
-      id,
-      sessionId,
-      seq,
-      type: draft.type,
-      schemaVersion: draft.schemaVersion,
-      ts: draft.ts,
-      payload: rewriteIds(draft.payload, ids) as Record<string, unknown>,
-    };
-  });
-  return { events, ids };
 }
 
 function tierWords(tier: Tier): string[] {
@@ -637,7 +455,15 @@ async function buildSession(
   swaps: ReadonlyMap<string, Swap>,
   seededKinds: ReadonlyMap<string, "flagged" | "silent">,
 ): Promise<BuiltSession> {
-  const { events, ids } = withSetIds(sessionDrafts(item.run, swaps), slot);
+  const { events, ids } = withSetIds(
+    sessionDrafts(item.run, {
+      proposal: (proposal) => {
+        const swap = swaps.get(proposal.proposalId);
+        return swap ? swapped(proposal, swap) : proposal;
+      },
+    }),
+    (n) => pilotId(slot, n),
+  );
   const text = toJsonl(events);
   // The log must read back and replay, as SessionDO's would.
   const projections = replay(fromJsonl(text), defaultProjections);
