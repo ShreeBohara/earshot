@@ -1,51 +1,10 @@
-import { type TimelineSource, timelineAt } from "@earshot/understanding/timeline";
+import { lexicalRank, type TimelineSource, timelineAt } from "@earshot/understanding/timeline";
 import type { readFixture } from "./index";
 
 type Fixture = ReturnType<typeof readFixture>;
 
-function tokens(text: string): string[] {
-  return (
-    text
-      .normalize("NFKC")
-      .toLowerCase()
-      .match(/[\p{L}\p{N}]+/gu) ?? []
-  );
-}
-
-// BM25 with fixed k1=1.2 and b=0.75. Each distinct query token contributes
-// once. Document lengths and term frequencies use only account- and time-eligible turns.
-function lexicalRank(eligible: readonly TimelineSource[], prompt: string): string[] {
-  const query = [...new Set(tokens(prompt))];
-  const documents = eligible.map(({ id, text }) => {
-    const words = tokens(text);
-    const frequencies = new Map<string, number>();
-    for (const word of words) frequencies.set(word, (frequencies.get(word) ?? 0) + 1);
-    return { id, length: words.length, frequencies };
-  });
-  const averageLength =
-    documents.reduce((sum, document) => sum + document.length, 0) / documents.length;
-  if (!averageLength) return [];
-
-  const weights = query.map((term) => {
-    const frequency = documents.filter((document) => document.frequencies.has(term)).length;
-    return { term, idf: Math.log1p((documents.length - frequency + 0.5) / (frequency + 0.5)) };
-  });
-  const k1 = 1.2;
-  const b = 0.75;
-  return documents
-    .map(({ id, length, frequencies }) => {
-      const normalization = k1 * (1 - b + (b * length) / averageLength);
-      const score = weights.reduce((sum, { term, idf }) => {
-        const count = frequencies.get(term) ?? 0;
-        return sum + (idf * count * (k1 + 1)) / (count + normalization);
-      }, 0);
-      return { id, score };
-    })
-    .filter(({ score }) => score > 0)
-    .sort((a, b) => b.score - a.score || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
-    .map(({ id }) => id);
-}
-
+// BM25 lives in @earshot/understanding/timeline (`lexicalRank`), shared with the model reader's
+// context selection (Phase 7 WP1), so these numbers measure the ranking the reader uses.
 export function retrieve(
   sources: readonly TimelineSource[],
   accountId: string,
