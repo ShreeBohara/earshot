@@ -52,16 +52,23 @@ describe("redact", () => {
   });
 
   it("stays fast on keys repeated without end, quoted or not (CodeQL's second witness, on #72)", () => {
-    const started = performance.now();
-    const bare = "authorization:!".repeat(20_000);
-    expect(redact(bare)).toBe(`authorization:${REDACTED}`);
-    const unclosed = `authorization:"${"authorization:!".repeat(20_000)}`;
-    expect(redact(unclosed)).toBe(`authorization:"${REDACTED}`);
-    const quotedOverAndOver = "authorization:'!".repeat(20_000);
-    expect(redact(quotedOverAndOver).startsWith(`authorization:'${REDACTED}'`)).toBe(true);
+    // Each input is timed alone: a linear scan of one takes milliseconds, a polynomial one many
+    // seconds. One bound over all four let CI's parallel test load add them up past it.
+    const fast = (input: string) => {
+      const started = performance.now();
+      const output = redact(input);
+      expect(performance.now() - started).toBeLessThan(500);
+      return output;
+    };
+    expect(fast("authorization:!".repeat(20_000))).toBe(`authorization:${REDACTED}`);
+    expect(fast(`authorization:"${"authorization:!".repeat(20_000)}`)).toBe(
+      `authorization:"${REDACTED}`,
+    );
+    expect(fast("authorization:'!".repeat(20_000)).startsWith(`authorization:'${REDACTED}'`)).toBe(
+      true,
+    );
     const keysOnly = "authorization".repeat(20_000);
-    expect(redact(keysOnly)).toBe(keysOnly);
-    expect(performance.now() - started).toBeLessThan(500);
+    expect(fast(keysOnly)).toBe(keysOnly);
   });
 
   it("masks every form of an Authorization value it did before the scan replaced its regex", () => {
