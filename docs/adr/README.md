@@ -62,3 +62,4 @@ Earshot records architectural decisions as short MADR files, one per decision. S
 | [0055](0055-independent-timeline-evaluation.md) | Freeze an independent account-memory benchmark before extending the reader | Accepted |
 | [0056](0056-cross-turn-timeline-evidence.md) | Carry source turns through local account timeline calculations | Superseded as the path to the gate by 0057 |
 | [0057](0057-model-reader-with-checked-citations.md) | Answer account questions with a model on the user's key, and check every citation in code | Accepted |
+| [0058](0058-account-turn-membership.md) | Decide which turns belong to an account by focus, then by proposal | Accepted |
