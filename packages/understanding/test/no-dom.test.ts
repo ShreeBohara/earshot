@@ -22,6 +22,7 @@ const ENTRIES = [
   "src/timeline/index.ts",
   "src/correct/index.ts",
   "src/followups/index.ts",
+  "src/commitments/index.ts",
   "src/testing/index.ts",
 ].map((entry) => path.join(root, entry));
 
