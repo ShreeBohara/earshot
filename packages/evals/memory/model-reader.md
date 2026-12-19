@@ -53,3 +53,23 @@ pnpm --filter @earshot/evals eval:memory \
 ```
 
 The replay costs $0 and gives the same answers as the recording. It scores the recording but doesn't gate it. Questions not yet recorded count as missing.
+
+## The gate run on fresh.v2
+
+The Phase 7 gate is measured on `fresh.v2.json`, frozen after a blind review ([datasheet](fresh.v2.md)). It has no synthetic cassettes, so each command names the fixture. Run them from the repository's root: paths resolve from where you run pnpm.
+
+```sh
+pnpm --filter @earshot/evals memory:live --estimate --provider anthropic \
+  --fixture packages/evals/memory/fresh.v2.json
+
+EARSHOT_MEMORY_LIVE=1 EVAL_ANTHROPIC_KEY=... \
+  pnpm --filter @earshot/evals memory:live --provider anthropic --budget 1 \
+  --fixture packages/evals/memory/fresh.v2.json --record recordings/v2
+
+pnpm --filter @earshot/evals eval:memory-model --offline \
+  --fixture packages/evals/memory/fresh.v2.json --cassettes recordings/v2
+pnpm --filter @earshot/evals eval:memory --fixture packages/evals/memory/fresh.v2.json \
+  --answers packages/evals/out/memory-model/memory-model.anthropic.answers.json
+```
+
+On Claude Haiku 5.5 the estimate is 556,447 input and 60,959 output tokens for one call per question, and $0.2191 in the worst case. On Groq's free tier a run takes three or four days. Under the current checks a reader can score at most 197/200 and 157/160 on v2: three reference answers rest on "fifty-seven five", spoken shorthand for 57,500, which the checks can't read.
