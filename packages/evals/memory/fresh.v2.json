@@ -776,6 +776,374 @@
       "utteranceId": "01592222-baeb-4a16-85d4-ecd4ed46d0fb",
       "recordedAt": "2027-12-14T16:10:00Z",
       "text": "Sennet's paperwork is dragging. Neil never sent the onboarding forms last week, I chased him twice and they finally came today. Then Harriet told me their December board meeting got cancelled, and the contract needs board approval, so signature is stuck, there's no new board date yet. She thinks January, but nothing's scheduled. So the 17th is not happening. Annoying, but the verbal's solid, she says."
+    },
+    {
+      "id": "v2-marisdale-legal-t1",
+      "accountId": "marisdale-legal",
+      "sessionId": "9ae4957b-fe86-4957-9b7c-6f0ee0249bd1",
+      "utteranceId": "544d314e-5329-4926-b0d6-04bb931b6652",
+      "recordedAt": "2027-02-02T14:30:00Z",
+      "text": "Marisdale Legal, renewal and, hopefully, expansion. I had a good call with Philippa Strand, their Head of Knowledge. So right now it's just the property practice on our drafting platform, sixty lawyers at nine hundred pounds each, fifty-four thousand a year, and that renews on April 30th. She's happy with it, usage is solid. The interesting bit is the employment team wants in. Imran Selwood runs Employment, about thirty-five lawyers, and apparently Lexorin demoed to them last month, which I didn't know about. So I've got a demo for Imran's team on Thursday the 11th. Philippa wants it all on one order if it happens, renewal plus expansion. I'll track it as one deal."
+    },
+    {
+      "id": "v2-marisdale-legal-t2",
+      "accountId": "marisdale-legal",
+      "sessionId": "f72222b7-9a4f-45e2-9512-6a9cac9e0e4b",
+      "utteranceId": "785dab0a-10de-4c13-b419-ede9c4dc0fde",
+      "recordedAt": "2027-02-11T17:00:00Z",
+      "text": "Demo for Marisdale's employment team this afternoon. Imran was there with, I think, eight of his lawyers. They liked it, but they need settlement agreement templates built before they'd use it for real, and that's a services job for us, a one-off six thousand five hundred pounds. I told Imran employment would be at the same per-user rate as property. He said Lexorin's demo was slicker but their templates were generic. Philippa joined for the last ten minutes and seemed pleased."
+    },
+    {
+      "id": "v2-marisdale-legal-t3",
+      "accountId": "marisdale-legal",
+      "sessionId": "6dda61e1-0bc8-456f-815c-1635dba2b780",
+      "utteranceId": "7c2eddd1-2075-44a0-8b75-957a170046c7",
+      "recordedAt": "2027-02-17T15:15:00Z",
+      "text": "Call with Kwame Ellison, IT director at Marisdale. He needs to run us through their security questionnaire before any expansion, and SSO has to go through their identity provider. He'll send the questionnaire by next Wednesday, the 24th. Also, um, gossip, but relevant: Marisdale is merging with a smaller firm, Ainsley and Roe, and if it closes, which he thinks is May 1st, that's about twenty more property lawyers. Nothing's announced, so I can't mention it to Philippa yet."
+    },
+    {
+      "id": "v2-marisdale-legal-t4",
+      "accountId": "marisdale-legal",
+      "sessionId": "69ae22d6-4218-47a7-bda0-c09bcc92f128",
+      "utteranceId": "92791015-cc90-453b-bf42-4fc221db6252",
+      "recordedAt": "2027-03-03T16:40:00Z",
+      "text": "Marisdale. Kwame's questionnaire finally came in yesterday, and it's long, our security team's on it. Then Philippa called with a process thing I should've asked about earlier. Anything over seventy-five thousand pounds a year needs sign-off from Tom Ashworth, the managing partner. Property plus employment at today's rate would be well over that. Philippa wants to keep Tom out of it if she can, he's, quote, not a fan of software."
+    },
+    {
+      "id": "v2-marisdale-legal-t5",
+      "accountId": "marisdale-legal",
+      "sessionId": "77ab160b-67de-4df3-a64a-8232671d3b93",
+      "utteranceId": "18536aaf-5d76-437a-8bed-f939419c6db5",
+      "recordedAt": "2027-03-16T13:50:00Z",
+      "text": "Sent Marisdale the proposal for property and employment together. Ninety-five users at eight hundred fifty pounds each, on a two-year renewal, so eighty thousand seven hundred fifty a year, plus the template build. Philippa says that's over Tom's line, so she's put it on the agenda for the partners' meeting on Wednesday the 31st. Not ideal, but fine, she thinks Tom will wave it through if the employment partner backs it. Moving it to Proposal."
+    },
+    {
+      "id": "v2-marisdale-legal-t6",
+      "accountId": "marisdale-legal",
+      "sessionId": "ffd4f1dc-d93b-4507-8d4d-769150caf86b",
+      "utteranceId": "dc00f5a8-f1fb-4198-bca2-2ad592a6e42e",
+      "recordedAt": "2027-03-16T18:30:00Z",
+      "text": "Second Marisdale call today, with Imran. He wants Employment to start at twenty-five users, not thirty-five, the trainees can wait a year. So the deal shrinks, but the upside is the annual drops to seventy-two thousand two fifty, which is under Tom's seventy-five. I called Philippa straight away and she's thrilled, she can sign it herself, no Tom needed. She's taking it off the partners' meeting agenda for the 31st, so that review's not happening."
+    },
+    {
+      "id": "v2-marisdale-legal-t7",
+      "accountId": "marisdale-legal",
+      "sessionId": "2c26d12f-e104-40df-9268-9b9b3f1e6403",
+      "utteranceId": "ea803eb7-0669-4e66-ac2d-a9b874a48198",
+      "recordedAt": "2027-03-30T15:00:00Z",
+      "text": "Lexorin's back in at Marisdale. They went straight to Imran with six hundred pounds per user for Employment, to try to split the firm. Imran's tempted, honestly. Philippa's line is one platform for the firm, and she says she'll hold it, but Imran reports to the employment partner, not to her. I sent Imran a note on the template work we've already scoped, which Lexorin doesn't have. Still Proposal."
+    },
+    {
+      "id": "v2-marisdale-legal-t8",
+      "accountId": "marisdale-legal",
+      "sessionId": "35acc477-b516-41d7-95a6-4c66d5d2561a",
+      "utteranceId": "e7ebc4d7-a19f-45fe-b6eb-acc64c4d02eb",
+      "recordedAt": "2027-04-15T16:20:00Z",
+      "text": "Big Marisdale news. The merger with Ainsley and Roe is official, closing May 1st, and Philippa wants their twenty property lawyers added from day one at the same eight fifty. So it's a hundred and five users, eighty-nine thousand two hundred fifty a year, and that's back over Tom's line. Philippa says she'll get Tom's sign-off by email this week rather than wait for a meeting. And Imran's decided to stick with us, the template work won him over."
+    },
+    {
+      "id": "v2-marisdale-legal-t9",
+      "accountId": "marisdale-legal",
+      "sessionId": "639d6862-6c0d-42f3-b460-1e7d67fda541",
+      "utteranceId": "a1333843-e9fd-42dd-83be-e24767c3e2f4",
+      "recordedAt": "2027-04-27T17:30:00Z",
+      "text": "Marisdale is signed. Tom approved by email on Thursday the 22nd, and Philippa signed the two-year renewal yesterday, the 26th, a hundred and five users, plus the template build. So, Closed Won. Employment kicks off on May 6th, and the Ainsley and Roe lawyers get onboarded the week after. Lexorin's out. Kwame says SSO is configured and tested. Good one to close out the month."
+    },
+    {
+      "id": "v2-brindlecove-marinas-t1",
+      "accountId": "brindlecove-marinas",
+      "sessionId": "2610e416-b0a5-4e8e-9572-d40097a77006",
+      "utteranceId": "29d18b43-7ef9-4d00-879a-eb22327b4078",
+      "recordedAt": "2027-08-10T15:40:00Z",
+      "text": "Brindlecove Marinas, renewal call with Jolene Tremblay, she's their general manager. Okay, so, they pay us ninety-six thousand Canadian a year for the slip booking and billing platform, and it renews November 15th. She likes the product but hates paying the same in January as in July, because from November to April the marinas are basically frozen and empty. So she wants seasonal pricing. And Moorly's already been in with a seasonal offer, seventy thousand a year, which is a big gap. For the record she says they've got six marinas and about nineteen hundred slips. She wants me to see Pelican Point, their biggest marina, with Mitch, who runs the docks there, on Thursday the 19th."
+    },
+    {
+      "id": "v2-brindlecove-marinas-t2",
+      "accountId": "brindlecove-marinas",
+      "sessionId": "d665148d-ce7a-417f-875f-18e82ae604e5",
+      "utteranceId": "78921752-9a07-4728-9788-8b69b582bde4",
+      "recordedAt": "2027-08-19T19:10:00Z",
+      "text": "Site visit at Pelican Point with Mitch. Nice place. The real pain is the fuel dock, their fuel POS doesn't talk to our billing, so every weekend someone reconciles by hand. We have a fuel dock add-on for that, eight thousand a year, and Mitch basically begged for it. Also, a correction to my notes: Jolene said six marinas, but they sold Cedar Rock in July, so it's five now, about sixteen fifty slips. Mitch thought I knew. Anyway, good visit, he's an ally."
+    },
+    {
+      "id": "v2-brindlecove-marinas-t3",
+      "accountId": "brindlecove-marinas",
+      "sessionId": "3d89a4c5-6b60-4f00-91b2-dadbe74b7c14",
+      "utteranceId": "f6c7f84b-010f-49f6-92e0-e0917ba7b760",
+      "recordedAt": "2027-08-31T14:20:00Z",
+      "text": "Sent Brindlecove the seasonal proposal. Summer, which we're defining as May through October, is eleven thousand a month, and winter, November through April, is thirty-five hundred a month. So that's eighty-seven thousand for the year, and with the fuel dock add-on it's ninety-five. Jolene liked the structure a lot. She's handing it to Ravi Desjardins, their controller, to check the numbers. I'm calling it Renewal Proposal."
+    },
+    {
+      "id": "v2-brindlecove-marinas-t4",
+      "accountId": "brindlecove-marinas",
+      "sessionId": "da42973a-71cb-4621-91ea-364dbc3a70f3",
+      "utteranceId": "0494d731-6159-4f13-8a6b-52f9ba026f22",
+      "recordedAt": "2027-09-15T16:00:00Z",
+      "text": "Call with Ravi at Brindlecove. He's a numbers guy, very polite, very hard. He wants a three-year term with the price locked, and he wants to drop the fuel dock add-on, because Moorly's seventy includes fuel dock integration, he says. I told him if they go three years I could probably get summer down to ten thousand five hundred a month, but I'd need approval, and I didn't budge on winter. He'll think about it. Mitch is going to be upset about the add-on."
+    },
+    {
+      "id": "v2-brindlecove-marinas-t5",
+      "accountId": "brindlecove-marinas",
+      "sessionId": "606095d9-03c2-47a1-a9aa-a5003a1f4ea1",
+      "utteranceId": "403b3687-1e65-4842-b7a5-1c38e0ec4426",
+      "recordedAt": "2027-09-30T15:30:00Z",
+      "text": "Huge news at Brindlecove. They're being acquired by Northgale Leisure, a private-equity-backed marina group, and it closes October 29th. Jolene told me under NDA, basically. Until it closes, all new contracts are frozen, and after it closes the renewal decision moves to Northgale's CFO, Sabine Ortiz. Jolene stays on as GM. So our November 15th renewal is in trouble, timing-wise. I'm moving it back to Renewal Review until I know more."
+    },
+    {
+      "id": "v2-brindlecove-marinas-t6",
+      "accountId": "brindlecove-marinas",
+      "sessionId": "43946821-f3b8-4f6e-8522-ea92b7426452",
+      "utteranceId": "3d09d011-0e96-44ed-989b-cfa6642b598c",
+      "recordedAt": "2027-10-12T17:45:00Z",
+      "text": "Brindlecove. Jolene doesn't want the system to lapse on November 15th during the acquisition chaos, so she asked for a three-month extension at the current rate. My VP approved it, prorated that's twenty-four thousand, and it runs through February 15th. Jolene can sign anything under twenty-five thousand on her own, so she signed it today. That buys us time to work the real renewal with Northgale. Small win."
+    },
+    {
+      "id": "v2-brindlecove-marinas-t7",
+      "accountId": "brindlecove-marinas",
+      "sessionId": "b43bcad9-6b6a-45b4-bd40-281a3afc8e0e",
+      "utteranceId": "66a482c8-1723-4b94-bcdd-d26bbc90798f",
+      "recordedAt": "2027-11-03T14:30:00Z",
+      "text": "First call with Sabine Ortiz, Northgale's CFO, now that the acquisition's closed, on schedule. She's sharp and very portfolio-minded. Northgale has fourteen other marinas, some on Moorly, some on spreadsheets. She said if we priced something for all nineteen marinas she might standardize on us, might, but she wants Brindlecove sorted first, on its own. She floated a portfolio review in Toronto sometime early December, nothing booked. Jolene was on the call and stayed quiet."
+    },
+    {
+      "id": "v2-brindlecove-marinas-t8",
+      "accountId": "brindlecove-marinas",
+      "sessionId": "c2f43618-f08c-4a22-b553-b6d69dce4eba",
+      "utteranceId": "603a308d-32e5-4da6-b0e4-ec08032c16b7",
+      "recordedAt": "2027-11-09T16:10:00Z",
+      "text": "Sabine came back on Brindlecove. She approved a three-year deal, summer at ten thousand five hundred a month and winter at thirty-five hundred, so eighty-four thousand a year, starting February 16th when the extension ends. No fuel dock add-on, she cut it. She wants it signed by November 30th. I'm putting it in Commit. Not the number I wanted, but three years is three years."
+    },
+    {
+      "id": "v2-brindlecove-marinas-t9",
+      "accountId": "brindlecove-marinas",
+      "sessionId": "e74289fe-69ee-4f84-8f5d-459e1802678e",
+      "utteranceId": "43190865-c453-4159-955f-76106e9c6c40",
+      "recordedAt": "2027-11-09T19:30:00Z",
+      "text": "Called Mitch at Pelican Point to give him the news about the fuel dock add-on getting cut. He's not happy, he says he'll keep reconciling by hand and make Sabine feel it, which, um, I didn't encourage. He also told me Northgale's moving two of his dock staff to another marina for the winter. And he asked if the add-on could come back next season. I said we'd look at it in the spring, no promises."
+    },
+    {
+      "id": "v2-glimmerholt-games-t1",
+      "accountId": "glimmerholt-games",
+      "sessionId": "2b3cd44e-3a3f-4416-a6c3-947982eb848d",
+      "utteranceId": "f1362639-727b-481c-8c8d-d3783ab81310",
+      "recordedAt": "2027-05-18T16:30:00Z",
+      "text": "Glimmerholt Games, intro call. I talked to Kasia Nowak, she's Head of Live Ops. So they've got two live games, Starfall Run on mobile and Hollowmere on PC. Starfall Run is the big one, about three point two million monthly players, Hollowmere's much smaller but it's where the crashes are. For analytics they're on Pixelmetric, and that contract ends August 31st, she's not in love with it. Crash reporting is something their engineers built in-house years ago and, her words, it's held together with tape. So both our products are in play, Telemetry and Crashwatch. Pricing's going to depend on event volume, I told her that up front. She wants a technical deep-dive with Theo Lindgren, their CTO, sometime next week, maybe Thursday, she'll check with him. I'm putting it in Discovery. Really good energy on this one."
+    },
+    {
+      "id": "v2-glimmerholt-games-t2",
+      "accountId": "glimmerholt-games",
+      "sessionId": "a48e16f2-cc0b-49ae-8bbd-1aa2477e67fc",
+      "utteranceId": "61590f45-6c3a-49ae-b697-5263461ada06",
+      "recordedAt": "2027-05-24T18:00:00Z",
+      "text": "Glimmerholt, quick update. The deep-dive with Theo is booked for Thursday the 27th, two hours, at their studio. Kasia also sent their event volume, about one point eight billion events a month across both games, which is a lot but nothing crazy for us. She warned me Theo's skeptical of vendors after a bad experience with an ad network, so I should come with engineers, not slides. I'm bringing two of our solutions people."
+    },
+    {
+      "id": "v2-glimmerholt-games-t3",
+      "accountId": "glimmerholt-games",
+      "sessionId": "c9cd7952-df25-4c71-8c83-482f9d896197",
+      "utteranceId": "3e5628e3-5a5a-4607-a776-5b2835fc9d59",
+      "recordedAt": "2027-05-27T20:00:00Z",
+      "text": "Deep-dive at Glimmerholt today. Theo's tough but fair. He doesn't want to talk about Telemetry yet, he wants to see Crashwatch prove itself first, so he asked for a two-week proof of concept of Crashwatch on Hollowmere, the PC game. Fine by me. Pricing, since Kasia asked again: Crashwatch would be three thousand dollars a month, and Telemetry, at their volume, fourteen thousand a month. Theo didn't react to the numbers at all, which I'll take. Moving to Evaluation."
+    },
+    {
+      "id": "v2-glimmerholt-games-t4",
+      "accountId": "glimmerholt-games",
+      "sessionId": "0b02d4a8-b4d6-4f81-8b9c-d82e190bfcb5",
+      "utteranceId": "25c80735-4e4f-411e-8ea8-9416a83c8b82",
+      "recordedAt": "2027-06-10T15:20:00Z",
+      "text": "Glimmerholt check-in. The Crashwatch proof of concept started Monday, the 7th, on Hollowmere and runs two weeks, so it wraps on Friday the 18th. Early signs are good, it's already grouping crashes their tool missed. Kasia mentioned Starfall Run is soft-launching in Brazil on July 15th, so they'll want Telemetry dashboards for that if possible, but no pressure. Side note, Theo's old studio, Ninefold, called me about Crashwatch too, so that's a separate thing I'll chase."
+    },
+    {
+      "id": "v2-glimmerholt-games-t5",
+      "accountId": "glimmerholt-games",
+      "sessionId": "4ff04e05-f2cc-4625-a050-2ddf70d27722",
+      "utteranceId": "cae1c649-ce10-44fe-9aa0-fc632b5739f4",
+      "recordedAt": "2027-06-21T17:10:00Z",
+      "text": "Crashwatch proof of concept results are in at Glimmerholt, and they're great. We caught about forty percent more crashes than their homegrown tool on Hollowmere, and the grouping saved Theo's team hours every day. Theo approved Crashwatch on the call, just like that. Then Kasia pushed to do Telemetry too and replace Pixelmetric when it ends. So I sent an annual proposal for both: Crashwatch at thirty-six thousand a year and Telemetry at a hundred sixty-eight thousand a year, so two hundred four thousand together. Now it goes to finance, which means Bree. Moving it to Proposal. Kasia's line was, the hard part's done, which, I've heard that before."
+    },
+    {
+      "id": "v2-glimmerholt-games-t6",
+      "accountId": "glimmerholt-games",
+      "sessionId": "3e800150-4c44-4792-9bff-b29f2e82b879",
+      "utteranceId": "514bd549-6488-4beb-b618-c125cabf5053",
+      "recordedAt": "2027-06-30T16:45:00Z",
+      "text": "First call with Bree from finance at Glimmerholt. She said the budget for analytics and crash reporting combined is a hundred eighty thousand a year, full stop. So I offered ten percent off Telemetry on a two-year term, which brings Telemetry to a hundred fifty-one thousand two hundred, and with Crashwatch the total's a hundred eighty-seven two. Still over. Kasia said, if Pixelmetric doesn't match it, they might move forward anyway. We booked an exec sign-off with Dario, their CEO, for Thursday, July 8th."
+    },
+    {
+      "id": "v2-glimmerholt-games-t7",
+      "accountId": "glimmerholt-games",
+      "sessionId": "315cfc86-bff6-4bd4-8b2b-72141a506067",
+      "utteranceId": "1a690072-ae0a-43df-8cde-b13ddd39a720",
+      "recordedAt": "2027-07-08T19:40:00Z",
+      "text": "Glimmerholt, not a great day. The exec sign-off with Dario got cancelled this morning, he's at a games conference in Europe and his calendar blew up. No new date, Kasia's going to try to get his approval async instead. Worse, Pixelmetric found out and offered to match, basically a hundred fifty thousand a year for their analytics, if Glimmerholt renews. So Telemetry's in trouble. Crashwatch is fine, Theo's still all in on that. I'm keeping it in Proposal and waiting on Kasia."
+    },
+    {
+      "id": "v2-glimmerholt-games-t8",
+      "accountId": "glimmerholt-games",
+      "sessionId": "35f6eaaa-d502-4621-865e-3af65ac4ebc2",
+      "utteranceId": "85c5c192-d861-45fc-a76a-2e3e2b472fb4",
+      "recordedAt": "2027-07-20T15:00:00Z",
+      "text": "Kasia got Dario's answer, async. They're buying Crashwatch, thirty-six thousand a year, one year to start. But Telemetry's out for this year, they're renewing Pixelmetric for one more year since Pixelmetric matched. So I'm marking Telemetry Closed Lost and Crashwatch goes to Commit, they want to sign this week. Disappointing on Telemetry, but Kasia says the door's open next spring, and I believe her."
+    },
+    {
+      "id": "v2-glimmerholt-games-t9",
+      "accountId": "glimmerholt-games",
+      "sessionId": "ee754c16-4355-4e18-b98f-f02757602249",
+      "utteranceId": "f14b9441-797f-4bde-b14b-9dd44374ab0a",
+      "recordedAt": "2027-07-23T16:30:00Z",
+      "text": "Glimmerholt signed the Crashwatch contract today. Thirty-six thousand, one year, both games covered. Closed Won. Theo wants to roll it onto Starfall Run, the mobile game, after Hollowmere is fully live, and Bree asked for quarterly invoicing instead of annual, which our finance team already okayed. Nice way to end the week, honestly, after the Telemetry news. Kasia even sent a thank-you note to our solutions guys, which never happens."
+    },
+    {
+      "id": "v2-glimmerholt-games-t10",
+      "accountId": "glimmerholt-games",
+      "sessionId": "6db9121e-a207-4b03-8fcc-ed04c9a2dd84",
+      "utteranceId": "4636272b-a376-499e-85cd-e75e01b3bec2",
+      "recordedAt": "2027-08-10T17:20:00Z",
+      "text": "Glimmerholt update. Crashwatch went live on Hollowmere on Monday the 2nd, and Starfall Run is planned for the 16th. And people news: Kasia's been promoted to Studio Director, congrats to her, and the new Head of Live Ops is Oren Falk, who came over from a mobile studio. Oren's my day-to-day now. Kasia says she'll still be the exec sponsor when we revisit Telemetry in the spring."
+    },
+    {
+      "id": "v2-ravelstone-builders-t1",
+      "accountId": "ravelstone-builders",
+      "sessionId": "09ea8163-5e92-4212-9403-58575aab1924",
+      "utteranceId": "2c20c041-37fd-4665-925a-c8659be8bb28",
+      "recordedAt": "2027-03-23T15:10:00Z",
+      "text": "Ravelstone Builders, intro with Declan Moore, VP of Operations. They're a general contractor, thirty-eight active job sites right now, and the field side runs on paper and, honestly, WhatsApp groups. Declan wants Project Hub across all of it. Our pricing is per site, twenty-four hundred Canadian a site per year, which I walked him through. The catch is Tradeloom's already in, they're piloting on twelve of the sites, and the site supers there kind of like it. Declan wants me to walk a live site before anything else, so we're doing the Harbourfront tower project next Wednesday, the 31st. I'll open it at Discovery. Declan's a straight shooter, I like him."
+    },
+    {
+      "id": "v2-ravelstone-builders-t2",
+      "accountId": "ravelstone-builders",
+      "sessionId": "1c0ca649-3784-4291-8b56-c056e838dc1b",
+      "utteranceId": "413ae0ae-d494-4a44-93e4-df33f8b104df",
+      "recordedAt": "2027-03-31T18:30:00Z",
+      "text": "Site walk at Ravelstone's Harbourfront tower this morning. Muddy, loud, very useful. Declan brought Priya Lachance, their Director of Health and Safety, and she's got her own problem: safety inspections are all paper, and she wants SafeSite. Different budget, different decision, so I'm opening it as its own deal. SafeSite would be forty-five a user a year, so twenty-seven thousand for her six hundred field staff. Declan's still saying Project Hub for all thirty-eight sites. Two deals at Ravelstone now, which is great."
+    },
+    {
+      "id": "v2-ravelstone-builders-t3",
+      "accountId": "ravelstone-builders",
+      "sessionId": "1e944fc3-9ba1-4c7b-9216-a7dceea33d9e",
+      "utteranceId": "903ece1b-e932-40f2-872c-887d11eee659",
+      "recordedAt": "2027-04-14T14:40:00Z",
+      "text": "Sent Ravelstone the Project Hub proposal, all thirty-eight sites, ninety-one thousand two hundred a year. Declan says Gilles Fontaine, their CFO, signs off on any software over fifty thousand, so Gilles is the final hurdle. Then Hank from purchasing called, he wants quarterly invoicing on Project Hub, fine, and he mentioned that Tradeloom charges them two thousand a site on the pilot. So we're more expensive per site. Moving Project Hub to Proposal."
+    },
+    {
+      "id": "v2-ravelstone-builders-t4",
+      "accountId": "ravelstone-builders",
+      "sessionId": "5f0ecf99-c15c-46ac-bef4-fa1de5ba8a77",
+      "utteranceId": "5ca38a2e-1c88-4f3a-9809-d7f90db0eda5",
+      "recordedAt": "2027-04-14T19:05:00Z",
+      "text": "Second Ravelstone call today, Priya on SafeSite. She wants a pilot on five sites through May, starting Monday, May 3rd. Her safety committee already approved up to thirty thousand a year for SafeSite if the pilot works, so she's got budget. She's way more organized than most buyers I deal with. She asked for a one-pager she can hand to her site safety officers, which I'll send tomorrow, and she wants weekly check-ins during the pilot. SafeSite's in Evaluation."
+    },
+    {
+      "id": "v2-ravelstone-builders-t5",
+      "accountId": "ravelstone-builders",
+      "sessionId": "43b2ce1c-d36a-4ba3-a26d-9a732ee36fc3",
+      "utteranceId": "5beeb08b-fb86-4762-b299-b430e91331dc",
+      "recordedAt": "2027-04-29T16:20:00Z",
+      "text": "Ravelstone Project Hub, a correction and a counter. Declan says thirty-eight sites was out of date, six jobs wrapped up this month, so it's thirty-two sites. And he wants to get closer to Tradeloom's price. I offered twenty-two hundred a site on a two-year term, so seventy thousand four hundred a year. He thinks Gilles will go for that. Still Proposal, but it's moving. Oh, and he wants all twelve Tradeloom sites migrated by the end of August if we win."
+    },
+    {
+      "id": "v2-ravelstone-builders-t6",
+      "accountId": "ravelstone-builders",
+      "sessionId": "18e28b86-af4c-4050-8a6c-ef159b2d7012",
+      "utteranceId": "b92b6632-7672-48ed-9056-c1d4f37e8d66",
+      "recordedAt": "2027-05-18T17:00:00Z",
+      "text": "SafeSite pilot at Ravelstone is going well. It started on the 3rd like planned, and Priya says inspections logged are up about thirty percent on the five pilot sites, mostly because the supers can do them on their phones. She wants to buy for everyone, all six hundred field staff, and she said she'll sign by Friday, June 4th. Hank says SafeSite needs its own PO, separate from Project Hub. Moving SafeSite to Commit."
+    },
+    {
+      "id": "v2-ravelstone-builders-t7",
+      "accountId": "ravelstone-builders",
+      "sessionId": "beb7516b-aaf0-4e05-bbdf-fbe7e5d5b9bb",
+      "utteranceId": "80faecdb-7c3c-4d52-b7e8-550d47c22a9f",
+      "recordedAt": "2027-06-01T15:30:00Z",
+      "text": "Big Ravelstone meeting today with Gilles, the CFO, on Project Hub. He approved it, seventy thousand four hundred a year for two years, but he wanted a sixty-day out clause in year one, and our legal team agreed to it this afternoon. Declan was relieved. Signature should be quick now. Completely different account, but Kettleby Homes asked me about SafeSite pricing this morning, and I quoted them forty a user, they're tiny."
+    },
+    {
+      "id": "v2-ravelstone-builders-t8",
+      "accountId": "ravelstone-builders",
+      "sessionId": "ea068ade-4212-4f1f-a823-eb5426ccd359",
+      "utteranceId": "088a7762-39be-4fb8-879f-e52a68d54aeb",
+      "recordedAt": "2027-06-04T18:45:00Z",
+      "text": "Priya signed the Ravelstone SafeSite contract today. One change, it's five hundred forty users, not six hundred, the subcontractor crews don't need their own seats, so twenty-four thousand three hundred a year. Closed Won on SafeSite. On Project Hub, Declan is going to sign, but he's travelling, so he's targeting Friday the 11th. Hank already has the PO numbers ready for both."
+    },
+    {
+      "id": "v2-ravelstone-builders-t9",
+      "accountId": "ravelstone-builders",
+      "sessionId": "bdc04e8e-a864-48a1-bd86-ce5914271426",
+      "utteranceId": "5bea9db5-84cd-43d0-aa53-a5afd82c5806",
+      "recordedAt": "2027-06-29T16:00:00Z",
+      "text": "Ravelstone Project Hub is finally signed. Declan signed on Friday, the 25th, two years, thirty-two sites. Closed Won. The Tradeloom sites migrate in July and August, and Declan's put one of his project managers, Wes, in charge of rollout. Priya's SafeSite rollout's already at half the sites. So both Ravelstone deals are done, um, which makes for a good quarter."
+    },
+    {
+      "id": "v2-corvanta-air-t1",
+      "accountId": "corvanta-air",
+      "sessionId": "caacae5d-54f4-4d0e-8e2c-10b3abf2aafd",
+      "utteranceId": "551ea95b-45c7-49b9-9c76-b5d23b25ac80",
+      "recordedAt": "2027-01-12T14:00:00Z",
+      "text": "Corvanta Regional Air, first call, with Elin Brandvold, she's Director of Crew Operations. So, they fly twenty-two aircraft, and they've got about four hundred ten crew, pilots and cabin together, all rostered in a tool that's fifteen years old and, she says, only one planner really understands it. Their summer schedule adds about thirty percent more flying from June, so she needs us live by Monday, May 3rd, at the latest, which is tight. Aerolune is the other vendor they're looking at, and Aerolune's done regional carriers before, so that's real competition. Next step is a workshop with her crew planners on Wednesday the 20th. Putting it in Discovery, and I'm already a little nervous about that date."
+    },
+    {
+      "id": "v2-corvanta-air-t2",
+      "accountId": "corvanta-air",
+      "sessionId": "49964196-0fe6-4a1f-b561-110f326bfc2f",
+      "utteranceId": "10d91bff-bd7a-4f9f-befe-71962a3b06f7",
+      "recordedAt": "2027-01-20T17:30:00Z",
+      "text": "Corvanta workshop today with Elin and six of her crew planners. The fatigue rules are the hard part, they've got layers of them, and right now their max duty day is thirteen hours. Captain Mauro Silvestri, the chief pilot, sat in for an hour and was very clear: nothing goes live until the pilots' union reviews the fatigue rule setup. Fair. For pricing I'm working with two hundred sixty euros per crew member per year, which, at four hundred ten crew, is a hundred six thousand six hundred a year. Moving to Evaluation."
+    },
+    {
+      "id": "v2-corvanta-air-t3",
+      "accountId": "corvanta-air",
+      "sessionId": "455ba448-7d4d-4bde-9a8f-fdfef6d26ec8",
+      "utteranceId": "a234f08c-e3f4-40fa-82aa-1fc8c49fe045",
+      "recordedAt": "2027-02-02T16:10:00Z",
+      "text": "Sent Corvanta the quote. A hundred six thousand six hundred euros a year, plus a one-time implementation of forty-eight thousand. Elin called back fast: Pieter Claes, their CFO, has a hundred thousand a year cap on new systems, so we're over. And she told me Aerolune quoted ninety-two thousand a year, though their implementation takes longer. She still prefers us, but the cap is the cap, she said."
+    },
+    {
+      "id": "v2-corvanta-air-t4",
+      "accountId": "corvanta-air",
+      "sessionId": "ff2e55ff-d3fd-4b7a-9f3e-f10f897ec704",
+      "utteranceId": "75db77f4-ca3c-4115-bf89-f4cd607623b7",
+      "recordedAt": "2027-02-18T15:45:00Z",
+      "text": "Good news on Corvanta, kind of by accident. Elin corrected the crew count: it's three hundred eighty, not four hundred ten. The four ten included thirty trainees who don't get rostered until they're certified. So at two sixty a head, that's ninety-eight thousand eight hundred a year, which gets us under Pieter's cap. Elin's relieved. And we booked the union review of the fatigue rules for Tuesday, March 9th, with their pilots' union rep."
+    },
+    {
+      "id": "v2-corvanta-air-t5",
+      "accountId": "corvanta-air",
+      "sessionId": "16674508-0319-4bb1-8e06-e4d9b10832f8",
+      "utteranceId": "5051f007-7972-4a00-b2c8-d4628eed1d1e",
+      "recordedAt": "2027-03-09T18:00:00Z",
+      "text": "Corvanta, frustrating. The union review got cancelled this morning, their rep got pulled into contract negotiations with management, and there's no new date. Elin's worried about the May go-live. Pieter did approve the budget, but only conditionally, if the union signs off by March 31st. So we're stuck waiting on a union rep we can't call directly. I'm keeping it in Evaluation."
+    },
+    {
+      "id": "v2-corvanta-air-t6",
+      "accountId": "corvanta-air",
+      "sessionId": "0262b764-774f-4aa4-befc-5995c46af2bd",
+      "utteranceId": "ada4ba82-6874-4928-a11d-deffc8e12b50",
+      "recordedAt": "2027-03-22T16:40:00Z",
+      "text": "Finally, the union review at Corvanta happened this morning, Elin got it rebooked late last week. The union approved the fatigue setup with one change: max duty goes to twelve hours, not thirteen. That's a config change, not a big deal, but it means some rework. Captain Mauro was there and said, um, it's the first rostering vendor he's trusted. So the union condition's met before Pieter's deadline."
+    },
+    {
+      "id": "v2-corvanta-air-t7",
+      "accountId": "corvanta-air",
+      "sessionId": "0ab8025a-1e6a-4d89-9987-b0041167bc45",
+      "utteranceId": "c57b4196-ac33-46d4-a565-cd7aa9a9dd22",
+      "recordedAt": "2027-03-24T15:20:00Z",
+      "text": "Corvanta commercials are basically done. Annika from procurement sent redlines and Pieter approved ninety-eight thousand eight hundred a year on a three-year term, and we came down on implementation, it's forty thousand now instead of forty-eight. Because of the union's config change, Elin agreed to push go-live to Monday, May 17th. Signature should be next week, Pieter just wants to read it one more time himself. Moving to Commit."
+    },
+    {
+      "id": "v2-corvanta-air-t8",
+      "accountId": "corvanta-air",
+      "sessionId": "6effcfa3-5ea7-47ea-84b0-d42bdea59c09",
+      "utteranceId": "aecbdc95-36f6-457c-81a7-ef76d8f9d260",
+      "recordedAt": "2027-03-31T17:00:00Z",
+      "text": "Pieter signed the Corvanta contract today. Three years, ninety-eight thousand eight hundred a year, implementation forty thousand. Closed Won. Kickoff is set for Tuesday, April 6th. Elin wants our project manager on site for the first two weeks, which we'd already planned. And Aerolune called Elin one last time this morning, apparently, with a lower number, but she'd already made up her mind and told them so."
+    },
+    {
+      "id": "v2-corvanta-air-t9",
+      "accountId": "corvanta-air",
+      "sessionId": "ff53301c-f4ce-47dc-a72e-2a8ea5500f37",
+      "utteranceId": "c6908f3d-63df-4515-a01b-2bbc7a21db57",
+      "recordedAt": "2027-04-13T16:30:00Z",
+      "text": "Corvanta kickoff happened last Tuesday, and it went smoothly. People news: Captain Mauro is retiring in June, and Captain Ines Rocha takes over as chief pilot on July 1st, so I need to get to know her before go-live. Data migration from the old tool is due by April 30th. And, side note, Aerolune just signed another regional carrier, Baltrava Air, so they're not hurting."
     }
   ],
   "questions": [
@@ -1795,6 +2163,512 @@
       "accountId": "sennet-mutual",
       "asOf": "2027-11-04T20:00:00Z",
       "prompt": "What annual price did my VP sign off on for Sennet if they sign by December 17th? GBP followed by digits.",
+      "expected": {
+        "answer": null,
+        "support": []
+      }
+    },
+    {
+      "id": "v2-marisdale-legal-q1",
+      "accountId": "marisdale-legal",
+      "asOf": "2027-02-03T20:00:00Z",
+      "prompt": "What does Marisdale pay us a year for the property team today? GBP followed by digits.",
+      "expected": {
+        "answer": "GBP 54000",
+        "support": [["v2-marisdale-legal-t1"]]
+      }
+    },
+    {
+      "id": "v2-marisdale-legal-q2",
+      "accountId": "marisdale-legal",
+      "asOf": "2027-02-12T20:00:00Z",
+      "prompt": "What would the employment template build cost Marisdale? GBP followed by digits.",
+      "expected": {
+        "answer": "GBP 6500",
+        "support": [["v2-marisdale-legal-t2"]]
+      }
+    },
+    {
+      "id": "v2-marisdale-legal-q3",
+      "accountId": "marisdale-legal",
+      "asOf": "2027-03-04T20:00:00Z",
+      "prompt": "On what weekday did Kwame's security questionnaire finally arrive? The weekday's name in English.",
+      "expected": {
+        "answer": "Tuesday",
+        "support": [["v2-marisdale-legal-t4"]]
+      }
+    },
+    {
+      "id": "v2-marisdale-legal-q4",
+      "accountId": "marisdale-legal",
+      "asOf": "2027-04-28T20:00:00Z",
+      "prompt": "How many days before the property renewal date did Philippa sign? Numeral only.",
+      "expected": {
+        "answer": "4",
+        "support": [["v2-marisdale-legal-t1", "v2-marisdale-legal-t9"]]
+      }
+    },
+    {
+      "id": "v2-marisdale-legal-q5",
+      "accountId": "marisdale-legal",
+      "asOf": "2027-03-17T20:00:00Z",
+      "prompt": "How many seats are in the Marisdale deal now, property and employment together? Numeral only.",
+      "expected": {
+        "answer": "85",
+        "support": [
+          ["v2-marisdale-legal-t1", "v2-marisdale-legal-t6"],
+          ["v2-marisdale-legal-t5", "v2-marisdale-legal-t6"]
+        ]
+      }
+    },
+    {
+      "id": "v2-marisdale-legal-q6",
+      "accountId": "marisdale-legal",
+      "asOf": "2027-03-31T20:00:00Z",
+      "prompt": "Does the Marisdale deal still need Tom's sign-off? Yes or No.",
+      "expected": {
+        "answer": "No",
+        "support": [["v2-marisdale-legal-t6"]]
+      }
+    },
+    {
+      "id": "v2-marisdale-legal-q7",
+      "accountId": "marisdale-legal",
+      "asOf": "2027-04-16T20:00:00Z",
+      "prompt": "What's the annual value of the Marisdale deal now? GBP followed by digits.",
+      "expected": {
+        "answer": "GBP 89250",
+        "support": [["v2-marisdale-legal-t8"]]
+      }
+    },
+    {
+      "id": "v2-marisdale-legal-q8",
+      "accountId": "marisdale-legal",
+      "asOf": "2027-03-17T20:00:00Z",
+      "prompt": "How much did I cut the per-user price from what Marisdale's property team pays today? GBP followed by digits.",
+      "expected": {
+        "answer": "GBP 50",
+        "support": [["v2-marisdale-legal-t1", "v2-marisdale-legal-t5"]]
+      }
+    },
+    {
+      "id": "v2-marisdale-legal-q9",
+      "accountId": "marisdale-legal",
+      "asOf": "2027-04-28T20:00:00Z",
+      "prompt": "What per-user price did Lexorin offer Marisdale's property team? GBP followed by digits.",
+      "expected": {
+        "answer": null,
+        "support": []
+      }
+    },
+    {
+      "id": "v2-marisdale-legal-q10",
+      "accountId": "marisdale-legal",
+      "asOf": "2027-04-01T20:00:00Z",
+      "prompt": "When is Tom reviewing the Marisdale deal at the partners' meeting? YYYY-MM-DD.",
+      "expected": {
+        "answer": null,
+        "support": []
+      }
+    },
+    {
+      "id": "v2-brindlecove-marinas-q1",
+      "accountId": "brindlecove-marinas",
+      "asOf": "2027-08-11T20:00:00Z",
+      "prompt": "What does Brindlecove pay us a year right now? CAD followed by digits.",
+      "expected": {
+        "answer": "CAD 96000",
+        "support": [["v2-brindlecove-marinas-t1"]]
+      }
+    },
+    {
+      "id": "v2-brindlecove-marinas-q2",
+      "accountId": "brindlecove-marinas",
+      "asOf": "2027-10-13T20:00:00Z",
+      "prompt": "Through what date does Brindlecove's extension run? YYYY-MM-DD.",
+      "expected": {
+        "answer": "2028-02-15",
+        "support": [["v2-brindlecove-marinas-t6"]]
+      }
+    },
+    {
+      "id": "v2-brindlecove-marinas-q3",
+      "accountId": "brindlecove-marinas",
+      "asOf": "2027-11-10T20:00:00Z",
+      "prompt": "How many days after the acquisition closed was my first call with Sabine? Numeral only.",
+      "expected": {
+        "answer": "5",
+        "support": [["v2-brindlecove-marinas-t5", "v2-brindlecove-marinas-t7"]]
+      }
+    },
+    {
+      "id": "v2-brindlecove-marinas-q4",
+      "accountId": "brindlecove-marinas",
+      "asOf": "2027-08-20T20:00:00Z",
+      "prompt": "How many marinas does Brindlecove run? Numeral only.",
+      "expected": {
+        "answer": "5",
+        "support": [["v2-brindlecove-marinas-t2"]]
+      }
+    },
+    {
+      "id": "v2-brindlecove-marinas-q5",
+      "accountId": "brindlecove-marinas",
+      "asOf": "2027-10-01T20:00:00Z",
+      "prompt": "Who'll make the Brindlecove renewal decision? First name only.",
+      "expected": {
+        "answer": "Sabine",
+        "support": [["v2-brindlecove-marinas-t5"]]
+      }
+    },
+    {
+      "id": "v2-brindlecove-marinas-q6",
+      "accountId": "brindlecove-marinas",
+      "asOf": "2027-11-10T20:00:00Z",
+      "prompt": "What's the annual price on the Brindlecove three-year deal? CAD followed by digits.",
+      "expected": {
+        "answer": "CAD 84000",
+        "support": [["v2-brindlecove-marinas-t8"]]
+      }
+    },
+    {
+      "id": "v2-brindlecove-marinas-q7",
+      "accountId": "brindlecove-marinas",
+      "asOf": "2027-09-01T20:00:00Z",
+      "prompt": "How much less a year is my seasonal proposal, fuel dock add-on included, than what Brindlecove pays today? CAD followed by digits.",
+      "expected": {
+        "answer": "CAD 1000",
+        "support": [["v2-brindlecove-marinas-t1", "v2-brindlecove-marinas-t3"]]
+      }
+    },
+    {
+      "id": "v2-brindlecove-marinas-q8",
+      "accountId": "brindlecove-marinas",
+      "asOf": "2027-11-10T20:00:00Z",
+      "prompt": "How much more a year is the deal Sabine approved than Moorly's seasonal pitch? CAD followed by digits.",
+      "expected": {
+        "answer": "CAD 14000",
+        "support": [
+          ["v2-brindlecove-marinas-t1", "v2-brindlecove-marinas-t8"],
+          ["v2-brindlecove-marinas-t4", "v2-brindlecove-marinas-t8"]
+        ]
+      }
+    },
+    {
+      "id": "v2-brindlecove-marinas-q9",
+      "accountId": "brindlecove-marinas",
+      "asOf": "2027-09-16T20:00:00Z",
+      "prompt": "Who's the CFO at the group buying Brindlecove? First name only.",
+      "expected": {
+        "answer": null,
+        "support": []
+      }
+    },
+    {
+      "id": "v2-brindlecove-marinas-q10",
+      "accountId": "brindlecove-marinas",
+      "asOf": "2027-11-10T20:00:00Z",
+      "prompt": "What did Brindlecove get for Cedar Rock when they sold it? CAD followed by digits.",
+      "expected": {
+        "answer": null,
+        "support": []
+      }
+    },
+    {
+      "id": "v2-glimmerholt-games-q1",
+      "accountId": "glimmerholt-games",
+      "asOf": "2027-05-19T20:00:00Z",
+      "prompt": "How many monthly players does Starfall Run have? Digits only, no commas or words.",
+      "expected": {
+        "answer": "3200000",
+        "support": [["v2-glimmerholt-games-t1"]]
+      }
+    },
+    {
+      "id": "v2-glimmerholt-games-q2",
+      "accountId": "glimmerholt-games",
+      "asOf": "2027-05-28T20:00:00Z",
+      "prompt": "What monthly price did I quote Glimmerholt for Crashwatch? USD followed by digits.",
+      "expected": {
+        "answer": "USD 3000",
+        "support": [["v2-glimmerholt-games-t3"]]
+      }
+    },
+    {
+      "id": "v2-glimmerholt-games-q3",
+      "accountId": "glimmerholt-games",
+      "asOf": "2027-06-11T20:00:00Z",
+      "prompt": "How many days before Pixelmetric's contract ends is Starfall Run's Brazil soft launch? Numeral only.",
+      "expected": {
+        "answer": "47",
+        "support": [["v2-glimmerholt-games-t1", "v2-glimmerholt-games-t4"]]
+      }
+    },
+    {
+      "id": "v2-glimmerholt-games-q4",
+      "accountId": "glimmerholt-games",
+      "asOf": "2027-07-24T20:00:00Z",
+      "prompt": "How many days after the technical deep-dive did Glimmerholt sign the Crashwatch contract? Numeral only.",
+      "expected": {
+        "answer": "57",
+        "support": [["v2-glimmerholt-games-t3", "v2-glimmerholt-games-t9"]]
+      }
+    },
+    {
+      "id": "v2-glimmerholt-games-q5",
+      "accountId": "glimmerholt-games",
+      "asOf": "2027-07-01T20:00:00Z",
+      "prompt": "What's my latest annual price for Telemetry at Glimmerholt? USD followed by digits.",
+      "expected": {
+        "answer": "USD 151200",
+        "support": [["v2-glimmerholt-games-t6"]]
+      }
+    },
+    {
+      "id": "v2-glimmerholt-games-q6",
+      "accountId": "glimmerholt-games",
+      "asOf": "2027-07-21T20:00:00Z",
+      "prompt": "Is Telemetry part of what Glimmerholt is buying this year? Yes or No.",
+      "expected": {
+        "answer": "No",
+        "support": [["v2-glimmerholt-games-t8"]]
+      }
+    },
+    {
+      "id": "v2-glimmerholt-games-q7",
+      "accountId": "glimmerholt-games",
+      "asOf": "2027-08-11T20:00:00Z",
+      "prompt": "Who runs Live Ops at Glimmerholt now? First name only.",
+      "expected": {
+        "answer": "Oren",
+        "support": [["v2-glimmerholt-games-t10"]]
+      }
+    },
+    {
+      "id": "v2-glimmerholt-games-q8",
+      "accountId": "glimmerholt-games",
+      "asOf": "2027-07-01T20:00:00Z",
+      "prompt": "How far over Bree's budget was my first annual proposal for both products? USD followed by digits.",
+      "expected": {
+        "answer": "USD 24000",
+        "support": [["v2-glimmerholt-games-t5", "v2-glimmerholt-games-t6"]]
+      }
+    },
+    {
+      "id": "v2-glimmerholt-games-q9",
+      "accountId": "glimmerholt-games",
+      "asOf": "2027-05-19T20:00:00Z",
+      "prompt": "When's the technical deep-dive with Theo? YYYY-MM-DD.",
+      "expected": {
+        "answer": null,
+        "support": []
+      }
+    },
+    {
+      "id": "v2-glimmerholt-games-q10",
+      "accountId": "glimmerholt-games",
+      "asOf": "2027-07-09T20:00:00Z",
+      "prompt": "When's the Glimmerholt exec sign-off with Dario now? YYYY-MM-DD.",
+      "expected": {
+        "answer": null,
+        "support": []
+      }
+    },
+    {
+      "id": "v2-ravelstone-builders-q1",
+      "accountId": "ravelstone-builders",
+      "asOf": "2027-03-24T20:00:00Z",
+      "prompt": "How many Ravelstone job sites is Tradeloom piloting on? Numeral only.",
+      "expected": {
+        "answer": "12",
+        "support": [["v2-ravelstone-builders-t1"]]
+      }
+    },
+    {
+      "id": "v2-ravelstone-builders-q2",
+      "accountId": "ravelstone-builders",
+      "asOf": "2027-06-05T20:00:00Z",
+      "prompt": "Did Priya sign SafeSite by the date she gave? Yes or No.",
+      "expected": {
+        "answer": "Yes",
+        "support": [["v2-ravelstone-builders-t6", "v2-ravelstone-builders-t8"]]
+      }
+    },
+    {
+      "id": "v2-ravelstone-builders-q3",
+      "accountId": "ravelstone-builders",
+      "asOf": "2027-06-30T20:00:00Z",
+      "prompt": "How many days after Declan's target did Project Hub actually get signed? Numeral only.",
+      "expected": {
+        "answer": "14",
+        "support": [["v2-ravelstone-builders-t8", "v2-ravelstone-builders-t9"]]
+      }
+    },
+    {
+      "id": "v2-ravelstone-builders-q4",
+      "accountId": "ravelstone-builders",
+      "asOf": "2027-04-30T20:00:00Z",
+      "prompt": "How many sites is Project Hub covering now? Numeral only.",
+      "expected": {
+        "answer": "32",
+        "support": [["v2-ravelstone-builders-t5"]]
+      }
+    },
+    {
+      "id": "v2-ravelstone-builders-q5",
+      "accountId": "ravelstone-builders",
+      "asOf": "2027-06-02T20:00:00Z",
+      "prompt": "What's the annual Project Hub price at Ravelstone now? CAD followed by digits.",
+      "expected": {
+        "answer": "CAD 70400",
+        "support": [["v2-ravelstone-builders-t5"], ["v2-ravelstone-builders-t7"]]
+      }
+    },
+    {
+      "id": "v2-ravelstone-builders-q6",
+      "accountId": "ravelstone-builders",
+      "asOf": "2027-06-05T20:00:00Z",
+      "prompt": "What's the SafeSite contract Priya signed worth a year? CAD followed by digits.",
+      "expected": {
+        "answer": "CAD 24300",
+        "support": [["v2-ravelstone-builders-t8"]]
+      }
+    },
+    {
+      "id": "v2-ravelstone-builders-q7",
+      "accountId": "ravelstone-builders",
+      "asOf": "2027-04-15T20:00:00Z",
+      "prompt": "If both Ravelstone deals closed at the numbers on the table, what would they add up to per year? CAD followed by digits.",
+      "expected": {
+        "answer": "CAD 118200",
+        "support": [["v2-ravelstone-builders-t2", "v2-ravelstone-builders-t3"]]
+      }
+    },
+    {
+      "id": "v2-ravelstone-builders-q8",
+      "accountId": "ravelstone-builders",
+      "asOf": "2027-05-01T20:00:00Z",
+      "prompt": "How much more per site is my latest Project Hub offer than what Tradeloom charges Ravelstone? CAD followed by digits.",
+      "expected": {
+        "answer": "CAD 200",
+        "support": [["v2-ravelstone-builders-t3", "v2-ravelstone-builders-t5"]]
+      }
+    },
+    {
+      "id": "v2-ravelstone-builders-q9",
+      "accountId": "ravelstone-builders",
+      "asOf": "2027-06-02T20:00:00Z",
+      "prompt": "How often does Hank want SafeSite invoiced? One word.",
+      "expected": {
+        "answer": null,
+        "support": []
+      }
+    },
+    {
+      "id": "v2-ravelstone-builders-q10",
+      "accountId": "ravelstone-builders",
+      "asOf": "2027-06-30T20:00:00Z",
+      "prompt": "How many inspections did the SafeSite pilot log at Ravelstone? Numeral only.",
+      "expected": {
+        "answer": null,
+        "support": []
+      }
+    },
+    {
+      "id": "v2-corvanta-air-q1",
+      "accountId": "corvanta-air",
+      "asOf": "2027-02-03T20:00:00Z",
+      "prompt": "What did Aerolune quote Corvanta a year? EUR followed by digits.",
+      "expected": {
+        "answer": "EUR 92000",
+        "support": [["v2-corvanta-air-t3"]]
+      }
+    },
+    {
+      "id": "v2-corvanta-air-q2",
+      "accountId": "corvanta-air",
+      "asOf": "2027-01-13T20:00:00Z",
+      "prompt": "How many aircraft does Corvanta fly? Numeral only.",
+      "expected": {
+        "answer": "22",
+        "support": [["v2-corvanta-air-t1"]]
+      }
+    },
+    {
+      "id": "v2-corvanta-air-q3",
+      "accountId": "corvanta-air",
+      "asOf": "2027-03-23T20:00:00Z",
+      "prompt": "How many days after the cancelled union review did the union actually review Corvanta's fatigue setup? Numeral only.",
+      "expected": {
+        "answer": "13",
+        "support": [["v2-corvanta-air-t5", "v2-corvanta-air-t6"]]
+      }
+    },
+    {
+      "id": "v2-corvanta-air-q4",
+      "accountId": "corvanta-air",
+      "asOf": "2027-03-25T20:00:00Z",
+      "prompt": "How many weeks later than Elin's original target is Corvanta's go-live now? Numeral only.",
+      "expected": {
+        "answer": "2",
+        "support": [["v2-corvanta-air-t1", "v2-corvanta-air-t7"]]
+      }
+    },
+    {
+      "id": "v2-corvanta-air-q5",
+      "accountId": "corvanta-air",
+      "asOf": "2027-02-19T20:00:00Z",
+      "prompt": "How many Corvanta crew members are we licensing? Numeral only.",
+      "expected": {
+        "answer": "380",
+        "support": [["v2-corvanta-air-t4"]]
+      }
+    },
+    {
+      "id": "v2-corvanta-air-q6",
+      "accountId": "corvanta-air",
+      "asOf": "2027-03-23T20:00:00Z",
+      "prompt": "What's the maximum duty day in Corvanta's setup now? Hours, numeral only.",
+      "expected": {
+        "answer": "12",
+        "support": [["v2-corvanta-air-t6"]]
+      }
+    },
+    {
+      "id": "v2-corvanta-air-q7",
+      "accountId": "corvanta-air",
+      "asOf": "2027-03-25T20:00:00Z",
+      "prompt": "What's Corvanta's implementation fee now? EUR followed by digits.",
+      "expected": {
+        "answer": "EUR 40000",
+        "support": [["v2-corvanta-air-t7"]]
+      }
+    },
+    {
+      "id": "v2-corvanta-air-q8",
+      "accountId": "corvanta-air",
+      "asOf": "2027-02-19T20:00:00Z",
+      "prompt": "How far under Pieter's cap is the corrected annual price for Corvanta? EUR followed by digits.",
+      "expected": {
+        "answer": "EUR 1200",
+        "support": [["v2-corvanta-air-t3", "v2-corvanta-air-t4"]]
+      }
+    },
+    {
+      "id": "v2-corvanta-air-q9",
+      "accountId": "corvanta-air",
+      "asOf": "2027-03-15T20:00:00Z",
+      "prompt": "When's the union review of Corvanta's fatigue rules now? YYYY-MM-DD.",
+      "expected": {
+        "answer": null,
+        "support": []
+      }
+    },
+    {
+      "id": "v2-corvanta-air-q10",
+      "accountId": "corvanta-air",
+      "asOf": "2027-03-29T20:00:00Z",
+      "prompt": "On what date did Corvanta sign the contract? YYYY-MM-DD.",
       "expected": {
         "answer": null,
         "support": []
