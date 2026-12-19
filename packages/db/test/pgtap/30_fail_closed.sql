@@ -19,8 +19,10 @@ from unnest(array[
 order by u.ord;
 
 -- ...and no writes, even with a real workspace's id (2)
-select throws_ok($$insert into commitments (workspace_id, owner, text)
-  values ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'rep', 'Send pricing')$$,
+select throws_ok($$insert into commitments (workspace_id, session_id, proposal_id, owner,
+                                             owner_source, text, said_at)
+  values ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'a0000000-0000-4000-8000-000000000004',
+          'a0000000-0000-4000-8000-000000000007', 'rep', 'said', 'Send pricing', now())$$,
   '42501', 'new row violates row-level security policy for table "commitments"',
   'commitments: no insert without a workspace');
 select is_empty($$update credentials set label = 'pwned' returning id$$,

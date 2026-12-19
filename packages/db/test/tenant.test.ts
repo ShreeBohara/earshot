@@ -55,7 +55,15 @@ describe("withTenant", () => {
 
   it("rejects a write into B", async () => {
     const error = await withTenant(db, A, (tx) =>
-      tx.insert(commitments).values({ workspaceId: B.workspaceId, owner: "rep", text: "Hijack" }),
+      tx.insert(commitments).values({
+        workspaceId: B.workspaceId,
+        sessionId: rowId("b", 4),
+        proposalId: rowId("b", 7),
+        owner: "rep",
+        ownerSource: "said",
+        text: "Hijack",
+        saidAt: new Date(),
+      }),
     ).catch((e: unknown) => e);
 
     // Drizzle wraps the driver's error; the Postgres message is its cause.
@@ -83,8 +91,9 @@ describe("withTenant", () => {
   it("rolls back and resets when the callback throws", async () => {
     const failing = withTenant(db, A, async (tx) => {
       await tx
-        .insert(commitments)
-        .values({ workspaceId: A.workspaceId, owner: "rep", text: "Lost" });
+        .update(commitments)
+        .set({ text: "Lost" })
+        .where(eq(commitments.id, rowId("a", 9)));
       throw new Error("boom");
     });
     await expect(failing).rejects.toThrow("boom");
