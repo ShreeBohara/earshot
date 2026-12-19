@@ -32,8 +32,9 @@ select lives_ok($$insert into utterances (workspace_id, session_id, seq, witness
   values ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'a0000000-0000-4000-8000-000000000004',
           0, 'unbiased', 'Met Dana Lee at Acne.', 0, 1800)$$,
   'utterances: A can insert its own row');
-select lives_ok($$insert into proposals (workspace_id, session_id, type, target_entity_id, fields)
-  values ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'a0000000-0000-4000-8000-000000000004', 'task',
+select lives_ok($$insert into proposals (id, workspace_id, session_id, type, target_entity_id, fields)
+  values ('a0000000-0000-4000-8000-0000000000f7', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+          'a0000000-0000-4000-8000-000000000004', 'commitment',
           'a0000000-0000-4000-8000-000000000003', '{}')$$,
   'proposals: A can insert its own row');
 select lives_ok($$insert into sync_jobs (workspace_id, proposal_id, review_id, provider,
@@ -41,8 +42,10 @@ select lives_ok($$insert into sync_jobs (workspace_id, proposal_id, review_id, p
   values ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'a0000000-0000-4000-8000-000000000007',
           gen_random_uuid(), 'hubspot', repeat('a1', 32), now())$$,
   'sync_jobs: A can insert its own row');
-select lives_ok($$insert into commitments (workspace_id, owner, text)
-  values ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'prospect', 'Loop in legal')$$,
+select lives_ok($$insert into commitments (workspace_id, session_id, proposal_id, owner,
+                                            owner_source, text, said_at)
+  values ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'a0000000-0000-4000-8000-000000000004',
+          'a0000000-0000-4000-8000-0000000000f7', 'prospect', 'said', 'Loop in legal', now())$$,
   'commitments: A can insert its own row');
 select lives_ok($$insert into facts (workspace_id, entity_id, key, value)
   values ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'a0000000-0000-4000-8000-000000000003', 'stage', '"evaluation"')$$,
@@ -102,8 +105,10 @@ select throws_ok($$insert into sync_jobs (workspace_id, proposal_id, review_id, 
           gen_random_uuid(), 'twenty', repeat('b1', 32), now())$$,
   '42501', 'new row violates row-level security policy for table "sync_jobs"',
   'sync_jobs: A can''t insert into B');
-select throws_ok($$insert into commitments (workspace_id, owner, text)
-  values ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'prospect', 'Loop in legal')$$,
+select throws_ok($$insert into commitments (workspace_id, session_id, proposal_id, owner,
+                                             owner_source, text, said_at)
+  values ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'b0000000-0000-4000-8000-000000000004',
+          'b0000000-0000-4000-8000-000000000007', 'prospect', 'said', 'Loop in legal', now())$$,
   '42501', 'new row violates row-level security policy for table "commitments"',
   'commitments: A can''t insert into B');
 select throws_ok($$insert into facts (workspace_id, entity_id, key, value)
