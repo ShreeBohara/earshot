@@ -2,7 +2,7 @@
 
 Earshot v2 is a rebuild in ten phases. Each phase ships something that can be demoed and ends with a pass/fail gate. Targets such as latency and error rates are goals, not results.
 
-**Current status.** Phases 1–5 are built. Phase 6 passed the local and CI release gates and the live HubSpot sandbox check. The invite-only beta awaits the deferred Attio live check, hosted verification and the owner’s release decision. Phase 7’s local account timeline scored 14/14 on its development seed. The cross-turn reader scores 85/200 overall and 45/160 supported answers on the frozen 200-question benchmark. The gate remains open. The five-person review pilot and screen-reader checks also remain with the owner. [Release evidence and owner decisions](STATUS.md)
+**Current status.** Phases 1–5 are built. Phase 6 passed the local and CI release gates and the live HubSpot sandbox check. The invite-only beta awaits the deferred Attio live check, hosted verification and the owner’s release decision. Phase 7 restarted with a model reader whose citations are checked in code. The rule-based reader it replaces scored 85/200 overall and 45/160 supported answers on the frozen 200-question benchmark. The gate remains open. The five-person review pilot and screen-reader checks also remain with the owner. [Release evidence and owner decisions](STATUS.md)
 
 The core loop is **capture, understand, verify, sync, remember**. The design principles behind it are in the README, and the decisions are in [docs/adr](docs/adr/README.md).
 
@@ -143,7 +143,9 @@ The core loop is **capture, understand, verify, sync, remember**. The design pri
 
 **Offline seed complete.** The synthetic 14-question timeline fixture and candidate scorer were built before beta acceptance. These checks establish evaluator behavior. The owner moved the first local account timeline ahead of beta acceptance. The browser and CLI share an offline answer function. It scored 14/14 after an initial 7/14. Follow-up probes examined attribution and informal delivery wording. [Per-question results](packages/evals/memory/timeline.v1.results.md) [Local timeline decision](docs/adr/0054-local-account-timeline.md) [Fixture and scorer](docs/adr/0053-memory-eval-seed.md)
 
-The independent account-memory benchmark now covers 200 questions on 21 new accounts. The first run produced 40 correct abstentions. The cross-turn reader preserves those and adds 45 answers with sufficient evidence, including 11 that cite multiple turns. Schedule amendments and fresh histories are next. [Question-level results](packages/evals/memory/cross-turn.v1.results.md)
+The independent account-memory benchmark now covers 200 questions on 21 new accounts. The first run produced 40 correct abstentions. The cross-turn reader preserves those and adds 45 answers with sufficient evidence, including 11 that cite multiple turns. [Question-level results](packages/evals/memory/cross-turn.v1.results.md)
+
+**Restarted with a model reader (December 19, 2026).** The rule-based reader passed 5 of 89 answerable questions on the histories its implementers never saw, so it is frozen as the keyless baseline. A model on the user's key reads the account's debriefs in full context, and code checks every citation, as the recap does. The gate is measured on a fresh benchmark written without access to the reader. [Reader decision](docs/adr/0057-model-reader-with-checked-citations.md) · [Work packages and gate measurements](STATUS.md#phase-7-and-later)
 
 **What ships**
 - Account timelines and facts stored with the dates they held, with hybrid search and cited answers.
