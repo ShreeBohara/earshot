@@ -39,7 +39,7 @@ EARSHOT_MEMORY_LIVE=1 EVAL_ANTHROPIC_KEY=... \
   pnpm --filter @earshot/evals memory:live --provider anthropic --record recordings/v1
 ```
 
-- The budget is $1 unless `--budget` says otherwise, and at most $2. The run won't start if its worst case is over the budget. It stops before any question whose worst case would pass it.
+- The budget is $1 unless `--budget` says otherwise, and at most $2. The run won't start if its worst case is over the budget. Before each question, it reserves that question's ceiling (both calls at the output limit, plus 25%) on top of what the provider has actually billed. It stops if that would pass the budget, so long answers can't overspend.
 - `--record <dir>` writes `<dir>/<provider>.json` after every question. The recorder keeps no request headers and refuses any interaction holding part of a key. Review the file before keeping it.
 - A run that stops can be resumed with the same `--record` directory. It skips the questions already recorded. Groq's free tier allows about 200,000 tokens a day, so a full v1 run there takes two or three days. Requests to Groq are 15 s apart unless `--pace-ms` says otherwise, and a 429 waits for its Retry-After.
 - Each provider's candidate file and a summary go to `out/memory-live/`. The summary has numbers only.

@@ -4,6 +4,7 @@
 // reader's own path, driven here by the synthetic cassettes, and stops before a question that
 // would pass the budget, waits a short Retry-After and stops on a long one, stops on a rejected
 // key, resumes from a recording, paces requests, and reports numbers and fixed codes only.
+import { MEMORY_MAX_OUTPUT_TOKENS } from "@earshot/agent/memory";
 import { type Cassette, createCassetteFetch } from "@earshot/agent/testing";
 import type { LlmProvider } from "@earshot/core";
 import { describe, expect, it } from "vitest";
@@ -189,7 +190,7 @@ describe("the memory reader's live run: the run, on cassettes", () => {
     }
   });
 
-  it("stops before a question whose worst case would pass the budget", async () => {
+  it("stops before a question whose ceiling would pass the budget", async () => {
     const plan = okPlan(
       planMemoryLive({ providers: ["anthropic"], fixture, budgetUsd: 1, env: LIVE_ENV }),
     );
@@ -202,6 +203,27 @@ describe("the memory reader's live run: the run, on cassettes", () => {
     // Questions not asked are missing from the candidate rows, which the scorer counts as such.
     expect(anthropic?.rows).toHaveLength(anthropic?.asked ?? -1);
     expect(anthropic?.score.total).toBe(200);
+  });
+
+  it("holds the budget when every answer runs to the output limit", async () => {
+    const plan = okPlan(
+      planMemoryLive({ providers: ["anthropic"], fixture, budgetUsd: 1, env: LIVE_ENV }),
+    );
+    // A model far wordier than the oracle: each call bills the whole output limit.
+    const verbose =
+      (provider: LlmProvider, question: string): typeof globalThis.fetch =>
+      async (input, init) => {
+        const response = await cassetteFetch(provider, question)(input, init);
+        const body = (await response.json()) as { usage: Record<string, number> };
+        body.usage.output_tokens = MEMORY_MAX_OUTPUT_TOKENS[provider];
+        return json(response.status, body);
+      };
+    for (const budgetUsd of [0.004, 0.0123, 0.0171, 0.0258, 0.0333]) {
+      const report = await runMemoryLive({ ...plan, budgetUsd }, { fetchFor: verbose });
+      expect(report.stopped).toContain("its ceiling");
+      expect(report.providers[0]?.asked).toBeGreaterThan(0);
+      expect(report.spentUsd).toBeLessThanOrEqual(budgetUsd);
+    }
   });
 
   it("waits a short Retry-After and asks again; stops on a long one, keeping nothing of it", async () => {

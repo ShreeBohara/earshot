@@ -141,7 +141,10 @@ export interface MemoryLiveEstimate {
   readonly usd: number;
   /** Both attempts at the output limit on every question. */
   readonly ceilingUsd: number;
-  /** Each question's worst case, for the budget check before it. */
+  /**
+   * Each question's ceiling: both attempts at the output limit, a quarter more. The run reserves it
+   * before it asks, so no answer, however long, can take the spend past the budget.
+   */
   readonly perQuestion: Readonly<Record<string, number>>;
 }
 
@@ -166,7 +169,7 @@ export function estimateMemoryLive(
     outputTokens += estimate.outputTokens;
     usd += estimate.usd;
     ceilingUsd += estimate.ceilingUsd;
-    perQuestion[question.id] = estimate.usd;
+    perQuestion[question.id] = estimate.ceilingUsd;
   }
   return {
     provider,
@@ -209,6 +212,8 @@ const usd = (amount: number) => `$${amount.toFixed(4)}`;
 /**
  * Prices the run, then decides whether it may start. The order is the point: the budget and the
  * estimate are checked before the environment is, and a key is read only once all else passes.
+ * The start check uses the worst case; the run itself reserves each question's ceiling before it
+ * asks (`runMemoryLive`), so the budget holds even when answers run long.
  */
 export function planMemoryLive(input: MemoryLivePlanInput): MemoryLivePlan {
   const providers = [...new Set(input.providers)];
@@ -319,7 +324,10 @@ export interface RunMemoryLiveOptions {
 /** Failures worth asking again in a resumed run, so not recorded. */
 const TRANSIENT = new Set(["rate_limited", "provider_error", "cancelled", "key_rejected"]);
 
-/** Runs a plan that passed, provider by provider, the budget checked before every question. */
+/**
+ * Runs a plan that passed, provider by provider. Before every question it reserves that question's
+ * ceiling against the budget, on what the provider actually billed so far.
+ */
 export async function runMemoryLive(
   plan: Extract<MemoryLivePlan, { ok: true }>,
   options: RunMemoryLiveOptions = {},
@@ -369,9 +377,11 @@ export async function runMemoryLive(
         continue;
       }
       if (stopped) continue;
-      const worst = estimate.perQuestion[question.id] ?? 0;
-      if (spentUsd + worst > plan.budgetUsd) {
-        stopped = `Stopped before ${provider}'s question ${asked + replayed + 1} of ${questions.length}: ${usd(spentUsd)} spent and its worst case, ${usd(worst)}, would pass the budget.`;
+      // Reserve the question's ceiling, not its estimate: the spend so far is what the provider
+      // billed, so the budget holds whatever length the model answers at.
+      const reserve = estimate.perQuestion[question.id] ?? 0;
+      if (spentUsd + reserve > plan.budgetUsd) {
+        stopped = `Stopped before ${provider}'s question ${asked + replayed + 1} of ${questions.length}: ${usd(spentUsd)} spent and its ceiling, ${usd(reserve)}, would pass the budget.`;
         continue;
       }
       let result: MemoryAnswer | null = null;

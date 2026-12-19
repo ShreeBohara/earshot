@@ -14,7 +14,8 @@
 // - `--estimate` prints the tokens and the worst-case cost and stops: no key, no network. With
 //   `--record <dir>` it prices only the questions not yet recorded there.
 // - `--budget` is in dollars: $1 unless given, at most $2. The run refuses to start if the worst
-//   case is over it, and stops before any question whose worst case would pass it.
+//   case is over it, and stops before any question whose ceiling (both calls at the output limit,
+//   a quarter more), added to what was billed so far, would pass it.
 // - `--record <dir>` keeps each provider's answers as cassettes in <dir>/<provider>.json, written
 //   after every question, for `eval:memory-model --offline --cassettes <dir>` to replay at $0. The
 //   recorder keeps no request headers (where the key travels) and refuses any interaction holding
