@@ -1,8 +1,24 @@
+import { cn } from "@earshot/ui/lib/utils";
 import Link from "next/link";
 import { Suspense } from "react";
 import { getReviewCount } from "@/lib/inbox/count";
 import { InboxNavLink } from "./inbox-nav-link";
+import { MainNavMenu, type NavMenuLink } from "./main-nav-menu";
 import { UserMenu } from "./user-menu";
+
+const NAV_LINK =
+  "rounded-md px-2 py-1.5 text-muted-foreground text-sm outline-none hover:bg-muted hover:text-foreground focus-visible:focus-ring";
+
+/**
+ * The pages the header shows only from some width, in the menu below it (Phase 7 WP4): Inbox and
+ * Capture always fit. Home's cards still link to Accounts, Capture, and the demo.
+ */
+const MENU_LINKS: readonly NavMenuLink[] = [
+  { href: "/home", label: "Home", shownFrom: "md" },
+  { href: "/accounts", label: "Accounts", shownFrom: "sm" },
+  { href: "/commitments", label: "Commitments", shownFrom: "sm" },
+  { href: "/demo", label: "Replay demo", shownFrom: "md" },
+];
 
 /**
  * "Inbox" with its count, from one count query (lib/inbox/count.ts). It streams in behind the
@@ -40,34 +56,26 @@ export function AppHeader({
           {workspaceName}
         </p>
         <nav aria-label="Main" className="ms-auto flex items-center gap-1">
-          <Link
-            href="/home"
-            className="hidden rounded-md px-2 py-1.5 text-muted-foreground text-sm outline-none hover:bg-muted hover:text-foreground focus-visible:focus-ring sm:inline-flex"
-          >
+          {/* Each page the header has no room for at this width is in the menu at its end. */}
+          <Link href="/home" className={cn(NAV_LINK, "hidden md:inline-flex")}>
             Home
           </Link>
           <Suspense fallback={<InboxNavLink count={null} renderedAt="" />}>
             <InboxNavCount />
           </Suspense>
-          {/* Hidden under 640 px, where the header has no room for it: Home's card links there. */}
-          <Link
-            href="/accounts"
-            className="hidden rounded-md px-2 py-1.5 text-muted-foreground text-sm outline-none hover:bg-muted hover:text-foreground focus-visible:focus-ring sm:inline-flex"
-          >
+          <Link href="/accounts" className={cn(NAV_LINK, "hidden sm:inline-flex")}>
             Accounts
           </Link>
-          <Link
-            href="/capture"
-            className="rounded-md px-2 py-1.5 text-muted-foreground text-sm outline-none hover:bg-muted hover:text-foreground focus-visible:focus-ring"
-          >
+          <Link href="/commitments" className={cn(NAV_LINK, "hidden sm:inline-flex")}>
+            Commitments
+          </Link>
+          <Link href="/capture" className={cn(NAV_LINK, "inline-flex")}>
             Capture
           </Link>
-          <Link
-            href="/demo"
-            className="hidden rounded-md px-2 py-1.5 text-muted-foreground text-sm outline-none hover:bg-muted hover:text-foreground focus-visible:focus-ring sm:inline-flex"
-          >
+          <Link href="/demo" className={cn(NAV_LINK, "hidden md:inline-flex")}>
             Replay demo
           </Link>
+          <MainNavMenu links={MENU_LINKS} className="md:hidden" />
         </nav>
         <UserMenu name={name} email={email} />
       </div>
