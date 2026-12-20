@@ -249,7 +249,7 @@ export function LedgerView({
   );
 
   return (
-    <div className="flex flex-col gap-6" data-slot="ledger">
+    <div className="flex flex-col gap-6" data-slot="ledger" data-sending={state.sending}>
       <header className="flex flex-col gap-1">
         <h1 className="font-semibold text-2xl tracking-tight">{LEDGER_COPY.title}</h1>
         <p className="max-w-prose text-pretty text-muted-foreground text-sm">
