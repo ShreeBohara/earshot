@@ -1,5 +1,6 @@
 // The commitment ledger's route (Phase 7 WP4, docs/adr/0059): `PATCH /api/commitments/:id`, how
-// the ledger and the account page change one of the rep's commitments: its status, or who owns it.
+// the ledger changes one of the rep's commitments: its status, or who owns it. (The account page
+// only lists them, and links to the ledger.)
 //
 // Like the review and policy routes', these schemas aren't exported to JSON Schema or Pydantic:
 // only TypeScript speaks the route.

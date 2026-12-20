@@ -63,3 +63,4 @@ Earshot records architectural decisions as short MADR files, one per decision. S
 | [0056](0056-cross-turn-timeline-evidence.md) | Carry source turns through local account timeline calculations | Superseded as the path to the gate by 0057 |
 | [0057](0057-model-reader-with-checked-citations.md) | Answer account questions with a model on the user's key, and check every citation in code | Accepted |
 | [0058](0058-account-turn-membership.md) | Decide which turns belong to an account by focus, then by proposal | Accepted |
+| [0059](0059-commitment-ledger.md) | Keep the commitment ledger as a projection of the log plus the rep's own state | Accepted |
