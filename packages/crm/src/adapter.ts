@@ -50,6 +50,11 @@ export interface CrmStage {
   /** Null where the CRM has no pipelines. */
   readonly pipelineId: string | null;
   readonly label: string;
+  /**
+   * Whether the stage closes its deal, won or lost, where the CRM says so: HubSpot's
+   * `metadata.isClosed`. Absent where it doesn't, and in schemas cached before it was read.
+   */
+  readonly closed?: boolean;
 }
 
 /** A CRM user a task can be assigned to. */

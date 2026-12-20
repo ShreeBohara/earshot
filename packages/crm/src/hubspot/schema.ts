@@ -13,6 +13,17 @@ import {
   str,
 } from "./api";
 export const accountPath = "/account-info/2026-09/details";
+/** Whether a deal stage closes its deal, where HubSpot says: `metadata.isClosed`, "true" or "false". */
+function closedOf(stage: Record<string, unknown>): { closed?: boolean } {
+  const { metadata } = stage;
+  const flag =
+    metadata !== null && typeof metadata === "object"
+      ? (metadata as Record<string, unknown>).isClosed
+      : undefined;
+  if (flag === true || flag === "true") return { closed: true };
+  if (flag === false || flag === "false") return { closed: false };
+  return {};
+}
 export async function schema(ctx: CrmContext): Promise<CrmSchema> {
   const pipelines = list(
     (await call(ctx, { method: "GET", path: "/crm/pipelines/2026-09/deals" })).results,
@@ -20,7 +31,12 @@ export async function schema(ctx: CrmContext): Promise<CrmSchema> {
   const stages = pipelines.flatMap((p) =>
     list(p.stages)
       .filter((s) => s.archived !== true)
-      .map((s) => ({ stageId: str(s.id), pipelineId: str(p.id), label: str(s.label) })),
+      .map((s) => ({
+        stageId: str(s.id),
+        pipelineId: str(p.id),
+        label: str(s.label),
+        ...closedOf(s),
+      })),
   );
   const owners: CrmOwner[] = [];
   const seen = new Set<string>();
