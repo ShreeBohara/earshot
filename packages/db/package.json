@@ -18,6 +18,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@earshot/calendar": "workspace:*",
     "@earshot/core": "workspace:*",
     "@earshot/crm": "workspace:*",
     "@earshot/demo-crm": "workspace:*",

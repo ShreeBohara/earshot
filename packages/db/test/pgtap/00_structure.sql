@@ -3,7 +3,7 @@
 -- with a workspace_id column but no RLS, grants the app a table that RLS doesn't protect, or
 -- lets the app write a user column that isn't bound to app.user_id.
 begin;
-select plan(117);
+select plan(129);
 
 create temp table tenant_tables (
   name text primary key,
@@ -31,7 +31,9 @@ insert into tenant_tables (name, key, privs, policies, ord) values
   ('approval_policies', 'workspace_id', '{INSERT,SELECT}', '{tenant_isolation,actor_insert}', 15),
   ('crm_entity_changes', 'workspace_id', '{INSERT,SELECT}', '{tenant_isolation}', 16),
   ('crm_demo_activities', 'workspace_id', '{INSERT,SELECT}', '{tenant_isolation}', 17),
-  ('crm_oauth_states', 'workspace_id', '{DELETE,INSERT,SELECT}', '{tenant_isolation,owner_state}', 18);
+  ('crm_oauth_states', 'workspace_id', '{DELETE,INSERT,SELECT}', '{tenant_isolation,owner_state}', 18),
+  ('calendar_feeds', 'workspace_id', '{DELETE,INSERT,SELECT,UPDATE}', '{tenant_isolation,owner_rows}', 19),
+  ('calendar_events', 'workspace_id', '{DELETE,INSERT,SELECT,UPDATE}', '{tenant_isolation,owner_rows}', 20);
 
 -- The role (4)
 select has_role('earshot_app', 'role earshot_app exists');
@@ -49,27 +51,27 @@ select ok(
   'the owner may SET ROLE earshot_app'
 );
 
--- Every tenant table has RLS enabled (18)
+-- Every tenant table has RLS enabled (20)
 select ok(c.relrowsecurity, format('%s has row-level security enabled', t.name))
 from tenant_tables t
 join pg_class c on c.oid = format('public.%I', t.name)::regclass
 order by t.ord;
 
--- ...with exactly the expected policies (18)...
+-- ...with exactly the expected policies (20)...
 select policies_are(
   'public', t.name::name, t.policies,
   format('%s has exactly the policies %s', t.name, array_to_string(t.policies, ', '))
 )
 from tenant_tables t order by t.ord;
 
--- ...including tenant_isolation for earshot_app (18)...
+-- ...including tenant_isolation for earshot_app (20)...
 select policy_roles_are(
   'public', t.name::name, 'tenant_isolation', array['earshot_app']::name[],
   format('%s: tenant_isolation applies to earshot_app', t.name)
 )
 from tenant_tables t order by t.ord;
 
--- ...which covers every command and checks the workspace in USING and WITH CHECK (18)
+-- ...which covers every command and checks the workspace in USING and WITH CHECK (20)
 select is(
   row(p.cmd, p.permissive, p.qual, p.with_check)::text,
   row('ALL', 'PERMISSIVE', e.expr, e.expr)::text,
@@ -86,7 +88,7 @@ cross join lateral (
 ) e
 order by t.ord;
 
--- The actor policies: restrictive, for earshot_app, and fail-closed on app.user_id (6). A
+-- The actor policies: restrictive, for earshot_app, and fail-closed on app.user_id (8). A
 -- missing policy emits no row, which the plan count catches.
 select is(
   row(p.cmd, p.permissive, p.roles::text, p.qual, p.with_check)::text,
@@ -113,7 +115,15 @@ from (values
   (6, 'crm_oauth_states', 'owner_state', 'ALL',
    '(user_id = NULLIF(current_setting(''app.user_id''::text, true), ''''::text))',
    '(user_id = NULLIF(current_setting(''app.user_id''::text, true), ''''::text))',
-   'crm_oauth_states: only the initiating owner can read or consume state')
+   'crm_oauth_states: only the initiating owner can read or consume state'),
+  (7, 'calendar_feeds', 'owner_rows', 'ALL',
+   '(user_id = NULLIF(current_setting(''app.user_id''::text, true), ''''::text))',
+   '(user_id = NULLIF(current_setting(''app.user_id''::text, true), ''''::text))',
+   'calendar_feeds: a member reads and writes only their own calendars'),
+  (8, 'calendar_events', 'owner_rows', 'ALL',
+   '(user_id = NULLIF(current_setting(''app.user_id''::text, true), ''''::text))',
+   '(user_id = NULLIF(current_setting(''app.user_id''::text, true), ''''::text))',
+   'calendar_events: a member reads and writes only their own meetings')
 ) as e(ord, tablename, policyname, cmd, qual, with_check, description)
 join pg_policies p
   on p.schemaname = 'public' and p.tablename = e.tablename and p.policyname = e.policyname
@@ -203,7 +213,7 @@ select is_empty(
 
 -- Grants: exactly what each tenant table needs; read-only membership, and an append-only
 -- audit log, checkpoints, event log, approval policies, the mirror's history, and the demo CRM's
--- activities (18)...
+-- activities (20)...
 select table_privs_are(
   'public', t.name::name, 'earshot_app', t.privs,
   format('earshot_app has exactly %s on %s', array_to_string(t.privs, ', '), t.name)

@@ -2,6 +2,7 @@
 // workspace_id, docs/adr/0019) are listed in ../tenant.ts.
 export * from "./audit";
 export * from "./auth";
+export * from "./calendar";
 export * from "./credentials";
 export * from "./crm";
 export * from "./memory";

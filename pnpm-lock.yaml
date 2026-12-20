@@ -634,6 +634,9 @@ importers:
 
   packages/db:
     dependencies:
+      '@earshot/calendar':
+        specifier: workspace:*
+        version: link:../calendar
       '@earshot/core':
         specifier: workspace:*
         version: link:../core

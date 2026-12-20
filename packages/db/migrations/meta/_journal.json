@@ -183,6 +183,13 @@
       "when": 1795641391578,
       "tag": "0025_commitment_ledger",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1795641392578,
+      "tag": "0026_calendar",
+      "breakpoints": true
     }
   ]
 }

@@ -28,6 +28,29 @@ export {
   writeCheckpoint,
   ZERO_HASH_HEX,
 } from "./audit-chain";
+export {
+  type AddCalendarResult,
+  addCalendarAddress,
+  CALENDAR_MAX_FEEDS,
+  CALENDAR_SYNC_INTERVAL_MS,
+  type CalendarDb,
+  type CalendarFeedSummary,
+  type CalendarRead,
+  type CalendarSyncOptions,
+  type CalendarSyncOutcome,
+  type CalendarSyncTarget,
+  calendarEventById,
+  dueCalendarFeeds,
+  listCalendarFeeds,
+  removeCalendarFeed,
+  type StoredCalendarEvent,
+  saveCalendarFile,
+  syncCalendarFeed,
+  syncCalendarFeedNow,
+  syncDueCalendarFeeds,
+  upcomingCalendarEvents,
+  workspaceMemberAddresses,
+} from "./calendar";
 export { createHttpDb, createPoolDb, type HttpDb, type PoolDb } from "./client";
 export {
   ACCEPTED_STATUSES,

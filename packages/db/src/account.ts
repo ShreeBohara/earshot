@@ -25,6 +25,7 @@ import {
   account,
   auditCheckpoints,
   auditLog,
+  calendarFeeds,
   credentials,
   crmConnections,
   passkey,
@@ -203,6 +204,24 @@ const exportSelections = new Map<PgTable, SelectedFields>([
       status: crmConnections.status,
       createdAt: crmConnections.createdAt,
       updatedAt: crmConnections.updatedAt,
+    },
+  ],
+  // The sealed address, its validators, and a sync in progress stay behind: the hint names it.
+  [
+    calendarFeeds,
+    {
+      id: calendarFeeds.id,
+      workspaceId: calendarFeeds.workspaceId,
+      userId: calendarFeeds.userId,
+      kind: calendarFeeds.kind,
+      hint: calendarFeeds.hint,
+      lastAttemptAt: calendarFeeds.lastAttemptAt,
+      lastSyncedAt: calendarFeeds.lastSyncedAt,
+      lastError: calendarFeeds.lastError,
+      lastErrorStatus: calendarFeeds.lastErrorStatus,
+      notice: calendarFeeds.notice,
+      createdAt: calendarFeeds.createdAt,
+      updatedAt: calendarFeeds.updatedAt,
     },
   ],
 ]);

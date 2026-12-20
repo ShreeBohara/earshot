@@ -173,7 +173,7 @@ describe("buildAccountExport", () => {
       "Atlas",
       "Sam Ortiz",
       "Called Sam",
-      ...Array.from({ length: 15 }, (_, i) => rowId("b", i + 1)),
+      ...Array.from({ length: 17 }, (_, i) => rowId("b", i + 1)),
     ]) {
       expect(json, `B's ${value} leaked`).not.toContain(value);
     }
@@ -193,8 +193,12 @@ describe("buildAccountExport", () => {
       ["createdAt", "label", "last4", "provider", "validatedAt"].sort(),
     );
     expect(tables.credentials?.[0]).toMatchObject({ provider: "openai", last4: "aaaa" });
-    for (const row of [...(tables.credentials ?? []), ...(tables.crm_connections ?? [])]) {
-      for (const column of ["ciphertext", "iv", "wrappedDek", "dekIv"]) {
+    for (const row of [
+      ...(tables.credentials ?? []),
+      ...(tables.crm_connections ?? []),
+      ...(tables.calendar_feeds ?? []),
+    ]) {
+      for (const column of ["ciphertext", "iv", "wrappedDek", "dekIv", "etag", "syncState"]) {
         expect(row).not.toHaveProperty(column);
       }
     }

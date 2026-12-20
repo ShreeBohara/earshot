@@ -6,7 +6,7 @@
 --   01 credentials, 02 crm_connections, 03 crm_entities, 04 sessions, 05 session_events,
 --   06 utterances, 07 proposals, 08 sync_jobs, 09 commitments, 10 facts, 11 audit_log,
 --   12 audit_checkpoints, 13 approval_policies (the policy's id, at version 1), 14
---   crm_entity_changes, 15 crm_demo_activities. The audit log's trigger (migration 0013) gives each entry chain_seq 1;
+--   crm_entity_changes, 15 crm_demo_activities, 16 calendar_feeds, 17 calendar_events. The audit log's trigger (migration 0013) gives each entry chain_seq 1;
 --   each checkpoint names it, with a placeholder signature (nothing here verifies it).
 
 insert into "user" (id, name, email) values
@@ -153,3 +153,24 @@ insert into commitments (id, workspace_id, session_id, proposal_id, owner, owner
   ('b0000000-0000-4000-8000-000000000009', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
    'b0000000-0000-4000-8000-000000000004', 'b0000000-0000-4000-8000-000000000007',
    'prospect', 'said', 'Sam Ortiz', 'Share the budget', null, '2026-11-12T15:20:00Z');
+
+-- Each member's calendar (migration 0026): A's an address, sealed (placeholder bytes, nothing
+-- here opens it), B's an upload; and one meeting from each.
+insert into calendar_feeds (id, workspace_id, user_id, kind, hint, ciphertext, iv, wrapped_dek,
+                            dek_iv, last_synced_at) values
+  ('a0000000-0000-4000-8000-000000000016', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'user-a',
+   'ics_url', 'calendar.a.test/…/aics', '\x0a21', '\x0a22', '\x0a23', '\x0a24',
+   '2026-11-16T09:00:00Z'),
+  ('b0000000-0000-4000-8000-000000000016', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'user-b',
+   'ics_upload', 'team.ics', null, null, null, null, '2026-11-16T09:30:00Z');
+
+insert into calendar_events (id, workspace_id, user_id, feed_id, uid, starts_at, ends_at,
+                             title, organizer_email, attendees) values
+  ('a0000000-0000-4000-8000-000000000017', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'user-a',
+   'a0000000-0000-4000-8000-000000000016', 'a-renewal@a.test', '2026-11-17T15:00:00Z',
+   '2026-11-17T15:30:00Z', 'Acme renewal', 'ada@a.test',
+   '[{"email": "dana@acme.test", "name": "Dana Lee"}]'),
+  ('b0000000-0000-4000-8000-000000000017', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'user-b',
+   'b0000000-0000-4000-8000-000000000016', 'b-intro@b.test', '2026-11-17T16:00:00Z',
+   '2026-11-17T16:45:00Z', 'Atlas intro', 'bo@b.test',
+   '[{"email": "sam@atlas.test", "name": "Sam Ortiz"}]');
