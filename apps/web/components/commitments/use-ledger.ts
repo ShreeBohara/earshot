@@ -39,6 +39,8 @@ export interface LedgerState {
   ) => { readonly before: LedgerCommitment; readonly after: LedgerCommitment } | null;
   /** Undoes the last change if the row still shows it; returns its id, or null. */
   readonly undo: () => string | null;
+  /** How many changes are on their way to the server. */
+  readonly sending: number;
 }
 
 /**
@@ -175,11 +177,14 @@ export function useLedger(options: {
       rowsRef.current = rowsRef.current.map((each) => (each.id === id ? after : each));
       dispatch(id, next);
       const inverse = inverseOf(next, before);
-      last.current = inverse ? { id, change: next, after, inverse } : null;
+      const record = inverse ? { id, change: next, after, inverse } : null;
+      last.current = record;
       announce(
         changedLine(next, before, before.text),
-        inverse
+        record
           ? () => {
+              // A toast still leaving after a later change undoes nothing: Undo is the latest's.
+              if (last.current !== record) return;
               const undone = undo();
               if (undone) onUndone.current(undone);
             }
@@ -200,5 +205,5 @@ export function useLedger(options: {
     [rows, initialById, initialRates, today],
   );
 
-  return { rows, rates, change, undo };
+  return { rows, rates, change, undo, sending };
 }
