@@ -1,7 +1,8 @@
 // Fails the build if development-only code reached the OpenNext Worker bundle. `next dev` runs
 // PGlite in process (lib/db/dev.ts); production builds must compile it out (docs/adr/0018). The
 // capture screen's fake mode (lib/capture/dev/: the fake speech-to-text adapter and the e2e
-// scenario) is development-only too, client and server, and the scan covers both.
+// scenario) is development-only too, client and server, and the scan covers both; so is
+// lib/calendar/dev/, the calendar fetch `next dev` uses.
 //
 //   node scripts/check-worker-bundle.mjs [.open-next]
 import { readdirSync, readFileSync } from "node:fs";
@@ -12,7 +13,9 @@ const root = path.resolve(process.argv[2] ?? ".open-next");
 // Strings that survive minification: one from lib/db/dev.ts, one from lib/repo-path.ts as used by
 // lib/db/pglite.ts, and the names of PGlite's own runtime files. The serialized Next config lists
 // the PGlite packages in lowercase (`serverExternalPackages`), which these don't match. Then
-// @earshot/voice/testing's FAKE_STT_MARKER, and the e2e scenario route lib/capture/dev/ asks.
+// @earshot/voice/testing's FAKE_STT_MARKER, and the e2e scenario route lib/capture/dev/ asks. Then
+// lib/calendar/dev/: @earshot/calendar/node's fetch, which only Node needs (the Worker reads
+// calendars with workerd's own fetch, docs/adr/0060), and the fake calendar host's marker.
 const MARKERS = [
   "earshot.dev-database",
   "pglite.wasm",
@@ -21,6 +24,8 @@ const MARKERS = [
   "drizzle-orm/pglite",
   "earshot.fake-stt",
   "/v1/e2e/scenario",
+  "EARSHOT_ADDRESS_REFUSED",
+  "earshot.fake-calendar",
 ];
 const SCANNED = /\.(?:m?js|cjs|json|wasm)$/;
 
@@ -51,4 +56,6 @@ if (hits.length > 0) {
   for (const hit of hits) console.error(`  ${hit}`);
   process.exit(1);
 }
-console.log(`check-worker-bundle: ${scanned} files, no PGlite, dev-database, or fake-voice code`);
+console.log(
+  `check-worker-bundle: ${scanned} files, no PGlite, dev-database, fake-voice, or dev-calendar code`,
+);

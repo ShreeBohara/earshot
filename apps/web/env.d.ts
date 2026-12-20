@@ -4,6 +4,7 @@
 // lib/voice/config.ts decide which are required outside development and fail closed when they're
 // missing.
 interface CloudflareEnv {
+  /** Seals CRM credentials and, since Phase 7 WP5a, private calendar addresses (docs/adr/0060). */
   EARSHOT_CRM_MASTER_KEY?: string;
   EARSHOT_TWENTY_ORIGINS?: string;
   HUBSPOT_USER_CLIENT_ID?: string;

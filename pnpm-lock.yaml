@@ -391,6 +391,9 @@ importers:
       '@earshot/agent':
         specifier: workspace:*
         version: link:../../packages/agent
+      '@earshot/calendar':
+        specifier: workspace:*
+        version: link:../../packages/calendar
       '@earshot/core':
         specifier: workspace:*
         version: link:../../packages/core

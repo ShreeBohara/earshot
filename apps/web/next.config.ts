@@ -10,6 +10,7 @@ const nextConfig: NextConfig = {
     "@earshot/ui",
     // Only its lens files (`@earshot/agent/recap/lenses`): the recap's labels. Never the AI SDK.
     "@earshot/agent",
+    "@earshot/calendar",
     "@earshot/core",
     "@earshot/db",
     "@earshot/demo-crm",
@@ -28,6 +29,8 @@ const nextConfig: NextConfig = {
       "*.jsonl": { type: "text" },
       // So does Markdown: /pilot shows docs/pilot/consent.md word for word.
       "*.md": { type: "text" },
+      // And calendars: Settings → Data's sample calendar (@earshot/calendar's fixture).
+      "*.ics": { type: "text" },
     },
   },
 };

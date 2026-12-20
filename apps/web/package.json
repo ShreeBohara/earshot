@@ -17,6 +17,7 @@
   "dependencies": {
     "@better-auth/passkey": "catalog:",
     "@earshot/agent": "workspace:*",
+    "@earshot/calendar": "workspace:*",
     "@earshot/core": "workspace:*",
     "@earshot/crm": "workspace:*",
     "@earshot/db": "workspace:*",
