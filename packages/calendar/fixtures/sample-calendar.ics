@@ -1,0 +1,123 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Earshot//Sample calendar//EN
+CALSCALE:GREGORIAN
+X-WR-CALNAME:Earshot sample calendar
+X-EARSHOT-SAMPLE-ANCHOR:20260105
+BEGIN:VTIMEZONE
+TZID:Earshot Sample Time
+BEGIN:STANDARD
+DTSTART:20251201T020000
+TZOFFSETFROM:-0400
+TZOFFSETTO:-0500
+TZNAME:Sample Standard Time
+END:STANDARD
+BEGIN:DAYLIGHT
+DTSTART:20260109T020000
+TZOFFSETFROM:-0500
+TZOFFSETTO:-0400
+TZNAME:Sample Daylight Time
+END:DAYLIGHT
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:sample-atlas-renewal@earshot.example
+DTSTAMP:20260105T090000Z
+DTSTART;TZID=America/Chicago:20260106T100000
+DTEND;TZID=America/Chicago:20260106T104500
+SUMMARY:Atlas Freight: renewal check-in
+LOCATION:Video call
+ORGANIZER;CN=You:mailto:you@your-team.example
+ATTENDEE;CN=You;ROLE=CHAIR;PARTSTAT=ACCEPTED:mailto:you@your-team.example
+ATTENDEE;CN=Signe Lindqvist;PARTSTAT=ACCEPTED:mailto:signe.lindqvist@atlas-freight.example
+ATTENDEE;CN=Emeka Zielinski;PARTSTAT=TENTATIVE:mailto:emeka.zielinski@atlas-freight.example
+END:VEVENT
+BEGIN:VEVENT
+UID:sample-acme-weekly@earshot.example
+DTSTAMP:20260105T090000Z
+DTSTART;TZID=Earshot Sample Time:20251230T090000
+DTEND;TZID=Earshot Sample Time:20251230T093000
+RRULE:FREQ=WEEKLY;COUNT=8
+SUMMARY:Acme Dynamics weekly sync
+LOCATION:Acme Dynamics, room 4
+ORGANIZER;CN=Dana Lee:mailto:dana.lee@acme-dynamics.example
+ATTENDEE;CN=Dana Lee;PARTSTAT=ACCEPTED:mailto:dana.lee@acme-dynamics.example
+ATTENDEE;CN=Preeya Nair;PARTSTAT=ACCEPTED:mailto:preeya.nair@acme-dynamics.example
+ATTENDEE;CN=You;PARTSTAT=ACCEPTED:mailto:you@your-team.example
+ATTENDEE;CUTYPE=ROOM;CN=Room 4:mailto:room-4@acme-dynamics.example
+END:VEVENT
+BEGIN:VEVENT
+UID:sample-acme-weekly@earshot.example
+DTSTAMP:20260105T090000Z
+RECURRENCE-ID;TZID=Earshot Sample Time:20260120T090000
+DTSTART;TZID=Earshot Sample Time:20260116T100000
+DTEND;TZID=Earshot Sample Time:20260116T103000
+SUMMARY:Acme Dynamics weekly sync (moved up)
+LOCATION:Video call
+ORGANIZER;CN=Dana Lee:mailto:dana.lee@acme-dynamics.example
+ATTENDEE;CN=Dana Lee;PARTSTAT=ACCEPTED:mailto:dana.lee@acme-dynamics.example
+ATTENDEE;CN=Preeya Nair;PARTSTAT=ACCEPTED:mailto:preeya.nair@acme-dynamics.example
+ATTENDEE;CN=You;PARTSTAT=NEEDS-ACTION:mailto:you@your-team.example
+END:VEVENT
+BEGIN:VEVENT
+UID:sample-summit-pilot@earshot.example
+DTSTAMP:20260105T090000Z
+DTSTART:20260107T150000Z
+DTEND:20260107T160000Z
+SUMMARY:Summit Ridge Medical: pilot review
+LOCATION:Video call
+ORGANIZER;CN=You:mailto:you@your-team.example
+ATTENDEE;CN=Greta Costa;PARTSTAT=ACCEPTED:mailto:greta.costa@summit-ridge-medical.example
+ATTENDEE;CN=Yara Yilmaz;PARTSTAT=ACCEPTED:mailto:yara.yilmaz@summit-ridge-medical.example
+ATTENDEE;CN=Emeka Zielinski;PARTSTAT=ACCEPTED:mailto:emeka.zielinski@atlas-freight.example
+END:VEVENT
+BEGIN:VEVENT
+UID:sample-globelex-security@earshot.example
+DTSTAMP:20260105T090000Z
+DTSTART;TZID=Europe/London:20260108T140000
+DTEND;TZID=Europe/London:20260108T143000
+SUMMARY:Globelex Systems: security questionnaire
+ORGANIZER;CN=Thomas Berg:mailto:thomas.berg@globelex-systems.example
+ATTENDEE;CN=Thomas Berg;PARTSTAT=ACCEPTED:mailto:thomas.berg@globelex-systems.example
+ATTENDEE;CN=Globelex procurement;PARTSTAT=ACCEPTED:mailto:procurement@globelex-systems.example
+ATTENDEE;CN=You;PARTSTAT=ACCEPTED:mailto:you@your-team.example
+END:VEVENT
+BEGIN:VEVENT
+UID:sample-pipeline-review@earshot.example
+DTSTAMP:20260105T090000Z
+DTSTART;TZID=Europe/London:20260102T160000
+DTEND;TZID=Europe/London:20260102T163000
+RRULE:FREQ=WEEKLY;UNTIL=20260320T235959Z
+EXDATE;TZID=Europe/London:20260109T160000
+SUMMARY:Pipeline review
+ORGANIZER;CN=You:mailto:you@your-team.example
+ATTENDEE;CN=Sam Rivera;PARTSTAT=ACCEPTED:mailto:sam.rivera@your-team.example
+ATTENDEE;CN=Priya Shah;PARTSTAT=ACCEPTED:mailto:priya.shah@your-team.example
+END:VEVENT
+BEGIN:VEVENT
+UID:sample-atlas-dock-walk@earshot.example
+DTSTAMP:20260105T090000Z
+DTSTART;TZID=America/Chicago:20260109T090000
+DTEND;TZID=America/Chicago:20260109T100000
+STATUS:CANCELLED
+SUMMARY:Atlas Freight: dock walk-through
+ORGANIZER;CN=Signe Lindqvist:mailto:signe.lindqvist@atlas-freight.example
+ATTENDEE;CN=You;PARTSTAT=DECLINED:mailto:you@your-team.example
+END:VEVENT
+BEGIN:VEVENT
+UID:sample-team-offsite@earshot.example
+DTSTAMP:20260105T090000Z
+DTSTART;VALUE=DATE:20260110
+DTEND;VALUE=DATE:20260111
+SUMMARY:Team offsite
+ORGANIZER;CN=Sam Rivera:mailto:sam.rivera@your-team.example
+ATTENDEE;CN=You;PARTSTAT=ACCEPTED:mailto:you@your-team.example
+END:VEVENT
+BEGIN:VEVENT
+UID:sample-focus-time@earshot.example
+DTSTAMP:20260105T090000Z
+DTSTART:20260106T130000Z
+DTEND:20260106T143000Z
+SUMMARY:Focus time
+ORGANIZER;CN=You:mailto:you@your-team.example
+END:VEVENT
+END:VCALENDAR

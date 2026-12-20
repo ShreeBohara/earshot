@@ -1,0 +1,27 @@
+{
+  "name": "@earshot/calendar",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Earshot's calendar sources, pure TypeScript with no DOM or Node APIs, since the edge Worker imports it: the SSRF guards on a private ICS address and the guarded fetch, the ICS parser (ical.js) that expands a window of meetings, the rule that matches a meeting's attendees to a CRM account, and the sample calendar.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./sample": "./src/sample.ts",
+    "./fixtures/*": "./fixtures/*"
+  },
+  "scripts": {
+    "bench": "tsx scripts/bench.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.node.json"
+  },
+  "dependencies": {
+    "ical.js": "2.2.1"
+  },
+  "devDependencies": {
+    "@earshot/tsconfig": "workspace:*",
+    "@types/node": "catalog:",
+    "tsx": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}
