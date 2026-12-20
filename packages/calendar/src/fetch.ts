@@ -101,7 +101,8 @@ export async function fetchCalendar(
   const timeoutMs = options.timeoutMs ?? CALENDAR_FETCH_TIMEOUT_MS;
   const maxBytes = options.maxBytes ?? CALENDAR_MAX_BYTES;
   const controller = new AbortController();
-  let timer: ReturnType<typeof setTimeout> | undefined;
+  // Null until set: workerd's types take `number | null`, Node's and the DOM's `undefined` too.
+  let timer: ReturnType<typeof setTimeout> | null = null;
   // One deadline for the whole exchange: every request, every redirect, and every read.
   const deadline = new Promise<"timeout">((resolve) => {
     timer = setTimeout(() => {
@@ -191,7 +192,7 @@ export async function fetchCalendar(
       };
     }
   } finally {
-    clearTimeout(timer);
+    if (timer !== null) clearTimeout(timer);
   }
 }
 
