@@ -22,6 +22,7 @@ const {
   credentials,
   crmConnections,
   crmEntities,
+  proposals,
   session,
   sessions,
   user,
@@ -127,10 +128,24 @@ async function seededTenant(email: string, tag: string) {
       startedMs: 0,
       endedMs: 1000,
     });
+    // Migration 0025: a commitment names its debrief and the proposal it came from.
+    const [proposal] = await tx
+      .insert(proposals)
+      .values({
+        workspaceId: viewer.workspaceId,
+        sessionId: capture?.id ?? "",
+        type: "commitment",
+        fields: {},
+      })
+      .returning();
     await tx.insert(commitments).values({
       workspaceId: viewer.workspaceId,
+      sessionId: capture?.id ?? "",
+      proposalId: proposal?.id ?? "",
       owner: "rep",
+      ownerSource: "said",
       text: `Commitment of ${tag}`,
+      saidAt: new Date(),
     });
   });
 
