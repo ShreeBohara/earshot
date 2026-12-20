@@ -1,5 +1,6 @@
 // What server code needs from this package, without the browser-only device store: provider
-// validation, redaction, the vault, the key-validation handler, and the audit checkpoint signer.
+// validation, redaction, the vault, the key-validation handler, the audit checkpoint signer, and
+// the key that seals calendar addresses.
 // Workers, Next route handlers, and @earshot/db import "@earshot/keys/server"; it typechecks
 // without the DOM lib.
 export {
@@ -31,6 +32,13 @@ export {
   toHex,
   verifyCheckpoint,
 } from "./audit-signing";
+export {
+  type CalendarFeedIdentity,
+  type CalendarKeyEnvironment,
+  calendarKeyContext,
+  calendarMasterKey,
+  DEV_CALENDAR_MASTER_KEY,
+} from "./calendar";
 export {
   approvedCrmOrigin,
   type CrmEnvironment,
