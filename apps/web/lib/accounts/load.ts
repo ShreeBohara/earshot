@@ -643,6 +643,96 @@ async function accountRecords(
   return { company, records: [company, ...members] };
 }
 
+/** An account as the commitment ledger names it (Phase 7 WP4): its company's id and name. */
+export interface AccountName {
+  readonly id: string;
+  readonly name: string;
+}
+
+/**
+ * The account's company and its records' ids (ADR 0058's set: the company, and the contacts and
+ * deals that name it), or null when the workspace has no such company. The commitment ledger's
+ * `?account=` filter and the account page's commitments read this set (docs/adr/0059).
+ */
+export async function accountRecordIds(
+  tx: TenantTx,
+  viewer: AccountViewer,
+  id: string,
+): Promise<{ readonly account: AccountName; readonly ids: readonly string[] } | null> {
+  const found = await accountRecords(tx, viewer, id);
+  return found
+    ? {
+        account: { id: found.company.id, name: found.company.name },
+        ids: found.records.map((record) => record.id),
+      }
+    : null;
+}
+
+/**
+ * Each record's account, by `accountRecords`' rule read the other way: a company is its own, and a
+ * contact or deal belongs to the company on the same connection whose source id is its
+ * `companyId`. Records with no account (a contact of no company, an id not in the mirror) are left
+ * out.
+ */
+export async function recordAccounts(
+  tx: TenantTx,
+  viewer: AccountViewer,
+  ids: readonly string[],
+): Promise<Map<string, AccountName>> {
+  const wanted = [...new Set(ids.filter((id) => UUID.test(id)).map((id) => id.toLowerCase()))];
+  const accounts = new Map<string, AccountName>();
+  if (wanted.length === 0) return accounts;
+  const { crmEntities } = schema;
+  const inWorkspace = eq(crmEntities.workspaceId, viewer.workspaceId);
+  const rows = await tx
+    .select({
+      id: crmEntities.id,
+      kind: crmEntities.kind,
+      name: crmEntities.name,
+      connectionId: crmEntities.connectionId,
+      companyId: sql<string | null>`${crmEntities.properties} ->> 'companyId'`,
+    })
+    .from(crmEntities)
+    .where(and(inWorkspace, inArray(crmEntities.id, wanted)));
+  const members: { id: string; connectionId: string | null; companyId: string }[] = [];
+  for (const row of rows) {
+    if (row.kind === "company") accounts.set(row.id, { id: row.id, name: row.name });
+    else if ((row.kind === "contact" || row.kind === "deal") && row.companyId) {
+      members.push({ id: row.id, connectionId: row.connectionId, companyId: row.companyId });
+    }
+  }
+  if (members.length === 0) return accounts;
+  const externalIds = new Set(
+    members.flatMap((member) => [
+      member.companyId,
+      `${DEMO_CRM_EXTERNAL_ID_PREFIX}${member.companyId}`,
+    ]),
+  );
+  const companies = await tx
+    .select({
+      id: crmEntities.id,
+      name: crmEntities.name,
+      connectionId: crmEntities.connectionId,
+      externalId: crmEntities.externalId,
+    })
+    .from(crmEntities)
+    .where(
+      and(
+        inWorkspace,
+        eq(crmEntities.kind, "company"),
+        inArray(crmEntities.externalId, [...externalIds]),
+      ),
+    );
+  const bySource = new Map(
+    companies.map((company) => [companyKey(company.connectionId, sourceIdOf(company)), company]),
+  );
+  for (const member of members) {
+    const company = bySource.get(companyKey(member.connectionId, member.companyId));
+    if (company) accounts.set(member.id, { id: company.id, name: company.name });
+  }
+  return accounts;
+}
+
 /** When a turn was said: its event's time, else its session's start plus its end offset. */
 function recordedAt(row: { ts: Date | null; endedMs: number }, startedAt: Date): string {
   return (row.ts ?? new Date(startedAt.getTime() + row.endedMs)).toISOString();
