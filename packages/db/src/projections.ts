@@ -19,6 +19,7 @@ import {
   type TablesRelationalConfig,
 } from "drizzle-orm";
 import type { PgQueryResultHKT, PgTransaction } from "drizzle-orm/pg-core";
+import { writeCommitments } from "./commitments";
 import {
   currentWorkspace,
   isStoredUuid,
@@ -63,6 +64,8 @@ export type SessionProjections = ProjectionStates<typeof defaultProjections>;
  * Phase 6 WP1 (migration 0019): the session's `time_zone`, from `session.started` v2, and each
  * proposal's latest sync attempt (`sync`, the `SyncView`) with its state in `sync_state`; a
  * proposal's `updated_at` is then its latest review's or sync event's time, whichever is later.
+ * Phase 7 WP4 (migration 0025): each accepted commitment proposal's row in the commitment ledger,
+ * whose status stays the rep's (src/commitments.ts has the rule).
  * The rest of the session's row (its user, metrics, and focus account) isn't the log's to say.
  */
 export async function rebuildProjections<
@@ -83,6 +86,7 @@ export async function rebuildProjections<
   const projections = replay(await readEvents(tx, sessionId), defaultProjections, options);
   await writeUtterances(tx, sessionId, projections.utterances);
   await writeProposals(tx, sessionId, projections.proposals);
+  await writeCommitments(tx, sessionId, projections);
   if (projections.session) await writeSessionSummary(tx, sessionId, projections.session);
   return projections;
 }
