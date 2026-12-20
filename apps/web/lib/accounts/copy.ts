@@ -35,8 +35,6 @@ export const ACCOUNT_COPY = {
   loadingOlder: "Loading older…",
   olderFailed: "Couldn’t load older debriefs. Try again.",
   commitments: "Commitments",
-  commitmentsSlot:
-    "What you and the customer promised each other, from your debriefs, will be listed here.",
   ask: "Ask about this account",
   askLabel: "Question",
   askHint: "Answers come only from your debriefs, each quoting the turns it rests on.",
