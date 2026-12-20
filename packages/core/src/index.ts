@@ -47,6 +47,8 @@ export {
   HealthResponse,
   isIanaTimeZone,
   isSessionCloseCode,
+  KEPT_RATE_DAYS,
+  KEPT_RATE_MIN,
   LikelyEditTier,
   LlmProvider,
   MAX_ALWAYS_REVIEW_FIELDS,
