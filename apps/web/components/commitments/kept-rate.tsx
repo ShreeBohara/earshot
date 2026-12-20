@@ -16,14 +16,14 @@ export function KeptRate({ rates }: { rates: KeptRates }) {
       <h2 id={headingId} className="sr-only">
         {LEDGER_COPY.keptRate}
       </h2>
-      <dl className="grid gap-3 sm:grid-cols-2">
+      <dl className="grid grid-cols-2 gap-3">
         {OWNERS.map((owner) => {
           const rate = rates[owner];
           const percent = percentWords(rate);
           return (
             <div
               key={owner}
-              className="flex flex-col gap-1 rounded-xl border bg-card px-4 py-3 text-card-foreground"
+              className="flex min-w-0 flex-col gap-1 rounded-xl border bg-card px-3 py-3 text-card-foreground sm:px-4"
               data-owner={owner}
             >
               <dt className="text-muted-foreground text-sm">{RATE_WHO[owner]} kept</dt>
