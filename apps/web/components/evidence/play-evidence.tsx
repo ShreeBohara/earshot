@@ -38,7 +38,10 @@ export function PlayEvidenceButton({ span }: { span: PlayableSpan }) {
       className="-my-0.5 ms-1 align-middle font-sans text-foreground"
       onClick={(event) => {
         if (!hub) return;
-        const card = event.currentTarget.closest<HTMLElement>("[data-inbox-card]");
+        // The inbox's card, or the commitment ledger's row (Phase 7 WP4).
+        const card = event.currentTarget.closest<HTMLElement>(
+          "[data-inbox-card], [data-commitment-row]",
+        );
         void hub.play(span).then((outcome) => {
           if (outcome !== "missing" || !card) return;
           requestAnimationFrame(() => {
