@@ -2,7 +2,9 @@
 // fetches an address a user pasted, so the address must not point it at anything but a public
 // calendar host: https only, on port 443, with no user info, at a DNS name that isn't an IP
 // address in any spelling or a local or internal name. The same rules check every redirect
-// (./fetch.ts). Pure: no I/O, no DNS, so every rule has a test.
+// (./fetch.ts). Pure: no I/O, no DNS, so every rule has a test. A name of this form can still
+// resolve to a private address, or be re-pointed to one: the fetch that connects answers for
+// that (workerd's in a Worker, ../node/fetch.ts under Node, docs/adr/0060).
 import { domainName } from "./email";
 import { lowerAscii, startsWithAscii } from "./text";
 

@@ -2,10 +2,11 @@
   "name": "@earshot/calendar",
   "version": "0.0.0",
   "private": true,
-  "description": "Earshot's calendar sources, pure TypeScript with no DOM or Node APIs, since the edge Worker imports it: the SSRF guards on a private ICS address and the guarded fetch, the ICS parser (ical.js) that expands a window of meetings, the rule that matches a meeting's attendees to a CRM account, and the sample calendar.",
+  "description": "Earshot's calendar sources, pure TypeScript with no DOM or Node APIs, since the edge Worker imports it: the SSRF guards on a private ICS address and the guarded fetch, the ICS parser (ical.js) that expands a window of meetings, the rule that matches a meeting's attendees to a CRM account, and the sample calendar. Its ./node entry, for Node alone, is the fetch that connects only to public addresses.",
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./node": "./node/fetch.ts",
     "./sample": "./src/sample.ts",
     "./fixtures/*": "./fixtures/*"
   },

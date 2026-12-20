@@ -2,8 +2,14 @@
 // ./guard.ts on the address and on every redirect: manual redirects, at most three; one 10-second
 // deadline over the whole exchange, body included; a body streamed and abandoned past 2 MB; a
 // calendar's content type and first line; no credentials and no referrer; and a conditional GET
-// with the validators of the last fetch. The caller passes `fetch`, so tests never reach the
-// network. A result never carries the address, and never the provider's body on an error.
+// with the validators of the last fetch. A result never carries the address, and never the
+// provider's body on an error.
+//
+// The caller passes `fetch`, which decides which addresses a name may connect to: in a Worker,
+// workerd's own (`globalThis.fetch`), which can't reach private or internal addresses whatever a
+// name resolves to; under Node, `nodeCalendarFetch` (`@earshot/calendar/node`), which resolves
+// the name itself and connects only to the public addresses it checked, so DNS rebinding finds no
+// gap; in tests, a fake, so they never reach the network. Never Node's global fetch.
 import { checkCalendarUrl, parseCalendarAddress } from "./guard";
 import { looksLikeCalendar } from "./ics";
 import { lowerAscii } from "./text";
@@ -47,7 +53,10 @@ export type CalendarFetchResult =
     };
 
 export interface CalendarFetchOptions {
-  /** Sends one request. `globalThis.fetch` in a Worker; a fake in tests. */
+  /**
+   * Sends one request: workerd's `globalThis.fetch` in a Worker, `nodeCalendarFetch()` under
+   * Node, a fake in tests.
+   */
   readonly fetch: (request: Request) => Promise<Response>;
   /** The last fetch's validators, for a conditional GET. */
   readonly etag?: string | null;
