@@ -22,6 +22,7 @@
 //
 // A rebuild replays the same log to the same rows: `updated_at` is the latest of the row's own
 // times (its acceptance, the change that unbacked it, the rep's last change), never the clock's.
+import type { CommitmentStatus } from "@earshot/core";
 import {
   type ProposalStatus,
   type ProposalView,
@@ -52,10 +53,8 @@ import { recordAudit } from "./audit-chain";
 import { currentWorkspace, type TenantTransaction, timestamptz } from "./event-store";
 import { commitments, crmEntities, sessions } from "./schema";
 
+export type { CommitmentStatus } from "@earshot/core";
 export type { CommitmentOwner } from "@earshot/understanding/commitments";
-
-export const COMMITMENT_STATUSES = ["open", "kept", "missed", "cancelled"] as const;
-export type CommitmentStatus = (typeof COMMITMENT_STATUSES)[number];
 
 /** How a row's owner was decided: read from the words, assumed, or set by the rep. */
 export type CommitmentOwnerSource = OwnerSource | "set";

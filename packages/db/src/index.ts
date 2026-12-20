@@ -31,7 +31,6 @@ export {
 export { createHttpDb, createPoolDb, type HttpDb, type PoolDb } from "./client";
 export {
   ACCEPTED_STATUSES,
-  COMMITMENT_STATUSES,
   type CommitmentChange,
   type CommitmentEvidence,
   type CommitmentOwner,
