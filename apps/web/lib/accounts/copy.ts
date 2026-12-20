@@ -63,10 +63,52 @@ function compact(text: string): string {
   return out;
 }
 
-/** Whether a stage closes its deal: won or lost, however the CRM spells it. */
-export function isClosedStage(stage: string | null): boolean {
-  return stage !== null && compact(stage).startsWith("closed");
+/** One character, tested alone: a letter or a digit in any script. */
+const WORD_CHAR = /^[\p{L}\p{N}]$/u;
+
+/** The first word of `text`, in lower case: its first run of letters and digits. */
+function firstWord(text: string): string {
+  let word = "";
+  for (const char of text) {
+    if (WORD_CHAR.test(char)) word += char.toLowerCase();
+    else if (word !== "") break;
+  }
+  return word;
 }
+
+/** What tells whether a deal's stage closes it. */
+export interface StageFacts {
+  /** The stage's id as the mirror holds it. */
+  readonly id: string | null;
+  /** Its label, when the connection's cached schema lists the stage. */
+  readonly label?: string | null;
+  /** The CRM's own word, where its schema gives one (HubSpot's `metadata.isClosed`). */
+  readonly closed?: boolean | undefined;
+}
+
+/**
+ * Whether a deal's stage closes it, won or lost. The CRM's own word decides where its schema gives
+ * one (HubSpot's `metadata.isClosed`). Otherwise the words do, the label and the id together: the
+ * stage is closed when either, letters and digits only, starts with "closed" (HubSpot's `closedwon`,
+ * "Closed lost", Twenty's `CLOSED_WON`), or when the label's first word is "won" or "lost" (Attio's
+ * defaults, "Won 🎉" and "Lost"). Each character is read once; no backtracking pattern runs.
+ *
+ * Known limits: a stage that closes its deal under other words reads as open, such as a custom
+ * "Signed", or Twenty's "Customer"; so does an opaque id that no schema lists. "Closing" and
+ * "Wonderful" read as open, as they should.
+ */
+export function isClosedStage(stage: StageFacts): boolean {
+  if (stage.closed !== undefined) return stage.closed;
+  if (stage.id !== null && compact(stage.id).startsWith("closed")) return true;
+  const label = stage.label ?? null;
+  if (label === null) return false;
+  if (compact(label).startsWith("closed")) return true;
+  const word = firstWord(label);
+  return word === "won" || word === "lost";
+}
+
+/** What the pages show for a stage whose id is opaque (a UUID or a number) and no schema lists. */
+export const UNLISTED_STAGE = "A stage your CRM no longer lists";
 
 /** A stage in words: the demo CRM's labels by id or by words, else the words, capitalized. */
 export function stageWords(stage: string): string {

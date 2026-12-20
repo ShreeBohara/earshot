@@ -3,9 +3,11 @@
 import { describe, expect, it } from "vitest";
 import {
   changeWords,
+  isClosedStage,
   provenanceWords,
   reviewState,
   shownCount,
+  UNLISTED_STAGE,
   valueWords,
 } from "@/lib/accounts/copy";
 import {
@@ -23,6 +25,7 @@ import {
   sameValue,
 } from "@/lib/accounts/provenance";
 import { foldText, searchAccounts } from "@/lib/accounts/search";
+import { isOpaqueId, knownStages, resolveStage, stageBook } from "@/lib/accounts/stages";
 import { type DebriefKey, interleave, newestFirst, planPage } from "@/lib/accounts/timeline";
 import type { AccountRow, TimelineChange, TimelineDebrief } from "@/lib/accounts/types";
 import { olderCursor } from "@/lib/inbox/pages";
@@ -307,6 +310,103 @@ describe("the list's search", () => {
     const started = performance.now();
     foldText(`${"a-".repeat(50_000)}!`);
     expect(performance.now() - started).toBeLessThan(1_000);
+  });
+});
+
+describe("deal stages", () => {
+  it("reads a stage as closed by its label and its id together", () => {
+    const closed = (label: string) => isClosedStage({ id: id(7), label });
+    // Attio's defaults, HubSpot's, and either spelling.
+    expect(closed("Won 🎉")).toBe(true);
+    expect(closed("Lost")).toBe(true);
+    expect(closed("Closed won")).toBe(true);
+    expect(closed("🎉 won")).toBe(true);
+    expect(isClosedStage({ id: "closedlost" })).toBe(true);
+    expect(isClosedStage({ id: "CLOSED_WON", label: "Deal won" })).toBe(true);
+    // Words that only start alike, and the known limits: other words for a closed stage.
+    expect(closed("Closing")).toBe(false);
+    expect(closed("Wonderful")).toBe(false);
+    expect(closed("Lostwax casting")).toBe(false);
+    expect(closed("Signed")).toBe(false);
+    expect(isClosedStage({ id: "CUSTOMER", label: "Customer" })).toBe(false);
+    expect(isClosedStage({ id: null })).toBe(false);
+    // Where the CRM says (HubSpot's `metadata.isClosed`), its word wins.
+    expect(isClosedStage({ id: "1003", label: "Signed", closed: true })).toBe(true);
+    expect(isClosedStage({ id: "closedwon", label: "Closed won", closed: false })).toBe(false);
+  });
+
+  it("stays linear on long labels", () => {
+    const started = performance.now();
+    isClosedStage({ id: "x".repeat(100_000), label: `${"🎉".repeat(50_000)}wonder` });
+    expect(performance.now() - started).toBeLessThan(1_000);
+  });
+
+  it("resolves a stage to its CRM's label, its deal's pipeline first, and never shows an opaque id", () => {
+    const book = stageBook([
+      {
+        id: "attio",
+        stages: [
+          { stageId: id(1), pipelineId: null, label: "In progress" },
+          { stageId: id(2), pipelineId: null, label: "Won 🎉" },
+        ],
+      },
+      {
+        id: "hubspot",
+        stages: [
+          { stageId: "1001", pipelineId: "p1", label: "Discovery" },
+          { stageId: "1001", pipelineId: "p2", label: "Qualified" },
+          { stageId: "1002", pipelineId: "p2", label: "Signed", closed: true },
+        ],
+      },
+      { id: "twenty", stages: [{ stageId: "PROPOSAL", pipelineId: null, label: "Proposal" }] },
+      { id: "disconnected", stages: null },
+    ]);
+    expect(resolveStage(book, "attio", id(1))).toEqual({ value: "In progress", closed: false });
+    expect(resolveStage(book, "attio", ` ${id(2)} `)).toEqual({ value: "Won 🎉", closed: true });
+    // An id in two pipelines: the deal's own, when the mirror holds it; else the first listed.
+    expect(resolveStage(book, "hubspot", "1001", "p2")?.value).toBe("Qualified");
+    expect(resolveStage(book, "hubspot", "1001")?.value).toBe("Discovery");
+    expect(resolveStage(book, "hubspot", 1001, "p9")?.value).toBe("Discovery");
+    expect(resolveStage(book, "hubspot", "1002")).toEqual({ value: "Signed", closed: true });
+    // Twenty's option by its value, or by its label.
+    expect(resolveStage(book, "twenty", "PROPOSAL")?.value).toBe("Proposal");
+    expect(resolveStage(book, "twenty", "Proposal")?.value).toBe("Proposal");
+    // An id no schema lists: words for an opaque one, its words for a readable one.
+    const unlisted = { value: UNLISTED_STAGE, closed: false };
+    expect(resolveStage(book, "attio", id(3))).toEqual(unlisted);
+    expect(resolveStage(book, "hubspot", 4242)).toEqual(unlisted);
+    expect(resolveStage(book, "disconnected", "1001")).toEqual(unlisted);
+    expect(resolveStage(book, "elsewhere", "closedwon")).toEqual({
+      value: "closedwon",
+      closed: true,
+    });
+    // The demo CRM keeps its own ids, which the pages put in words.
+    expect(resolveStage(book, null, "contractsent")).toEqual({
+      value: "contractsent",
+      closed: false,
+    });
+    expect(resolveStage(book, null, "closedlost")?.closed).toBe(true);
+    for (const none of [null, "", "  ", true, {}])
+      expect(resolveStage(book, "attio", none)).toBe(null);
+  });
+
+  it("reads only well-formed stages from a cached schema, and knows an opaque id", () => {
+    expect(knownStages(undefined)).toEqual([]);
+    expect(
+      knownStages([
+        null,
+        "1001",
+        { stageId: "1001" },
+        { stageId: "1002", label: " Signed ", pipelineId: "", closed: "true" },
+      ]),
+    ).toEqual([{ stageId: "1002", pipelineId: null, label: "Signed" }]);
+    expect(isOpaqueId(id(1).toUpperCase())).toBe(true);
+    expect(isOpaqueId("1234567")).toBe(true);
+    expect(isOpaqueId("12-34")).toBe(true);
+    expect(isOpaqueId("PROPOSAL")).toBe(false);
+    expect(isOpaqueId("closedwon")).toBe(false);
+    expect(valueWords("stage", UNLISTED_STAGE)).toBe(UNLISTED_STAGE);
+    expect(valueWords("stage", "Won 🎉")).toBe("Won 🎉");
   });
 });
 

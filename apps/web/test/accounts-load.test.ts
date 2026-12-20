@@ -5,6 +5,7 @@
 // the header says where each value came from.
 import { readFileSync } from "node:fs";
 import { uuidv7 } from "@earshot/core";
+import type { CrmStage } from "@earshot/crm";
 import {
   appendEvents,
   importSessionLog,
@@ -22,10 +23,12 @@ import { reviewV2 } from "@earshot/events/testing";
 import type { PGlite } from "@electric-sql/pglite";
 import { and, eq } from "drizzle-orm";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { UNLISTED_STAGE } from "@/lib/accounts/copy";
 import { accountTurns, listAccounts, loadAccount, loadAccountTimeline } from "@/lib/accounts/load";
-import type { AccountView, TimelineDebrief } from "@/lib/accounts/types";
+import type { AccountView, TimelineChange, TimelineDebrief } from "@/lib/accounts/types";
 import type { MagicLinkMessage } from "@/lib/auth/email";
 import type { Auth } from "@/lib/auth/server";
+import type { TenantTx } from "@/lib/auth/viewer";
 import { loadViewer, type Viewer } from "@/lib/auth/viewer-core";
 import { findInRepo } from "@/lib/repo-path";
 import {
@@ -61,7 +64,7 @@ vi.mock("@/lib/db", () => ({ getDb: async () => scope.db }));
 
 const timelineRoute = await import("@/app/api/accounts/[id]/timeline/route");
 
-const { crmEntities, proposals } = schema;
+const { crmConnections, crmEntities, proposals } = schema;
 const SET = "packages/evals/accounts/accounts.v1";
 const read = (name: string) => readFileSync(findInRepo(`${SET}/${name}`), "utf8");
 const manifest = AccountsManifest.parse(JSON.parse(read("manifest.json")));
@@ -146,6 +149,59 @@ function account(viewer: Viewer, id: string, before?: string | null): Promise<Ac
 
 const debriefsOf = (view: { items: AccountView["timeline"]["items"] }): TimelineDebrief[] =>
   view.items.flatMap((item) => (item.kind === "debrief" ? [item.debrief] : []));
+
+const changesOf = (view: { items: AccountView["timeline"]["items"] }): TimelineChange[] =>
+  view.items.flatMap((item) => (item.kind === "change" ? [item.change] : []));
+
+/**
+ * A CRM connection in the transaction's workspace whose cached schema lists `stages`. It holds no
+ * credential (zero bytes where the sealed token would be): nothing here calls a CRM.
+ */
+async function connect(
+  tx: TenantTx,
+  workspaceId: string,
+  provider: "attio" | "hubspot" | "twenty",
+  stages: CrmStage[],
+): Promise<string> {
+  const sealed = new Uint8Array(12);
+  const [row] = await tx
+    .insert(crmConnections)
+    .values({
+      workspaceId,
+      provider,
+      authType: "service_key",
+      ciphertext: sealed,
+      iv: sealed,
+      wrappedDek: sealed,
+      dekIv: sealed,
+      accountId: `${provider}-account`,
+      apiBase: `https://${provider}.example.test`,
+      cachedSchema: { stages, owners: [], associations: [], properties: [] },
+    })
+    .returning({ id: crmConnections.id });
+  if (!row) throw new Error("no connection");
+  return row.id;
+}
+
+/** A record of the mirror in the transaction's workspace. */
+async function mirrored(
+  tx: TenantTx,
+  record: {
+    workspaceId: string;
+    connectionId: string | null;
+    kind: "company" | "contact" | "deal";
+    externalId: string;
+    name: string;
+    properties?: Record<string, unknown>;
+  },
+): Promise<string> {
+  const [row] = await tx
+    .insert(crmEntities)
+    .values({ properties: {}, ...record })
+    .returning({ id: crmEntities.id });
+  if (!row) throw new Error("no record");
+  return row.id;
+}
 
 /** The recap headline a log's recap.created holds. */
 function headlineIn(file: string): string | null {
@@ -444,5 +500,165 @@ describe("the account pages' read model", () => {
       ids.get("d001"),
       ids.get("d105"),
     ]);
+  });
+});
+
+describe("deal stages, in their CRM's words", () => {
+  // Attio keeps a deal's stage as a status UUID, HubSpot as a stage id (a number in a custom
+  // pipeline), Twenty as its option's value (or label). Each connection's cached schema names them.
+  const status = (n: number) => `7d0c0f4e-5a1b-4c2d-8e3f-${String(n).padStart(12, "0")}`;
+  const ATTIO: CrmStage[] = [
+    { stageId: status(1), pipelineId: null, label: "Lead" },
+    { stageId: status(2), pipelineId: null, label: "In progress" },
+    { stageId: status(3), pipelineId: null, label: "Won 🎉" },
+    { stageId: status(4), pipelineId: null, label: "Lost" },
+  ];
+  const HUBSPOT: CrmStage[] = [
+    { stageId: "appointmentscheduled", pipelineId: "default", label: "Appointment Scheduled" },
+    { stageId: "1001", pipelineId: "75e8", label: "Discovery" },
+    { stageId: "1002", pipelineId: "75e8", label: "Technical review" },
+    { stageId: "1003", pipelineId: "75e8", label: "Signed", closed: true },
+  ];
+  const TWENTY: CrmStage[] = [
+    { stageId: "SCREENING", pipelineId: null, label: "Screening" },
+    { stageId: "PROPOSAL", pipelineId: null, label: "Proposal" },
+    { stageId: "CUSTOMER", pipelineId: null, label: "Customer" },
+  ];
+  const GONE = status(99);
+  const CHANGED_AT = new Date("2026-12-18T15:00:00.000Z");
+
+  /** The workspace's three CRMs: a company on each, its deals, and a stage change on one deal. */
+  async function connectCrms(viewer: Viewer): Promise<Record<string, string>> {
+    const workspaceId = viewer.workspaceId;
+    return withTenant(db, tenantOf(viewer), async (tx) => {
+      const attio = await connect(tx, workspaceId, "attio", ATTIO);
+      const hubspot = await connect(tx, workspaceId, "hubspot", HUBSPOT);
+      const twenty = await connect(tx, workspaceId, "twenty", TWENTY);
+      const company = (connectionId: string, externalId: string, name: string) =>
+        mirrored(tx, { workspaceId, connectionId, kind: "company", externalId, name });
+      const deal = (
+        connectionId: string,
+        companyId: string,
+        name: string,
+        properties: Record<string, unknown>,
+      ) =>
+        mirrored(tx, {
+          workspaceId,
+          connectionId,
+          kind: "deal",
+          externalId: `deal:${name}`,
+          name,
+          properties: { companyId, currency: "USD", ...properties },
+        });
+      const ids = {
+        attio: await company(attio, "att-1", "Attio Account"),
+        attioClosed: await company(attio, "att-2", "Attio Closed Account"),
+        hubspot: await company(hubspot, "hs-1", "HubSpot Account"),
+        twenty: await company(twenty, "tw-1", "Twenty Account"),
+        // Won soonest: the account's open deal is still the one in progress.
+        renewal: await deal(attio, "att-1", "Attio - Renewal", {
+          stage: status(3),
+          closeDate: "2027-01-10",
+        }),
+        expansion: await deal(attio, "att-1", "Attio - Expansion", {
+          stage: status(2),
+          closeDate: "2027-03-01",
+        }),
+        // A status the workspace's Attio no longer lists.
+        legacy: await deal(attio, "att-1", "Attio - Legacy", {
+          stage: GONE,
+          closeDate: "2027-06-01",
+        }),
+        lost: await deal(attio, "att-2", "Attio - Lost", { stage: status(4) }),
+        platform: await deal(hubspot, "hs-1", "HubSpot - Platform", {
+          stage: "1002",
+          closeDate: "2027-02-01",
+        }),
+        signed: await deal(hubspot, "hs-1", "HubSpot - Signed", { stage: "1003" }),
+        // A stage id no pipeline lists, kept as a number.
+        old: await deal(hubspot, "hs-1", "HubSpot - Old", { stage: 4242, closeDate: "2027-09-01" }),
+        pilot: await deal(twenty, "tw-1", "Twenty - Pilot", { stage: "PROPOSAL" }),
+      };
+      const moved = (entityId: string, old: unknown, next: unknown) => ({
+        entityId,
+        field: "stage",
+        old: old as string,
+        new: next as string,
+        source: "sync" as const,
+        changedAt: CHANGED_AT,
+      });
+      await recordCrmChanges(tx, [
+        moved(ids.expansion, status(1), status(2)),
+        moved(ids.legacy, status(2), GONE),
+        moved(ids.platform, "1001", "1002"),
+        moved(ids.pilot, "SCREENING", "PROPOSAL"),
+      ]);
+      return ids;
+    });
+  }
+
+  /** A deal's stage in the header, whether it's open, and its stage's history. */
+  const stageOf = (view: AccountView | null) =>
+    (view?.account.deals ?? []).map((deal) => {
+      const stage = deal.fields.find((field) => field.field === "stage");
+      return [
+        deal.name,
+        deal.open,
+        stage?.value,
+        stage?.history.map((change) => [change.old, change.new]),
+      ];
+    });
+
+  it("show the CRM's labels in the list, the header, its history, and the timeline's changes", async () => {
+    const viewer = await signIn("dana@earshot.example");
+    const ids = await connectCrms(viewer);
+    const list = await withTenant(db, tenantOf(viewer), (tx) =>
+      listAccounts(tx, accountViewer(viewer)),
+    );
+    expect(list.accounts.map((row) => [row.name, row.deal?.stage ?? null])).toEqual([
+      // The three with a change in their CRM first, as the list orders them.
+      ["Attio Account", "In progress"],
+      ["HubSpot Account", "Technical review"],
+      ["Twenty Account", "Proposal"],
+      // Its only deal is lost: no open deal.
+      ["Attio Closed Account", null],
+    ]);
+
+    const attio = await account(viewer, ids.attio as string);
+    expect(stageOf(attio)).toEqual([
+      ["Attio - Expansion", true, "In progress", [["Lead", "In progress"]]],
+      ["Attio - Legacy", true, UNLISTED_STAGE, [["In progress", UNLISTED_STAGE]]],
+      ["Attio - Renewal", false, "Won 🎉", []],
+    ]);
+    const hubspot = await account(viewer, ids.hubspot as string);
+    expect(stageOf(hubspot)).toEqual([
+      ["HubSpot - Platform", true, "Technical review", [["Discovery", "Technical review"]]],
+      ["HubSpot - Old", true, UNLISTED_STAGE, []],
+      // HubSpot's schema says this one closes its deal, whatever its label.
+      ["HubSpot - Signed", false, "Signed", []],
+    ]);
+    const twenty = await account(viewer, ids.twenty as string);
+    expect(stageOf(twenty)).toEqual([
+      ["Twenty - Pilot", true, "Proposal", [["Screening", "Proposal"]]],
+    ]);
+    const closed = await account(viewer, ids.attioClosed as string);
+    expect(stageOf(closed)).toEqual([["Attio - Lost", false, "Lost", []]]);
+
+    // The timeline's changes say the same.
+    const changes = [attio, hubspot, twenty].flatMap((view) =>
+      changesOf(view?.timeline ?? { items: [] }).map((c) => [c.entityName, c.old, c.new]),
+    );
+    expect(changes).toEqual([
+      ["Attio - Expansion", "Lead", "In progress"],
+      ["Attio - Legacy", "In progress", UNLISTED_STAGE],
+      ["HubSpot - Platform", "Discovery", "Technical review"],
+      ["Twenty - Pilot", "Screening", "Proposal"],
+    ]);
+
+    // No page carries an opaque id.
+    const pages = JSON.stringify([list, attio, hubspot, twenty, closed]);
+    for (const id of [...ATTIO.map((s) => s.stageId), GONE, "1001", "1002", "1003", "4242"]) {
+      expect(pages).not.toContain(`"${id}"`);
+    }
   });
 });

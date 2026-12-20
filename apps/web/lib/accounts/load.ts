@@ -6,7 +6,9 @@
 // Records are the workspace's (the CRM's mirror is shared by its members); debriefs are the
 // viewer's own, as in the inbox ("your debriefs"). Which turns belong to an account is
 // ./membership.ts's rule; where a CRM value came from is ./provenance.ts's; how the timeline
-// pages is ./timeline.ts's.
+// pages is ./timeline.ts's. Every deal stage read from the mirror leaves here as the CRM's label
+// (./stages.ts), from the connections' cached schemas, read once per request: in the list, the
+// header's values and their history, and the timeline's changes.
 //
 // Scale (target): a workspace of a few hundred companies, an account of tens of debriefs. The list
 // reads every company's records, the viewer's debriefs, and their proposals' targets in five
@@ -25,7 +27,6 @@ import type { ProposalStatus, SessionRecap } from "@earshot/events";
 import type { TimelineSource } from "@earshot/understanding/timeline";
 import { and, asc, eq, inArray, isNull, ne, notInArray, or, sql } from "drizzle-orm";
 import type { TenantTx } from "../auth/viewer";
-import { isClosedStage } from "./copy";
 import {
   focusedOn,
   type MemberProposal,
@@ -35,6 +36,7 @@ import {
   recordTarget,
 } from "./membership";
 import { type Approval, type ChangeRow, currentProvenance, fieldHistory } from "./provenance";
+import { resolveStage, type ShownStage, type StageBook, stageBook } from "./stages";
 import { interleave, newestFirst, planPage } from "./timeline";
 import {
   type AccountDeal,
@@ -66,6 +68,33 @@ export async function hasCrmConnection(tx: TenantTx, workspaceId: string): Promi
     )
     .limit(1);
   return row !== undefined;
+}
+
+/**
+ * The stages each of the workspace's CRM connections lists, from its cached schema, read once per
+ * request (./stages.ts). A disconnected connection's schema is gone with its credentials, so its
+ * records' stages read as their ids, or as words for an opaque one.
+ */
+async function stagesOf(tx: TenantTx, workspaceId: string): Promise<StageBook> {
+  const { crmConnections } = schema;
+  return stageBook(
+    await tx
+      .select({
+        id: crmConnections.id,
+        stages: sql<unknown>`${crmConnections.cachedSchema} -> 'stages'`,
+      })
+      .from(crmConnections)
+      .where(eq(crmConnections.workspaceId, workspaceId)),
+  );
+}
+
+/** A deal record's stage, as the pages show it: its connection's label for it. */
+function dealStage(
+  stages: StageBook,
+  row: { connectionId: string | null; properties: Record<string, unknown> },
+  value: unknown = row.properties.stage,
+): ShownStage | null {
+  return resolveStage(stages, row.connectionId, value, row.properties.pipelineId);
 }
 
 /** The most companies /accounts reads (target: a workspace holds a few hundred). */
@@ -110,20 +139,22 @@ function numeric(value: unknown): number | null {
   return null;
 }
 
+/** What orders an account's deals: whether each is closed, its close date, and its name. */
+interface DealKey {
+  readonly closed: boolean;
+  readonly closeDate: string | null;
+  readonly name: string;
+}
+
 /** The deal to show first: open ones by close date (soonest first), then closed, latest first. */
-function dealOrder(
-  a: { stage: string | null; closeDate: string | null; name: string },
-  b: { stage: string | null; closeDate: string | null; name: string },
-): number {
-  const closedA = isClosedStage(a.stage);
-  const closedB = isClosedStage(b.stage);
-  if (closedA !== closedB) return closedA ? 1 : -1;
+function dealOrder(a: DealKey, b: DealKey): number {
+  if (a.closed !== b.closed) return a.closed ? 1 : -1;
   const dateA = a.closeDate ?? "";
   const dateB = b.closeDate ?? "";
   if (dateA !== dateB) {
     if (dateA === "") return 1;
     if (dateB === "") return -1;
-    return closedA ? (dateA < dateB ? 1 : -1) : dateA < dateB ? -1 : 1;
+    return a.closed ? (dateA < dateB ? 1 : -1) : dateA < dateB ? -1 : 1;
   }
   return a.name < b.name ? -1 : a.name > b.name ? 1 : 0;
 }
@@ -180,6 +211,7 @@ export async function listAccounts(tx: TenantTx, viewer: AccountViewer): Promise
       connectionId: crmEntities.connectionId,
       companyId: sql<string | null>`${crmEntities.properties} ->> 'companyId'`,
       stage: sql<string | null>`${crmEntities.properties} ->> 'stage'`,
+      pipelineId: sql<string | null>`${crmEntities.properties} ->> 'pipelineId'`,
       amount: sql<unknown>`${crmEntities.properties} -> 'amount'`,
       closeDate: sql<string | null>`${crmEntities.properties} ->> 'closeDate'`,
       currency: sql<string | null>`${crmEntities.properties} ->> 'currency'`,
@@ -274,6 +306,7 @@ export async function listAccounts(tx: TenantTx, viewer: AccountViewer): Promise
     lastChange.set(account, Math.max(lastChange.get(account) ?? -Infinity, at));
   }
 
+  const stages = await stagesOf(tx, viewer.workspaceId);
   const accounts: AccountRow[] = shown.map((company) => {
     const sessionsIn = [...(debriefs.get(company.id) ?? [])];
     let last: number | null = null;
@@ -284,14 +317,18 @@ export async function listAccounts(tx: TenantTx, viewer: AccountViewer): Promise
     const changed = lastChange.get(company.id) ?? null;
     const activity = last === null ? changed : changed === null ? last : Math.max(last, changed);
     const open = (deals.get(company.id) ?? [])
-      .map((deal) => ({
-        stage: text(deal.stage),
-        closeDate: text(deal.closeDate),
-        name: deal.name,
-        amount: numeric(deal.amount),
-        currency: text(deal.currency),
-      }))
-      .filter((deal) => !isClosedStage(deal.stage))
+      .map((deal) => {
+        const stage = resolveStage(stages, deal.connectionId, deal.stage, deal.pipelineId);
+        return {
+          stage: stage?.value ?? null,
+          closed: stage?.closed ?? false,
+          closeDate: text(deal.closeDate),
+          name: deal.name,
+          amount: numeric(deal.amount),
+          currency: text(deal.currency),
+        };
+      })
+      .filter((deal) => !deal.closed)
       .sort(dealOrder)[0];
     return {
       id: company.id,
@@ -351,8 +388,10 @@ interface AccountState {
   readonly names: ReadonlyMap<string, string>;
   /** Newest first. */
   readonly sessions: readonly MemberSession[];
+  /** The records' history, a stage's values as their CRM's labels. */
   readonly changes: readonly ChangeRow[];
   readonly histories: ReadonlyMap<string, FieldChangeView[]>;
+  readonly stages: StageBook;
 }
 
 const historyKey = (entityId: string, field: string) => `${entityId}\u0000${field}`;
@@ -595,6 +634,9 @@ async function accountState(
             ),
           );
 
+  // A stage's old and new values in its CRM's words, before provenance compares them with the
+  // rep's: an approved "proposal" matches Attio's "Proposal", never its status's UUID.
+  const stages = await stagesOf(tx, viewer.workspaceId);
   const changes: ChangeRow[] = (
     await tx
       .select({
@@ -614,15 +656,22 @@ async function accountState(
         ),
       )
       .orderBy(asc(crmEntityChanges.changedAt), asc(crmEntityChanges.id))
-  ).map((row) => ({
-    id: row.id,
-    entityId: row.entityId,
-    field: row.field,
-    old: scalar(row.old),
-    new: scalar(row.new),
-    changedAt: row.changedAt.toISOString(),
-    source: row.source,
-  }));
+  ).map((row) => {
+    const record = records.get(row.entityId);
+    const value = (raw: unknown): FieldValue =>
+      row.field === "stage" && record
+        ? (dealStage(stages, record, raw)?.value ?? null)
+        : scalar(raw);
+    return {
+      id: row.id,
+      entityId: row.entityId,
+      field: row.field,
+      old: value(row.old),
+      new: value(row.new),
+      changedAt: row.changedAt.toISOString(),
+      source: row.source,
+    };
+  });
 
   const approvals = approvalsOf(members);
   const byField = new Map<string, ChangeRow[]>();
@@ -640,6 +689,7 @@ async function accountState(
     sessions: members,
     changes,
     histories,
+    stages,
   };
 }
 
@@ -774,20 +824,24 @@ function headerOf(state: AccountState): AccountHeader {
   const { company } = state;
   const deals: AccountDeal[] = [...state.records.values()]
     .filter((row) => row.kind === "deal")
-    .map((row) => ({
-      row,
-      stage: text(row.properties.stage),
-      closeDate: text(row.properties.closeDate),
-      name: row.name,
-    }))
+    .map((row) => {
+      const stage = dealStage(state.stages, row);
+      return {
+        row,
+        stage: stage?.value ?? null,
+        closed: stage?.closed ?? false,
+        closeDate: text(row.properties.closeDate),
+        name: row.name,
+      };
+    })
     .sort(dealOrder)
-    .map(({ row, stage }) => ({
+    .map(({ row, stage, closed }) => ({
       id: row.id,
       name: row.name,
-      open: !isClosedStage(stage),
+      open: !closed,
       currency: text(row.properties.currency),
       fields: DEAL_FIELDS.map((field) => {
-        const value = scalar(row.properties[field]);
+        const value = field === "stage" ? stage : scalar(row.properties[field]);
         const history = state.histories.get(historyKey(row.id, field)) ?? [];
         return { field, value, provenance: currentProvenance(field, value, history), history };
       }),
