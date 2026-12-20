@@ -97,6 +97,8 @@ export {
   type CommitmentRouteResponse,
   type CommitmentStateView,
   CommitmentStatus,
+  KEPT_RATE_DAYS,
+  KEPT_RATE_MIN,
   MAX_COMMITMENT_REQUEST_BYTES,
 } from "./commitment-route";
 export {

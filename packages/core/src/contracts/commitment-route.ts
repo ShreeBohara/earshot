@@ -23,6 +23,11 @@ export const CommitmentRouteRequest = z.union([
 ]);
 export type CommitmentRouteRequest = z.infer<typeof CommitmentRouteRequest>;
 
+/** The kept rate's window: commitments due in the last 90 days, today included (docs/adr/0059). */
+export const KEPT_RATE_DAYS = 90;
+/** The fewest kept and missed commitments a kept rate is shown for: fewer say nothing yet. */
+export const KEPT_RATE_MIN = 3;
+
 /** A commitment as the change left it. */
 export interface CommitmentStateView {
   readonly id: string;

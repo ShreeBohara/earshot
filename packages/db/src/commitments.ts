@@ -22,7 +22,7 @@
 //
 // A rebuild replays the same log to the same rows: `updated_at` is the latest of the row's own
 // times (its acceptance, the change that unbacked it, the rep's last change), never the clock's.
-import type { CommitmentStatus } from "@earshot/core";
+import { type CommitmentStatus, KEPT_RATE_DAYS, KEPT_RATE_MIN } from "@earshot/core";
 import {
   type ProposalStatus,
   type ProposalView,
@@ -426,10 +426,7 @@ export async function updateCommitment<
   return { commitment: { ...before, owner: change.owner, ownerSource: "set" }, changed: true };
 }
 
-/** The kept rate's window: the last 90 days by due date, today included. */
-export const KEPT_RATE_DAYS = 90;
-/** The fewest kept and missed promises the rate is shown for. */
-export const KEPT_RATE_MIN = 3;
+export { KEPT_RATE_DAYS, KEPT_RATE_MIN };
 
 export interface KeptRate {
   readonly kept: number;
