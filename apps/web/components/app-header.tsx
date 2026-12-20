@@ -48,10 +48,11 @@ export function AppHeader({
         >
           Earshot
         </Link>
-        <span aria-hidden="true" className="text-muted-foreground">
+        {/* Below 640 px the links leave the workspace's name no room: screen readers still read it. */}
+        <span aria-hidden="true" className="text-muted-foreground max-sm:hidden">
           /
         </span>
-        <p className="min-w-0 truncate font-medium text-sm">
+        <p className="min-w-0 truncate font-medium text-sm max-sm:sr-only">
           <span className="sr-only">Workspace: </span>
           {workspaceName}
         </p>

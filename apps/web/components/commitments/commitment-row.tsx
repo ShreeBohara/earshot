@@ -14,6 +14,7 @@ import {
   ArrowLeftRightIcon,
   BanIcon,
   CheckIcon,
+  ChevronRightIcon,
   CircleHelpIcon,
   EllipsisIcon,
   InfoIcon,
@@ -150,6 +151,10 @@ export function HeardLine({
         onClick={() => setOpen((was) => !was)}
         data-slot="commitment-heard-toggle"
       >
+        <ChevronRightIcon
+          aria-hidden="true"
+          className={cn("transition-transform motion-reduce:transition-none", open && "rotate-90")}
+        />
         {open ? LEDGER_COPY.heardHide : LEDGER_COPY.heardShow}
       </Button>
       <div id={panelId} hidden={!open} className="w-full">
