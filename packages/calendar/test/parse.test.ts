@@ -1,13 +1,15 @@
 import { describe, expect, it } from "vitest";
 import {
   CALENDAR_MAX_EVENTS,
+  CALENDAR_STEP_BYTES,
   type CalendarEvent,
   calendarWindow,
-  calendarWindowText,
   capCalendarEvents,
+  cutCalendar,
   firstUpcoming,
   parseCalendar,
   parseCalendarStep,
+  readCalendarCut,
 } from "../src/parse";
 import { prefilterCalendar } from "../src/prefilter";
 import { calendar, NEW_YORK, OUTLOOK_EASTERN, vevent } from "./ics";
@@ -434,14 +436,32 @@ describe("parseCalendar: text", () => {
       ok: false,
       code: "not_calendar",
     });
-    expect(
-      parseCalendar(
-        calendar([
-          ...vevent({ uid: "broken", start: ":20260303T090000Z", extra: ["DTEND:2026-03-03"] }),
-        ]),
-        { now: NOW },
-      ),
-    ).toEqual({ ok: false, code: "parse_failed" });
+  });
+
+  it("leaves out an event ical.js refuses, and reads lines it would refuse without their parameters", () => {
+    const result = parseCalendar(
+      calendar([
+        ...vevent({ uid: "broken", start: ":20260303T090000Z", extra: ["DURATION:P1X"] }),
+        ...vevent({
+          uid: "odd",
+          start: ":20260304T090000Z",
+          attendees: [],
+          extra: [
+            'ATTENDEE;CN="Ana Lima:mailto:ana@customer.example',
+            "ATTENDEE;=x;CN=Bo;CUTYPE=INDIVIDUAL:mailto:bo@customer.example",
+            'LOCATION;X-A="b"c:Room 1',
+          ],
+        }),
+      ]),
+      { now: NOW },
+    );
+    expect(result).toMatchObject({ ok: true, truncated: true, tooComplex: false });
+    if (!result.ok) return;
+    expect(result.events.map((event) => event.uid)).toEqual(["odd"]);
+    expect(result.events[0]).toMatchObject({
+      location: "Room 1",
+      attendees: [{ email: "bo@customer.example", name: "Bo" }],
+    });
   });
 
   it("never reads the lines it doesn't need: descriptions, alarms, or a line it can't parse", () => {
@@ -463,33 +483,46 @@ describe("parseCalendar: text", () => {
       ]),
     );
     expect(events.map((event) => event.uid)).toEqual(["busy"]);
-    const window = calendarWindowText(
+    const cut = cutCalendar(
       calendar([
         ...vevent({ uid: "busy", start: ":20260303T090000Z", extra: ["DESCRIPTION:secret"] }),
       ]),
       { now: NOW },
     );
-    expect(window?.text).not.toContain("DESCRIPTION");
-    expect(window?.text).toContain("ATTENDEE;PARTSTAT=ACCEPTED:mailto:ana@customer.example");
+    const kept = JSON.stringify(cut);
+    expect(kept).not.toContain("DESCRIPTION");
+    // A person's line keeps only the parameters the parser reads.
+    expect(kept).toContain("ATTENDEE:mailto:ana@customer.example");
+    expect(kept).not.toContain("PARTSTAT");
   });
 });
 
 describe("parsing in steps", () => {
   /** A sync's steps: cut the window, parse it a few units at a time, then cap. */
   function inSteps(text: string, now: Date, maxBytes: number) {
-    const window = calendarWindowText(text, { now });
-    if (window === null) throw new Error("not a calendar");
+    const made = cutCalendar(text, { now });
+    // As a sync keeps it between steps.
+    const cut = readCalendarCut(JSON.parse(JSON.stringify(made)));
+    if (cut === null) throw new Error("not a calendar");
     const found: CalendarEvent[] = [];
-    let truncated = window.truncated;
+    let truncated = cut.truncated;
+    let tooComplex = cut.tooComplex;
     let steps = 0;
+    let spent = 0;
     for (let from: number | null = 0; from !== null; steps++) {
-      const step = parseCalendarStep(window.text, { now, from, maxBytes });
+      const step = parseCalendarStep(cut, { now, from, spent, maxBytes });
       if (!step.ok) throw new Error(step.code);
       found.push(...step.events);
       truncated = truncated || step.truncated;
+      tooComplex = tooComplex || step.tooComplex;
+      spent = step.spent;
       from = step.next;
     }
-    return { ...capCalendarEvents(found, truncated), steps, units: window.units };
+    return {
+      ...capCalendarEvents(found, truncated, tooComplex),
+      steps,
+      units: cut.units.length,
+    };
   }
 
   it("finds what parsing in one go finds, a unit or many at a time", () => {
@@ -526,28 +559,53 @@ describe("parsing in steps", () => {
     const text = largeCalendar(now);
     const whole = parseCalendar(text, { now });
     if (!whole.ok) throw new Error(whole.code);
-    const stepped = inSteps(text, now, 24 * 1024);
+    const stepped = inSteps(text, now, CALENDAR_STEP_BYTES);
     expect(stepped.events).toEqual(whole.events);
-    expect(stepped.truncated).toBe(whole.truncated);
+    expect(stepped.truncated).toBe(false);
+    expect(whole.truncated).toBe(false);
     expect(stepped.steps).toBeGreaterThan(1);
     expect(whole.events.length).toBeGreaterThan(300);
   });
 
   it("starts past the last unit with nothing to do, and reports what isn't a calendar", () => {
     const text = calendar([...vevent({ uid: "one", start: ":20260304T150000Z" })]);
-    const window = calendarWindowText(text, { now: NOW });
-    expect(window?.units).toBe(1);
-    expect(parseCalendarStep(window?.text ?? "", { now: NOW, from: 1 })).toEqual({
+    const cut = cutCalendar(text, { now: NOW });
+    if (cut === null) throw new Error("not a calendar");
+    expect(cut.units).toHaveLength(1);
+    expect(parseCalendarStep(cut, { now: NOW, from: 1 })).toEqual({
       ok: true,
       events: [],
       truncated: false,
+      tooComplex: false,
       next: null,
+      spent: 0,
     });
-    expect(calendarWindowText("<html>", { now: NOW })).toBeNull();
-    expect(parseCalendarStep("<html>", { now: NOW, from: 0 })).toEqual({
-      ok: false,
-      code: "not_calendar",
-    });
+    expect(cutCalendar("<html>", { now: NOW })).toBeNull();
+  });
+
+  it("reads back only a cut it wrote", () => {
+    const cut = cutCalendar(
+      calendar(
+        [...vevent({ uid: "one", start: ";TZID=America/New_York:20260304T090000" })],
+        NEW_YORK,
+      ),
+      { now: NOW },
+    );
+    const stored = JSON.parse(JSON.stringify(cut));
+    expect(readCalendarCut(stored)).toEqual(cut);
+    for (const bad of [
+      null,
+      "text",
+      { ...stored, truncated: "no" },
+      { ...stored, zones: "none" },
+      { ...stored, zones: [{ tzid: 1, text: "" }] },
+      { ...stored, zones: Array.from({ length: 17 }, () => stored.zones[0]) },
+      { ...stored, units: [{ text: "x".repeat(200 * 1024), tzids: [] }] },
+      { ...stored, units: [{ text: "", tzids: "America/New_York" }] },
+      { ...stored, calendarZone: 7 },
+    ]) {
+      expect(readCalendarCut(bad)).toBeNull();
+    }
   });
 
   it("keeps a floating time's calendar zone across steps", () => {

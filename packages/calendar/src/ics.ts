@@ -125,6 +125,80 @@ export function ruleParts(rule: string): Map<string, string> {
   return parts;
 }
 
+/** A DATE or DATE-TIME value (RFC 5545 §3.3.4, §3.3.5), checked: a real date and a real time. */
+export interface DateTimeValue {
+  readonly year: number;
+  readonly month: number;
+  readonly day: number;
+  /** `HHMMSS`, or null for a DATE. */
+  readonly time: string | null;
+  /** Whether it ends in `Z`: a time in UTC. */
+  readonly utc: boolean;
+}
+
+/** The whole number written in `count` digits at `from`, or null. */
+function digitsAt(text: string, from: number, count: number): number | null {
+  let value = 0;
+  for (let i = from; i < from + count; i++) {
+    const code = text.charCodeAt(i);
+    if (code < 48 || code > 57) return null;
+    value = value * 10 + code - 48;
+  }
+  return value;
+}
+
+export function isLeapYear(year: number): boolean {
+  return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+}
+
+export function daysInMonth(year: number, month: number): number {
+  if (month === 2) return isLeapYear(year) ? 29 : 28;
+  return month === 4 || month === 6 || month === 9 || month === 11 ? 30 : 31;
+}
+
+const WEEKDAY_OFFSETS = [0, 3, 2, 5, 0, 3, 5, 1, 4, 6, 2, 4];
+
+/** A date's day of the week in the Gregorian calendar, 0 for Sunday (Sakamoto's method). */
+export function weekday(year: number, month: number, day: number): number {
+  const y = month < 3 ? year - 1 : year;
+  const offset = WEEKDAY_OFFSETS[month - 1] ?? 0;
+  return (y + Math.floor(y / 4) - Math.floor(y / 100) + Math.floor(y / 400) + offset + day) % 7;
+}
+
+/**
+ * A DATE (`20260302`) or DATE-TIME (`20260302T090000`, with a `Z` for UTC) value, or null when
+ * it isn't one, or names a date or time that doesn't exist.
+ */
+export function readDateTime(text: string): DateTimeValue | null {
+  const value = text.trim();
+  if (value.length !== 8 && value.length !== 15 && value.length !== 16) return null;
+  const year = digitsAt(value, 0, 4);
+  const month = digitsAt(value, 4, 2);
+  const day = digitsAt(value, 6, 2);
+  if (year === null || month === null || day === null || year < 1) return null;
+  if (month < 1 || month > 12 || day < 1 || day > daysInMonth(year, month)) return null;
+  if (value.length === 8) return { year, month, day, time: null, utc: false };
+  const separator = value.charCodeAt(8);
+  if (separator !== 84 && separator !== 116) return null;
+  const hour = digitsAt(value, 9, 2);
+  const minute = digitsAt(value, 11, 2);
+  const second = digitsAt(value, 13, 2);
+  if (hour === null || minute === null || second === null) return null;
+  if (hour > 23 || minute > 59 || second > 60) return null;
+  let utc = false;
+  if (value.length === 16) {
+    const zone = value.charCodeAt(15);
+    if (zone !== 90 && zone !== 122) return null;
+    utc = true;
+  }
+  return { year, month, day, time: value.slice(9, 15), utc };
+}
+
+/** A date as ICS writes it: `20260302`. */
+export function writeDate(year: number, month: number, day: number): string {
+  return `${String(year).padStart(4, "0")}${String(month).padStart(2, "0")}${String(day).padStart(2, "0")}`;
+}
+
 /** The `YYYYMMDD` a DATE or DATE-TIME value starts with, or null if it doesn't start with one. */
 export function dateOf(value: string): string | null {
   const text = value.trim();
