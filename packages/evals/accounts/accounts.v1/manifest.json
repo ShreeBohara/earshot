@@ -1,0 +1,358 @@
+{
+  "format": 1,
+  "set": "accounts.v1",
+  "provider": "anthropic",
+  "built": {
+    "scriptsSha256": "3d2888f6147e715293ed7bef772027fbe007bd89278f550b866105e57d1fa020",
+    "understandingCassetteSha256": "3d1622fbe6f8179966a68beb1a93ed77582bc2fbb2ce334b0615f87ad54c9583",
+    "recapCassetteSha256": "1a7725ae82e5e0c90f185048b78d509318ecd91ca06ad98f3d47ca45120d488b"
+  },
+  "accounts": [
+    {
+      "id": "co_005",
+      "name": "Atlas Freight",
+      "debriefs": 5,
+      "firstCall": "2026-12-10T00:30:00.000Z",
+      "lastCall": "2027-02-24T13:00:00.000Z"
+    },
+    {
+      "id": "co_011",
+      "name": "Acme Dynamics",
+      "debriefs": 6,
+      "firstCall": "2026-11-11T21:00:00.000Z",
+      "lastCall": "2027-02-23T19:10:00.000Z"
+    },
+    {
+      "id": "co_027",
+      "name": "Globelex Systems",
+      "debriefs": 5,
+      "firstCall": "2026-11-20T21:05:00.000Z",
+      "lastCall": "2027-01-08T21:50:00.000Z"
+    },
+    {
+      "id": "co_045",
+      "name": "Summit Ridge Medical",
+      "debriefs": 5,
+      "firstCall": "2026-11-23T16:30:00.000Z",
+      "lastCall": "2027-02-18T20:00:00.000Z"
+    }
+  ],
+  "sessions": [
+    {
+      "script": "d198",
+      "file": "d198.jsonl",
+      "sha256": "5d4c36ea8b776390777bdc5e45d19234ae3d1893202867f075421f647b52ff4e",
+      "sessionId": "01a1c6ea-0001-7000-8000-000000000000",
+      "focusEntityId": "co_011",
+      "callTime": "2026-11-11T21:00:00.000Z",
+      "timeZone": "America/Los_Angeles",
+      "turns": 5,
+      "proposals": 5,
+      "recap": {
+        "outcome": "created",
+        "sentences": 4
+      }
+    },
+    {
+      "script": "d105",
+      "file": "d105.jsonl",
+      "sha256": "5d79bea4867de84ebac23a0a1c7f97f8ec26a61e62b69fcaff4db987adaed314",
+      "sessionId": "01a1c6ea-0002-7000-8000-000000000000",
+      "focusEntityId": "co_011",
+      "callTime": "2026-11-17T21:10:00.000Z",
+      "timeZone": "America/Chicago",
+      "turns": 4,
+      "proposals": 3,
+      "recap": {
+        "outcome": "created",
+        "sentences": 3
+      }
+    },
+    {
+      "script": "d001",
+      "file": "d001.jsonl",
+      "sha256": "78abbc69a0a922925064c4621f13118c55f206c7928da3cbb4c0ebeb3d81240e",
+      "sessionId": "01a1c6ea-0003-7000-8000-000000000000",
+      "focusEntityId": "co_011",
+      "callTime": "2026-11-17T22:20:00.000Z",
+      "timeZone": "America/Los_Angeles",
+      "turns": 4,
+      "proposals": 3,
+      "recap": {
+        "outcome": "created",
+        "sentences": 2
+      }
+    },
+    {
+      "script": "d004",
+      "file": "d004.jsonl",
+      "sha256": "1db33ce9fa62231ac07704d15a8dddfdffd4271889a0f9ff1c89d8b8ba6c167b",
+      "sessionId": "01a1c6ea-0004-7000-8000-000000000000",
+      "focusEntityId": "co_027",
+      "callTime": "2026-11-20T21:05:00.000Z",
+      "timeZone": "America/New_York",
+      "turns": 4,
+      "proposals": 3,
+      "recap": {
+        "outcome": "created",
+        "sentences": 2
+      }
+    },
+    {
+      "script": "d112",
+      "file": "d112.jsonl",
+      "sha256": "0c23d6cb9507ab3fdddfeb7203a7d51e5856ed3451ede326815112a940c61f46",
+      "sessionId": "01a1c6ea-0005-7000-8000-000000000000",
+      "focusEntityId": "co_045",
+      "callTime": "2026-11-23T16:30:00.000Z",
+      "timeZone": "Europe/London",
+      "turns": 5,
+      "proposals": 5,
+      "recap": {
+        "outcome": "created",
+        "sentences": 4
+      }
+    },
+    {
+      "script": "d009",
+      "file": "d009.jsonl",
+      "sha256": "a0c12d3677d2c1223945e71a3967889561f868c75c99704a6b2bfbe6fd14cb55",
+      "sessionId": "01a1c6ea-0006-7000-8000-000000000000",
+      "focusEntityId": "co_045",
+      "callTime": "2026-12-01T21:25:00.000Z",
+      "timeZone": "America/Chicago",
+      "turns": 4,
+      "proposals": 3,
+      "recap": {
+        "outcome": "created",
+        "sentences": 2
+      }
+    },
+    {
+      "script": "d030",
+      "file": "d030.jsonl",
+      "sha256": "769e36a6af801301ff45354b97bd6bbcdeda4dd7edc2a29e7e7accccd9544973",
+      "sessionId": "01a1c6ea-0007-7000-8000-000000000000",
+      "focusEntityId": "co_005",
+      "callTime": "2026-12-10T00:30:00.000Z",
+      "timeZone": "America/Denver",
+      "turns": 5,
+      "proposals": 4,
+      "recap": {
+        "outcome": "created",
+        "sentences": 3
+      }
+    },
+    {
+      "script": "d174",
+      "file": "d174.jsonl",
+      "sha256": "db4c8fdb4af3b0ede455a6f0367c27699ebfbe3a269fedb86102a47795b37ce9",
+      "sessionId": "01a1c6ea-0008-7000-8000-000000000000",
+      "focusEntityId": "co_045",
+      "callTime": "2026-12-14T19:30:00.000Z",
+      "timeZone": "America/Chicago",
+      "turns": 4,
+      "proposals": 4,
+      "recap": {
+        "outcome": "created",
+        "sentences": 1
+      }
+    },
+    {
+      "script": "d196",
+      "file": "d196.jsonl",
+      "sha256": "b9b13551e9b7ec1cff04188fccaa234a131412b7677e35dd565412f719d4a4b7",
+      "sessionId": "01a1c6ea-0009-7000-8000-000000000000",
+      "focusEntityId": "co_027",
+      "callTime": "2026-12-24T15:00:00.000Z",
+      "timeZone": "America/Chicago",
+      "turns": 4,
+      "proposals": 5,
+      "recap": {
+        "outcome": "created",
+        "sentences": 3
+      }
+    },
+    {
+      "script": "d160",
+      "file": "d160.jsonl",
+      "sha256": "bdc5d90f8697faee30726c1bbf101680e50fdf59b57aa098b4060dfe12bbf07f",
+      "sessionId": "01a1c6ea-000a-7000-8000-000000000000",
+      "focusEntityId": "co_027",
+      "callTime": "2026-12-25T23:50:00.000Z",
+      "timeZone": "America/Denver",
+      "turns": 5,
+      "proposals": 5,
+      "recap": {
+        "outcome": "created",
+        "sentences": 4
+      }
+    },
+    {
+      "script": "d178",
+      "file": "d178.jsonl",
+      "sha256": "5c65213baf664eca99acbe7e9007190c87816e7eddd20bebf635f3c742b8cd91",
+      "sessionId": "01a1c6ea-000b-7000-8000-000000000000",
+      "focusEntityId": "co_011",
+      "callTime": "2026-12-29T21:10:00.000Z",
+      "timeZone": "America/New_York",
+      "turns": 5,
+      "proposals": 4,
+      "recap": {
+        "outcome": "created",
+        "sentences": 4
+      }
+    },
+    {
+      "script": "d190",
+      "file": "d190.jsonl",
+      "sha256": "b5a5205d2bfe5b3b65cc0ee82c1c2cc0a4dd119d0bbf2547d4ddb2cf9ebfe1cc",
+      "sessionId": "01a1c6ea-000c-7000-8000-000000000000",
+      "focusEntityId": "co_005",
+      "callTime": "2027-01-05T14:10:00.000Z",
+      "timeZone": "America/New_York",
+      "turns": 4,
+      "proposals": 3,
+      "recap": {
+        "outcome": "created",
+        "sentences": 2
+      }
+    },
+    {
+      "script": "d173",
+      "file": "d173.jsonl",
+      "sha256": "512c3ef3b5511d2aa126582ebf844aaa017bad2edb8cd071aa567a0b8b052b47",
+      "sessionId": "01a1c6ea-000d-7000-8000-000000000000",
+      "focusEntityId": "co_027",
+      "callTime": "2027-01-05T15:10:00.000Z",
+      "timeZone": "America/New_York",
+      "turns": 3,
+      "proposals": 3,
+      "recap": {
+        "outcome": "created",
+        "sentences": 1
+      }
+    },
+    {
+      "script": "d033",
+      "file": "d033.jsonl",
+      "sha256": "e618b67073559457c0e8206bf78b175f5dcb094c8ad40c8baa544deea949c75e",
+      "sessionId": "01a1c6ea-000e-7000-8000-000000000000",
+      "focusEntityId": "co_027",
+      "callTime": "2027-01-08T21:50:00.000Z",
+      "timeZone": "America/New_York",
+      "turns": 4,
+      "proposals": 5,
+      "recap": {
+        "outcome": "created",
+        "sentences": 2
+      }
+    },
+    {
+      "script": "d171",
+      "file": "d171.jsonl",
+      "sha256": "43268b2f1e8f796b4e0fa93fd462e18626b5595ffd9479a1c37d6ac91d31f7a6",
+      "sessionId": "01a1c6ea-000f-7000-8000-000000000000",
+      "focusEntityId": "co_011",
+      "callTime": "2027-01-25T17:00:00.000Z",
+      "timeZone": "America/Denver",
+      "turns": 4,
+      "proposals": 4,
+      "recap": {
+        "outcome": "created",
+        "sentences": 2
+      }
+    },
+    {
+      "script": "d188",
+      "file": "d188.jsonl",
+      "sha256": "a8cd918bcf0978cdce665f5123093423dcf494a0e03826bf6d31b45d39a90df1",
+      "sessionId": "01a1c6ea-0010-7000-8000-000000000000",
+      "focusEntityId": "co_045",
+      "callTime": "2027-01-28T23:30:00.000Z",
+      "timeZone": "America/Chicago",
+      "turns": 5,
+      "proposals": 4,
+      "recap": {
+        "outcome": "created",
+        "sentences": 2
+      }
+    },
+    {
+      "script": "d093",
+      "file": "d093.jsonl",
+      "sha256": "b54e8a621f694145975f1430577db7daaadf889c502aff76c3744b5fb0e36859",
+      "sessionId": "01a1c6ea-0011-7000-8000-000000000000",
+      "focusEntityId": "co_005",
+      "callTime": "2027-02-08T20:20:00.000Z",
+      "timeZone": "America/Chicago",
+      "turns": 5,
+      "proposals": 5,
+      "recap": {
+        "outcome": "created",
+        "sentences": 2
+      }
+    },
+    {
+      "script": "d138",
+      "file": "d138.jsonl",
+      "sha256": "c4024c370a737930caabf9f092976313cac1e3c853d1aff5b87268b719786bfe",
+      "sessionId": "01a1c6ea-0012-7000-8000-000000000000",
+      "focusEntityId": "co_005",
+      "callTime": "2027-02-15T10:30:00.000Z",
+      "timeZone": "Europe/London",
+      "turns": 4,
+      "proposals": 3,
+      "recap": {
+        "outcome": "created",
+        "sentences": 2
+      }
+    },
+    {
+      "script": "d162",
+      "file": "d162.jsonl",
+      "sha256": "9be6da9a476315055fa89f77bac3d14e449822997c2bf8d897998b8b1623f302",
+      "sessionId": "01a1c6ea-0013-7000-8000-000000000000",
+      "focusEntityId": "co_045",
+      "callTime": "2027-02-18T20:00:00.000Z",
+      "timeZone": "America/Los_Angeles",
+      "turns": 3,
+      "proposals": 3,
+      "recap": {
+        "outcome": "created",
+        "sentences": 2
+      }
+    },
+    {
+      "script": "d034",
+      "file": "d034.jsonl",
+      "sha256": "7226ca0e1b5e42aa6030a71b9ab3f6242bcc21082aa1344538e7566d51ac5746",
+      "sessionId": "01a1c6ea-0014-7000-8000-000000000000",
+      "focusEntityId": "co_011",
+      "callTime": "2027-02-23T19:10:00.000Z",
+      "timeZone": "America/New_York",
+      "turns": 4,
+      "proposals": 5,
+      "recap": {
+        "outcome": "created",
+        "sentences": 3
+      }
+    },
+    {
+      "script": "d048",
+      "file": "d048.jsonl",
+      "sha256": "74dacb53e7553037046ba9d6fae198964b6a8d650f5db5401208fdfdf2ee1272",
+      "sessionId": "01a1c6ea-0015-7000-8000-000000000000",
+      "focusEntityId": "co_005",
+      "callTime": "2027-02-24T13:00:00.000Z",
+      "timeZone": "America/New_York",
+      "turns": 4,
+      "proposals": 4,
+      "recap": {
+        "outcome": "created",
+        "sentences": 1
+      }
+    }
+  ],
+  "sha256": "87c27b4f1bcc11862325adfb533910e6bdc2153276a79a92dae8b0bb25e07f0f"
+}

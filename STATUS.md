@@ -105,7 +105,7 @@ The gate's benchmark is fresh.v2: 200 questions on 20 new accounts, written blin
 | 0 | This decision and plan | Done |
 | 1 | The model reader: the prompt, a forced `submit_answer` call, the checks in code, and cassettes. A $0 gate proves the checks catch seeded faults. A live runner has an estimate mode and a budget guard. | Done: CI keeps all 200 reference answers and catches all 67 seeded faults; no live numbers yet ([how to run](packages/evals/memory/model-reader.md)) |
 | 2 | Fresh benchmark v2: about 20 accounts with 8 to 10 debriefs each, plausible distractors and about 200 questions, written without access to the reader and frozen by digest | Done: 200 questions on 20 accounts, reviewed blind and frozen; the checks pass 157 of its 160 reference answers ([datasheet](packages/evals/memory/fresh.v2.md)) |
-| 3 | Account pages: the timeline read model, the Accounts list, and each account's page with its facts as they changed and cited answers | In progress |
+| 3 | Account pages: the timeline read model, the Accounts list, and each account's page with its facts as they changed and cited answers | Done: `/accounts` and `/accounts/[id]`, with sample account histories in Settings → Data ([which turns belong](docs/adr/0058-account-turn-membership.md)) |
 | 4 | The commitment ledger: commitments from approved proposals, with due dates, status, kept rate and its own page | |
 | 5 | Calendar and briefs: an ICS feed, attendee domains mapped to accounts, a cited pre-call brief, and the Today screen | |
 | 6 | Nudges and the daily digest: a pure scheduler, delivery in the app, by web push and by email, and one cron | |
@@ -173,7 +173,8 @@ The UI matters as much as the backend. Earshot should feel clean, fast, and mode
 - the WebGL orb, with a still version for reduced motion;
 - review cards that take a record choice on 1 to 3;
 - View Transitions in the capture tray;
-- axe in every inbox state in CI.
+- axe in every inbox state in CI;
+- the account pages, axe-clean in both themes and usable by keyboard alone (Phase 7 WP3).
 
 **Not built yet:**
 - performance budgets in CI (Lighthouse, INP, and bundle size), planned for Phase 10;
@@ -181,7 +182,7 @@ The UI matters as much as the backend. Earshot should feel clean, fast, and mode
 - a ⌘K command palette;
 - evidence threads (hover a field, and a line draws to the words it came from);
 - the session scrubber;
-- the Today screen and account pages, which belong to Phase 7.
+- the Today screen, which belongs to Phase 7.
 
 **Worth weighing,** for the agent to decide:
 - move the performance budgets forward to before v2.0-beta, and measure before polishing;

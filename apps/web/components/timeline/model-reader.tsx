@@ -24,10 +24,14 @@ import {
 export interface ModelQuestion {
   readonly sources: readonly TimelineSource[];
   readonly accountId: string;
+  /** The account's name, which the prompt says (else its id). The account pages pass it. */
+  readonly accountName?: string;
   readonly asOf: string;
   readonly question: string;
   /** The evidence list, to number citations as it does. */
   readonly rows: readonly TimelineSource[];
+  /** What an abstention says, if not `NOT_FOUND` (the account pages: "your debriefs"). */
+  readonly notFound?: string;
 }
 
 type Keys =
@@ -91,6 +95,7 @@ export function useModelReader(scripted: boolean) {
       const result = await answerOnDevice({
         sources: question.sources,
         accountId: question.accountId,
+        accountName: question.accountName,
         asOf: question.asOf,
         question: question.question,
         provider: choice.provider,
@@ -99,7 +104,7 @@ export function useModelReader(scripted: boolean) {
         fetch,
         signal: abort.signal,
       });
-      view = modelAnswerView(result, question.rows);
+      view = modelAnswerView(result, question.rows, question.notFound);
     } catch (problem) {
       view = {
         kind: "failed",

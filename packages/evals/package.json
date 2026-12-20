@@ -6,6 +6,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./accounts": "./src/accounts/index.ts",
+    "./accounts/*": "./accounts/*",
     "./cassettes": "./src/cassettes.ts",
     "./cassettes/*": "./cassettes/*",
     "./channel": "./src/channel/index.ts",
@@ -21,6 +23,7 @@
     "./understanding": "./src/understanding/index.ts"
   },
   "scripts": {
+    "accounts:gen": "tsx scripts/gen-accounts.ts",
     "baseline:smoke": "tsx scripts/baseline-smoke.ts",
     "baseline:update": "tsx scripts/update-baseline.ts",
     "cassettes:gen": "tsx scripts/gen-cassettes.ts",

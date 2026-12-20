@@ -25,8 +25,9 @@ export function ReviewShortcutsSetting() {
           </p>
           <p id={descriptionId} className="max-w-prose text-pretty text-muted-foreground text-sm">
             J and K move between cards, A accepts, R rejects, and so on. They work only while focus
-            is in the inbox’s list and not in a text field. Turn them off if you use speech input,
-            or keys that a screen reader doesn’t pass through.
+            is in the inbox’s list and not in a text field. On the account pages, / jumps to the
+            search or the question box. Turn them off if you use speech input, or keys that a screen
+            reader doesn’t pass through.
           </p>
         </div>
         <Switch

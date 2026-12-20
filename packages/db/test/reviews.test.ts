@@ -511,6 +511,34 @@ describe("importSessionLog", () => {
     expect(session).toMatchObject({ userId: A.userId, sealedAt: NOW });
   });
 
+  it("sets the session's focus record when asked: a dataset id through the demo CRM, or a record the workspace has", async () => {
+    const db = await fresh();
+    await withTenant(db, A, (tx) => loadDemoCrm(tx));
+    const [acmeCo] = await db
+      .select({ id: crmEntities.id })
+      .from(crmEntities)
+      .where(eq(crmEntities.externalId, "demo:co_011"));
+    const byDataset = await withTenant(db, A, (tx) =>
+      importSessionLog(tx, acme, { mapDemoIds: true, now: NOW, focusEntityId: "co_011" }),
+    );
+    const byId = await withTenant(db, A, (tx) =>
+      importSessionLog(tx, pier, { now: NOW, focusEntityId: acmeCo?.id ?? null }),
+    );
+    const focus = async (id: string) =>
+      (await db.select().from(sessions).where(eq(sessions.id, id)))[0]?.focusEntityId;
+    expect(await focus(byDataset.sessionId)).toBe(acmeCo?.id);
+    expect(await focus(byId.sessionId)).toBe(acmeCo?.id);
+    // Another workspace holds neither: its own demo CRM isn't loaded, and the id isn't its record.
+    const other = await withTenant(db, B, (tx) =>
+      importSessionLog(tx, acme, { mapDemoIds: true, now: NOW, focusEntityId: "co_011" }),
+    );
+    const elsewhere = await withTenant(db, B, (tx) =>
+      importSessionLog(tx, pier, { now: NOW, focusEntityId: acmeCo?.id ?? null }),
+    );
+    expect(await focus(other.sessionId)).toBeNull();
+    expect(await focus(elsewhere.sessionId)).toBeNull();
+  });
+
   it("finds a sample loaded before and adds nothing, and gives each workspace its own ids", async () => {
     const db = await fresh();
     const first = await withTenant(db, A, (tx) => importSessionLog(tx, pier));

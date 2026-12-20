@@ -1,4 +1,11 @@
-import { ArrowRightIcon, InboxIcon, KeyRoundIcon, MicIcon, PlayIcon } from "lucide-react";
+import {
+  ArrowRightIcon,
+  Building2Icon,
+  InboxIcon,
+  KeyRoundIcon,
+  MicIcon,
+  PlayIcon,
+} from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { StartCard } from "@/components/start-card";
@@ -63,7 +70,7 @@ export default async function HomePage() {
         <h2 id="get-started" className="font-medium text-sm">
           Get started
         </h2>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2">
           <StartCard
             href="/capture"
             icon={MicIcon}
@@ -72,6 +79,15 @@ export default async function HomePage() {
             headingLevel="h3"
           >
             Hold to talk; Earshot drafts CRM changes with the words they came from.
+          </StartCard>
+          <StartCard
+            href="/accounts"
+            icon={Building2Icon}
+            title="Look up an account"
+            action="Open accounts"
+            headingLevel="h3"
+          >
+            Each company&apos;s deal, where its values came from, and what your debriefs say.
           </StartCard>
           <StartCard
             href="/settings/keys"

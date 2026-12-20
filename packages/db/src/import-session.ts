@@ -13,7 +13,7 @@ import {
   NO_EVENTS,
   replay,
 } from "@earshot/events";
-import { like, type TablesRelationalConfig } from "drizzle-orm";
+import { eq, like, type TablesRelationalConfig } from "drizzle-orm";
 import type { PgQueryResultHKT, PgTransaction } from "drizzle-orm/pg-core";
 import { DEMO_CRM_EXTERNAL_ID_PREFIX } from "./demo-crm";
 import { appendEvents } from "./event-store";
@@ -37,6 +37,13 @@ export interface ImportSessionOptions {
    * Defaults to true.
    */
   readonly seal?: boolean;
+  /**
+   * The record the session was opened on (`sessions.focus_entity_id`), which the log doesn't say
+   * (`POST /api/sessions` sets it for a live debrief): a dataset id (`co_005`) the workspace's demo
+   * CRM holds when `mapDemoIds` is set, else a record id. Unknown, it stays unset. Phase 7's
+   * account pages read a debrief's account from it (`accounts.v1`'s manifest names each one's).
+   */
+  readonly focusEntityId?: string | null;
 }
 
 export interface ImportedSession {
@@ -110,6 +117,31 @@ function rewrite(
 }
 
 /**
+ * The session's focus record as the workspace holds it: a dataset id through the demo CRM's rows,
+ * or a record id the workspace has (the column's foreign key would refuse any other); else null.
+ */
+async function focusOf<
+  TQueryResult extends PgQueryResultHKT,
+  TFullSchema extends Record<string, unknown>,
+  TSchema extends TablesRelationalConfig,
+>(
+  tx: PgTransaction<TQueryResult, TFullSchema, TSchema>,
+  focus: string | null,
+  entities: ReadonlyMap<string, string> | null,
+): Promise<string | null> {
+  if (focus === null) return null;
+  const mapped = entities?.get(focus);
+  if (mapped) return mapped;
+  if (!UUID.test(focus)) return null;
+  const [row] = await tx
+    .select({ id: crmEntities.id })
+    .from(crmEntities)
+    .where(eq(crmEntities.id, focus.toLowerCase()))
+    .limit(1);
+  return row?.id ?? null;
+}
+
+/**
  * Imports a session log, given as JSONL, into the transaction's workspace as the transaction's
  * user's session, sealed. The log must replay (`fromJsonl` and `replay` check it before anything is
  * written). If it doesn't end, `session.ended` is added at its last event's time; if it isn't
@@ -156,6 +188,7 @@ export async function importSessionLog<
   // Sync uses the import's UUIDv8 namespace to keep every sample in the demo CRM.
   const sessionId = ids.get(started.sessionId);
   if (!sessionId) throw new TypeError("importSessionLog: the session has no derived id");
+  const focusEntityId = await focusOf(tx, options.focusEntityId ?? null, entities);
   const inserted = await tx
     .insert(sessions)
     .values({
@@ -165,6 +198,7 @@ export async function importSessionLog<
       mode: started.mode,
       engine: started.engine,
       providers: started.providers as Record<string, unknown>,
+      focusEntityId,
     })
     .onConflictDoNothing({ target: sessions.id })
     .returning({ id: sessions.id });

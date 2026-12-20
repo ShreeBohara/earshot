@@ -56,6 +56,43 @@ describe("HubSpot response and paging boundaries", () => {
       unique: false,
     });
   });
+  it("reads whether each deal stage closes its deal, where HubSpot says", async () => {
+    const fake = new FakeHubSpot();
+    const ctx = override(async (req, cost) =>
+      new URL(req.url).pathname === "/crm/pipelines/2026-09/deals"
+        ? Response.json({
+            results: [
+              {
+                id: "default",
+                stages: [
+                  { id: "contractsent", label: "Contract sent", metadata: { isClosed: "false" } },
+                  { id: "closedwon", label: "Closed won", metadata: { isClosed: "true" } },
+                ],
+              },
+              {
+                id: "75e8",
+                stages: [
+                  {
+                    id: "1001",
+                    label: "Signed",
+                    metadata: { isClosed: "true", probability: "1.0" },
+                  },
+                  { id: "1002", label: "Legacy", metadata: {} },
+                  { id: "1003", label: "Intake" },
+                ],
+              },
+            ],
+          })
+        : fake.context().fetch(req, cost),
+    );
+    expect((await adapter.schema(ctx)).stages).toEqual([
+      { stageId: "contractsent", pipelineId: "default", label: "Contract sent", closed: false },
+      { stageId: "closedwon", pipelineId: "default", label: "Closed won", closed: true },
+      { stageId: "1001", pipelineId: "75e8", label: "Signed", closed: true },
+      { stageId: "1002", pipelineId: "75e8", label: "Legacy" },
+      { stageId: "1003", pipelineId: "75e8", label: "Intake" },
+    ]);
+  });
   it.each([
     { status: "PENDING", results: [] },
     { status: "COMPLETE", numErrors: 1, results: [] },

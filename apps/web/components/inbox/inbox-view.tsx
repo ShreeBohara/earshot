@@ -19,7 +19,7 @@ import { RecapPanel } from "../recap/recap-panel";
 import { AcceptAllButton, BatchCheckpoint } from "./accept-all";
 import { FollowupCard } from "./followup-card";
 import {
-  accountName,
+  AccountNameLink,
   FinishingSection,
   ReviewedSection,
   SnoozedSection,
@@ -244,7 +244,7 @@ export function InboxView({
               <div key={group.sessionId} className="flex flex-col gap-3" data-slot="session-group">
                 <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
                   <h3 id={groupHeadingId} className="font-medium text-sm">
-                    {accountName(data.entities, group.accountId)}{" "}
+                    <AccountNameLink entities={data.entities} accountId={group.accountId} />{" "}
                     <span className="text-muted-foreground">
                       · <When iso={group.startedAt} now={list.now} />
                     </span>
@@ -285,9 +285,14 @@ export function InboxView({
                     <Fragment key={account.accountId ?? "none"}>
                       {group.byAccount ? (
                         <h4 id={accountHeadingId} className="text-muted-foreground text-xs">
-                          {account.accountId
-                            ? accountName(data.entities, account.accountId)
-                            : "No account named"}
+                          {account.accountId ? (
+                            <AccountNameLink
+                              entities={data.entities}
+                              accountId={account.accountId}
+                            />
+                          ) : (
+                            "No account named"
+                          )}
                         </h4>
                       ) : null}
                       <ol

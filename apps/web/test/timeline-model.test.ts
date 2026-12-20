@@ -144,6 +144,15 @@ describe("modelAnswerView", () => {
     );
     expect(view).toMatchObject({ kind: "abstained", text: NOT_FOUND });
     expect(NOT_FOUND).toBe("Earshot can’t find this in these debriefs.");
+    // The account pages say whose debriefs.
+    const mine = "Earshot can’t find this in your debriefs.";
+    expect(
+      modelAnswerView(
+        result({ answer: { status: "abstained", answer: null, citations: [], derived: false } }),
+        ROWS,
+        mine,
+      ),
+    ).toMatchObject({ kind: "abstained", text: mine });
   });
 
   it("says why a call failed in fixed words, never the provider's", () => {
