@@ -1,7 +1,13 @@
 // Fixtures for the account pages' stories (Phase 7 WP3): the demo CRM's Acme Dynamics, as the
 // sample account histories (accounts.v1) leave it after one approved deal update and one change
 // made in the CRM. Stories only: nothing in the app imports this.
-import type { AccountHeader, AccountList, AccountPerson, TimelineItem } from "@/lib/accounts/types";
+import type {
+  AccountHeader,
+  AccountList,
+  AccountPerson,
+  AccountSearch,
+  TimelineItem,
+} from "@/lib/accounts/types";
 import type { ModelAnswerView } from "@/lib/timeline/model-reader";
 
 const id = (n: number) => `01a1c6e2-0000-7000-8000-${String(n).padStart(12, "0")}`;
@@ -13,6 +19,7 @@ const SESSION_D198 = id(198);
 const PROPOSAL_D034 = id(3401);
 
 export const ACCOUNT_LIST: AccountList = {
+  total: 5,
   truncated: false,
   accounts: [
     {
@@ -65,6 +72,7 @@ export const ACCOUNT_LIST: AccountList = {
 
 /** The same companies before any debrief: the list's call to load the samples. */
 export const LIST_WITHOUT_DEBRIEFS: AccountList = {
+  total: 5,
   truncated: false,
   accounts: ACCOUNT_LIST.accounts.map((row) => ({
     ...row,
@@ -74,7 +82,23 @@ export const LIST_WITHOUT_DEBRIEFS: AccountList = {
   })),
 };
 
-export const EMPTY_LIST: AccountList = { truncated: false, accounts: [] };
+export const EMPTY_LIST: AccountList = { total: 0, truncated: false, accounts: [] };
+
+/** The same rows in a workspace of 1,240 companies: the list holds some, the search the rest. */
+export const TRUNCATED_LIST: AccountList = { ...ACCOUNT_LIST, total: 1_240, truncated: true };
+
+/**
+ * What the search past the list answers for "harbor": Harborview Marine, which the list holds,
+ * and two companies it doesn't.
+ */
+export const HARBOR_MATCHES: AccountSearch = {
+  accounts: [
+    { id: id(601), name: "Harbor Lights Logistics", domain: "harbor-lights.example" },
+    { id: id(46), name: "Harborview Marine", domain: "harborview-marine.example" },
+    { id: id(602), name: "Harborside Dental", domain: null },
+  ],
+  more: false,
+};
 
 export const ACME: AccountHeader = {
   id: ACME_ID,

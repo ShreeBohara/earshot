@@ -7,6 +7,7 @@ import {
   provenanceWords,
   reviewState,
   shownCount,
+  truncatedCount,
   UNLISTED_STAGE,
   valueWords,
 } from "@/lib/accounts/copy";
@@ -24,7 +25,7 @@ import {
   fieldHistory,
   sameValue,
 } from "@/lib/accounts/provenance";
-import { foldText, searchAccounts } from "@/lib/accounts/search";
+import { foldText, SEARCH_QUERY_MAX, searchAccounts, searchQuery } from "@/lib/accounts/search";
 import { isOpaqueId, knownStages, resolveStage, stageBook } from "@/lib/accounts/stages";
 import { type DebriefKey, interleave, newestFirst, planPage } from "@/lib/accounts/timeline";
 import type { AccountRow, TimelineChange, TimelineDebrief } from "@/lib/accounts/types";
@@ -311,6 +312,18 @@ describe("the list's search", () => {
     foldText(`${"a-".repeat(50_000)}!`);
     expect(performance.now() - started).toBeLessThan(1_000);
   });
+
+  it("takes a query past the list trimmed, without control characters, at most 100 characters", () => {
+    expect(SEARCH_QUERY_MAX).toBe(100);
+    expect(searchQuery("  Acme  ")).toBe("Acme");
+    expect(searchQuery("   ")).toBe("");
+    expect(searchQuery("Ac\u0000me\u007f\n")).toBe("Acme");
+    expect(searchQuery("100% snake_case \\")).toBe("100% snake_case \\");
+    expect(searchQuery("x".repeat(500))).toBe("x".repeat(100));
+    // Characters, not UTF-16 units: an emoji counts once, and is never cut in half.
+    expect(Array.from(searchQuery("🎉".repeat(150)))).toHaveLength(100);
+    expect(searchQuery(`${"y".repeat(99)} z`)).toBe("y".repeat(99));
+  });
 });
 
 describe("deal stages", () => {
@@ -434,5 +447,19 @@ describe("the account pages' words", () => {
     );
     expect(shownCount(3, 60)).toBe("Showing 3 of 60 accounts");
     expect(shownCount(1, 1)).toBe("1 account");
+    // A workspace with more companies than the list: where the search past it stands.
+    expect(truncatedCount(500, 1_240, "idle")).toBe(
+      "Showing 500 of 1,240 accounts; search finds the rest.",
+    );
+    expect(truncatedCount(3, 1_240, "searching")).toBe(
+      "Showing 3 of 1,240 accounts; searching the rest…",
+    );
+    expect(truncatedCount(7, 1_240, "found")).toBe("Showing 7 of 1,240 accounts");
+    expect(truncatedCount(55, 1_240, "more")).toBe(
+      "Showing 55 of 1,240 accounts. More match: narrow your search to see them.",
+    );
+    expect(truncatedCount(3, 1_240, "failed")).toBe(
+      "Showing 3 of 1,240 accounts. Couldn’t search the rest; try again.",
+    );
   });
 });

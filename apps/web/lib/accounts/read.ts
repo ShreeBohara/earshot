@@ -1,11 +1,17 @@
 // Reading the account pages for a request (Phase 7 WP3): the loader (./load.ts) in the viewer's
 // tenant transaction, so row-level security confines every query to the viewer's workspace. The
-// pages and `GET /api/accounts/[id]/timeline` share it.
+// pages, `GET /api/accounts?q=`, and `GET /api/accounts/[id]/timeline` share it.
 import "server-only";
 import { withViewerTenant } from "../auth/viewer";
 import type { Viewer } from "../auth/viewer-core";
-import { hasCrmConnection, listAccounts, loadAccount, loadAccountTimeline } from "./load";
-import type { AccountList, AccountView, TimelinePage } from "./types";
+import {
+  hasCrmConnection,
+  listAccounts,
+  loadAccount,
+  loadAccountTimeline,
+  searchCompanies,
+} from "./load";
+import type { AccountList, AccountSearch, AccountView, TimelinePage } from "./types";
 
 const ofViewer = (viewer: Viewer) => ({ userId: viewer.user.id, workspaceId: viewer.workspaceId });
 
@@ -20,6 +26,11 @@ export function readAccounts(
     }),
     viewer,
   );
+}
+
+/** The search past the list: the workspace's companies whose name or domain holds `query`. */
+export function readAccountSearch(viewer: Viewer, query: string): Promise<AccountSearch> {
+  return withViewerTenant((tx) => searchCompanies(tx, ofViewer(viewer), query), viewer);
 }
 
 /** /accounts/[id]: the account, or null when the workspace holds no such company (a 404). */

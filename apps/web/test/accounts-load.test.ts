@@ -25,7 +25,12 @@ import { and, eq } from "drizzle-orm";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { UNLISTED_STAGE } from "@/lib/accounts/copy";
 import { accountTurns, listAccounts, loadAccount, loadAccountTimeline } from "@/lib/accounts/load";
-import type { AccountView, TimelineChange, TimelineDebrief } from "@/lib/accounts/types";
+import type {
+  AccountSearch,
+  AccountView,
+  TimelineChange,
+  TimelineDebrief,
+} from "@/lib/accounts/types";
 import type { MagicLinkMessage } from "@/lib/auth/email";
 import type { Auth } from "@/lib/auth/server";
 import type { TenantTx } from "@/lib/auth/viewer";
@@ -63,8 +68,10 @@ vi.mock("@/lib/auth", () => ({ getAuth: async () => scope.auth, log: memoryLogge
 vi.mock("@/lib/db", () => ({ getDb: async () => scope.db }));
 
 const timelineRoute = await import("@/app/api/accounts/[id]/timeline/route");
+const searchRoute = await import("@/app/api/accounts/route");
+const { log } = (await import("@/lib/auth")) as unknown as { log: { lines: string[] } };
 
-const { crmConnections, crmEntities, proposals } = schema;
+const { crmConnections, crmEntities, proposals, sessions, utterances } = schema;
 const SET = "packages/evals/accounts/accounts.v1";
 const read = (name: string) => readFileSync(findInRepo(`${SET}/${name}`), "utf8");
 const manifest = AccountsManifest.parse(JSON.parse(read("manifest.json")));
@@ -660,5 +667,222 @@ describe("deal stages, in their CRM's words", () => {
     for (const id of [...ATTIO.map((s) => s.stageId), GONE, "1001", "1002", "1003", "4242"]) {
       expect(pages).not.toContain(`"${id}"`);
     }
+  });
+});
+
+describe("accounts past the list's 500", () => {
+  const at = (iso: string) => new Date(iso);
+
+  /** A debrief of the viewer's recorded on `focusEntityId`, with one turn. */
+  async function debriefOn(tx: TenantTx, viewer: Viewer, focusEntityId: string, startedAt: Date) {
+    const [session] = await tx
+      .insert(sessions)
+      .values({
+        workspaceId: viewer.workspaceId,
+        userId: viewer.user.id,
+        mode: "debrief",
+        engine: "test",
+        startedAt,
+        focusEntityId,
+      })
+      .returning({ id: sessions.id });
+    if (!session) throw new Error("no session");
+    await tx.insert(utterances).values({
+      workspaceId: viewer.workspaceId,
+      sessionId: session.id,
+      seq: 1,
+      witness: "biased",
+      text: "They want a pilot in March.",
+      startedMs: 0,
+      endedMs: 1_000,
+    });
+    return session.id;
+  }
+
+  /**
+   * 599 companies, "Company 0001" to "Company 0599", each with its domain; then two the list's
+   * name order puts last: "Zz Top Logistics", a debrief of the viewer's recorded on it, and
+   * "Zz Second Ltd", one recorded on its deal.
+   */
+  async function crowd(viewer: Viewer) {
+    return withTenant(db, tenantOf(viewer), async (tx) => {
+      const { workspaceId } = viewer;
+      await tx.insert(crmEntities).values(
+        Array.from({ length: 599 }, (_, index) => {
+          const n = String(index + 1).padStart(4, "0");
+          return {
+            workspaceId,
+            connectionId: null,
+            kind: "company" as const,
+            externalId: `crowd-${n}`,
+            name: `Company ${n}`,
+            properties: { domain: `company-${n}.example` },
+          };
+        }),
+      );
+      const company = (externalId: string, name: string, properties: Record<string, unknown>) =>
+        mirrored(tx, {
+          workspaceId,
+          connectionId: null,
+          kind: "company",
+          externalId,
+          name,
+          properties,
+        });
+      const top = await company("crowd-zz-top", "Zz Top Logistics", { domain: "zz-top.example" });
+      const second = await company("crowd-zz-second", "Zz Second Ltd", {});
+      const deal = await mirrored(tx, {
+        workspaceId,
+        connectionId: null,
+        kind: "deal",
+        externalId: "crowd-zz-second-deal",
+        name: "Zz Second - Pilot",
+        properties: { companyId: "crowd-zz-second", stage: "qualifiedtobuy", amount: 5_000 },
+      });
+      await debriefOn(tx, viewer, top, at("2026-12-18T16:00:00.000Z"));
+      await debriefOn(tx, viewer, deal, at("2026-12-17T16:00:00.000Z"));
+      // A company whose name and domain hold LIKE's special characters.
+      for (const [externalId, name, domain] of [
+        ["crowd-juice", "100% Juice", "juice.example"],
+        ["crowd-snake", "snake_case Labs", "snake-case.example"],
+        ["crowd-acdc", "AC\\DC Supply", null],
+        ["crowd-long", `${"Long".repeat(30)} Industries`, null],
+      ] as const) {
+        await company(externalId, name, domain ? { domain } : {});
+      }
+      return { top, second };
+    });
+  }
+
+  async function search(
+    q: string | null,
+    headers: Record<string, string> = { cookie: scope.cookie, "sec-fetch-site": "same-origin" },
+  ): Promise<Response> {
+    const url = new URL(`${ORIGIN}/api/accounts`);
+    if (q !== null) url.searchParams.set("q", q);
+    return searchRoute.GET(new Request(url, { headers }), undefined);
+  }
+
+  async function found(q: string | null): Promise<AccountSearch> {
+    const response = await search(q);
+    expect(response.status).toBe(200);
+    expect(response.headers.get("cache-control")).toContain("no-store");
+    return (await response.json()) as AccountSearch;
+  }
+
+  const names = (result: AccountSearch) => result.accounts.map((match) => match.name);
+
+  it("lists every account you have a debrief in, whatever its name, then the rest by name up to 500", async () => {
+    // Another workspace's companies are neither listed nor counted.
+    const lee = await signIn("lee@earshot.example");
+    await withTenant(db, tenantOf(lee), (tx) =>
+      mirrored(tx, {
+        workspaceId: lee.workspaceId,
+        connectionId: null,
+        kind: "company",
+        externalId: "rival",
+        name: "Aardvark Rival",
+      }),
+    );
+    const viewer = await signIn("dana@earshot.example");
+    const { top, second } = await crowd(viewer);
+    const list = await withTenant(db, tenantOf(viewer), (tx) =>
+      listAccounts(tx, accountViewer(viewer)),
+    );
+    expect(list).toMatchObject({ total: 605, truncated: true });
+    expect(list.accounts).toHaveLength(500);
+    expect(list.accounts.slice(0, 2)).toMatchObject([
+      { id: top, name: "Zz Top Logistics", debriefs: 1, deal: null },
+      {
+        id: second,
+        name: "Zz Second Ltd",
+        debriefs: 1,
+        lastDebriefAt: "2026-12-17T16:00:00.000Z",
+        deal: { stage: "qualifiedtobuy", amount: 5_000 },
+      },
+    ]);
+    // The rest by name: "100% Juice", "AC\DC Supply", then "Company 0001" on.
+    const rest = list.accounts.slice(2).map((row) => row.name);
+    expect(rest.slice(0, 3)).toEqual(["100% Juice", "AC\\DC Supply", "Company 0001"]);
+    expect(rest.at(-1)).toBe("Company 0496");
+    expect(list.accounts.some((row) => row.name === "Aardvark Rival")).toBe(false);
+  });
+
+  it("searches past the list on the server, by name or domain, and only the viewer's workspace", async () => {
+    const lee = await signIn("lee@earshot.example");
+    await withTenant(db, tenantOf(lee), (tx) =>
+      mirrored(tx, {
+        workspaceId: lee.workspaceId,
+        connectionId: null,
+        kind: "company",
+        externalId: "rival",
+        name: "Company 0550 Rival",
+        properties: { domain: "company-0550.example" },
+      }),
+    );
+    const viewer = await signIn("dana@earshot.example");
+    await crowd(viewer);
+
+    // Company 0550 is past the list's 500; the search finds it by name, in any case, or domain.
+    const byName = await found("Company 0550");
+    expect(byName).toEqual({
+      accounts: [{ id: expect.any(String), name: "Company 0550", domain: "company-0550.example" }],
+      more: false,
+    });
+    expect(names(await found("  company 0550 "))).toEqual(["Company 0550"]);
+    expect(names(await found("COMPANY-0550.EXAMPLE"))).toEqual(["Company 0550"]);
+    // At most 50, by name, and whether more match.
+    const many = await found("company");
+    expect(many.accounts).toHaveLength(50);
+    expect(many.more).toBe(true);
+    expect(names(many).slice(0, 2)).toEqual(["Company 0001", "Company 0002"]);
+    // `%`, `_`, and `\` match themselves.
+    expect(names(await found("%"))).toEqual(["100% Juice"]);
+    expect(names(await found("_"))).toEqual(["snake_case Labs"]);
+    expect(names(await found("\\"))).toEqual(["AC\\DC Supply"]);
+    expect(names(await found("Company 05_0"))).toEqual([]);
+    // An empty query finds nothing; a long one is cut to its first 100 characters.
+    for (const empty of [null, "", "   "])
+      expect(await found(empty)).toEqual({ accounts: [], more: false });
+    expect(names(await found(`${"Long".repeat(30)} Industries and more`))).toEqual([
+      `${"Long".repeat(30)} Industries`,
+    ]);
+    expect(names(await found("Company 0550\u0000"))).toEqual(["Company 0550"]);
+  });
+
+  it("refuses another site and a signed-out visitor, and logs a failure without the query", async () => {
+    const viewer = await signIn("dana@earshot.example");
+    await crowd(viewer);
+    const cookie = scope.cookie;
+
+    for (const site of ["cross-site", "same-site"]) {
+      const refused = await search("Company 0550", { cookie, "sec-fetch-site": site });
+      expect(refused.status).toBe(403);
+      expect(await refused.json()).toMatchObject({ error: "forbidden" });
+    }
+    scope.cookie = "";
+    expect((await search("Company 0550", {})).status).toBe(401);
+    scope.cookie = cookie;
+
+    // The database fails mid-search: a 500, and the log names the failure, never the query.
+    const working = db;
+    scope.db = new Proxy(working, {
+      get(target, property, receiver) {
+        if (property === "transaction") {
+          return async () => {
+            throw new Error("searching for Zz Secret Holdings failed");
+          };
+        }
+        return Reflect.get(target, property, receiver);
+      },
+    });
+    const lines = log.lines.length;
+    const failed = await search("Zz Secret Holdings");
+    scope.db = working;
+    expect(failed.status).toBe(500);
+    expect(await failed.json()).toMatchObject({ error: "server_error" });
+    const logged = log.lines.slice(lines).join("\n");
+    expect(logged).toContain("account search failed");
+    expect(logged).not.toContain("Zz Secret");
   });
 });

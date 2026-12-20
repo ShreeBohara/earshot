@@ -11,9 +11,12 @@
 // header's values and their history, and the timeline's changes.
 //
 // Scale (target): a workspace of a few hundred companies, an account of tens of debriefs. The list
-// reads every company's records, the viewer's debriefs, and their proposals' targets in five
-// queries; an account reads its records, its debriefs' turns and proposals, and its records'
-// history. No query here needs an index the schema lacks at that size.
+// counts the workspace's companies, reads the viewer's debriefs and their proposals' targets, the
+// companies those are about, the rest of the list by name, and the listed companies' records and
+// changes: what it reads grows with the list and the viewer's debriefs, not the workspace. The
+// search past the list scans the workspace's companies' names and domains. An account reads its
+// records, its debriefs' turns and proposals, and its records' history. No query here needs an
+// index the schema lacks at that size.
 
 import {
   type FieldValue,
@@ -25,7 +28,7 @@ import {
 import { DEMO_CRM_EXTERNAL_ID_PREFIX, schema } from "@earshot/db";
 import type { ProposalStatus, SessionRecap } from "@earshot/events";
 import type { TimelineSource } from "@earshot/understanding/timeline";
-import { and, asc, eq, inArray, isNull, ne, notInArray, or, sql } from "drizzle-orm";
+import { and, asc, count, eq, inArray, isNull, ne, notInArray, or, sql } from "drizzle-orm";
 import type { TenantTx } from "../auth/viewer";
 import {
   focusedOn,
@@ -36,6 +39,7 @@ import {
   recordTarget,
 } from "./membership";
 import { type Approval, type ChangeRow, currentProvenance, fieldHistory } from "./provenance";
+import { searchQuery } from "./search";
 import { resolveStage, type ShownStage, type StageBook, stageBook } from "./stages";
 import { interleave, newestFirst, planPage } from "./timeline";
 import {
@@ -44,6 +48,7 @@ import {
   type AccountList,
   type AccountPerson,
   type AccountRow,
+  type AccountSearch,
   type AccountView,
   DEAL_FIELDS,
   type FieldChangeView,
@@ -97,8 +102,13 @@ function dealStage(
   return resolveStage(stages, row.connectionId, value, row.properties.pipelineId);
 }
 
-/** The most companies /accounts reads (target: a workspace holds a few hundred). */
+/**
+ * The most companies /accounts lists, but for more the viewer has debriefs in (target: a workspace
+ * holds a few hundred). The search past the list finds the rest.
+ */
 export const ACCOUNT_LIST_LIMIT = 500;
+/** The most companies the search past the list answers with. */
+export const ACCOUNT_SEARCH_LIMIT = 50;
 /** The most turns the reader is handed: the newest, when an account has more. */
 export const ACCOUNT_TURN_LIMIT = 2_000;
 
@@ -180,65 +190,36 @@ function memberTargets(row: {
   };
 }
 
+/** A company as the list reads it. */
+interface ListedCompany {
+  readonly id: string;
+  readonly name: string;
+  readonly connectionId: string | null;
+  readonly externalId: string;
+  readonly domain: string | null;
+}
+
+/** Adds `sessionIds` to `key`'s set in `sets`. */
+function addAll(sets: Map<string, Set<string>>, key: string, sessionIds: Iterable<string>): void {
+  const set = sets.get(key) ?? new Set<string>();
+  for (const id of sessionIds) set.add(id);
+  sets.set(key, set);
+}
+
 /**
- * /accounts: the workspace's companies (the first `ACCOUNT_LIST_LIMIT` by name), each with its
- * open deal, and the viewer's debriefs in it by ./membership.ts's rule; most recent activity
- * first.
+ * /accounts: the workspace's companies, each with its open deal, and the viewer's debriefs in it
+ * by ./membership.ts's rule; most recent activity first. Every company the viewer has a debrief
+ * in is listed, whatever its name; the rest fill the list by name, up to `ACCOUNT_LIST_LIMIT`.
+ * `total` counts the workspace's companies: the search finds those the list leaves out
+ * (`searchCompanies`).
  */
 export async function listAccounts(tx: TenantTx, viewer: AccountViewer): Promise<AccountList> {
   const { crmEntities, crmEntityChanges, proposals, sessions } = schema;
   const inWorkspace = eq(crmEntities.workspaceId, viewer.workspaceId);
-  const companies = await tx
-    .select({
-      id: crmEntities.id,
-      name: crmEntities.name,
-      connectionId: crmEntities.connectionId,
-      externalId: crmEntities.externalId,
-      domain: sql<string | null>`${crmEntities.properties} ->> 'domain'`,
-    })
-    .from(crmEntities)
-    .where(and(inWorkspace, eq(crmEntities.kind, "company")))
-    .orderBy(asc(crmEntities.name), asc(crmEntities.id))
-    .limit(ACCOUNT_LIST_LIMIT + 1);
-  const shown = companies.slice(0, ACCOUNT_LIST_LIMIT);
-  if (shown.length === 0) return { accounts: [], truncated: false };
-
-  const records = await tx
-    .select({
-      id: crmEntities.id,
-      kind: crmEntities.kind,
-      name: crmEntities.name,
-      connectionId: crmEntities.connectionId,
-      companyId: sql<string | null>`${crmEntities.properties} ->> 'companyId'`,
-      stage: sql<string | null>`${crmEntities.properties} ->> 'stage'`,
-      pipelineId: sql<string | null>`${crmEntities.properties} ->> 'pipelineId'`,
-      amount: sql<unknown>`${crmEntities.properties} -> 'amount'`,
-      closeDate: sql<string | null>`${crmEntities.properties} ->> 'closeDate'`,
-      currency: sql<string | null>`${crmEntities.properties} ->> 'currency'`,
-    })
-    .from(crmEntities)
-    .where(
-      and(
-        inWorkspace,
-        inArray(crmEntities.kind, ["contact", "deal"]),
-        sql`${crmEntities.properties} ->> 'companyId' is not null`,
-      ),
-    );
-
-  // Each record's account: the company on the same connection whose source id is its `companyId`.
-  const bySource = new Map(
-    shown.map((company) => [companyKey(company.connectionId, sourceIdOf(company)), company.id]),
-  );
-  const accountOf = new Map<string, string>(shown.map((company) => [company.id, company.id]));
-  const deals = new Map<string, (typeof records)[number][]>();
-  for (const record of records) {
-    const account = record.companyId
-      ? bySource.get(companyKey(record.connectionId, record.companyId))
-      : undefined;
-    if (!account) continue;
-    accountOf.set(record.id, account);
-    if (record.kind === "deal") deals.set(account, [...(deals.get(account) ?? []), record]);
-  }
+  const isCompany = and(inWorkspace, eq(crmEntities.kind, "company"));
+  const [counted] = await tx.select({ total: count() }).from(crmEntities).where(isCompany);
+  const total = counted?.total ?? 0;
+  if (total === 0) return { accounts: [], total: 0, truncated: false };
 
   const mine = and(
     eq(sessions.workspaceId, viewer.workspaceId),
@@ -272,31 +253,150 @@ export async function listAccounts(tx: TenantTx, viewer: AccountViewer): Promise
         inArray(proposals.sessionId, tx.select({ id: sessions.id }).from(sessions).where(mine)),
       ),
     );
+
+  // The records the viewer's debriefs are about: one a debrief was recorded on (with a turn), or
+  // one a proposal targets, which a turn of the debrief made.
+  const startedAt = new Map(sessionRows.map((row) => [row.id, row.startedAt]));
+  const about = new Map<string, Set<string>>();
+  for (const row of sessionRows) {
+    if (row.turns && row.focusEntityId) addAll(about, row.focusEntityId.toLowerCase(), [row.id]);
+  }
+  for (const row of targetRows) {
+    const target = proposalTarget(memberTargets(row));
+    if (target && startedAt.has(row.sessionId)) addAll(about, target, [row.sessionId]);
+  }
+
+  // Their accounts, which the list always holds: each company among them, and the company each
+  // contact or deal among them names (the one on its connection whose source id is its
+  // `companyId`).
+  const companyColumns = {
+    id: crmEntities.id,
+    name: crmEntities.name,
+    connectionId: crmEntities.connectionId,
+    externalId: crmEntities.externalId,
+    domain: sql<string | null>`${crmEntities.properties} ->> 'domain'`,
+  };
+  // A target that isn't a record's id names nothing; the column would refuse it.
+  const aboutIds = [...about.keys()].filter((id) => UUID.test(id));
+  const touched =
+    aboutIds.length === 0
+      ? []
+      : await tx
+          .select({
+            ...companyColumns,
+            kind: crmEntities.kind,
+            companyId: sql<string | null>`${crmEntities.properties} ->> 'companyId'`,
+          })
+          .from(crmEntities)
+          .where(and(inWorkspace, inArray(crmEntities.id, aboutIds)));
+  const listed = new Map<string, ListedCompany>();
+  const debriefs = new Map<string, Set<string>>();
+  const named = new Map<string, { sourceId: string; connectionId: string | null }>();
+  const namedBy = new Map<string, Set<string>>();
+  for (const row of touched) {
+    const sessionIds = about.get(row.id) ?? [];
+    if (row.kind === "company") {
+      listed.set(row.id, row);
+      addAll(debriefs, row.id, sessionIds);
+    } else if (row.companyId) {
+      const key = companyKey(row.connectionId, row.companyId);
+      named.set(key, { sourceId: row.companyId, connectionId: row.connectionId });
+      addAll(namedBy, key, sessionIds);
+    }
+  }
+  if (named.size > 0) {
+    // A demo company's external id carries the demo CRM's prefix; its records name it without.
+    const externalIds = new Set<string>();
+    for (const { sourceId, connectionId } of named.values()) {
+      externalIds.add(sourceId);
+      if (connectionId === null) externalIds.add(`${DEMO_CRM_EXTERNAL_ID_PREFIX}${sourceId}`);
+    }
+    const companies = await tx
+      .select(companyColumns)
+      .from(crmEntities)
+      .where(and(isCompany, inArray(crmEntities.externalId, [...externalIds])));
+    for (const company of companies) {
+      const sessionIds = namedBy.get(companyKey(company.connectionId, sourceIdOf(company)));
+      if (!sessionIds) continue;
+      listed.set(company.id, company);
+      addAll(debriefs, company.id, sessionIds);
+    }
+  }
+
+  // The rest of the list, by name.
+  const room = ACCOUNT_LIST_LIMIT - listed.size;
+  if (room > 0) {
+    const rest = await tx
+      .select(companyColumns)
+      .from(crmEntities)
+      .where(
+        and(
+          isCompany,
+          listed.size > 0 ? notInArray(crmEntities.id, [...listed.keys()]) : undefined,
+        ),
+      )
+      .orderBy(asc(crmEntities.name), asc(crmEntities.id))
+      .limit(room);
+    for (const company of rest) listed.set(company.id, company);
+  }
+  const shown = [...listed.values()];
+
+  // The listed companies' contacts and deals, and when each of their records last changed.
+  const sourceIds = [...new Set(shown.map(sourceIdOf))];
+  const ofListed = and(
+    inWorkspace,
+    inArray(crmEntities.kind, ["contact", "deal"]),
+    inArray(sql`${crmEntities.properties} ->> 'companyId'`, sourceIds),
+  );
+  const records = await tx
+    .select({
+      id: crmEntities.id,
+      kind: crmEntities.kind,
+      name: crmEntities.name,
+      connectionId: crmEntities.connectionId,
+      companyId: sql<string | null>`${crmEntities.properties} ->> 'companyId'`,
+      stage: sql<string | null>`${crmEntities.properties} ->> 'stage'`,
+      pipelineId: sql<string | null>`${crmEntities.properties} ->> 'pipelineId'`,
+      amount: sql<unknown>`${crmEntities.properties} -> 'amount'`,
+      closeDate: sql<string | null>`${crmEntities.properties} ->> 'closeDate'`,
+      currency: sql<string | null>`${crmEntities.properties} ->> 'currency'`,
+    })
+    .from(crmEntities)
+    .where(ofListed);
   const changeRows = await tx
     .select({
       entityId: crmEntityChanges.entityId,
       at: sql<Date>`max(${crmEntityChanges.changedAt})`.mapWith(crmEntityChanges.changedAt),
     })
     .from(crmEntityChanges)
-    .where(eq(crmEntityChanges.workspaceId, viewer.workspaceId))
+    .where(
+      and(
+        eq(crmEntityChanges.workspaceId, viewer.workspaceId),
+        inArray(
+          crmEntityChanges.entityId,
+          tx
+            .select({ id: crmEntities.id })
+            .from(crmEntities)
+            .where(or(and(isCompany, inArray(crmEntities.id, [...listed.keys()])), ofListed)),
+        ),
+      ),
+    )
     .groupBy(crmEntityChanges.entityId);
 
-  // The viewer's debriefs in each account: recorded on one of its records (with a turn), or with
-  // a proposal targeting one, which a turn of the debrief made.
-  const startedAt = new Map(sessionRows.map((row) => [row.id, row.startedAt]));
-  const debriefs = new Map<string, Set<string>>();
-  const add = (account: string | undefined, sessionId: string) => {
-    if (!account) return;
-    const set = debriefs.get(account) ?? new Set<string>();
-    set.add(sessionId);
-    debriefs.set(account, set);
-  };
-  for (const row of sessionRows) {
-    if (row.turns && row.focusEntityId) add(accountOf.get(row.focusEntityId.toLowerCase()), row.id);
-  }
-  for (const row of targetRows) {
-    const target = proposalTarget(memberTargets(row));
-    if (target && startedAt.has(row.sessionId)) add(accountOf.get(target), row.sessionId);
+  // Each record's account: the listed company on its connection whose source id is its
+  // `companyId`.
+  const bySource = new Map(
+    shown.map((company) => [companyKey(company.connectionId, sourceIdOf(company)), company.id]),
+  );
+  const accountOf = new Map<string, string>(shown.map((company) => [company.id, company.id]));
+  const deals = new Map<string, (typeof records)[number][]>();
+  for (const record of records) {
+    const account = record.companyId
+      ? bySource.get(companyKey(record.connectionId, record.companyId))
+      : undefined;
+    if (!account) continue;
+    accountOf.set(record.id, account);
+    if (record.kind === "deal") deals.set(account, [...(deals.get(account) ?? []), record]);
   }
   const lastChange = new Map<string, number>();
   for (const row of changeRows) {
@@ -348,7 +448,54 @@ export async function listAccounts(tx: TenantTx, viewer: AccountViewer): Promise
     }
     return a.name < b.name ? -1 : a.name > b.name ? 1 : a.id < b.id ? -1 : 1;
   });
-  return { accounts, truncated: companies.length > ACCOUNT_LIST_LIMIT };
+  return { accounts, total, truncated: total > accounts.length };
+}
+
+/** `text` as a LIKE pattern that matches only itself: `%`, `_`, and `\` escaped with `\`. */
+function likeLiteral(text: string): string {
+  let out = "";
+  for (const char of text)
+    out += char === "%" || char === "_" || char === "\\" ? `\\${char}` : char;
+  return out;
+}
+
+/**
+ * The search past the list (`GET /api/accounts?q=`): the workspace's companies whose name or
+ * domain holds the query as a substring, ignoring case, by name. `%`, `_`, and `\` in it match
+ * themselves. At most `ACCOUNT_SEARCH_LIMIT`, and whether more match. The query is taken as
+ * `searchQuery` leaves it (trimmed, at most 100 characters); an empty one finds nothing.
+ */
+export async function searchCompanies(
+  tx: TenantTx,
+  viewer: AccountViewer,
+  query: string,
+): Promise<AccountSearch> {
+  const words = searchQuery(query);
+  if (words === "") return { accounts: [], more: false };
+  const { crmEntities } = schema;
+  const pattern = `%${likeLiteral(words)}%`;
+  const domain = sql<string | null>`${crmEntities.properties} ->> 'domain'`;
+  const rows = await tx
+    .select({ id: crmEntities.id, name: crmEntities.name, domain })
+    .from(crmEntities)
+    .where(
+      and(
+        eq(crmEntities.workspaceId, viewer.workspaceId),
+        eq(crmEntities.kind, "company"),
+        or(
+          sql`${crmEntities.name} ilike ${pattern} escape '\\'`,
+          sql`${domain} ilike ${pattern} escape '\\'`,
+        ),
+      ),
+    )
+    .orderBy(asc(crmEntities.name), asc(crmEntities.id))
+    .limit(ACCOUNT_SEARCH_LIMIT + 1);
+  return {
+    accounts: rows
+      .slice(0, ACCOUNT_SEARCH_LIMIT)
+      .map((row) => ({ id: row.id, name: row.name, domain: text(row.domain) })),
+    more: rows.length > ACCOUNT_SEARCH_LIMIT,
+  };
 }
 
 type EntityRow = {

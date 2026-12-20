@@ -16,7 +16,7 @@ export const ACCOUNTS_COPY = {
   emptyDetail:
     "Accounts are the companies in your CRM. Load the demo CRM with months of sample debriefs, or connect your CRM and debrief a call.",
   capture: "Debrief a call",
-  truncated: "Showing the first 500 companies. Search to find the rest.",
+  moreMatches: "More companies that match",
   noDeal: "No open deal",
   never: "No debriefs yet",
 } as const;
@@ -240,6 +240,30 @@ export function shownCount(shown: number, total: number): string {
 }
 
 /** The empty search's line. */
+/** Where the search past the list stands (`GET /api/accounts?q=`), for the list's count. */
+export type PastListSearch = "idle" | "searching" | "found" | "more" | "failed";
+
+/**
+ * The list's count when the workspace holds more companies than it lists (`total` of them): how
+ * many it shows, and where the search past the list stands. Fixed words when that search fails;
+ * the list's own matches stay.
+ */
+export function truncatedCount(shown: number, total: number, search: PastListSearch): string {
+  const count = shownCount(shown, total);
+  switch (search) {
+    case "idle":
+      return `${count}; search finds the rest.`;
+    case "searching":
+      return `${count}; searching the rest…`;
+    case "found":
+      return count;
+    case "more":
+      return `${count}. More match: narrow your search to see them.`;
+    case "failed":
+      return `${count}. Couldn’t search the rest; try again.`;
+  }
+}
+
 export function noMatches(query: string): string {
   return `No account matches “${query.trim()}”.`;
 }

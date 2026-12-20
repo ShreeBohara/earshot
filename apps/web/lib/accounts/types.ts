@@ -44,10 +44,30 @@ export interface AccountRow {
 }
 
 export interface AccountList {
-  /** Most recent activity first; accounts with none after, by name. */
+  /**
+   * Most recent activity first; accounts with none after, by name. Every account the viewer has a
+   * debrief in, and the rest by name up to the list's cap.
+   */
   readonly accounts: readonly AccountRow[];
-  /** True when the workspace holds more companies than one load reads. */
+  /** How many companies the workspace holds. */
+  readonly total: number;
+  /** True when the workspace holds more companies than the list (`total` > its length). */
   readonly truncated: boolean;
+}
+
+/** A company the search past the list found (`GET /api/accounts?q=`). */
+export interface AccountMatch {
+  readonly id: string;
+  readonly name: string;
+  readonly domain: string | null;
+}
+
+/** What `GET /api/accounts?q=` answers. */
+export interface AccountSearch {
+  /** The workspace's companies that match, by name: at most the route's limit. */
+  readonly accounts: readonly AccountMatch[];
+  /** True when more companies match than it lists. */
+  readonly more: boolean;
 }
 
 /** One change to a field, with where it came from. */
