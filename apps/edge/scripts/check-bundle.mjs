@@ -1,8 +1,9 @@
 // Fails the build if test-only code reached the production bundle (dist/index.js, from
 // `wrangler deploy --dry-run`): `@earshot/agent`'s cassettes or `@earshot/evals` (its scripts,
 // scenarios, and cassettes), which only src/e2e.ts and the tests import, PGlite, which only the
-// Node tests use, or `@earshot/crm`'s `testing` and `conformance` subpaths (MemoryCrm, the engine
-// simulator, the outbox's world in memory, and the suite), which only the tests use.
+// Node tests use, `@earshot/crm`'s `testing` and `conformance` subpaths (MemoryCrm, the engine
+// simulator, the outbox's world in memory, and the suite), which only the tests use, or
+// `@earshot/calendar/node`, the calendar fetch for Node.
 import { readFileSync } from "node:fs";
 
 const bundle = readFileSync(new URL("../dist/index.js", import.meta.url), "utf8");
@@ -28,6 +29,9 @@ const forbidden = [
   "the memory world has no CRM for connections",
   // @earshot/crm/conformance: the suite's own words.
   "lost responses",
+  // @earshot/calendar/node: the Node fetch. The Worker fetches calendars with workerd's own fetch,
+  // which can't reach private addresses (docs/adr/0060).
+  "EARSHOT_ADDRESS_REFUSED",
 ];
 const found = forbidden.filter((marker) => bundle.includes(marker));
 if (found.length > 0) {

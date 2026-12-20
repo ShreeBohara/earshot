@@ -3,7 +3,13 @@
 // .dev.vars (see .dev.vars.example). All are optional here because `wrangler dev` and the tests
 // run with none: src/config.ts decides what's required outside development, and fails closed.
 interface EdgeSecrets {
+  /** Also seals calendar addresses (docs/adr/0060); `wrangler dev` falls back to a development key. */
   EARSHOT_CRM_MASTER_KEY?: string;
+  /**
+   * How many calendar addresses the minute tick advances by a phase each (1 to 20, default 3,
+   * docs/adr/0060). On Workers Free, whose 10 ms of CPU a tick shares, set it to 1.
+   */
+  EARSHOT_CALENDAR_FEEDS_PER_TICK?: string;
   EARSHOT_TWENTY_ORIGINS?: string;
   HUBSPOT_USER_CLIENT_ID?: string;
   HUBSPOT_USER_CLIENT_SECRET?: string;

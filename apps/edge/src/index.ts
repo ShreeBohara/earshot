@@ -1,10 +1,12 @@
 // The edge Worker (docs/adr/0003): the session socket's front door, the Durable Objects that hold
 // sessions, and the Queue consumer that flushes them to Postgres; from Phase 6 (WP3,
 // docs/adr/0040) also the sync outbox: `SyncWorkflow`, one `ConnectionDO` per CRM connection, the
-// sweep on a cron trigger, and the `dispatchSync` and `retrySync` RPCs.
+// sweep on a cron trigger, and the `dispatchSync` and `retrySync` RPCs; from Phase 7 (WP5a,
+// docs/adr/0060) the calendar sync on the same trigger.
 import { WorkerEntrypoint } from "cloudflare:workers";
 import { PRICE_TABLE_DATE, priceStt } from "@earshot/voice/prices";
 import { createApp } from "./app";
+import { runCalendarCron } from "./calendar/cron";
 import { runMirrorCron } from "./mirror/cron";
 import {
   handleFlushQueue,
@@ -48,10 +50,17 @@ export default class EdgeWorker extends WorkerEntrypoint<Env> {
     await handleFlushQueue(batch, this.env, this.ctx);
   }
 
-  /** The sync sweep, every minute (wrangler.jsonc's cron trigger; docs/adr/0040). */
+  /**
+   * The minute tick (wrangler.jsonc's cron trigger): the sync sweep (docs/adr/0040), the CRM
+   * mirror (docs/adr/0045), and a phase of the calendar sync (docs/adr/0060).
+   */
   override async scheduled(_controller: ScheduledController): Promise<void> {
-    const jobs = await Promise.allSettled([runSweep(this.env, this.ctx), runMirrorCron(this.env)]);
-    if (jobs.some((job) => job.status === "rejected")) throw new Error("Scheduled CRM work failed");
+    const jobs = await Promise.allSettled([
+      runSweep(this.env, this.ctx),
+      runMirrorCron(this.env),
+      runCalendarCron(this.env),
+    ]);
+    if (jobs.some((job) => job.status === "rejected")) throw new Error("Scheduled work failed");
   }
 
   /**
