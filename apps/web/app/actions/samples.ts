@@ -1,11 +1,13 @@
 "use server";
 
+import sampleCalendarFixture from "@earshot/calendar/fixtures/sample-calendar.ics";
 import { importSessionLog, loadDemoCrm } from "@earshot/db";
 import { revalidatePath } from "next/cache";
 import { hasCrmConnection } from "@/lib/accounts/load";
 import { log } from "@/lib/auth";
 import { MODE } from "@/lib/auth/config";
 import { requireViewer, withViewerTenant } from "@/lib/auth/viewer";
+import { loadSampleCalendar } from "@/lib/calendar/sample";
 import {
   ACCOUNT_HISTORIES,
   FINISHING_SAMPLE,
@@ -103,6 +105,49 @@ export async function loadSampleAccountHistoriesAction(): Promise<SampleDebriefs
   } catch (error) {
     log.error("sample account histories load failed", { error });
     return { status: "error", message: "The sample account histories didn't load. Try again." };
+  }
+}
+
+/**
+ * Settings → Data's "Load sample calendar" (Phase 7 WP5a): a week of meetings with the sample
+ * account histories' four companies, from tomorrow, as the viewer's sample calendar. Like the
+ * histories it matches against the demo CRM, so it loads that first, and it's refused when a CRM
+ * is connected. Loading it again moves its meetings to the current week.
+ */
+export async function loadSampleCalendarAction(): Promise<SampleDebriefsResult> {
+  // Outside the try: a missing session redirects to sign-in, which must not be caught.
+  const viewer = await requireViewer("/settings/data");
+  try {
+    const outcome = await withViewerTenant(async (tx) => {
+      if (await hasCrmConnection(tx, viewer.workspaceId)) return null;
+      await loadDemoCrm(tx);
+      return loadSampleCalendar(tx, {
+        fixture: sampleCalendarFixture,
+        now: new Date(),
+        viewerEmail: viewer.user.email,
+      });
+    }, viewer);
+    if (outcome === null) {
+      return {
+        status: "error",
+        message: "The sample calendar uses the demo CRM, and this workspace is connected to a CRM.",
+      };
+    }
+    if (!outcome.result.ok) {
+      return {
+        status: "error",
+        message: "You have five calendars, the most Earshot keeps. Remove one to load the sample.",
+      };
+    }
+    revalidatePath("/settings/data");
+    revalidatePath("/settings/calendar");
+    return {
+      status: "done",
+      message: `Loaded the sample calendar: ${outcome.meetings} meetings in the next two weeks.`,
+    };
+  } catch (error) {
+    log.error("sample calendar load failed", { error });
+    return { status: "error", message: "The sample calendar didn't load. Try again." };
   }
 }
 

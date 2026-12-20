@@ -10,6 +10,7 @@ const LINKS = [
   { href: "/settings/capture", label: "Capture" },
   { href: "/settings/review", label: "Review" },
   { href: "/settings/crm", label: "CRM" },
+  { href: "/settings/calendar", label: "Calendar" },
   { href: "/settings/data", label: "Data" },
 ] as const;
 
