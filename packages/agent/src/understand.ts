@@ -417,15 +417,8 @@ function pickNamed(
   const parentOf = (id: string) => index.byId.get(id)?.entity.parentId;
   const found: Resolved[] = [];
   for (const name of names) {
-    // A deal is often named by its company (spec §4.3). A person names no deal.
-    const kind = TARGET_KINDS[type].includes(name.kind)
-      ? name.kind
-      : name.kind === "company"
-        ? "deal"
-        : null;
-    if (kind === null) continue;
-    const result = linkedTarget(type, name.location, kind, null, ctx);
-    if (!fits(result)) continue;
+    const result = linkedName(type, name, ctx);
+    if (result === null) continue;
     // A name the CRM doesn't hold, between people it only sounds like, is its own card's question.
     // It's no reason to doubt the open account on this one.
     const held = index.byForm.has(normalizeName(spanText(name.location)));
@@ -449,6 +442,20 @@ function pickNamed(
   const oneAccount = records.every((id) => id === focusEntityId || parentOf(id) === focusEntityId);
   if (focusEntityId !== null && oneAccount && implied.target.entityId !== null) return implied;
   return askBetween(records, only.target);
+}
+
+/** A name as the record it links to, or a question when it's the name of two kinds of record. */
+function linkedName(type: ProposalTypeV2, name: NameSaid, ctx: UnderstandContext): Resolved | null {
+  const read = name.kinds.flatMap((said) => {
+    // A deal is often named by its company (spec §4.3). A person names no deal.
+    const kind = TARGET_KINDS[type].includes(said) ? said : said === "company" ? "deal" : null;
+    const result = kind === null ? null : linkedTarget(type, name.location, kind, null, ctx);
+    return result !== null && fits(result) ? [result] : [];
+  });
+  const [first] = read;
+  if (first === undefined) return null;
+  const records = [...new Set(read.flatMap(({ target }) => recordsOf(target)))];
+  return read.length > 1 && records.length > 1 ? askBetween(records, first.target) : first;
 }
 
 /** A question between records nothing separates, on the words that named the first. */

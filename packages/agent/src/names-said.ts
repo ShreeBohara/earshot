@@ -10,26 +10,30 @@ import type { LinkIndex, MentionInput } from "@earshot/understanding/link";
 import { normalizeName } from "@earshot/understanding/names";
 import { locateQuote, type QuoteLocation, spanText, wordSpans } from "./evidence";
 
-/** Words of the turn that name a record, and the kind of record they name. */
+/**
+ * Words of the turn that name a record, and the kinds of record they may name. More than one when,
+ * say, a company and a person share the name: the words don't tell which, so nothing may guess.
+ */
 export interface NameSaid {
   readonly location: QuoteLocation;
-  readonly kind: EntityKind;
+  readonly kinds: readonly EntityKind[];
 }
 
 /** The longest name looked for, in words: "Coastal Power Systems Site rollout" is five. */
 const MAX_NAME_WORDS = 7;
 
-/** Words that name a company also name its deals (spec §4.3), and the company is what was said. */
 const KIND_ORDER: readonly EntityKind[] = ["company", "contact", "deal"];
 
 const CAPITAL = /^[\p{Lu}\p{N}]/u;
 const POSSESSIVE = /['’]s$/iu;
 
-function kindNamed(text: string, index: LinkIndex): EntityKind | null {
+function kindsNamed(text: string, index: LinkIndex): EntityKind[] {
   const kinds = new Set(
     (index.byForm.get(normalizeName(text)) ?? []).map((record) => record.entity.kind),
   );
-  return KIND_ORDER.find((kind) => kinds.has(kind)) ?? null;
+  // Words that name a company also name its deals (spec §4.3), and the company is what was said.
+  if (kinds.has("company")) kinds.delete("deal");
+  return KIND_ORDER.filter((kind) => kinds.has(kind));
 }
 
 function overlap(a: QuoteLocation, b: QuoteLocation): boolean {
@@ -57,7 +61,7 @@ export function namesSaid(
   };
   for (const mention of quoted) {
     const location = mention.kind === null ? null : locateQuote(mention.text, utterances);
-    if (location !== null && mention.kind !== null) add({ location, kind: mention.kind });
+    if (location !== null && mention.kind !== null) add({ location, kinds: [mention.kind] });
   }
   for (const utterance of utterances) {
     const spans = wordSpans(utterance.text);
@@ -69,9 +73,9 @@ export function namesSaid(
         const written = utterance.text.slice(start, spans[at + size - 1]?.[1] ?? start);
         const text = written.replace(POSSESSIVE, "");
         if (size === 1 && !CAPITAL.test(text)) continue;
-        const kind = kindNamed(text, index);
-        if (kind === null) continue;
-        add({ location: { utterance, span: [start, start + text.length], match: "exact" }, kind });
+        const kinds = kindsNamed(text, index);
+        if (kinds.length === 0) continue;
+        add({ location: { utterance, span: [start, start + text.length], match: "exact" }, kinds });
         break;
       }
       at += Math.max(size, 1);
@@ -82,10 +86,10 @@ export function namesSaid(
   return names.sort((a, b) => position(a) - position(b) || a.location.span[0] - b.location.span[0]);
 }
 
-/** The companies among them, as the linker takes what else was said in the turn. */
+/** The companies among them, those that can only be companies, as the linker takes what else was said in the turn. */
 export function companiesSaid(names: readonly NameSaid[]): MentionInput[] {
   return names
-    .filter((name) => name.kind === "company")
+    .filter(({ kinds }) => kinds.length === 1 && kinds[0] === "company")
     .map((name) => ({ text: spanText(name.location), kind: "company", companyText: null }));
 }
 

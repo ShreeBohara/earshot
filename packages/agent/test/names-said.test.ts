@@ -202,6 +202,32 @@ describe("a name the CRM only holds sound-alikes of", () => {
   });
 });
 
+describe("a name both a company and a person have", () => {
+  const index = buildLinkIndex([
+    company("harbor", "Blue Harbor Analytics"),
+    company("marlowe", "Avery Marlowe"),
+    child("contact", "avery", "Avery Marlowe", "harbor"),
+    company("own", "Sasha Lindqvist"),
+    child("contact", "sasha", "Sasha Lindqvist", "own"),
+  ]);
+  const asked = (text: string, draft: ToolProposal, focus: string | null = null) => {
+    const found = targets(text, [draft], focus, index)[0]?.target;
+    return [found?.decision, found?.candidates.flatMap(({ entityId }) => entityId ?? []).sort()];
+  };
+
+  it("is a question, since the words don't say which", () => {
+    const text = "Avery Marlowe wants a demo";
+    expect(asked(text, note(text))).toEqual(["ask", ["avery", "marlowe"]]);
+    expect(asked(text, note(text), "marlowe")).toEqual(["ask", ["avery", "marlowe"]]);
+    expect(asked(text, promise(text, "Avery Marlowe"))).toEqual(["ask", ["avery", "marlowe"]]);
+  });
+
+  it("is one even when the person works there", () => {
+    const text = "Sasha Lindqvist wants a demo";
+    expect(asked(text, note(text))).toEqual(["ask", ["own", "sasha"]]);
+  });
+});
+
 describe("the name a promise carries", () => {
   it("wins over the open account, wherever the person works", () => {
     const text = "I promised Priya Nair a quote";
@@ -233,9 +259,9 @@ describe("the name a promise carries", () => {
 
 describe("namesSaid", () => {
   const names = (text: string) =>
-    namesSaid([said(text)], INDEX).map(({ location, kind }) => [
+    namesSaid([said(text)], INDEX).map(({ location, kinds }) => [
       text.slice(location.span[0], location.span[1]),
-      kind,
+      ...kinds,
     ]);
 
   it("reads the longest name at each place, through punctuation and possessives", () => {

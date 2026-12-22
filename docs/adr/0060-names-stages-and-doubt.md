@@ -19,7 +19,7 @@ The second turn also took two model answers, and nothing recorded why.
 **An empty target is filled from the words** (`packages/agent/src/understand.ts`), in this order:
 
 1. **The name the card carries:** a commitment's counterpart, a meeting's attendees. The linker reads it like any named target. With no account open "Alan Foster" asks between Alan, Allan and Allen Foster; with Coastal Power Systems open it links that account's Allen Foster. It wins over the open account.
-2. **A record named elsewhere in the turn, when exactly one fits.** Only names the CRM holds word for word count, and a one-word name must be capitalized. The link is always marked `link_uncertain`, because the rep didn't say the card was about it. When several fit, the card asks. A name the CRM only holds sound-alikes of doesn't outweigh the open account. When the name belongs to another account than the open one, the card asks between the two.
+2. **A record named elsewhere in the turn, when exactly one fits.** Only names the CRM holds word for word count, and a one-word name must be capitalized. The link is always marked `link_uncertain`, because the rep didn't say the card was about it. When several fit, the card asks, and so it does when a company and a person share the name. A name the CRM only holds sound-alikes of doesn't outweigh the open account. When the name belongs to another account than the open one, the card asks between the two.
 3. **The open account**, as before.
 
 **The deal stages are known** (`packages/understanding/src/stages.ts`): seven labels, HubSpot's defaults, which the demo CRM uses.
