@@ -202,7 +202,7 @@ Harness v1 (ADR-0031) builds on this harness rather than replacing it:
 - **Each debrief ends,** so its recap and speech-to-text costs are counted. The report adds suggestions right, asked, wrong and missed, wrong accounts, words misheard, and the cost and tokens per debrief. A wrong suggestion is a measurement, not a failed run.
 - **The second witness is an input.** With it on, one run gives wrong accounts both before and after it.
 - **A rehearsal** (`EARSHOT_EVAL_REHEARSAL=1`) answers for the providers in the browser, at $0. It checks the plumbing, never the models.
-- **A run by hand** has its own commands, `pnpm live:start` and `pnpm live:score` ([docs/live-run.md](../live-run.md)).
+- **A run by hand** has its own commands, `scripts/live start` and `scripts/live score` ([docs/live-run.md](../live-run.md)).
 
 ## More information
 

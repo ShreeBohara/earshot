@@ -2,9 +2,9 @@
 // through the pipeline. Pure: the same runs give the same numbers. Written for any extractor, so
 // WP11's live smoke eval can score a real model's runs the same way.
 //
-// Matching. Within a turn, each expected proposal takes the first unmatched actual proposal of its
-// type, in order. An actual proposal no expected one took is an extra; an expected one no actual
-// one matched is a miss.
+// Matching. Within a turn, each expected proposal takes the unmatched actual proposal of its type
+// whose key fields fit it best, in order where they fit equally. An actual proposal no expected one
+// took is an extra; an expected one no actual one matched is a miss.
 //
 // | Metric | Definition |
 // |---|---|

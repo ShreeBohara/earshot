@@ -7,9 +7,9 @@
 // - Wrong: it was suggested, and it's neither: a wrong record or field, or nothing expected it.
 // - Missed: the script expects it, and nothing of its type was suggested.
 //
-// Asking is the linker working as built. The scripts assume their account is open in Earshot, and no
-// screen opens one yet: without it, the 30 scripts' 100 suggestions come to 59 right and 41 asked,
-// even with every word heard and a perfect model. Free text (a note's body, a task's title) isn't
+// Asking is the linker working as built. The scripts assume their account is open in Earshot: without
+// it, the 30 scripts' 100 suggestions come to 59 right and 41 asked, even with every word heard and a
+// perfect model. A link to the right record is right even where the script expects a question. Free text (a note's body, a task's title) isn't
 // compared: a model words it its own way.
 import type { ActualProposal, ActualTurn } from "../check";
 import { type DebriefTurn, type ExpectedProposal, KEY_FIELDS } from "../schema";
@@ -101,7 +101,10 @@ export function scoreDebrief(
       if (elsewhere(first.target)) wrongAccountsBeforeWitness++;
       if (elsewhere(last.target)) wrongAccounts++;
       if (first.target.decision === "linked" || first.target.decision === "new") accountsDecided++;
-      const linked = targetMatches(expected, last);
+      // With the account open, Earshot can link what the script expects it to ask about.
+      const linked =
+        targetMatches(expected, last) ||
+        (last.target.decision === "linked" && last.target.entityId === expected.target.id);
       const asked =
         !linked &&
         last.target.decision === "ask" &&

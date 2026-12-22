@@ -1,0 +1,45 @@
+#!/bin/sh
+# The first real test (docs/live-run.md): `scripts/live start` opens Earshot on real providers, and
+# `scripts/live score` scores the last debrief.
+#
+# Plain shell, because the pinned pnpm can't start on an old Node, so nothing it runs could say
+# what's wrong. This finds Node 26 or newer, in the PATH or among nvm's, and starts pnpm with it.
+set -eu
+cd "$(dirname "$0")/.."
+
+new_enough() {
+  [ -x "$1" ] && [ "$("$1" -p 'Number(process.versions.node.split(".")[0]) >= 26' 2>/dev/null)" = true ]
+}
+
+node="$(command -v node || true)"
+if ! new_enough "$node"; then
+  for found in "${NVM_DIR:-$HOME/.nvm}"/versions/node/v*/bin/node; do
+    if new_enough "$found"; then node="$found"; fi
+  done
+fi
+if ! new_enough "$node"; then
+  echo "Earshot needs Node 26. Run \"nvm install 26\", then try again." >&2
+  exit 1
+fi
+PATH="$(dirname "$node"):$PATH"
+export PATH
+if [ ! -x "$(dirname "$node")/pnpm" ] && ! pnpm --version >/dev/null 2>&1; then
+  echo "Earshot needs pnpm. Run \"$(dirname "$node")/npm install -g pnpm\", then try again." >&2
+  exit 1
+fi
+
+case "${1:-}" in
+  start)
+    # Quiet when it works; if it doesn't, once more to show why.
+    pnpm install --frozen-lockfile --prefer-offline --silent || pnpm install --frozen-lockfile
+    exec pnpm --silent live:start
+    ;;
+  score)
+    shift
+    exec pnpm --silent live:score "$@"
+    ;;
+  *)
+    echo "Usage: scripts/live start, or scripts/live score" >&2
+    exit 1
+    ;;
+esac

@@ -3,13 +3,21 @@ import { describe, expect, it } from "vitest";
 import {
   type ActualProposal,
   type ActualTurn,
+  DEBRIEFS,
   type DebriefScript,
   debrief,
+  type ExpectedProposal,
   expectedDecision,
   turnTranscript,
   usageFromEvents,
 } from "../src";
-import { forDay, LIVE_RUN_SCRIPT, liveRunMarkdown, scoreDebrief } from "../src/understanding";
+import {
+  forDay,
+  LIVE_RUN_SCRIPT,
+  liveRunMarkdown,
+  matchTurn,
+  scoreDebrief,
+} from "../src/understanding";
 
 const script = debrief(LIVE_RUN_SCRIPT);
 const uuid = (n: number) => `01a1c6e0-0000-7000-8000-${n.toString(16).padStart(12, "0")}`;
@@ -67,6 +75,20 @@ describe("scoreDebrief", () => {
     expect(not).toMatchObject({ right: 2, asked: 0, wrong: 1, wrongAccounts: 0 });
   });
 
+  it("counts a right link where the script expects a question", () => {
+    const asking = DEBRIEFS.flatMap((source) =>
+      source.turns.filter((turn) =>
+        turn.expect.some(({ target }) => target.decision === "ask" && target.id !== null),
+      ),
+    ).slice(0, 1);
+    const linked = perfect({ ...script, turns: asking }).map((turn) => ({
+      ...turn,
+      proposals: turn.proposals.map((proposal) => ({ ...proposal, decision: "linked" as const })),
+    }));
+    expect(asking).toHaveLength(1);
+    expect(scoreDebrief(asking, linked).score).toMatchObject({ asked: 0, wrong: 0, missed: 0 });
+  });
+
   it("counts a wrong field, an extra suggestion, and a missed one", () => {
     expect(score(changed(1, { fields: { amount: { value: 81000 } } }))).toMatchObject({
       right: 2,
@@ -91,6 +113,46 @@ describe("scoreDebrief", () => {
     expect(score(changed(0, { ...wrong, askedByWitness: ["deal_001", "deal_027"] }))).toMatchObject(
       { wrongAccounts: 0, wrongAccountsBeforeWitness: 1, asked: 1, wrong: 0 },
     );
+  });
+});
+
+describe("matchTurn", () => {
+  const updates = script.turns.flatMap((turn) => turn.expect).slice(0, 2);
+  const stage = { type: "deal_update", fields: { stage: { value: "closed won" } } } as const;
+  const amount = { type: "deal_update", fields: { amount: { value: 81_500 } } } as const;
+  const other = { type: "deal_update", fields: { amount: { value: 18_500 } } } as const;
+
+  it("pairs each expected suggestion with the card that fits it best", () => {
+    // The first real debrief: the amount came back, and the stage never did.
+    expect(matchTurn(updates, [amount])).toEqual([-1, 0]);
+    expect(matchTurn(updates, [amount, stage])).toEqual([1, 0]);
+    expect(matchTurn(updates, [other, amount])).toEqual([0, 1]);
+  });
+
+  it("weighs the pairs together, not one at a time", () => {
+    const [closing, sum] = updates.map((update, index) => ({
+      ...update,
+      fields: index === 0 ? { closeDate: { value: "2026-12-24" } } : { amount: { value: 81_500 } },
+    })) as [ExpectedProposal, ExpectedProposal];
+    const wrongDate = {
+      type: "deal_update",
+      fields: { closeDate: { value: "2026-12-01" } },
+    } as const;
+    const rightDate = {
+      type: "deal_update",
+      fields: {
+        closeDate: { value: "2026-12-24" },
+        amount: { value: 1 },
+        stage: { value: "closed won" },
+      },
+    } as const;
+    // Alone, the closing date fits both cards equally. Only one order gets it right.
+    expect(matchTurn([closing, sum], [wrongDate, rightDate])).toEqual([1, 0]);
+  });
+
+  it("keeps to the order when cards fit equally", () => {
+    expect(matchTurn(updates.slice(1), [amount, amount])).toEqual([0]);
+    expect(matchTurn(updates, [{ type: "note", fields: {} }])).toEqual([-1, -1]);
   });
 });
 
@@ -170,7 +232,7 @@ describe("liveRunMarkdown", () => {
   it("never repeats what was heard, and compares other presses as one reading", () => {
     const whole = script.turns.map(turnTranscript).join(" ");
     const report = run(session([`${whole} My phone number is five five five.`]));
-    expect(report).toContain("Read in 1 presses instead of 4");
+    expect(report).toContain("Heard in 1 turns instead of 4");
     expect(report).not.toMatch(/phone|five five/);
     expect(() => run(session([]))).toThrow(/Nothing was heard/);
   });
