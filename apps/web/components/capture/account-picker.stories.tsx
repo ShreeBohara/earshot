@@ -4,9 +4,13 @@ import { useState } from "react";
 import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test";
 import type { CaptureAccount } from "@/lib/capture/accounts";
 import { ACCOUNT_LIST, HARBOR_MATCHES } from "../accounts/fixtures";
+import type { SearchAccounts } from "../accounts/use-account-search";
 import { AccountPicker } from "./account-picker";
 
 const RECENT = ACCOUNT_LIST.accounts.map(({ id, name, domain }) => ({ id, name, domain }));
+
+const searchHarbor: SearchAccounts = async (query) =>
+  query.toLowerCase().startsWith("harbor") ? HARBOR_MATCHES : { accounts: [], more: false };
 
 /** The picker holding its choice, as the capture screen does. */
 function Picker({
@@ -37,8 +41,7 @@ const meta = {
   args: {
     recent: RECENT,
     onChange: fn(),
-    search: async (query) =>
-      query.toLowerCase().startsWith("harbor") ? HARBOR_MATCHES : { accounts: [], more: false },
+    search: searchHarbor,
   },
 } satisfies Meta<typeof Picker>;
 
