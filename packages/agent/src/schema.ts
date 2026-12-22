@@ -11,8 +11,8 @@
 // two sets of rules (Phase 3 spec, WP5 step 4):
 // - Anthropic's strict tool use, which rejects numeric, string-length, pattern, and array-size
 //   keywords and takes `anyOf` but not `oneOf`;
-// - Groq's strict rules, so the same schema could move to strict mode later: every property
-//   required, `additionalProperties: false`, and optional fields as a union with `null`.
+// - Groq's strict structured output (ADR-0066): every property required, `additionalProperties:
+//   false`, and optional fields as a union with `null`. `strictSchema` in ./ask.ts does the rest.
 // So the wire schema carries types, literals, enums, and nullability only. Everything else (date
 // and time formats, lengths, limits) is checked by `submitProposalsInput`'s refinement, which runs
 // on every attempt and drives the retry.

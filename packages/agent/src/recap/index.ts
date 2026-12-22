@@ -23,7 +23,6 @@ export {
   type RecapProposal,
   type RecapProposalSource,
   recapProposals,
-  withRecapFeedback,
 } from "./prompt";
 export {
   createRecapper,

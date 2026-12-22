@@ -9,7 +9,13 @@ import type { TimelineSource } from "@earshot/understanding/timeline";
 import { joinLines } from "../prompt";
 import { SUBMIT_ANSWER } from "./schema";
 
-const RULES = `You answer a sales rep's questions about one account from the rep's debriefs: short notes spoken after calls, each recorded at a known date and time. Call ${SUBMIT_ANSWER} exactly once.
+/** How the prompt asks: as a tool call, and as a plain JSON answer. */
+export const ASK_FOR_ANSWER = {
+  tool: `Call ${SUBMIT_ANSWER} exactly once.`,
+  json: "Reply once, with the answer and its citations.",
+} as const;
+
+const RULES = `You answer a sales rep's questions about one account from the rep's debriefs: short notes spoken after calls, each recorded at a known date and time. ${ASK_FOR_ANSWER.tool}
 
 You get the account, the date and time the question is asked, the account's debrief turns recorded by then (labelled T1, T2, and so on, oldest first, each with its recorded date and time in UTC), and the question.
 
@@ -82,11 +88,4 @@ export function buildMemoryPrompt(input: MemoryPromptInput): MemoryPrompt {
     `Question: ${joinLines(input.question)}`,
   ].join("\n");
   return { instructions: RULES, prompt, turns };
-}
-
-/** The user message for a retry: the prompt, then why the last call was rejected. */
-export function withMemoryFeedback(prompt: string, problems: readonly string[]): string {
-  return `${prompt}\n\nYour previous ${SUBMIT_ANSWER} call was rejected:\n${problems
-    .map((problem) => `- ${problem}`)
-    .join("\n")}\nCall ${SUBMIT_ANSWER} again with the input corrected.`;
 }

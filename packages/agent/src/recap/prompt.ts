@@ -11,7 +11,13 @@ import { joinLines } from "../prompt";
 import type { RecapLensDefinition } from "./lenses";
 import { SUBMIT_RECAP } from "./schema";
 
-const RULES = `You write the recap of a sales rep's spoken debrief of a call. Call ${SUBMIT_RECAP} once.
+/** How the prompt asks: as a tool call, and as a plain JSON answer. */
+export const ASK_FOR_RECAP = {
+  tool: `Call ${SUBMIT_RECAP} once.`,
+  json: "Answer with the recap.",
+} as const;
+
+const RULES = `You write the recap of a sales rep's spoken debrief of a call. ${ASK_FOR_RECAP.tool}
 
 Rules:
 1. Write one headline: the call's outcome, in one sentence.
@@ -85,13 +91,6 @@ export function buildRecapPrompt(input: RecapPromptInput): RecapPrompt {
     "</proposals>",
   ].join("\n");
   return { instructions, transcript };
-}
-
-/** The user message for a retry: the transcript, then why the last call was rejected. */
-export function withRecapFeedback(transcript: string, problems: readonly string[]): string {
-  return `${transcript}\n\nYour previous ${SUBMIT_RECAP} call was rejected:\n${problems
-    .map((problem) => `- ${problem}`)
-    .join("\n")}\nCall ${SUBMIT_RECAP} again with the input corrected.`;
 }
 
 /** What `recapProposals` reads of a proposal: its `ProposalView`'s, or a `proposal.created` v2. */

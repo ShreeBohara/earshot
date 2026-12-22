@@ -12,6 +12,7 @@ import {
   type UtteranceFinalV2,
   uuidv7,
 } from "@earshot/core";
+import type { AskProgress } from "./ask";
 import { ExtractionError, type ExtractionFailure } from "./errors";
 import type { ProposalExtractor } from "./extractor";
 import { roundUsd } from "./prices";
@@ -190,6 +191,7 @@ export async function runTurn(input: RunTurnInput): Promise<TurnResult> {
     policy.deadlineMs,
   );
   const started = now();
+  const progress: AskProgress = {};
   try {
     input.onWorking?.({ state: "thinking" });
     for (let attempt = 1; ; attempt++) {
@@ -201,6 +203,7 @@ export async function runTurn(input: RunTurnInput): Promise<TurnResult> {
           openAccount,
           apiKey: input.apiKey,
           signal: controller.signal,
+          progress,
         });
         rejections = withRejections(rejections, result.rejections, attempts);
         attempts += result.attempts;

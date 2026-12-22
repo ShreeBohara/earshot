@@ -28,8 +28,8 @@ import { abortableDelay, readPrompt } from "./recap";
 import {
   anthropicError,
   anthropicToolUse,
+  groqAnswer,
   groqError,
-  groqToolCall,
   SCENARIO_API_KEY,
   type ScriptedResponse,
   type Tokens,
@@ -68,7 +68,7 @@ export function memoryResponse(
 ): ScriptedResponse {
   return provider === "anthropic"
     ? anthropicToolUse(input, { input: tokens.input, output: tokens.output }, id, SUBMIT_ANSWER)
-    : groqToolCall(
+    : groqAnswer(
         input,
         {
           input: tokens.input,
@@ -76,7 +76,6 @@ export function memoryResponse(
           reasoning: tokens.reasoning ?? 0,
         },
         id,
-        SUBMIT_ANSWER,
       );
 }
 

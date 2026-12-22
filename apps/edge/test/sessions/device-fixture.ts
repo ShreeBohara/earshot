@@ -47,7 +47,9 @@ export function deviceFor(id: string): Fixture {
 }
 type Body = {
   content?: { type: string; input: unknown }[];
-  choices?: { message?: { tool_calls?: { function: { arguments: string } }[] } }[];
+  choices?: {
+    message?: { content?: string; tool_calls?: { function: { arguments: string } }[] };
+  }[];
   usage?: {
     input_tokens?: number;
     output_tokens?: number;
@@ -85,7 +87,8 @@ function readTurn(
     const args = body.content?.find((c) => c.type === "tool_use")?.input;
     const json =
       args === undefined
-        ? body.choices?.[0]?.message?.tool_calls?.[0]?.function.arguments
+        ? (body.choices?.[0]?.message?.tool_calls?.[0]?.function.arguments ??
+          body.choices?.[0]?.message?.content)
         : JSON.stringify(args);
     result = json
       ? { ...base, status: "ok", draftJson: json }

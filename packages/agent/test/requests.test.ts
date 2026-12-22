@@ -1,9 +1,12 @@
 // What each adapter puts on the wire, read from the full request (cassettes keep only an excerpt).
 import type { LlmProvider } from "@earshot/core";
 import { describe, expect, it } from "vitest";
+import { strictSchema } from "../src/ask";
 import { createProposalExtractor } from "../src/extractor";
-import { SCENARIO_API_KEY, scenario } from "../src/testing";
+import { SUBMIT_PROPOSALS_JSON_SCHEMA } from "../src/schema";
+import { cassette, SCENARIO_API_KEY, scenario } from "../src/testing";
 import { runTurn } from "../src/turn";
+import { descriptions, replay } from "./helpers";
 
 interface Seen {
   readonly url: string;
@@ -122,7 +125,7 @@ describe("prompt v2 on the wire", () => {
 });
 
 describe("the Groq request", () => {
-  it("forces one submit_proposals call on gpt-oss-20b at the lowest reasoning effort, not strict", async () => {
+  it("asks gpt-oss-20b for strict structured output at the lowest reasoning effort, with no tool", async () => {
     const { seen, fetch, turn } = capturing("groq");
     await createProposalExtractor({ provider: "groq", fetch }).extract({
       ...turn,
@@ -135,12 +138,38 @@ describe("the Groq request", () => {
     const body = request?.body ?? {};
     expect(body.model).toBe("openai/gpt-oss-20b");
     expect(body.reasoning_effort).toBe("low");
-    expect(body.tool_choice).toEqual({ type: "function", function: { name: "submit_proposals" } });
-    const tools = body.tools as { function: { name: string; strict?: boolean } }[];
-    expect(tools.map((tool) => tool.function.name)).toEqual(["submit_proposals"]);
-    expect(tools[0]?.function).not.toHaveProperty("strict");
+    expect(body.response_format).toEqual({
+      type: "json_schema",
+      json_schema: {
+        name: "submit_proposals",
+        strict: true,
+        schema: strictSchema(SUBMIT_PROPOSALS_JSON_SCHEMA),
+      },
+    });
+    expect(body).not.toHaveProperty("tools");
+    expect(body).not.toHaveProperty("tool_choice");
     expect(body).not.toHaveProperty("temperature");
-    expect(body).not.toHaveProperty("parallel_tool_calls");
+    // With no tool to call, a prompt that names one makes the model try, and Groq refuses that.
+    expect(JSON.stringify(body.messages)).not.toContain("submit_proposals");
+    // The schema's descriptions reach the model in the prompt.
+    for (const description of descriptions(SUBMIT_PROPOSALS_JSON_SCHEMA)) {
+      expect(JSON.stringify(body.messages)).toContain(JSON.stringify(description).slice(1, -1));
+    }
+  });
+
+  it("forces the submit_proposals call instead when Groq refuses the strict request", async () => {
+    const { result, fetch } = await replay("groq", "strict-refused-then-tool");
+    expect(result.outcome).toBe("proposals");
+    expect(result.completed).toMatchObject({ attempts: 2 });
+    expect(result.completed).not.toHaveProperty("rejections");
+    expect(fetch.played).toBe(2);
+    const excerpts = cassette("groq", "strict-refused-then-tool").interactions.map(
+      (interaction) => interaction.request.excerpt as { tool_choice?: unknown },
+    );
+    expect(excerpts.map((excerpt) => excerpt.tool_choice)).toEqual([
+      undefined,
+      { type: "function", function: { name: "submit_proposals" } },
+    ]);
   });
 });
 

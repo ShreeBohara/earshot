@@ -527,9 +527,9 @@ describe("runRecap", () => {
           row,
         ),
       );
-      // The forced tool, and nothing in the recorded request but the transcript and options.
+      // Anthropic's forced tool, and nothing in the recorded request but the transcript and options.
       const excerpt = JSON.stringify(cassette.interactions[0]?.request.excerpt);
-      expect(excerpt).toContain("submit_recap");
+      if (provider === "anthropic") expect(excerpt).toContain("submit_recap");
       expect(excerpt).not.toContain(SCENARIO_API_KEY);
     });
   }
@@ -579,6 +579,21 @@ describe("runRecap", () => {
     );
     expect(throttled.result.recap.reason).toBe("rate_limited");
     expect(throttled.result.usage).toBeNull();
+  });
+
+  it("keeps to the tool after a 5xx once Groq has refused the strict request", async () => {
+    const refused = groqError(400, {
+      message: "no json_schema here",
+      type: "invalid_request_error",
+    });
+    const failed = groqError(500, { message: "boom", type: "server_error" });
+    const { cassette } = await recordRecap(
+      scenarioOf("groq", [refused, failed, failed], { outcome: "failed", attempts: 3 }),
+    );
+    const asked = cassette.interactions.map(
+      ({ request }) => (request.excerpt as { tool_choice?: unknown }).tool_choice !== undefined,
+    );
+    expect(asked).toEqual([false, true, true]);
   });
 
   it("fails as a timeout when the answer comes after the deadline", async () => {

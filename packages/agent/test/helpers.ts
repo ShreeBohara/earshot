@@ -49,3 +49,11 @@ export function expectValidPayloads(result: TurnResult): void {
   if (result.usage) UsageRecordedV1.parse(result.usage);
   TurnCompletedV1.parse(result.completed);
 }
+
+/** Every description in a JSON Schema. */
+export function descriptions(node: unknown): string[] {
+  if (typeof node !== "object" || node === null) return [];
+  return Object.entries(node).flatMap(([key, value]) =>
+    key === "description" && typeof value === "string" ? [value] : descriptions(value),
+  );
+}

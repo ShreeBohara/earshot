@@ -9,6 +9,7 @@ import {
   DEMO_CALL_TIME,
   DEMO_TIME_ZONE,
   DEMO_UTTERANCES,
+  groqAnswer,
   groqToolCall,
 } from "../src/testing/scenarios";
 
@@ -28,7 +29,7 @@ describe("fixed device destinations", () => {
     "sends only to %s with no redirects, preserves token accounting and binds its raw tool arguments to the turn",
     async (provider) => {
       const llm = { provider, model: LLM_MODELS[provider] };
-      const body = (provider === "anthropic" ? anthropicToolUse : groqToolCall)(
+      const body = (provider === "anthropic" ? anthropicToolUse : groqAnswer)(
         { proposals: [] },
         { input: 40, output: 8 },
       );
@@ -128,12 +129,14 @@ describe("a provider's rate limit", () => {
   const limited = (message: string) => () =>
     Response.json({ error: { message, code: "rate_limit_exceeded" } }, { status: 429 });
   const answered = () =>
-    Response.json(groqToolCall({ proposals: [] }, { input: 40, output: 8 }).body);
+    Response.json(groqAnswer({ proposals: [] }, { input: 40, output: 8 }).body);
   const run = async (answers: (() => Response)[], over: Partial<typeof input> = {}) => {
     const waits: (number | null)[] = [];
     const slept: number[] = [];
     let call = 0;
-    const fetch = vi.fn<typeof globalThis.fetch>(async () => {
+    const bodies: string[] = [];
+    const fetch = vi.fn<typeof globalThis.fetch>(async (url, init) => {
+      bodies.push(await new Request(url, init).text());
       const answer = answers[Math.min(call++, answers.length - 1)];
       if (!answer) throw new Error("no answer");
       return answer();
@@ -148,7 +151,7 @@ describe("a provider's rate limit", () => {
         slept.push(ms);
       },
     });
-    return { result, waits, slept, fetch };
+    return { result, waits, slept, fetch, bodies };
   };
 
   it("is waited out for as long as the message says, and the turn keeps its answer", async () => {
@@ -180,6 +183,47 @@ describe("a provider's rate limit", () => {
     expect(result).toMatchObject({ status: "error", error: "rate_limited" });
     expect(result.attempts).toBeLessThanOrEqual(6);
     expect(slept.reduce((sum, ms) => sum + ms, 0)).toBeLessThanOrEqual(RATE_LIMIT_WAIT.totalMs);
+  });
+
+  /** Groq's 400 for an answer that doesn't fit: the answer rides in the error. */
+  const refused = () =>
+    Response.json(
+      {
+        error: {
+          message: "Failed to validate JSON.",
+          code: "json_validate_failed",
+          failed_generation: JSON.stringify({ proposals: [{ type: "task", target: null }] }),
+        },
+      },
+      { status: 400 },
+    );
+
+  it("keeps the reason an answer was refused through the wait, so the turn isn't refused again", async () => {
+    const { result, bodies } = await run([refused, limited("Please try again in 20s."), answered]);
+    expect(result).toMatchObject({ status: "ok", attempts: 3 });
+    expect(bodies[0]).not.toContain("was rejected");
+    expect(bodies[1]).toContain("proposals.0.fields: ");
+    expect(bodies[2]).toBe(bodies[1]);
+  });
+
+  it("uses every request a turn has before giving up on refusals and rate limits", async () => {
+    const limit = limited("Please try again in 20s.");
+    const turn = [refused, limit, refused, limit, refused];
+    expect((await run([...turn, answered])).result).toMatchObject({ status: "ok", attempts: 6 });
+    const { result, fetch } = await run([...turn, limit]);
+    expect(result).toMatchObject({ status: "error", error: "rate_limited", attempts: 6 });
+    expect(fetch).toHaveBeenCalledTimes(6);
+  });
+
+  it("asks with the tool from then on once Groq refuses the strict request", async () => {
+    const { result, bodies } = await run([
+      () => Response.json({ error: { message: "bad response_format" } }, { status: 400 }),
+      limited("Please try again in 20s."),
+      () => Response.json(groqToolCall({ proposals: [] }, { input: 40, output: 8 }).body),
+    ]);
+    expect(result).toMatchObject({ status: "ok", attempts: 3 });
+    const tools = bodies.map((body) => "tools" in JSON.parse(body));
+    expect(tools).toEqual([false, true, true]);
   });
 
   it("ends when the debrief is cancelled mid-wait, and clears the notice", async () => {

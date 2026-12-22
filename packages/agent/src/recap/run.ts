@@ -1,4 +1,4 @@
-// The recap's call (Phase 5 spec WP10 step 2; ADR-0037): one forced `submit_recap` on the
+// The recap's call (Phase 5 spec WP10 step 2; ADR-0037): one `submit_recap` answer from the
 // session's own provider, through the same adapters as extraction, on the key `end` carried, then
 // the checks in code (`./checks.ts`), priced as `usage.recorded`.
 //
@@ -19,16 +19,8 @@ import {
   type UtteranceFinalV2,
   uuidv7,
 } from "@earshot/core";
+import { type AnswerForm, type AskProgress, askModel, parseAnswer } from "../ask";
 import {
-  APICallError,
-  generateText,
-  type JSONSchema7,
-  jsonSchema,
-  ToolChoiceViolationError,
-  tool,
-} from "ai";
-import {
-  type CallFailure,
   classifyCallError,
   ExtractionError,
   type ExtractionFailure,
@@ -36,13 +28,12 @@ import {
 } from "../errors";
 import { ADAPTERS, type ExtractorOptions, LLM_MODELS } from "../extractor";
 import { providerEndpoint } from "../gateway";
-import { findLlmPrice, LLM_PRICES, type LlmPriceRow, llmCostUsd, roundUsd } from "../prices";
+import { findLlmPrice, LLM_PRICES, type LlmPriceRow, roundUsd } from "../prices";
 import { abortableSleep, nextRetryDelay, type RetryPolicy } from "../retry";
-import { describeIssues } from "../schema";
-import { addUsage, fromSdkUsage, hasTokens, type TokenUsage, ZERO_USAGE } from "../usage";
+import { addUsage, hasTokens, type TokenUsage, ZERO_USAGE } from "../usage";
 import { type CheckedRecap, checkRecap, type SentenceTrace } from "./checks";
 import { recapLens } from "./lenses";
-import { buildRecapPrompt, type RecapProposal, withRecapFeedback } from "./prompt";
+import { ASK_FOR_RECAP, buildRecapPrompt, type RecapProposal } from "./prompt";
 import {
   SUBMIT_RECAP,
   SUBMIT_RECAP_DESCRIPTION,
@@ -80,6 +71,8 @@ export interface RecapCallInput {
   /** From `end.recap.key`: for this call only. Never stored, logged, or returned. */
   readonly apiKey: string;
   readonly signal: AbortSignal;
+  /** What earlier runs for this recap learned; this run adds to it. Fresh when absent. */
+  readonly progress?: AskProgress;
 }
 
 export interface RecapCall {
@@ -87,7 +80,7 @@ export interface RecapCall {
   readonly output: SubmitRecapInput;
   readonly usage: TokenUsage;
   readonly costUsd: number;
-  readonly attempts: 1 | 2;
+  readonly attempts: number;
   readonly latencyMs: number;
 }
 
@@ -109,16 +102,14 @@ export type RecapperOptions = Pick<
   "provider" | "model" | "fetch" | "gateway" | "prices" | "now"
 >;
 
-type AttemptOutcome =
-  | { readonly kind: "valid"; readonly input: SubmitRecapInput }
-  | { readonly kind: "invalid"; readonly problems: readonly string[] }
-  | { readonly kind: "refused" };
-
-const REFUSED: CallFailure = { code: "refused", retryable: false, detail: "content_filter" };
-const UNEXPECTED: CallFailure = { code: "provider_error", retryable: false, detail: "unexpected" };
-const NO_CALL = `the reply had no ${SUBMIT_RECAP} call; call it, with at least the headline`;
-const NOT_JSON = `the ${SUBMIT_RECAP} arguments weren't valid JSON`;
-const TRUNCATED = "the output was cut off at the token limit; write fewer or shorter sentences";
+const FORM: AnswerForm = {
+  name: SUBMIT_RECAP,
+  description: SUBMIT_RECAP_DESCRIPTION,
+  schema: SUBMIT_RECAP_JSON_SCHEMA,
+  wording: ASK_FOR_RECAP,
+  noCall: `the reply had no ${SUBMIT_RECAP} call; call it, with at least the headline`,
+  truncated: "the output was cut off at the token limit; write fewer or shorter sentences",
+};
 
 /** Throws a RangeError for a model the package has no adapter or price for. */
 export function createRecapper(options: RecapperOptions): Recapper {
@@ -133,12 +124,6 @@ export function createRecapper(options: RecapperOptions): Recapper {
   const adapter = ADAPTERS[provider];
   const endpoint = providerEndpoint(provider, options.gateway);
   const now = options.now ?? Date.now;
-  const submit = tool({
-    description: SUBMIT_RECAP_DESCRIPTION,
-    // No `validate`: every check runs below with Zod, and in `checkRecap` after it.
-    inputSchema: jsonSchema(SUBMIT_RECAP_JSON_SCHEMA as JSONSchema7),
-    ...(adapter.strict ? { strict: true } : {}),
-  });
 
   return {
     provider,
@@ -173,143 +158,32 @@ export function createRecapper(options: RecapperOptions): Recapper {
         },
         model,
       );
-      let usage = ZERO_USAGE;
-      let costUsd = 0;
-      let latencyMs = 0;
-      let problems: readonly string[] | undefined;
-      for (const attempt of [1, 2] as const) {
-        const started = now();
-        let callUsage: TokenUsage | undefined;
-        let outcome: AttemptOutcome | undefined;
-        let failure: CallFailure | undefined;
-        try {
-          const result = await generateText({
-            model: languageModel,
-            instructions: prompt.instructions,
-            messages: [
-              {
-                role: "user",
-                content: problems
-                  ? withRecapFeedback(prompt.transcript, problems)
-                  : prompt.transcript,
-              },
-            ],
-            tools: { [SUBMIT_RECAP]: submit },
-            toolChoice: { type: "tool", toolName: SUBMIT_RECAP },
-            maxRetries: 0,
-            maxOutputTokens: RECAP_MAX_OUTPUT_TOKENS[provider],
-            abortSignal: input.signal,
-            providerOptions: adapter.providerOptions,
-            onLanguageModelCallEnd: (event) => {
-              callUsage = fromSdkUsage(event.usage);
-            },
-          });
-          callUsage ??= fromSdkUsage(result.usage);
-          outcome = readOutput(result.content, result.finishReason);
-        } catch (error) {
-          outcome =
-            unansweredToolChoice(error) ??
-            (provider === "groq" ? groqRejectedToolCall(error) : undefined);
-          if (outcome === undefined) failure = classifyCallError(error, input.signal, now());
-        }
-        latencyMs += now() - started;
-        if (callUsage) {
-          usage = addUsage(usage, callUsage);
-          costUsd = roundUsd(costUsd + llmCostUsd(callUsage, price));
-        }
-        if (failure || outcome === undefined) {
-          throw extractionError(failure ?? UNEXPECTED, {
-            attempts: attempt,
-            latencyMs,
-            usage,
-            costUsd,
-          });
-        }
-        if (outcome.kind === "refused") {
-          throw extractionError(REFUSED, { attempts: attempt, latencyMs, usage, costUsd });
-        }
-        if (outcome.kind === "valid") {
-          return {
-            output: outcome.input,
-            usage,
-            costUsd,
-            attempts: attempt,
-            latencyMs: Math.round(latencyMs),
-          };
-        }
-        problems = outcome.problems;
-      }
-      throw extractionError(
-        { code: "invalid_output", retryable: false, detail: "validation_failed_twice" },
-        { attempts: 2, latencyMs, usage, costUsd },
-      );
+      const answer = await askModel({
+        form: FORM,
+        provider,
+        model: languageModel,
+        strictTool: adapter.strict,
+        jsonOptions: adapter.jsonOptions,
+        providerOptions: adapter.providerOptions,
+        maxOutputTokens: RECAP_MAX_OUTPUT_TOKENS[provider],
+        instructions: prompt.instructions,
+        prompt: prompt.transcript,
+        price,
+        signal: input.signal,
+        now,
+        // One call: a second one is ignored.
+        parse: ([first], by) => parseAnswer(submitRecapInput, SUBMIT_RECAP_JSON_SCHEMA, first, by),
+        progress: input.progress,
+      });
+      return {
+        output: answer.value,
+        usage: answer.usage,
+        costUsd: answer.costUsd,
+        attempts: answer.attempts,
+        latencyMs: answer.latencyMs,
+      };
     },
   };
-}
-
-interface ContentPartShape {
-  readonly type: string;
-  readonly toolName?: string;
-  readonly input?: unknown;
-}
-
-/** The first `submit_recap` call in a response, validated. A recap is one call. */
-function readOutput(content: readonly ContentPartShape[], finishReason: string): AttemptOutcome {
-  const call = content.find((part) => part.type === "tool-call" && part.toolName === SUBMIT_RECAP);
-  if (!call) {
-    if (finishReason === "content-filter") return { kind: "refused" };
-    if (finishReason === "length") return { kind: "invalid", problems: [TRUNCATED] };
-    return { kind: "invalid", problems: [NO_CALL] };
-  }
-  if (typeof call.input === "string") {
-    return { kind: "invalid", problems: finishReason === "length" ? [TRUNCATED] : [NOT_JSON] };
-  }
-  return validate(call.input);
-}
-
-/** AI SDK 7 throws when a forced tool isn't called: a refusal, or invalid output to retry. */
-function unansweredToolChoice(error: unknown): AttemptOutcome | undefined {
-  if (!ToolChoiceViolationError.isInstance(error)) return undefined;
-  if (error.finishReason === "content-filter") return { kind: "refused" };
-  return { kind: "invalid", problems: [error.finishReason === "length" ? TRUNCATED : NO_CALL] };
-}
-
-function validate(input: unknown): AttemptOutcome {
-  const parsed = submitRecapInput.safeParse(input);
-  return parsed.success
-    ? { kind: "valid", input: parsed.data }
-    : { kind: "invalid", problems: describeIssues(parsed.error) };
-}
-
-/** Groq's 400 `tool_use_failed` carries the model's arguments: invalid output, read back out. */
-function groqRejectedToolCall(error: unknown): AttemptOutcome | undefined {
-  if (!APICallError.isInstance(error) || error.statusCode !== 400) return undefined;
-  let body: unknown;
-  try {
-    body = JSON.parse(error.responseBody ?? "");
-  } catch {
-    return undefined;
-  }
-  const failure = (body as { error?: { code?: unknown; failed_generation?: unknown } } | null)
-    ?.error;
-  if (failure?.code !== "tool_use_failed") return undefined;
-  const generation = parseJson(failure.failed_generation);
-  const call = Array.isArray(generation) ? generation[0] : generation;
-  const args = (call as { arguments?: unknown } | null)?.arguments;
-  const input = typeof args === "string" ? parseJson(args) : (args ?? call);
-  if (input === undefined || input === null || typeof input !== "object") {
-    return { kind: "invalid", problems: [`the ${SUBMIT_RECAP} call didn't match its schema`] };
-  }
-  return validate(input);
-}
-
-function parseJson(text: unknown): unknown {
-  if (typeof text !== "string") return text;
-  try {
-    return JSON.parse(text);
-  } catch {
-    return undefined;
-  }
 }
 
 // ─── runRecap ─────────────────────────────────────────────────────────────────────────────────
@@ -456,6 +330,8 @@ export async function runRecap(input: RunRecapInput): Promise<RecapResult> {
     policy.deadlineMs,
   );
   const started = now();
+  // One for every try, so a try after a 5xx doesn't ask again in a form Groq refused.
+  const progress: AskProgress = {};
   try {
     for (let attempt = 1; ; attempt++) {
       try {
@@ -465,6 +341,7 @@ export async function runRecap(input: RunRecapInput): Promise<RecapResult> {
           lens: input.lens,
           apiKey: input.apiKey,
           signal: controller.signal,
+          progress,
         });
         attempts += call.attempts;
         latencyMs += call.latencyMs;

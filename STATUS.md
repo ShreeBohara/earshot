@@ -67,6 +67,8 @@ The second real debrief, the same day in hands-free, split one line of the scrip
 
 The third real debrief's three cards were all right. A question about a deal's amount now goes when another card gives it, and a card two readings disagree on no longer shows percentages. The second witness still asks when it hears another first name: the exception was measured and let a wrong person through. It no longer asks because of a possessive only one reading has ("Priya Nair's"). [Decision](docs/adr/0064-answered-questions-and-two-readings.md)
 
+The first eight scripts on real providers (December 22, 2026) lost four turns to Groq: three to answers it refused for a left-out field, one to its rate limit. Groq is now asked for strict structured output, an answer that only leaves out empty fields is filled in, and a turn remembers across a rate limit why its last answer was refused. No key has tried the strict request yet; if Groq refuses it, the old request is used. [Decision](docs/adr/0066-strict-answers-from-groq.md)
+
 A rep can also choose the call's account before talking, on the start screen or from the account's page, and give a card without a record one in Capture or the Inbox. Checked with the fake providers only. Decisions: [ADR-0035](docs/adr/0035-the-review-inbox.md), [ADR-0038](docs/adr/0038-corrections-and-follow-up-questions.md)
 
 ### Phase 6 gate evidence

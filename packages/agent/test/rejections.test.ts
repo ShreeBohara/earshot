@@ -12,7 +12,7 @@ import {
   DEMO_CALL_TIME,
   DEMO_TIME_ZONE,
   DEMO_UTTERANCES,
-  groqToolCall,
+  groqAnswer,
 } from "../src/testing/scenarios";
 
 const TURN_ID = "01a1c6e5-0000-7000-8000-0000000000aa";
@@ -31,8 +31,7 @@ const refused = (generation: string) =>
     { error: { message: SECRET_WORDS, code: "tool_use_failed", failed_generation: generation } },
     { status: 400 },
   );
-const answered = (input: object) =>
-  Response.json(groqToolCall(input, { input: 40, output: 8 }).body);
+const answered = (input: object) => Response.json(groqAnswer(input, { input: 40, output: 8 }).body);
 
 async function turn(...responses: Response[]) {
   const fetch = vi.fn<typeof globalThis.fetch>();
@@ -80,12 +79,17 @@ describe("a turn's rejected answers", () => {
   it("records both when the turn fails twice, and never the words", async () => {
     const completed = await turn(
       refused(SECRET_WORDS),
-      answered({ proposals: [task({ [SECRET_WORDS]: SECRET_WORDS })] }),
+      answered({
+        proposals: [
+          { ...task({ dueDate: { value: "Friday", quote: "x" } }), [SECRET_WORDS]: SECRET_WORDS },
+        ],
+      }),
     );
     expect(completed.outcome).toBe("invalid_output");
     expect(completed.rejections).toEqual([
       { attempt: 1, by: "provider", field: null, rule: "schema_mismatch" },
-      { attempt: 2, by: "earshot", field: "fields", rule: "unknown_field" },
+      { attempt: 2, by: "earshot", field: "proposals", rule: "unknown_field" },
+      { attempt: 2, by: "earshot", field: "dueDate.value", rule: "bad_date" },
     ]);
     expect(JSON.stringify(completed)).not.toContain("Zanzibar");
   });
