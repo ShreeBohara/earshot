@@ -15,6 +15,9 @@ import { pg_trgm } from "@electric-sql/pglite/contrib/pg_trgm";
 import { vector } from "@electric-sql/pglite-pgvector";
 import { LIVE_RUN_USER, PGLITE_DIR } from "./live-user";
 
+/** Nothing to score yet: an answer, not a failure, so it ends without pnpm's error under it. */
+class NothingYet extends Error {}
+
 const DEMO_ID = /^demo:((?:co|ct|deal)_\d{3})$/;
 
 async function main(): Promise<void> {
@@ -23,7 +26,7 @@ async function main(): Promise<void> {
   });
   const script = debrief(values.script);
   if (!existsSync(PGLITE_DIR))
-    throw new Error("There's no debrief yet. Run pnpm live:start first.");
+    throw new NothingYet("There's no debrief yet. Start Earshot and read the script first.");
   const copy = mkdtempSync(path.join(tmpdir(), "earshot-live-score-"));
   try {
     cpSync(PGLITE_DIR, copy, { recursive: true });
@@ -41,9 +44,10 @@ async function main(): Promise<void> {
       [LIVE_RUN_USER],
     );
     const [session] = sessions;
-    if (!session) throw new Error("There's no debrief yet. Read the script, then run this again.");
+    if (!session)
+      throw new NothingYet("There's no debrief yet. Read the script, then run this again.");
     if (!session.ended_at) {
-      throw new Error(
+      throw new NothingYet(
         "The last debrief isn't saved yet. End it (Esc), wait 20 seconds, try again.",
       );
     }
@@ -83,5 +87,5 @@ async function main(): Promise<void> {
 
 main().catch((error: unknown) => {
   console.error(`\n${error instanceof Error ? error.message : error}\n`);
-  process.exit(1);
+  process.exit(error instanceof NothingYet ? 0 : 1);
 });

@@ -89,7 +89,7 @@ export function liveRunMarkdown(source: DebriefScript, run: LiveRun): string {
   const [firstPart] = parts;
   if (!firstTurn || !firstPart) throw new Error("Nothing was heard in this debrief.");
   if (!asWritten) {
-    // Read in more or fewer presses than the script has parts: compare it as one.
+    // Heard in more or fewer turns than the script has parts, as hands-free can: compare it as one.
     parts = [
       {
         ...firstPart,
@@ -147,7 +147,7 @@ export function liveRunMarkdown(source: DebriefScript, run: LiveRun): string {
     ...(asWritten
       ? []
       : [
-          `- Read in ${all.length} presses instead of ${script.turns.length}, so it was compared as one.`,
+          `- Heard in ${all.length} turns instead of ${script.turns.length}, so it was compared as one.`,
         ]),
     ...(usage.sttUsd === 0 || !run.events.some((event) => event.type === "recap.created")
       ? ["- The last costs aren't saved yet. Wait 20 seconds and run this again."]

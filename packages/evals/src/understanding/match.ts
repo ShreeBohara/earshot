@@ -14,19 +14,40 @@ export interface ComparableProposal {
   readonly fields: Readonly<Record<string, { readonly value: unknown } | undefined>>;
 }
 
-/** Each expected proposal's matched actual proposal index, or -1. */
+/** How well a card's key fields fit an expected one's: one up for each right, one down for each not. */
+function fit(expected: ExpectedProposal, actual: Pick<ComparableProposal, "fields">): number {
+  const extra = KEY_FIELDS[expected.type].filter(
+    (name) => !(name in expected.fields) && actual.fields[name] !== undefined,
+  );
+  return keyFieldResults(expected, actual).reduce(
+    (sum, field) => sum + (field.ok ? 1 : -1),
+    -extra.length,
+  );
+}
+
+/**
+ * Each expected proposal's matched actual proposal index, or -1: the best fit of its type by key
+ * fields, and in order where they fit equally. The record plays no part, so that a card linked to
+ * the wrong one is never paired away from sight.
+ */
 export function matchTurn(
   expected: readonly ExpectedProposal[],
-  actual: readonly Pick<ComparableProposal, "type">[],
+  actual: readonly Pick<ComparableProposal, "type" | "fields">[],
 ): number[] {
+  const matches = expected.map(() => -1);
   const taken = new Set<number>();
-  return expected.map((proposal) => {
-    const index = actual.findIndex(
-      (candidate, at) => !taken.has(at) && candidate.type === proposal.type,
-    );
-    if (index >= 0) taken.add(index);
-    return index;
-  });
+  const pairs = expected.flatMap((proposal, index) =>
+    actual.flatMap((candidate, at) =>
+      candidate.type === proposal.type ? [{ index, at, fit: fit(proposal, candidate) }] : [],
+    ),
+  );
+  // The sort is stable, so equal fits stay in order.
+  for (const { index, at } of pairs.sort((a, b) => b.fit - a.fit)) {
+    if (matches[index] !== -1 || taken.has(at)) continue;
+    matches[index] = at;
+    taken.add(at);
+  }
+  return matches;
 }
 
 /** Whether a final target is the expected one: the record, for a link; offered, for an ask. */

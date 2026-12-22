@@ -6,25 +6,21 @@ Both need a [Deepgram key](https://console.deepgram.com) and a [Groq key](https:
 
 ## Run A: read it yourself (about 10 minutes)
 
-Use Chrome, somewhere quiet. Any day works.
+Find somewhere quiet. Any day works. Earshot opens in your default browser: Chrome, or one built on it, such as Comet, which the first run used.
 
-1. **Start Earshot.** Open Terminal in the `earshot` folder and run these one at a time:
-
-   ```bash
-   pnpm install
-   ```
+1. **Start Earshot.** Open Terminal in the `earshot` folder and run:
 
    ```bash
-   pnpm live:start
+   scripts/live start
    ```
 
-   After a minute or two it says "Earshot is ready", and your browser opens on **Settings → Keys**, already signed in as a test user with made-up customers. Leave Terminal open.
+   After a minute or two it says "Earshot is ready", and your browser opens on **Settings → Keys**, already signed in as a test user with made-up customers. Leave Terminal open. If you're ever signed out, press Enter there and the browser opens signed in again.
 
-2. **Add your two keys.** Choose Deepgram, paste its key, and click **Check and save**. Do the same for Groq. Each should show a green **Checked**.
+2. **Add your two keys,** unless they're still there from last time. Choose Deepgram, paste its key, and click **Check and save**. Do the same for Groq. Each should show a green **Checked**.
 
 3. **Open Capture** (top right). The page should show Deepgram Nova-3 and Groq. When it asks about a second witness, keep **Yes** and click **Save choice**. Click **Start debrief** and allow the microphone.
 
-4. **Read the four parts.** For each one, hold the space bar, read it in your normal voice, and let go. Then **wait a minute** before the next, and look over its card meanwhile. Groq's free plan allows about one part a minute, and going faster makes Earshot look slow.
+4. **Read the four parts.** For each one, hold the space bar, read it in your normal voice, and let go. Look over its card before the next. There's no need to wait longer: in the first run the parts were 10 to 24 seconds apart, and Groq's free plan never slowed it down. **Hands-free** works too: switch to it and pause after each part. Everything it hears then counts, so save "hello, is this on?" for another time.
 
    > 1. Coastal Power Systems in Atlanta. Allen Foster, their COO, countersigned the site rollout this morning, so mark it closed won.
    > 2. The final amount on the Coastal rollout was eighty-one thousand five hundred after we dropped the training bundle.
@@ -45,7 +41,7 @@ Use Chrome, somewhere quiet. Any day works.
 6. **Get the score.** Wait 20 seconds, open a second Terminal tab in the same folder, and run:
 
    ```bash
-   pnpm live:score
+   scripts/live score
    ```
 
    It prints the words heard right, the suggestions right, asked, wrong and missed, the time from the end of your speech to the words and to the card, and the cost. It saves the same report in `apps/web/.data/live-run/`. The report never contains what you said, your keys, or any audio.
@@ -56,11 +52,11 @@ Use Chrome, somewhere quiet. Any day works.
 
 | What you see | What to do |
 |---|---|
-| "Something is already running on port…" | Earshot is open in another Terminal. Press Ctrl+C there, then start again. |
-| "Unsupported engine", or an error about Node | Run `nvm install`, then start again. |
-| The browser didn't open | Copy the link from Terminal into Chrome. It works once; for a new one, press Ctrl+C and start again. |
+| "Something is already running on port…" | If Earshot is open in another Terminal, press Ctrl+C there and start again. If another program has the port, do what the message says, and use the same port each time: the browser keeps your keys per port. |
+| "Earshot needs Node 26" | Run `nvm install 26`, then start again. |
+| The browser didn't open, or it asks for your email | Press Enter in Terminal for a new sign-in link. Each works once, for 5 minutes. No email is ever sent. |
 | A key says **Rejected** | Copy it again, all of it. If it still fails, make a new key. |
-| No words appear | Check that Chrome may use the microphone (the icon beside the address), and that the right one is picked in the Mac's Sound settings. |
+| No words appear | Check that the browser may use the microphone (the icon beside the address), and that the right one is picked in the Mac's Sound settings. |
 | "The model provider is limiting requests" | Groq's free limit. Earshot waits it out and carries on, so leave it a minute. A part that still gets no card counts as missed. |
 | A card is wrong or missing | That's a result, not a failure. Carry on, and the score will show it. |
 | "The last debrief isn't saved yet" | Click End debrief, wait 20 seconds, and score it again. |
