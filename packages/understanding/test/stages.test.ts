@@ -67,6 +67,16 @@ describe("carryingSpans", () => {
   it("finds none when the words don't say the value, so the whole quote counts", () => {
     expect(carrying("amount", 42, "about 81,500")).toEqual([]);
     expect(carrying("verbatim", "Closed won", "market closed to win")).toEqual([]);
-    expect(carrying("text", "Renew", "they want to expand")).toEqual([]);
+    expect(carrying("text", "Renew", "it is what it is")).toEqual([]);
+  });
+
+  it("keeps every content word when free text says something the quote doesn't", () => {
+    // The speech engine's doubt about "fifteen" is doubt about the $15,000.
+    expect(carrying("text", "Send a $15,000 quote", "send them a fifteen thousand quote")).toEqual([
+      "send",
+      "fifteen",
+      "thousand",
+      "quote",
+    ]);
   });
 });

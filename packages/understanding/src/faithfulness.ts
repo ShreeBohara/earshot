@@ -549,7 +549,9 @@ function wordsSaying(input: FieldInput, value: string): Span[] {
  * about the 81,500.
  * - Amounts and dates: the expressions that read as the value ("81,500", "the end of the week").
  * - Stages, names, emails, and phones: the words that say the value.
- * - Free text and times: the quote's content words, for free text only those the value uses.
+ * - Free text and times: the quote's content words. For free text only those the value uses, once
+ *   they account for every content word of the value: an unsure "fifteen" behind a "$15,000" the
+ *   model wrote has no match in it, and must still show.
  *
  * Empty when no words can be singled out: then the whole quote counts, so doubt is never hidden.
  * `value` is the value as stored, after the check.
@@ -583,10 +585,16 @@ export function carryingSpans(
       return typeof value === "string" ? wordsSaying(input, value) : [];
     case "time":
     case "text": {
-      const used = input.kind === "text" ? new Set(contentWords(String(value))) : null;
-      return quoteWords(input).filter(([from, to]) =>
-        contentWords(input.utterance.slice(from, to)).some((word) => used?.has(word) ?? true),
-      );
+      const content = quoteWords(input).flatMap((span) => {
+        const words = contentWords(input.utterance.slice(span[0], span[1]));
+        return words.length > 0 ? [{ span, words }] : [];
+      });
+      const used = new Set(input.kind === "text" ? contentWords(String(value)) : []);
+      const said = new Set(content.flatMap(({ words }) => words));
+      const accounted = used.size > 0 && [...used].every((word) => said.has(word));
+      return content
+        .filter(({ words }) => !accounted || words.some((word) => used.has(word)))
+        .map(({ span }) => span);
     }
   }
 }

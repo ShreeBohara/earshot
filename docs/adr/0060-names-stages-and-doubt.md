@@ -19,7 +19,7 @@ The second turn also took two model answers, and nothing recorded why.
 **An empty target is filled from the words** (`packages/agent/src/understand.ts`), in this order:
 
 1. **The name the card carries:** a commitment's counterpart, a meeting's attendees. The linker reads it like any named target. With no account open "Alan Foster" asks between Alan, Allan and Allen Foster; with Coastal Power Systems open it links that account's Allen Foster. It wins over the open account.
-2. **A record named elsewhere in the turn, when exactly one fits.** Only names the CRM holds word for word count, and a one-word name must be capitalized. The link is always marked `link_uncertain`, because the rep didn't say the card was about it. When several fit, the card asks. When the name belongs to another account than the open one, the card asks between the two.
+2. **A record named elsewhere in the turn, when exactly one fits.** Only names the CRM holds word for word count, and a one-word name must be capitalized. The link is always marked `link_uncertain`, because the rep didn't say the card was about it. When several fit, the card asks. A name the CRM only holds sound-alikes of doesn't outweigh the open account. When the name belongs to another account than the open one, the card asks between the two.
 3. **The open account**, as before.
 
 **The deal stages are known** (`packages/understanding/src/stages.ts`): seven labels, HubSpot's defaults, which the demo CRM uses.
@@ -28,7 +28,7 @@ The second turn also took two model answers, and nothing recorded why.
 - The model gets them in the tool's schema, with the instruction to quote what was transcribed.
 - A listed stage its quote doesn't say is a question: `ambiguous_value`, with the model's stage and the nearest other one as readings. It's loud, so "accept all" and policies skip it.
 
-**Doubt is judged by the words that carry the value** (`carryingSpans`): the expression for an amount or a date, the words that say a name or a stage, and for free text the content words the value uses. When no words can be singled out, the whole quote counts. The evidence still plays the whole quote.
+**Doubt is judged by the words that carry the value** (`carryingSpans`): the expression for an amount or a date, the words that say a name or a stage, and for free text the content words the value uses, or all of them when the value says something the quote doesn't. When no words can be singled out, the whole quote counts. The evidence still plays the whole quote.
 
 **`turn.completed` may carry `rejections`:** for each rejected model answer, which call it was, whether the provider or Earshot refused it, the field and the rule. The rules are an enum, and a field must match the tool schema's own names, so no word the rep said or the model wrote can be stored. The field is optional, so events written before it still parse, and the schema version stays 1.
 

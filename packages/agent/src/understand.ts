@@ -62,6 +62,7 @@ import {
   link,
   type MentionInput,
 } from "@earshot/understanding/link";
+import { normalizeName } from "@earshot/understanding/names";
 import { evidenceFor, locateQuote, type QuoteLocation, spanText } from "./evidence";
 import { linkedMention, linkerMention, TARGET_KINDS, withRecentLinks } from "./link-context";
 import { companiesSaid, type NameSaid, namesSaid, within } from "./names-said";
@@ -365,10 +366,7 @@ function unnamedTarget(draft: ToolProposal, context: UnderstandContext): Resolve
   const carried = quote === undefined ? null : locateQuote(quote, ctx.utterances);
   if (carried !== null) {
     const inside = said.filter((name) => within(name, carried));
-    const named =
-      inside.length > 0
-        ? pickNamed(draft.type, inside, implied, ctx)
-        : heardAs(carried, draft, ctx);
+    const named = pickNamed(draft.type, inside, implied, ctx) ?? heardAs(carried, draft, ctx);
     if (named !== null) return named;
   }
 
@@ -382,6 +380,8 @@ function unnamedTarget(draft: ToolProposal, context: UnderstandContext): Resolve
     // Another account's record was named while this one is open: either may be meant.
     return askBetween([...recordsOf(named.target), implied.target.entityId], named.target);
   }
+  // "Acme Corp", said with Acme Corp open, may be the company or its deal: it's still the account.
+  if (named.target.decision === "ask" && implied.target.entityId !== null) return implied;
   if (named.target.decision !== "linked" || named.target.basis === "focus") return named;
   const uncertain = named.flags.some((item) => item.kind === "link_uncertain");
   return {
@@ -426,6 +426,10 @@ function pickNamed(
     if (kind === null) continue;
     const result = linkedTarget(type, name.location, kind, null, ctx);
     if (!fits(result)) continue;
+    // A name the CRM doesn't hold, between people it only sounds like, is its own card's question.
+    // It's no reason to doubt the open account on this one.
+    const held = index.byForm.has(normalizeName(spanText(name.location)));
+    if (result.target.decision === "ask" && !held && implied.target.entityId !== null) continue;
     const records = recordsOf(result.target).join();
     if (!found.some(({ target }) => recordsOf(target).join() === records)) found.push(result);
   }

@@ -6,6 +6,7 @@ import { buildLinkIndex } from "@earshot/understanding/link";
 import { describe, expect, it } from "vitest";
 import { namesSaid } from "../src/names-said";
 import type { ToolProposal } from "../src/schema";
+import { DEMO_ENTITIES, DEMO_FOCUS_ID } from "../src/testing/scenarios";
 import { understandTurn } from "../src/understand";
 
 const company = (id: string, name: string, aliases: string[] = []): EntityRef => ({
@@ -38,10 +39,15 @@ const said = (text: string): UtteranceFinalV2 => ({
   witness: "biased",
 });
 
-function targets(text: string, drafts: readonly ToolProposal[], focusEntityId: string | null) {
+function targets(
+  text: string,
+  drafts: readonly ToolProposal[],
+  focusEntityId: string | null,
+  index = INDEX,
+) {
   return understandTurn(drafts, {
     utterances: [said(text)],
-    session: { index: INDEX, focusEntityId, recent: [] },
+    session: { index, focusEntityId, recent: [] },
     callTime: "2026-12-22T03:34:57.835Z",
     timeZone: "America/Los_Angeles",
   }).proposals.map((proposal) =>
@@ -158,6 +164,14 @@ describe("with an account open", () => {
     expect(found.flags).toEqual(["implied_target"]);
   });
 
+  it("keeps the account when it's the one named, though a deal shares its name", () => {
+    const text = "Blue Harbor Analytics wants a demo";
+    expect(target(text, note(text), "harbor")).toMatchObject({
+      decision: "linked",
+      entityId: "harbor",
+    });
+  });
+
   it("still implies the account when nobody is named", () => {
     for (const text of ["Support tickets have dropped", "the beacon project is on track"]) {
       expect(target(text, note(text), "harbor")).toMatchObject({
@@ -165,6 +179,25 @@ describe("with an account open", () => {
         basis: "focus",
       });
     }
+  });
+});
+
+describe("a name the CRM only holds sound-alikes of", () => {
+  // Donna Lee and Dana Li are in the demo CRM, and Dana Lee isn't.
+  const text = "Met Dana Lee. The pilot starts Monday.";
+  const drafts: ToolProposal[] = [
+    { ...note("Met Dana Lee"), target: { quote: "Dana Lee", kind: "contact", company: null } },
+    note("The pilot starts Monday"),
+  ];
+  const second = (focusEntityId: string | null) =>
+    targets(text, drafts, focusEntityId, buildLinkIndex(DEMO_ENTITIES))[1]?.target;
+
+  it("doesn't take another card from the open account", () => {
+    expect(second(DEMO_FOCUS_ID)).toMatchObject({ entityId: DEMO_FOCUS_ID, basis: "focus" });
+  });
+
+  it("is still better than no record when no account is open", () => {
+    expect(second(null)?.decision).toBe("ask");
   });
 });
 
