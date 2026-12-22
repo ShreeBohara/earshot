@@ -41,11 +41,13 @@ async function openCapture(page: Page, query = "") {
   return start;
 }
 
-async function expectNoViolations(page: Page, state: string): Promise<void> {
+/** Fails on a serious axe violation in either theme, apart from the rule named in `except`. */
+async function expectNoViolations(page: Page, state: string, except?: string): Promise<void> {
   for (const colorScheme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme });
     await settled(page);
-    expect(await seriousViolations(page), `${state} (${colorScheme})`).toEqual([]);
+    const found = (await seriousViolations(page)).filter((line) => !line.startsWith(`${except}:`));
+    expect(found, `${state} (${colorScheme})`).toEqual([]);
   }
   await page.emulateMedia({ colorScheme: "light" });
 }
@@ -67,7 +69,14 @@ test("an account chosen by keyboard is sent, shown, and what the cards link to",
   await page.keyboard.press("ArrowDown");
   await expect(page.getByText("Recent accounts")).toBeVisible(cold);
   await expect(page.getByRole("option")).toHaveCount(6);
-  await expectNoViolations(page, "the picker open");
+  // While its list is open, Base UI hides the rest of the page from assistive tech but leaves it
+  // focusable, which the rule flags. Tab closes the list first, so focus never lands there.
+  await expectNoViolations(page, "the picker open", "aria-hidden-focus");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("option")).toHaveCount(0);
+  await expect(page.locator("[aria-hidden=true]:focus, [aria-hidden=true] :focus")).toHaveCount(0);
+  await page.keyboard.press("Shift+Tab");
+  await expect(box).toBeFocused();
   await page.keyboard.type("akme");
   await expect(page.getByRole("option")).toHaveCount(1, cold);
   await page.keyboard.press("Enter");
