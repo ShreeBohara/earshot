@@ -62,6 +62,11 @@ const CorrectRequest = z.strictObject({
   questionId: z.uuid().optional(),
   said: z.discriminatedUnion("input", [TypedWords, SpokenWords]),
   /**
+   * The record picked on the card, by its id: only with `field: "target"` and typed words, which
+   * are then its name. Only that record can be linked, so two of the same name can't be confused.
+   */
+  entityId: z.uuid().optional(),
+  /**
    * The rep's IANA time zone, which the session's log doesn't keep: "Friday" and "the 14th" are
    * read on the rep's calendar, from the call's start. Without it, dates are read in UTC.
    */

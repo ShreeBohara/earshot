@@ -154,6 +154,34 @@ describe("SessionClient.sendCorrection", () => {
     expect(route).toHaveBeenCalledTimes(1);
   });
 
+  it("carries a picked record's id over the socket, and to the route after the seal", async () => {
+    const route = vi.fn<CorrectionRoute>(async () => ({ proposalId: "p2" }));
+    const { server, client } = await harness({ route });
+    const entityId = "0000000e-0000-7000-8000-0000000000aa";
+    const { questionId: _question, ...unasked } = correction;
+    const picked = {
+      ...unasked,
+      field: "target",
+      typed: { ...correction.typed, text: "Allen Foster" },
+      entityId,
+    };
+    await expect(client.sendCorrection(picked)).resolves.toEqual({ ok: true, via: "socket" });
+    expect(server.received.find((message) => message.t === "correct")).toMatchObject({
+      field: "target",
+      typed: { text: "Allen Foster" },
+      entityId,
+    });
+    server.seal();
+    await settle(400);
+    await client.sendCorrection({
+      ...picked,
+      correctionId: "0000000f-0000-7000-8000-0000000000ac",
+    });
+    expect(route).toHaveBeenCalledWith(
+      expect.objectContaining({ field: "target", text: "Allen Foster", entityId }),
+    );
+  });
+
   it("passes the route's refusal on as its code", async () => {
     const route: CorrectionRoute = async () => {
       throw Object.assign(new Error("refused"), { code: "unreadable" });

@@ -37,6 +37,8 @@ export interface TypedCorrection {
   /** The follow-up question it answers, if any. */
   readonly questionId: string | null;
   readonly text: string;
+  /** The record picked on the card, whose name `text` then is: only that record is linked. */
+  readonly entityId?: string;
 }
 
 /** A spoken correction's request: the next turn the rep says is its words. */
@@ -116,6 +118,7 @@ export function correctionRoute(
             field: request.field,
             ...(request.questionId ? { questionId: request.questionId } : {}),
             said: { input: "typed" as const, text: request.text },
+            ...(request.entityId ? { entityId: request.entityId } : {}),
             ...(browserTimeZone() ? { timeZone: browserTimeZone() } : {}),
           };
     let response: Response;
@@ -191,6 +194,7 @@ export function routeCorrectionSink(fetchImpl?: typeof fetch): CorrectionSink {
         field: correction.field,
         ...(correction.questionId ? { questionId: correction.questionId } : {}),
         text: correction.text,
+        ...(correction.entityId ? { entityId: correction.entityId } : {}),
       }),
     skip: (sessionId, questionId) => send(sessionId, { t: "skip", questionId }),
   };
@@ -206,6 +210,7 @@ export interface CorrectionWriter {
     readonly field: string;
     readonly questionId?: string;
     readonly typed?: { readonly utteranceId: string; readonly text: string };
+    readonly entityId?: string;
   }): Promise<CorrectionDelivery>;
   sendFollowupSkip(questionId: string): Promise<CorrectionDelivery>;
 }
@@ -228,6 +233,7 @@ export function socketCorrectionSink(
           field: correction.field,
           ...(correction.questionId ? { questionId: correction.questionId } : {}),
           typed: { utteranceId: uuidv7(), text: correction.text },
+          ...(correction.entityId ? { entityId: correction.entityId } : {}),
         }),
       ),
     skip: async (_sessionId, questionId) => outcomeOf(await writer.sendFollowupSkip(questionId)),

@@ -210,6 +210,28 @@ describe("correct", () => {
     expect(socket.eventsOf("turn.completed")).toHaveLength(2);
   });
 
+  it("links the record picked by its id, and refuses one the session doesn't hold", async () => {
+    const { socket, task } = await withProposals();
+    const picked = typedCorrection(task.proposalId, "Acme Corp", {
+      field: "target",
+      entityId: DEMO_FOCUS_ID,
+    });
+    const count = socket.events().length;
+    const unknown = { ...picked, msgId: uuidv7(), correctionId: uuidv7(), entityId: uuidv7() };
+    socket.send(unknown);
+    expect(await socket.error(unknown.msgId)).toMatchObject({ code: "bad_message" });
+    // An id goes with a record's name, not with another field's words.
+    const wrongField = { ...picked, msgId: uuidv7(), correctionId: uuidv7(), field: "title" };
+    socket.send(wrongField);
+    expect(await socket.error(wrongField.msgId)).toMatchObject({ code: "bad_message" });
+    expect(socket.events()).toHaveLength(count);
+    await socket.request(picked);
+    expect(socket.eventsOf("proposal.created").at(-1)?.payload).toMatchObject({
+      supersedes: task.proposalId,
+      target: { decision: "linked", entityId: DEMO_FOCUS_ID },
+    });
+  });
+
   it("answers a resend under a new msgId with the first one's seq, appending nothing", async () => {
     const { socket, deal } = await withProposals();
     const correction = typedCorrection(deal.proposalId, "fifty thousand");

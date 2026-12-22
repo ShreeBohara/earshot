@@ -4,9 +4,10 @@ import { Button } from "@earshot/ui/components/button";
 import { Kbd } from "@earshot/ui/components/kbd";
 import { Orb } from "@earshot/ui/components/orb";
 import { captureErrorKind } from "@earshot/voice/machines";
-import { FlaskConicalIcon, PauseIcon } from "lucide-react";
+import { Building2Icon, FlaskConicalIcon, PauseIcon } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { linkButton } from "@/components/link-button";
+import type { CaptureAccount, CaptureAccounts } from "@/lib/capture/accounts";
 import { canSpeakCorrections, type WitnessView } from "@/lib/capture/controller";
 import { crmOutcomeText } from "@/lib/capture/copy";
 import type { FakeVoice, FakeVoiceSetup } from "@/lib/capture/fake";
@@ -14,6 +15,7 @@ import { defaultSelection, type ProviderSelection, providerChoices } from "@/lib
 import { WITNESS_COPY, witnessPromptDue } from "@/lib/capture/witness";
 import { ClipsNotice, useClipsNotice } from "../evidence/clips-notice";
 import { CaptureRecap } from "../recap/capture-recap";
+import { AccountPicker } from "./account-picker";
 import {
   CaptureNotice,
   FakeEdgeNotice,
@@ -91,13 +93,26 @@ function WitnessStatus({ witness, conflicts }: { witness: WitnessView; conflicts
  * talk. Proposals arrive in the tray with the words they came from; the feed says what the agent
  * is doing; the cost runs as you go. `fake` is set only under `next dev` with `?voice=fake`.
  */
-export function CaptureScreen({ fake: fakeSetup }: { fake: FakeVoiceSetup | null }) {
+export function CaptureScreen({
+  fake: fakeSetup,
+  accounts,
+}: {
+  fake: FakeVoiceSetup | null;
+  accounts: CaptureAccounts;
+}) {
   const controller = useCaptureController();
   const ui = useCaptureUi();
   const live = useSessionState(ui.store);
   const state = ui.paused ? ui.frozen : live;
   const [helpOpen, setHelpOpen] = useState(false);
   const [picked, setPicked] = useState<ProviderSelection | null>(null);
+  const [account, setAccount] = useState<CaptureAccount | null>(accounts.chosen);
+  // Another account's "Start a debrief" can land here without a remount: its account is the choice.
+  const [linked, setLinked] = useState(accounts.chosen?.id ?? null);
+  if (linked !== (accounts.chosen?.id ?? null)) {
+    setLinked(accounts.chosen?.id ?? null);
+    if (accounts.chosen) setAccount(accounts.chosen);
+  }
   const [fakeVoice, setFakeVoice] = useState<FakeVoice | null>(null);
   const [witnessSetting, saveWitnessSetting] = useWitnessSetting();
   const clipsNotice = useClipsNotice();
@@ -166,7 +181,7 @@ export function CaptureScreen({ fake: fakeSetup }: { fake: FakeVoiceSetup | null
   const errorKind = error ? captureErrorKind(error) : null;
 
   const start = () => {
-    controller.start({ selection: fakeMode ? null : selection, fake: fakeVoice });
+    controller.start({ selection: fakeMode ? null : selection, fake: fakeVoice, account });
     // A debrief started with the clips notice on screen: it's been seen.
     if (clipsNotice.due) clipsNotice.seen();
   };
@@ -227,6 +242,14 @@ export function CaptureScreen({ fake: fakeSetup }: { fake: FakeVoiceSetup | null
           {fakeSetup?.status === "unavailable" ? (
             <FakeEdgeNotice scenarioUrl={fakeSetup.scenarioUrl} />
           ) : null}
+          {accounts.recent.length > 0 || account ? (
+            <AccountPicker
+              recent={accounts.recent}
+              value={account}
+              onChange={setAccount}
+              disabled={ui.phase === "starting"}
+            />
+          ) : null}
           {fakeMode ? null : ui.keys.status === "loading" ? (
             <p className="text-muted-foreground text-sm">Loading the keys on this device…</p>
           ) : ui.keys.status === "unavailable" ? (
@@ -285,9 +308,21 @@ export function CaptureScreen({ fake: fakeSetup }: { fake: FakeVoiceSetup | null
               onRelease={(at) => controller.release(at)}
             />
             <div className="flex min-w-0 flex-1 flex-col gap-3">
-              <p className="font-medium" data-slot="capture-status">
-                {captureStatus(ui)}
-              </p>
+              <div className="flex min-w-0 flex-col gap-1">
+                <p className="font-medium" data-slot="capture-status">
+                  {captureStatus(ui)}
+                </p>
+                {ui.account ? (
+                  <p
+                    className="flex min-w-0 items-center gap-1.5 text-muted-foreground text-sm"
+                    data-slot="capture-account"
+                  >
+                    <Building2Icon aria-hidden="true" className="size-3.5 shrink-0" />
+                    <span className="sr-only">Account: </span>
+                    <span className="truncate">{ui.account.name}</span>
+                  </p>
+                ) : null}
+              </div>
               {ui.witness ? (
                 <WitnessStatus witness={ui.witness} conflicts={witnessConflicts} />
               ) : null}
@@ -371,6 +406,7 @@ export function CaptureScreen({ fake: fakeSetup }: { fake: FakeVoiceSetup | null
           <SessionPanels
             state={state}
             entities={ui.entities}
+            focusEntityId={ui.focusEntityId}
             partial={ui.paused ? null : ui.partial}
             activity={ui.activity}
             reviews={ui.reviews}
@@ -396,7 +432,15 @@ export function CaptureScreen({ fake: fakeSetup }: { fake: FakeVoiceSetup | null
               </p>
               {state ? <CaptureRecap state={state} sealed={ui.sealed} /> : null}
               <div className="flex flex-wrap gap-2">
-                <Button onClick={() => controller.reset()}>Start another debrief</Button>
+                <Button
+                  onClick={() => {
+                    // The next call is likely another account's: it's asked again.
+                    setAccount(null);
+                    controller.reset();
+                  }}
+                >
+                  Start another debrief
+                </Button>
                 <CaptureLink href="/inbox" className={linkButton({ variant: "outline" })}>
                   Open the inbox
                 </CaptureLink>

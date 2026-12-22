@@ -1,6 +1,6 @@
 import { bothThemes, bothThemesParameters, themePanel } from "@earshot/ui/lib/story-themes";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test";
 import type { ReviewWriter } from "@/lib/inbox/sinks";
 import { demoState, ENTITIES, PROPOSALS, QUOTES, SESSION_ID, WITNESS_CONFLICT } from "./fixtures";
 import { ProposalsTray } from "./proposals-tray";
@@ -132,6 +132,59 @@ export const Reviewing: Story = {
       expect(
         panel.getByRole("article", { name: "Deal update · Acme Corp - Security Platform" }),
       ).toHaveFocus(),
+    );
+  },
+};
+
+/**
+ * A card with no record in the tray: the debrief's own records to choose from, and the pick goes
+ * over the session socket with the record's id.
+ */
+const sendCorrection = fn(async () => ({ ok: true as const, via: "socket" as const }));
+const [, dealCard] = PROPOSALS;
+export const SetRecord: Story = {
+  args: {
+    proposals: dealCard
+      ? [
+          {
+            ...dealCard,
+            targetEntityId: null,
+            target: {
+              ...dealCard.target,
+              decision: "none",
+              entityId: null,
+              basis: null,
+              p: null,
+              candidates: [],
+            },
+          },
+        ]
+      : [],
+    focusEntityId: ENTITIES[0]?.id ?? null,
+    review: {
+      writer,
+      startedAt: "2026-11-20T14:14:00.000Z",
+      endedAt: null,
+      sealedAt: null,
+      corrections: {
+        sessionId: writer.sessionId,
+        sendCorrection,
+        sendFollowupSkip: async () => ({ ok: true, via: "socket" }),
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const panel = within(themePanel(canvasElement));
+    const chooser = within(panel.getByRole("group", { name: "Which record?" }));
+    // The fixture's deal names no company, so it isn't offered from the open account: search finds it.
+    await userEvent.type(chooser.getByRole("combobox"), "security");
+    await userEvent.click(
+      await screen.findByRole("option", { name: /Acme Corp - Security Platform/ }),
+    );
+    await waitFor(() =>
+      expect(sendCorrection).toHaveBeenCalledWith(
+        expect.objectContaining({ field: "target", entityId: ENTITIES[1]?.id }),
+      ),
     );
   },
 };

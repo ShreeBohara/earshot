@@ -36,6 +36,7 @@ import { CaptureLink } from "../capture/link";
 import { PlayEvidenceButton } from "../evidence/play-evidence";
 import { ChoiceList } from "./choice-list";
 import { EditForm } from "./edit-form";
+import { type RecordBinding, RecordChooser } from "./record-chooser";
 import type { CorrectionBinding } from "./use-review-list";
 import { type PreviewBinding, PreviewControl } from "./write-preview";
 
@@ -118,6 +119,11 @@ export interface ProposalCardProps {
    * pilot doesn't, and its panel keeps only the candidates.
    */
   correction?: CorrectionBinding;
+  /**
+   * The record chooser, on a card with no record where corrections can be written. With it, Accept
+   * isn't the main button: there's nothing to accept until a record is set.
+   */
+  record?: RecordBinding;
 }
 
 /**
@@ -354,6 +360,7 @@ export function ProposalCard({
   evidence: clips,
   demo,
   correction,
+  record,
   preview,
 }: ProposalCardProps) {
   const id = useId();
@@ -514,6 +521,10 @@ export function ProposalCard({
         />
       ) : null}
 
+      {record && !editing && !correcting ? (
+        <RecordChooser record={record} shortcuts={shortcuts} />
+      ) : null}
+
       {correcting && !editing ? (
         <fieldset
           ref={correctionRef}
@@ -581,7 +592,7 @@ export function ProposalCard({
       {editing ? null : (
         <Toolbar aria-label={`Actions: ${model.type.toLowerCase()}`} className="pt-1">
           <ToolbarButton
-            render={<Button size="sm" />}
+            render={<Button size="sm" variant={record ? "outline" : "default"} />}
             aria-keyshortcuts={keys(model.keepCrm && !model.chooser ? "A 1" : "A")}
             aria-describedby={hint ? hintId : undefined}
             onClick={accept}

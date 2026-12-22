@@ -24,7 +24,7 @@ import {
   utterance,
 } from "@earshot/events/testing";
 import type { PGlite } from "@electric-sql/pglite";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { MagicLinkMessage } from "@/lib/auth/email";
 import type { Auth } from "@/lib/auth/server";
@@ -68,6 +68,8 @@ vi.mock("@/lib/db", () => ({ getDb: async () => scope.db }));
 vi.mock("@/lib/reviews/deps", () => ({ sealRepairDeps: () => scope.repair }));
 
 const inboxRoute = await import("@/app/api/inbox/route");
+const recordsRoute = await import("@/app/api/inbox/records/route");
+const { loadCaptureAccounts } = await import("@/lib/capture/read-accounts");
 const { withViewerTenant } = await import("@/lib/auth/viewer");
 const { countForReview, readReviewCount } = await import("@/lib/inbox/count");
 
@@ -396,5 +398,71 @@ describe("the inbox's count (Phase 5 WP6)", () => {
     expect(await readReviewCount(viewer)).toBeNull();
     // A fresh database for afterEach to close.
     db = await cloneDb(template);
+  });
+});
+
+describe("GET /api/inbox/records", () => {
+  const get = (params: Record<string, string>, headers: Record<string, string> = {}) =>
+    recordsRoute.GET(
+      new Request(`${ORIGIN}/api/inbox/records?${new URLSearchParams(params)}`, { headers }),
+      undefined,
+    );
+
+  it("finds the records a card can take in the viewer's own debrief, and nothing else", async () => {
+    expect((await get({ session: uuidv7(), type: "note", q: "" })).status).toBe(401);
+    const viewer = await signIn("dana@earshot.example");
+    await withTenant(db, tenantOf(viewer), (tx) => loadDemoCrm(tx));
+    const session = await sessionWithLog(viewer, debrief(1, "2026-11-19T15:00:00.000Z"));
+    const crossSite = await get(
+      { session, type: "note", q: "" },
+      { "sec-fetch-site": "cross-site" },
+    );
+    expect(crossSite.status).toBe(403);
+    expect((await get({ session: "nope", type: "note", q: "" })).status).toBe(400);
+    expect((await get({ session, type: "invoice", q: "" })).status).toBe(400);
+    expect((await get({ session: uuidv7(), type: "note", q: "" })).status).toBe(404);
+
+    const found = await get({ session, type: "contact", q: "foster" });
+    expect(found.headers.get("cache-control")).toBe("no-store");
+    const { records } = (await found.json()) as { records: { name: string; detail: string }[] };
+    expect(records.map((record) => record.name).sort()).toEqual([
+      "Alan Foster",
+      "Allan Foster",
+      "Allen Foster",
+    ]);
+    // Three people of nearly one name: the company tells them apart.
+    expect(new Set(records.map((record) => record.detail)).size).toBe(3);
+
+    await signIn("other@earshot.example");
+    expect((await get({ session, type: "contact", q: "foster" })).status).toBe(404);
+  });
+});
+
+describe("the capture page's accounts", () => {
+  it("offers a few recent accounts, and names the one asked for only if the workspace has it", async () => {
+    const viewer = await signIn("dana@earshot.example");
+    await withTenant(db, tenantOf(viewer), (tx) => loadDemoCrm(tx));
+    const read = (as: Viewer, id?: string) =>
+      withTenant(db, tenantOf(as), (tx) =>
+        loadCaptureAccounts(tx, { userId: as.user.id, workspaceId: as.workspaceId }, id),
+      );
+    const [company] = await withTenant(db, tenantOf(viewer), (tx) =>
+      tx
+        .select({ id: crmEntities.id, name: crmEntities.name })
+        .from(crmEntities)
+        .where(and(eq(crmEntities.kind, "company"), eq(crmEntities.name, "Pier Logistics"))),
+    );
+    const [deal] = await withTenant(db, tenantOf(viewer), (tx) =>
+      tx.select({ id: crmEntities.id }).from(crmEntities).where(eq(crmEntities.kind, "deal")),
+    );
+    if (!company || !deal) throw new Error("the demo CRM has no Pier Logistics, or no deal");
+    const accounts = await read(viewer, company.id.toUpperCase());
+    expect(accounts.recent).toHaveLength(6);
+    expect(accounts.chosen).toEqual(company);
+    expect((await read(viewer)).chosen).toBeNull();
+    expect((await read(viewer, deal.id)).chosen).toBeNull();
+    expect((await read(viewer, "not-an-id")).chosen).toBeNull();
+    const other = await signIn("other@earshot.example");
+    expect(await read(other, company.id)).toEqual({ recent: [], chosen: null });
   });
 });

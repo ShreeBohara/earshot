@@ -319,13 +319,17 @@ export function decisionWords(proposal: InboxProposal): string {
 export const KEY_HINTS = {
   choose: "Choose a record first: press 1, 2, or 3, or pick one and accept.",
   chooseWithoutKeys: "Choose a record first, then accept.",
+  chooseOne: "Press 1 if it's this record, or C to correct it.",
+  chooseOneWithoutKeys: "Pick the record if it's right, or correct it from More.",
   noRecord: "There's no record to add this to. Reject it, or correct it with C.",
   noRecordWithoutKeys: "There's no record to add this to. Reject it, or correct it from More.",
+  setRecord: "Choose a record first, then accept.",
   nothingToUndo: "Nothing to undo yet.",
 } as const;
 
 /** The hint for a card that needs a record chosen first. */
-export function chooseHint(shortcuts: boolean): string {
+export function chooseHint(shortcuts: boolean, options: number): string {
+  if (options === 1) return shortcuts ? KEY_HINTS.chooseOne : KEY_HINTS.chooseOneWithoutKeys;
   return shortcuts ? KEY_HINTS.choose : KEY_HINTS.chooseWithoutKeys;
 }
 

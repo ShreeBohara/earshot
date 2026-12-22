@@ -130,7 +130,7 @@ export const INBOX_SHORTCUTS: readonly {
   {
     keys: ["1", "2", "3"],
     action:
-      "Choose that option and accept. Where the CRM changed since you spoke, 1 keeps yours and 2 the CRM's",
+      "Choose that option and accept. On a card with no record, set it. Where the CRM changed since you spoke, 1 keeps yours and 2 the CRM's",
   },
   { keys: ["U"], action: "Undo your last review" },
   { keys: ["?"], action: "Show these shortcuts" },

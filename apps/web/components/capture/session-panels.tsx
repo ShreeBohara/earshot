@@ -17,6 +17,8 @@ export interface SessionPanelsProps {
   state: SessionState | null;
   /** The session's CRM records: what `start` carried. */
   entities: readonly EntityRef[];
+  /** The account the session was started with, one of `entities`. */
+  focusEntityId?: string | null;
   partial?: string | null;
   /** The screen's own feed rows, merged with the session's. */
   activity?: readonly ActivityRow[];
@@ -49,6 +51,7 @@ const NO_ROWS: readonly ActivityRow[] = [];
 export function SessionPanels({
   state,
   entities,
+  focusEntityId = null,
   partial = null,
   activity = NO_ROWS,
   showReview = false,
@@ -109,6 +112,7 @@ export function SessionPanels({
         className="min-w-0"
         proposals={proposals ?? []}
         entities={entities}
+        focusEntityId={focusEntityId}
         quotes={quotes}
         showReview={showReview}
         {...(review ? { review } : {})}

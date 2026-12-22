@@ -11,6 +11,8 @@ export interface MiniSessionProps {
   levels: LevelSource;
   /** What the rep is doing: "Armed", "Listening", "Paused". */
   status: string;
+  /** The account the debrief is about, when the rep chose one. */
+  account?: string | null;
   /** The last thing said: the live partial, or the last final line. */
   lastLine: string | null;
   proposalCount: number;
@@ -37,6 +39,7 @@ export interface MiniSessionProps {
 export function MiniSession({
   levels,
   status,
+  account = null,
   lastLine,
   proposalCount,
   mode,
@@ -62,7 +65,10 @@ export function MiniSession({
       <div className="mx-auto flex w-full max-w-5xl items-center gap-3 px-4 py-2 sm:px-6">
         <Orb levels={levels} size={40} label="Microphone level" />
         <div className="min-w-0 flex-1">
-          <p className="text-muted-foreground text-xs">{status}</p>
+          <p className="truncate text-muted-foreground text-xs">
+            {status}
+            {account ? ` · ${account}` : null}
+          </p>
           <p className="truncate font-serif text-base">{lastLine ?? "Nothing said yet"}</p>
         </div>
         <p className="hidden shrink-0 text-sm sm:block">

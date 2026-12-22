@@ -30,13 +30,19 @@ function refusal(body: unknown): Partial<VoiceRouteErrorBody> {
 export async function createSession(
   fetchImpl: typeof fetch,
   providers: SessionProviders,
+  selectedAccountId: string | null = null,
 ): Promise<({ readonly ok: true } & CreateSessionResponse) | SessionFailure> {
   let response: Response;
   try {
     response = await fetchImpl("/api/sessions", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ mode: "debrief", engine: "cascaded", providers }),
+      body: JSON.stringify({
+        mode: "debrief",
+        engine: "cascaded",
+        providers,
+        ...(selectedAccountId ? { selectedAccountId } : {}),
+      }),
       credentials: "same-origin",
       cache: "no-store",
     });

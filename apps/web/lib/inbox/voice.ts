@@ -9,6 +9,7 @@
 // | Witness conflict on the target | I'm not sure I caught the company. Acme or Akme? |
 // | Witness conflict on a field | I'm not sure I caught the name. "Dana Lee" or "Dana Li"? |
 // | The linker asked | I'm not sure which company you meant. Acme Dynamics or Akme Dynamics? |
+// | The linker asked about one record | Is this about Acme Dynamics? |
 // | Unsupported target | I couldn't find the company's name in what you said, so I haven't picked a record. |
 // | Unsupported field | I couldn't find the words for the due date in what you said. |
 // | Ambiguous value | I heard "next Friday". Did you mean the 27th or the 4th? |
@@ -147,6 +148,14 @@ const TEMPLATES: Readonly<Record<LoudReasonKind, Template>> = {
   witness_conflict: witnessConflict,
   ask: (proposal, _reason, ctx) => {
     const names = offered(proposal, ctx);
+    const [only] = askCandidates(proposal.target);
+    // One record to ask about: "which" has no answer, so the line asks about that one.
+    if (only && names.length === 1) {
+      return {
+        lead: only.entityId === null ? "Is this a new record?" : `Is this about ${names[0]}?`,
+        detail: null,
+      };
+    }
     return {
       lead: `I'm not sure ${WHICH[kindOf(proposal)]}.`,
       detail: names.length > 0 ? `${capitalized(either(names))}?` : null,

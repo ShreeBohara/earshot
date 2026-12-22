@@ -122,6 +122,17 @@ describe("the first-person lines", () => {
       "I'm not sure who you meant. A new record or Dana Lee?",
     ],
     [
+      "the linker's question about one record alone, whatever its odds",
+      proposal([{ kind: "ambiguous_target", field: "target" }], {
+        ...ASK,
+        candidates: [
+          { entityId: "co_1", p: 0.21 },
+          { entityId: "co_2", p: 0.02 },
+        ],
+      }),
+      "Is this about Acme Dynamics?",
+    ],
+    [
       "a target whose words aren't in what was said",
       proposal([{ kind: "unsupported", field: "target" }], {
         decision: "none",

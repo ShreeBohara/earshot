@@ -26,6 +26,10 @@ export const Provenance: Story = {
     await expect(panel.getByText(/^changed in the CRM on\b/)).toBeVisible();
     await expect(panel.getByText("from the CRM", { exact: true })).toBeVisible();
     await expect(panel.getByRole("heading", { name: "Other deals" })).toBeVisible();
+    await expect(panel.getByRole("link", { name: "Start a debrief" })).toHaveAttribute(
+      "href",
+      `/capture?account=${ACME.id}`,
+    );
   },
 };
 

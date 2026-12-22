@@ -365,6 +365,53 @@ describe("POST /api/sessions/:id/corrections", () => {
     });
   });
 
+  it("links a card to the record picked by its id, whatever else its name could mean", async () => {
+    const viewer = await signIn("rep@example.com");
+    const sessionId = await withAcmeSample(viewer);
+    const [note] = await withTenant(db, tenantOf(viewer), (tx) =>
+      tx
+        .select({ id: proposals.id })
+        .from(proposals)
+        .where(and(eq(proposals.sessionId, sessionId), eq(proposals.type, "note"))),
+    );
+    const records = await withTenant(db, tenantOf(viewer), (tx) =>
+      tx
+        .select({ id: crmEntities.id, kind: crmEntities.kind, name: crmEntities.name })
+        .from(crmEntities),
+    );
+    // By name alone, this company's name links to its own deal: the id settles it.
+    const zenyth = records.find((r) => r.kind === "company" && r.name === "Zenyth Packaging");
+    if (!note || !zenyth) throw new Error("the sample has no note, or the demo CRM no Zenyth");
+    const pick = (overrides: Record<string, unknown> = {}) => ({
+      t: "correct",
+      correctionId: uuidv7(),
+      proposalId: note.id,
+      field: "target",
+      said: { input: "typed", text: zenyth.name },
+      entityId: zenyth.id,
+      ...overrides,
+    });
+    // Only a typed record's name carries an id, and only a record the workspace holds.
+    expect((await answer(post(sessionId, pick({ field: "body" })))).status).toBe(400);
+    expect(await answer(post(sessionId, pick({ entityId: uuidv7() })))).toMatchObject({
+      status: 409,
+      body: { error: "stale" },
+    });
+    const written = await answer(post(sessionId, pick()));
+    expect(written.status).toBe(200);
+    const [created] = await withTenant(db, tenantOf(viewer), (tx) =>
+      tx
+        .select()
+        .from(proposals)
+        .where(eq(proposals.id, written.body.proposalId as string)),
+    );
+    expect(created).toMatchObject({
+      targetEntityId: zenyth.id,
+      supersedes: note.id,
+      target: { decision: "linked", entityId: zenyth.id, kind: "company" },
+    });
+  });
+
   it("writes a dictation's words as speech, at the session's last audio time", async () => {
     const viewer = await signIn("rep@example.com");
     const sessionId = await sessionWithLog(viewer, debrief());
