@@ -199,18 +199,6 @@ const TEMPLATES: Readonly<Record<LoudReasonKind, Template>> = {
       const deal = entityId === null ? "this deal" : ctx.nameOf(entityId);
       return { lead: `Move ${deal} to ${spokenValue("stage", only)}?`, detail: null };
     }
-    if (
-      (reason.field === "amount" || reason.field === "closeDate") &&
-      only !== undefined &&
-      others.length === 0
-    ) {
-      // As with the stage: the words name one value, and what's in doubt is whether it's the deal's.
-      const { entityId } = proposal.target;
-      const deal = entityId === null ? "this deal" : ctx.nameOf(entityId);
-      const value = spokenValue(reason.field, only, field?.norm?.currency);
-      const of = reason.field === "amount" ? "amount" : "close date";
-      return { lead: `Set ${deal}'s ${of} to ${value}?`, detail: null };
-    }
     const words = field ? ctx.heard?.(field.evidence) : undefined;
     const readings = (field?.norm?.readings ?? []).map((reading) =>
       typeof reading === "string" && DAY.test(reading)

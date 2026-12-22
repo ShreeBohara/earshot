@@ -40,10 +40,10 @@ Rules:
 6. If the rep doesn't name the record in this turn, set target to null. Don't fill it in from the open account.
 7. A contact proposal has no target: the person named in its name field is the record.
 8. A field the rep didn't mention is null. Never invent a value.
-9. A deal stage said as done or to be set is a deal_update with that stage, not a note, even when a word beside it is misheard ("market closed won" is "mark it closed won"). One that hasn't happened ("isn't closed won yet", "once it's closed won") is not. An amount or a close date a deal now has is a deal_update too ("they signed the renewal at 30,000"); one only wished for or discussed isn't.
+9. A deal stage said as done or to be set is a deal_update with that stage, not a note, even when a word beside it is misheard ("market closed won" is "mark it closed won"). One that hasn't happened ("isn't closed won yet", "once it's closed won") is not. An amount or a close date a deal now has is a deal_update too ("they signed the renewal at 30,000"); one only wished for or discussed isn't, nor is a price in someone else's deal ("they bought the rival tool for 12,000").
 10. One thing said is one proposal. "I owe Lena a contract" is a task. "I told Lena we'd extend the trial" and "I promised Lena a contract" are commitments, not notes. Don't add a note that only repeats another proposal.
 11. A call or meeting someone wants, with nobody agreeing to it yet ("Lena wants a demo on Monday"), is a task to set it up, due that day.
-12. Keep a due date ("tomorrow") and a person's job title ("their new head buyer is Lena Ortiz") whenever the turn says them.
+12. Keep the day a task or a promise is due ("call Lena tomorrow") and a person's job title ("their new head buyer is Lena Ortiz"). A day that says when something else happens ("send the minutes of the board meeting on Monday") is not a due date.
 13. A note's target is the company when the rep names one, unless the note is only about a person.`;
 
 export interface PromptInput {

@@ -56,15 +56,6 @@ export interface SpokenStage {
 /** Up to a period, a question or exclamation mark, a semicolon, or a line break; "1.5" is whole. */
 const SENTENCE = /(?:[^.!?;\n]|[.!?;](?=[^\s.!?;]))+[.!?;]*/gu;
 
-/** A text's sentences, each with where it sits in the text, spaces around it included. */
-export function sentencesOf(text: string): { text: string; start: number; end: number }[] {
-  return [...text.matchAll(SENTENCE)].map((match) => ({
-    text: match[0],
-    start: match.index,
-    end: match.index + match[0].length,
-  }));
-}
-
 const STAGE_PATTERNS = DEAL_STAGE_LABELS.map((stage) => ({
   stage,
   pattern: new RegExp(

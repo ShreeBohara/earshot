@@ -9,7 +9,7 @@
       "description": "Demo session, turn 1: \"Just got out of the meeting with Acme Corp. Met Dana Lee, their new VP of Operations.\"",
       "interactions": [
         {
-          "key": "742f7a462951508e5663d998daa47170acad446bd5360d263c1489c35e05469e",
+          "key": "e5d158bb4fe99dc33caef964ae8bdf17cac6d35c7c4c8fb4eb6107576f5a711e",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
@@ -64,7 +64,7 @@
       "description": "Demo session, turn 2: \"She's taking over the evaluation, so she's our main contact now.\"",
       "interactions": [
         {
-          "key": "de0d7ccd4982c49518942fe2dfe8bb634fdda3fbd55254638059f073fc1657b3",
+          "key": "70945a91a8962531c6453abeb3d84f3bf3d1742b5d5035ab84e129f3789bd9ff",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
@@ -119,7 +119,7 @@
       "description": "Demo session, turn 3: \"They want a revised proposal with the security add-on, so move the deal to the proposal stage.\"",
       "interactions": [
         {
-          "key": "a8ebace0f94cd0b24fd82b3f1cd75ce9f60d21c906b0e4770e4334a913d916c8",
+          "key": "7a94aa337c1c777fbf43e300c1074f0dd8f90c7b70f2e61ffa6c4951f9024f31",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
@@ -174,7 +174,7 @@
       "description": "Demo session, turn 4: \"I need to send Dana the pricing breakdown by Thursday.\"",
       "interactions": [
         {
-          "key": "9722aa7be733feeb2f741ad9003c2b1c95953e690365dfc99c96fe0cb931eddd",
+          "key": "1af069a4a07bd0b56757d6643bfdd1f0486f922e47672ef9c160a30c7b560daf",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
@@ -229,7 +229,7 @@
       "description": "Demo session, turn 5: \"Overall the pilot's going well. Their main concern is how long SSO setup takes.\"",
       "interactions": [
         {
-          "key": "4f7353c6d2d927846fe4482446ea163b6e241332da92c439119ffd8f1733676b",
+          "key": "977b2f5c4c10f8cb6ba7574a209685aad443bad116ab4d0abc3250c4589fbbd6",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
@@ -284,7 +284,7 @@
       "description": "Demo session, turn 6: \"Maybe we could run a security workshop with their IT team next month.\"",
       "interactions": [
         {
-          "key": "38d21086d1d553f8c61cba2b5cc6ff4bf570efd61116f11515bebef414997ab4",
+          "key": "de78a12299267c0866efe53bf652a8734cad750063a3d5f3ba2caeb730da0dd9",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
@@ -339,7 +339,7 @@
       "description": "Demo session, turn 7: \"That's it.\"",
       "interactions": [
         {
-          "key": "d31e679d442692cc0a0cac6e4a1d5f2bbd4d6f86bd9c492f5201856e8d45d40d",
+          "key": "b14d9ceb2cc644c7d235a142a3fee64fdbba02ed27d395de9a3f015fd157bc78",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
@@ -394,7 +394,7 @@
       "description": "Groq refuses the strict request itself; the same call goes on as the forced tool call.",
       "interactions": [
         {
-          "key": "9722aa7be733feeb2f741ad9003c2b1c95953e690365dfc99c96fe0cb931eddd",
+          "key": "1af069a4a07bd0b56757d6643bfdd1f0486f922e47672ef9c160a30c7b560daf",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
@@ -424,7 +424,7 @@
           }
         },
         {
-          "key": "6f929aa995aa41ef9fa306f4d96a515bdd32c20a28f8588071238bdd28608d5a",
+          "key": "1772627680cb7266822a5d197ec8542fc7371cdae197e59ad67f857bc171b2b6",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
@@ -494,7 +494,7 @@
       "description": "The first answer leaves out a quote; the retry, told so, is valid.",
       "interactions": [
         {
-          "key": "9722aa7be733feeb2f741ad9003c2b1c95953e690365dfc99c96fe0cb931eddd",
+          "key": "1af069a4a07bd0b56757d6643bfdd1f0486f922e47672ef9c160a30c7b560daf",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
@@ -543,7 +543,7 @@
           }
         },
         {
-          "key": "84349be1a81bfc2450528a4f0f87b964ad409b4dac124aa83bf8d57c671a2524",
+          "key": "9bc7befb14ff6cb9a1c9de7578722e8d48acef4dbc018cfac4e13739b3f11a6d",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
@@ -598,7 +598,7 @@
       "description": "Groq refuses the answer (400 tool_use_failed, a weekday as the due date); the retry is valid.",
       "interactions": [
         {
-          "key": "9722aa7be733feeb2f741ad9003c2b1c95953e690365dfc99c96fe0cb931eddd",
+          "key": "1af069a4a07bd0b56757d6643bfdd1f0486f922e47672ef9c160a30c7b560daf",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
@@ -630,7 +630,7 @@
           }
         },
         {
-          "key": "8b37c7c5fab328f7fd4fa058755ad35d7d000b9e47ced1daf36bb86d16001af9",
+          "key": "e12ec73f9939513b2bdf258de34d7c2433c0a29930f8482d33f675eb836a91be",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
@@ -685,7 +685,7 @@
       "description": "The first answer is text, not JSON; the retry is valid.",
       "interactions": [
         {
-          "key": "9722aa7be733feeb2f741ad9003c2b1c95953e690365dfc99c96fe0cb931eddd",
+          "key": "1af069a4a07bd0b56757d6643bfdd1f0486f922e47672ef9c160a30c7b560daf",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
@@ -733,7 +733,7 @@
           }
         },
         {
-          "key": "81ab68cd83c00ac512e30672191c21ec7eac4f69ba3be915059f1bee29c45692",
+          "key": "6069376dbebb372bf98c416397795b1af22b8f7f3f0f4cd38eb888d28c031e99",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
@@ -788,7 +788,7 @@
       "description": "A missing quote, then a 400 tool_use_failed: invalid output.",
       "interactions": [
         {
-          "key": "9722aa7be733feeb2f741ad9003c2b1c95953e690365dfc99c96fe0cb931eddd",
+          "key": "1af069a4a07bd0b56757d6643bfdd1f0486f922e47672ef9c160a30c7b560daf",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
@@ -837,7 +837,7 @@
           }
         },
         {
-          "key": "84349be1a81bfc2450528a4f0f87b964ad409b4dac124aa83bf8d57c671a2524",
+          "key": "9bc7befb14ff6cb9a1c9de7578722e8d48acef4dbc018cfac4e13739b3f11a6d",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
@@ -875,7 +875,7 @@
       "description": "A 429 with retry-after: 1, then a valid answer.",
       "interactions": [
         {
-          "key": "9722aa7be733feeb2f741ad9003c2b1c95953e690365dfc99c96fe0cb931eddd",
+          "key": "1af069a4a07bd0b56757d6643bfdd1f0486f922e47672ef9c160a30c7b560daf",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
@@ -907,7 +907,7 @@
           }
         },
         {
-          "key": "9722aa7be733feeb2f741ad9003c2b1c95953e690365dfc99c96fe0cb931eddd",
+          "key": "1af069a4a07bd0b56757d6643bfdd1f0486f922e47672ef9c160a30c7b560daf",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
@@ -962,7 +962,7 @@
       "description": "A 503, then a valid answer after a backoff.",
       "interactions": [
         {
-          "key": "9722aa7be733feeb2f741ad9003c2b1c95953e690365dfc99c96fe0cb931eddd",
+          "key": "1af069a4a07bd0b56757d6643bfdd1f0486f922e47672ef9c160a30c7b560daf",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
@@ -992,7 +992,7 @@
           }
         },
         {
-          "key": "9722aa7be733feeb2f741ad9003c2b1c95953e690365dfc99c96fe0cb931eddd",
+          "key": "1af069a4a07bd0b56757d6643bfdd1f0486f922e47672ef9c160a30c7b560daf",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
@@ -1047,7 +1047,7 @@
       "description": "401 invalid_api_key: the key is refused, and there's no retry.",
       "interactions": [
         {
-          "key": "9722aa7be733feeb2f741ad9003c2b1c95953e690365dfc99c96fe0cb931eddd",
+          "key": "1af069a4a07bd0b56757d6643bfdd1f0486f922e47672ef9c160a30c7b560daf",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",

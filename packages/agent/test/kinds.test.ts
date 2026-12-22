@@ -4,10 +4,9 @@
 import type { UtteranceFinalV2 } from "@earshot/core";
 import { companies, contacts, deals } from "@earshot/demo-crm";
 import { buildLinkIndex } from "@earshot/understanding/link";
-import { tierOf } from "@earshot/understanding/tiers";
 import { describe, expect, it } from "vitest";
-import { settleKinds, spokenDealValues } from "../src/kinds";
-import type { ToolField, ToolProposal } from "../src/schema";
+import { settleKinds } from "../src/kinds";
+import type { ToolProposal } from "../src/schema";
 import { understandTurn } from "../src/understand";
 
 const INDEX = buildLinkIndex([
@@ -41,7 +40,8 @@ const said = (text: string) => {
   };
   return { utterances: [utterance], ...CALL };
 };
-const settle = (text: string, ...drafts: ToolProposal[]) => settleKinds(drafts, said(text));
+const settle = (text: string, ...drafts: ToolProposal[]) =>
+  settleKinds(drafts, said(text).utterances);
 const understood = (text: string, drafts: ToolProposal[], focusEntityId: string | null = null) =>
   understandTurn(drafts, { ...said(text), session: { index: INDEX, focusEntityId, recent: [] } })
     .proposals;
@@ -68,9 +68,6 @@ const contact = (name: string, fields: { title?: Text; email?: Text } = {}): Too
   type: "contact",
   fields: { name: f(name), title: null, company: null, email: null, phone: null, ...fields },
 });
-const dueOf = (draft: ToolProposal | undefined) =>
-  (draft?.fields as { dueDate?: ToolField | null } | undefined)?.dueDate;
-
 describe("a promise in a note", () => {
   it("heard: is a commitment to the person told", () => {
     const text = "I told Dana Li we'd hold Akme's pricing through March.";
@@ -85,7 +82,7 @@ describe("a promise in a note", () => {
   it.each([
     "I told Lena Ortiz over at Northgate that we'll waive the setup fee.",
     "We promised Lena a second training day.",
-    "I assured Lena Ortiz we would keep the old portal running.",
+    "And I assured Lena Ortiz we would keep the old portal running.",
   ])("%s", (text) => {
     expect(settle(text, note(f(text)))).toMatchObject([{ type: "commitment" }]);
   });
@@ -94,6 +91,7 @@ describe("a promise in a note", () => {
     "I told Lena Ortiz we'd already shipped the units.",
     "I told Lena Ortiz we wouldn't match that price.",
     "I told Lena Ortiz we'd need legal to look at it.",
+    "I told Lena Ortiz we'd extend the trial if they sign.",
     "I told Lena Ortiz the portal was down on Monday.",
     "Lena Ortiz told me they'd switch vendors.",
   ])("stays a note: %s", (text) => {
@@ -121,124 +119,137 @@ describe("one thing said twice", () => {
     expect(settle(text, ...both.reverse())).toMatchObject([{ type: "commitment" }]);
   });
 
+  const call = (text: string) => [
+    meeting(f("Pricing call with Lena", text), f("2026-12-14", "Monday")),
+    task(f("Set up a pricing call with Lena", text)),
+  ];
+
   it("a wanted call is the task, and an agreed one the meeting", () => {
     const wanted = "Lena wants a pricing call on Monday.";
     const agreed = "Lena agreed to a pricing call on Monday.";
-    const both = (text: string) => [
-      meeting(f("Pricing call with Lena", text), f("2026-12-14", "Monday")),
-      task(f("Set up a pricing call with Lena", text)),
-    ];
-    expect(settle(wanted, ...both(wanted))).toMatchObject([
+    expect(settle(wanted, ...call(wanted))).toMatchObject([
       { type: "task", fields: { dueDate: { value: "2026-12-14" } } },
     ]);
-    expect(settle(agreed, ...both(agreed))).toMatchObject([{ type: "meeting" }]);
-  });
-
-  it("keeps two things said in one sentence, and one thing said in two", () => {
-    const text = "Send Lena the contract, and I promised Omar a demo.";
-    const two = [task(f("Send Lena the contract")), commitment(f("Give Omar a demo", text))];
-    expect(settle(text, ...two)).toHaveLength(2);
-    const apart = "I owe Lena a contract. I promised Lena a contract.";
-    const each = [
-      task(f("Send Lena a contract", "I owe Lena a contract")),
-      commitment(f("Send Lena a contract", "I promised Lena a contract")),
-    ];
-    expect(settle(apart, ...each)).toHaveLength(2);
-  });
-});
-
-describe("a job title left out", () => {
-  const titleOf = (text: string, name: string) =>
-    (settle(text, contact(name))[0]?.fields as { title?: ToolField | null } | undefined)?.title;
-
-  it("heard: is read beside the name", () => {
-    const text =
-      "And the new procurement lead at Acme is Hiroshi Tanabe, He'll sign off on the order form.";
-    expect(titleOf(text, "Hiroshi Tanabe")).toEqual(f("procurement lead"));
+    expect(settle(agreed, ...call(agreed))).toMatchObject([{ type: "meeting" }]);
   });
 
   it.each([
-    ["Their new head buyer is Lena Ortiz.", "head buyer"],
-    ["Lena Ortiz is now their VP of finance.", "VP of finance"],
-    ["Spoke with Lena Ortiz, their site manager, about the outage.", "site manager"],
-  ])("%s", (text, title) => {
-    expect(titleOf(text, "Lena Ortiz")).toEqual(f(title));
+    ["the words don't say which it is", "Pricing call with Lena on Monday."],
+    ["it was turned down", "Lena hasn't agreed to a pricing call on Monday."],
+  ])("keeps both when %s", (_, text) => {
+    expect(settle(text, ...call(text))).toEqual(call(text));
   });
 
-  it.each([
-    "Our main contact is Lena Ortiz.",
-    "Lena Ortiz is the new controller on, um, at Northgate.",
-    "The manager said Lena Ortiz is out this week.",
-    "Their site manager is out, so call Lena Ortiz.",
-  ])("makes none up: %s", (text) => {
-    expect(titleOf(text, "Lena Ortiz")).toBeNull();
-  });
-});
-
-describe("a due date left out", () => {
-  it("heard: is the date the sentence ends on", () => {
-    const text =
-      "And I need to call Asia Khan over at Pier Logistics about their invoice dispute tomorrow.";
-    const [card] = settle(text, task(f("Call Asia Khan", "call Asia Khan")));
-    expect(dueOf(card)).toEqual(f("2026-12-11", "tomorrow"));
+  it("keeps both when the other card quotes other words, or has another day", () => {
+    const text = "I promised Lena a contract by Friday.";
+    const title = f("Send Lena a contract", text);
+    const short = commitment(f("Send Lena a contract", "a contract"));
+    expect(settle(text, task(title), short)).toHaveLength(2);
+    const [friday, monday] = [f("2026-12-11", "Friday"), f("2026-12-14", "Friday")];
+    expect(settle(text, task(title, monday), commitment(title, friday))).toHaveLength(2);
   });
 
-  it.each([
-    "Send Lena the notes from Monday.",
-    "Send Lena the contract before their board meets on Monday.",
-    "Send Lena the contract on Monday or Tuesday.",
-    "Ask Lena on Monday about the outage and the invoice.",
-    "Hold the price for Lena through Friday.",
-    "Send Lena the contract on Monday. Scratch that, Tuesday.",
-  ])("stays a question: %s", (text) => {
-    expect(dueOf(settle(text, task(f("Do it", text.split(". ")[0])))[0])).toBeNull();
-  });
-});
-
-describe("an amount or a close date in a note", () => {
-  const heard =
-    "Summit Ridge Medical, not Summit Ridge Capital. Their CFO, Yara Yilmaz, approved the starter plan at 22,000.";
-
-  it("heard: is asked about, in place of the note that says no more", () => {
-    const [question, ...rest] = understood(heard, [
-      note(f("Yara Yilmaz approved the starter plan at 22,000", heard)),
-    ]);
-    expect(rest).toEqual([]);
-    expect(question).toMatchObject({
-      type: "deal_update",
-      fields: { amount: { value: 22_000, norm: { readings: [22_000] } } },
-    });
-    if (question) expect(tierOf(question).tier).toBe("loud");
-  });
-
-  it("asks once about an amount and a close date from one sentence", () => {
-    const text = "They agreed to the renewal at 30,000, and the close date is January 20.";
-    const proposals = understood(text, [note(f(text))]);
-    expect(proposals.map(({ fields }) => Object.keys(fields))).toEqual([["amount", "closeDate"]]);
-  });
-
-  it("keeps a note that says more, and leaves a deal update's amount alone", () => {
-    const more = note(f("Legal is nervous about signing the renewal at 30,000", "at 30,000"));
-    const text = "They signed the renewal at 30,000.";
-    expect(understood(text, [more]).map(({ type }) => type)).toEqual(["note", "deal_update"]);
-    const update: ToolProposal = {
-      type: "deal_update",
+  it("keeps a call's time and the people on it", () => {
+    const text = "Lena wants a pricing call on Monday at 3.";
+    const [, setUp] = call(text) as [ToolProposal, ToolProposal];
+    const timed: ToolProposal = {
+      type: "meeting",
       target: null,
-      fields: { stage: null, amount: { value: 30_000, quote: "30,000" }, closeDate: null },
+      fields: {
+        title: f("Pricing call with Lena", text),
+        date: f("2026-12-14", "Monday"),
+        time: f("15:00", "at 3"),
+        attendees: null,
+      },
     };
-    expect(understood(text, [update, note(f(text))])).toHaveLength(2);
+    expect(settle(text, timed, setUp)).toEqual([timed, setUp]);
   });
+});
 
-  it.each([
-    "They'll only sign if the pilot is at 20,000.",
-    "Lena wants it approved at 20,000.",
-    "They approved a travel budget for 20,000.",
-    "The first phase is 90,000 and the rest comes next year.",
-    "They haven't agreed on 20,000.",
-    "They approved it at 18,000. Sorry, 18,500.",
-    "We might move the close date to January 20.",
-  ])("reads none in: %s", (text) => {
-    expect(spokenDealValues(said(text))).toEqual([]);
+describe("two things in one sentence", () => {
+  // The model's cards are right in each, whether they quote their own words or the whole sentence.
+  const rows: [string, (quote: (own: string) => string) => ToolProposal[]][] = [
+    [
+      "Their budget is frozen, but I told Lena we'd hold the price.",
+      (q) => [note(f("Budget is frozen", q("Their budget is frozen")))],
+    ],
+    [
+      "I told Maya we'd send the security docs, and she's out until Monday.",
+      (q) => [
+        commitment(f("Send the security docs", q("we'd send the security docs"))),
+        note(f("Maya is out until Monday", q("she's out until Monday"))),
+      ],
+    ],
+    [
+      "Follow up with Dana on the pricing she saw Tuesday.",
+      (q) => [task(f("Follow up with Dana on the pricing", q("Follow up with Dana")))],
+    ],
+    [
+      "Send Maya the notes from the workshop we ran on Monday.",
+      (q) => [task(f("Send Maya the workshop notes", q("Send Maya the notes")))],
+    ],
+    [
+      "I promised Priya a call, and Sam starts on Monday.",
+      (q) => [commitment(f("Call Priya", q("I promised Priya a call")))],
+    ],
+    [
+      "They signed with a competitor for $40,000.",
+      (q) => [note(f("Signed with a competitor for $40,000", q("signed with a competitor")))],
+    ],
+    [
+      "Priya wants a pricing call Tuesday, and I booked a pricing call with Sam.",
+      (q) => [
+        task(f("Set up a pricing call with Priya", q("Priya wants a pricing call Tuesday"))),
+        meeting(f("Pricing call with Sam", q("I booked a pricing call with Sam"))),
+      ],
+    ],
+    [
+      "Priya wants a pricing call and I booked a pricing call with Sam.",
+      (q) => [
+        task(f("Pricing call", q("Priya wants a pricing call"))),
+        meeting(f("Pricing call", q("I booked a pricing call with Sam"))),
+      ],
+    ],
+    [
+      "I owe Lena a quote while Omar promised us a purchase order.",
+      (q) => [
+        task(f("Send Lena a quote", q("I owe Lena a quote"))),
+        note(f("Omar promised a purchase order", q("Omar promised us a purchase order"))),
+      ],
+    ],
+    [
+      "I promised Lena a demo because legal is nervous about the contract.",
+      (q) => [
+        commitment(f("Give Lena a demo", q("I promised Lena a demo"))),
+        note(f("Legal is nervous about the contract", q("legal is nervous about the contract"))),
+      ],
+    ],
+    [
+      "I met Lena Ortiz, their manager is out, and I told Omar we'd call back.",
+      (q) => [contact("Lena Ortiz"), note(f("Their manager is out", q("their manager is out")))],
+    ],
+    [
+      "The problem for their new head is Lena Ortiz leaving for Northgate on Friday.",
+      (q) => [contact("Lena Ortiz"), note(f("Lena Ortiz is leaving", q("Lena Ortiz leaving")))],
+    ],
+    [
+      "We settled with the insurer for 40,000, so the close date for the audit is January 20.",
+      (q) => [note(f("Settled with the insurer for 40,000", q("settled with the insurer")))],
+    ],
+  ];
+
+  it.each(rows)("changes nothing: %s", (text, cards) => {
+    for (const quote of [(own: string) => own, () => text]) {
+      const drafts = cards(quote);
+      expect(settle(text, ...drafts)).toEqual(drafts);
+      expect(settle(text, ...[...drafts].reverse())).toEqual([...drafts].reverse());
+      const proposals = understood(text, drafts);
+      expect(proposals.map(({ type }) => type)).toEqual(drafts.map(({ type }) => type));
+      for (const { fields } of proposals) {
+        expect(fields).not.toHaveProperty("dueDate");
+        expect(fields).not.toHaveProperty("title.value", "manager is out");
+      }
+    }
   });
 });
 

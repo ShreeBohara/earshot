@@ -28,9 +28,8 @@
 //   "context" basis); with several deals, the linker asks.
 //
 // A deal stage said in the turn that no deal update carries becomes a question of its own
-// (`withSpokenStage`, ADR-0063), after the model's answer and whatever it was. So does an amount or
-// a close date that ended up in a note (`withSpokenValues`, ADR-0067). Before both, a card of the
-// wrong kind is put right where the words settle it (`settleKinds`, ./kinds.ts).
+// (`withSpokenStage`, ADR-0063), after the model's answer and whatever it was. Before it, a card whose own
+// words say it's another kind is put right (`settleKinds`, ADR-0067).
 //
 // `unsupported` means one thing everywhere (ADR-0027): the words the model cited don't support
 // what it wrote. A field whose quote isn't in the turn is dropped, and the flag names it; a date,
@@ -72,7 +71,7 @@ import {
 import { foldName, normalizeName } from "@earshot/understanding/names";
 import { DEAL_STAGE_LABELS, type SpokenStage, spokenStages } from "@earshot/understanding/stages";
 import { evidenceFor, locateQuote, type QuoteLocation, spanText } from "./evidence";
-import { type SpokenDealValue, settleKinds, spokenDealValues } from "./kinds";
+import { settleKinds } from "./kinds";
 import { linkedMention, linkerMention, TARGET_KINDS, withRecentLinks } from "./link-context";
 import { companiesSaid, type NameSaid, namesSaid, within } from "./names-said";
 import { type ToolField, type ToolProposal, toolTarget } from "./schema";
@@ -542,13 +541,10 @@ export interface TurnUnderstanding {
   readonly recent: readonly string[];
 }
 
-/** What a question about a deal update's fields offers, by field. */
-type Readings = Readonly<Record<string, readonly (string | number)[]>>;
-
-/** A turn's drafts once what it says about its deals is looked at, and the questions among them. */
-interface AskedDrafts {
+/** A turn's drafts once its spoken stages are looked at, and the stage question among them. */
+interface StagedDrafts {
   readonly drafts: readonly ToolProposal[];
-  readonly questions: ReadonlyMap<ToolProposal, Readings>;
+  readonly question: { readonly draft: ToolProposal; readonly readings: string[] } | null;
 }
 
 /** The most readings a field offers: `FieldNorm`'s limit. */
@@ -563,15 +559,15 @@ const MAX_READINGS = 3;
 function withSpokenStage(
   drafts: readonly ToolProposal[],
   { utterances, session }: Pick<UnderstandContext, "utterances" | "session">,
-): AskedDrafts {
+): StagedDrafts {
   const spoken = spokenStages(utterances.map((utterance) => utterance.text).join("\n"));
   const last = spoken.at(-1);
-  if (last === undefined) return { drafts, questions: new Map() };
+  if (last === undefined) return { drafts, question: null };
   const kept = drafts.filter((draft) => !repeats(draft, spoken));
   const open = spoken
     .map(({ stage }) => stage)
     .filter((stage) => !drafts.some((draft) => carriesStage(draft, stage, utterances)));
-  if (!open.includes(last.stage)) return { drafts: kept, questions: new Map() };
+  if (!open.includes(last.stage)) return { drafts: kept, question: null };
   const quote = locateQuote(last.said, utterances) ? last.said : last.sentence;
   const draft: ToolProposal = {
     type: "deal_update",
@@ -579,59 +575,7 @@ function withSpokenStage(
     fields: { stage: { value: last.stage, quote }, amount: null, closeDate: null },
   };
   const readings = [...new Set(open.reverse())].slice(0, MAX_READINGS);
-  return { drafts: [...kept, draft], questions: new Map([[draft, { stage: readings }]]) };
-}
-
-/**
- * The same for an amount or a close date a note swallowed (ADR-0067): "They signed the renewal at
- * 30,000" with no deal update that carries an amount asks "Set the renewal's amount to $30,000?".
- * Only when a note quotes the sentence, so the model saw it and filed it wrong.
- */
-function withSpokenValues(asked: AskedDrafts, ctx: Omit<UnderstandContext, "turnMentions">) {
-  const { utterances, session } = ctx;
-  const notes = asked.drafts.filter((draft) => draft.type === "note");
-  const carried = (field: SpokenDealValue["field"]) =>
-    asked.drafts.some((draft) => draft.type === "deal_update" && draft.fields[field] !== null);
-  const left = spokenDealValues(ctx).filter(
-    ({ field, sentence }) => !carried(field) && notes.some((note) => quotesSome(note, sentence)),
-  );
-  if (left.length === 0) return asked;
-  const questions = new Map(asked.questions);
-  const added = [...new Set(left.map(({ sentence }) => sentence))].map((sentence) => {
-    const said = left.filter((value) => value.sentence === sentence);
-    const field = (name: SpokenDealValue["field"]) => said.find((value) => value.field === name);
-    const [amount, closeDate] = [field("amount"), field("closeDate")];
-    const draft: ToolProposal = {
-      type: "deal_update",
-      target: stageTarget(sentence, asked.drafts, utterances, session.index),
-      fields: {
-        stage: null,
-        amount: amount ? { value: Number(amount.value), quote: amount.quote } : null,
-        closeDate: closeDate ? { value: String(closeDate.value), quote: closeDate.quote } : null,
-      },
-    };
-    questions.set(draft, Object.fromEntries(said.map((value) => [value.field, [value.value]])));
-    return draft;
-  });
-  const kept = asked.drafts.filter(
-    (draft) => !left.some(({ sentence }) => saysNoMore(draft, sentence)),
-  );
-  return { drafts: [...kept, ...added], questions };
-}
-
-/** Whether a note's quote is in a sentence, or the sentence in the quote. */
-function quotesSome(note: ToolProposal, sentence: string): boolean {
-  if (note.type !== "note") return false;
-  const quote = foldName(note.fields.body.quote);
-  const said = foldName(sentence);
-  return quote !== "" && (said.includes(quote) || quote.includes(said));
-}
-
-/** Whether a note uses no word its sentence doesn't. */
-function saysNoMore(note: ToolProposal, sentence: string): boolean {
-  if (note.type !== "note") return false;
-  const heard = new Set(contentWords(sentence));
-  return contentWords(String(note.fields.body.value)).every((word) => heard.has(word));
+  return { drafts: [...kept, draft], question: { draft, readings } };
 }
 
 /** Whether a deal update proposes a stage, with a quote that's in the turn. */
@@ -691,33 +635,31 @@ function repeats(note: ToolProposal, spoken: readonly SpokenStage[]): boolean {
   });
 }
 
-/** The proposal as a question about those fields: loud, so nothing accepts it without a look. */
-function asQuestion(proposal: ProposalDraft, asked: Readings): ProposalDraft {
-  const fields = { ...proposal.fields };
-  const flags: RiskFlagV2[] = [];
-  for (const [name, readings] of Object.entries(asked)) {
-    const field = fields[name];
-    if (field === undefined) continue;
-    fields[name] = { ...field, norm: { ...field.norm, readings: [...readings] } };
-    const flagged = proposal.riskFlags.some(
-      (item) => item.kind === "ambiguous_value" && item.field === name,
-    );
-    if (!flagged) flags.push(flag("ambiguous_value", name));
-  }
-  return { ...proposal, fields, riskFlags: [...flags, ...proposal.riskFlags] };
+/** The proposal as a question about its stage: loud, so nothing accepts it without a look. */
+function asStageQuestion(proposal: ProposalDraft, readings: string[]): ProposalDraft {
+  const { stage } = proposal.fields;
+  if (stage === undefined) return proposal;
+  const asked = proposal.riskFlags.some(
+    ({ kind, field }) => kind === "ambiguous_value" && field === "stage",
+  );
+  return {
+    ...proposal,
+    fields: { ...proposal.fields, stage: { ...stage, norm: { ...stage.norm, readings } } },
+    riskFlags: asked
+      ? proposal.riskFlags
+      : [flag("ambiguous_value", "stage"), ...proposal.riskFlags],
+  };
 }
 
 /**
- * Understands a turn's drafts in order: first each one's kind, where the words settle it
- * (`settleKinds`), then a question for a stage, an amount or a close date nobody proposed. Each
- * proposal sees the others' named records as said in the turn, and the records the turn's earlier proposals linked as earlier links.
+ * Understands a turn's drafts in order, once their kinds are settled, with a question for a stage nobody proposed. Each proposal sees the others' named records as said in
+ * the turn, and the records the turn's earlier proposals linked as earlier links.
  */
 export function understandTurn(
   modelDrafts: readonly ToolProposal[],
   ctx: Omit<UnderstandContext, "turnMentions">,
 ): TurnUnderstanding {
-  const settled = settleKinds(modelDrafts, ctx);
-  const { drafts, questions } = withSpokenValues(withSpokenStage(settled, ctx), ctx);
+  const { drafts, question } = withSpokenStage(settleKinds(modelDrafts, ctx.utterances), ctx);
   const mentions = drafts.map((draft) => draftMention(draft, ctx.utterances));
   let recent = [...ctx.session.recent];
   const proposals: ProposalDraft[] = [];
@@ -732,8 +674,9 @@ export function understandTurn(
       turnMentions,
     });
     if (proposal === null) return;
-    const asked = questions.get(draft);
-    proposals.push(asked === undefined ? proposal : asQuestion(proposal, asked));
+    proposals.push(
+      question?.draft === draft ? asStageQuestion(proposal, question.readings) : proposal,
+    );
     links.push({
       mention: linkedMention(proposal.target),
       kinds: TARGET_KINDS[draft.type],

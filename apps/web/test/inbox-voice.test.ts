@@ -180,32 +180,6 @@ describe("the first-person lines", () => {
       "Move Acme Dynamics to Closed won?",
     ],
     [
-      "an amount the rep said and a note swallowed",
-      proposal(
-        [{ kind: "ambiguous_value", field: "amount" }],
-        {},
-        {
-          amount: { value: 22000, evidence: evidence("Dana Lee"), norm: { readings: [22000] } },
-        },
-      ),
-      "Set Acme Dynamics's amount to $22,000?",
-    ],
-    [
-      "a close date the rep said and a note swallowed",
-      proposal(
-        [{ kind: "ambiguous_value", field: "closeDate" }],
-        {},
-        {
-          closeDate: {
-            value: "2027-01-20",
-            evidence: evidence("Dana Lee"),
-            norm: { readings: ["2027-01-20"] },
-          },
-        },
-      ),
-      "Set Acme Dynamics's close date to January 20?",
-    ],
-    [
       "an email that wasn't one",
       proposal([{ kind: "unsupported", field: "email" }]),
       "I didn't catch the email address.",
