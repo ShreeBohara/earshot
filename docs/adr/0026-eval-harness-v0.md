@@ -194,6 +194,16 @@ Harness v1 (ADR-0031) builds on this harness rather than replacing it:
 - **Noise.** The renderer can mix car, street, or cafe noise under a script's speech at its SNR (Phase 4 WP10b). The noise spec joins a WAV's hash only when the script has one, so the 30 WAVs' hashes are unchanged.
 - **New gates.** `eval:understanding --check` runs all 200 debriefs through offline cassettes with seeded model-like errors, and `eval:linking --check` runs the confusable-name set; both run in `checks`. The live smoke eval is a new opt-in tier, and the fake-microphone eval and `eval-live` here are unchanged.
 
+## Amendment: the first live runs (2026-12-21)
+
+- **Manual only.** `eval-live` lost its nightly schedule: setting `EVAL_LIVE_ENABLED` now allows runs, and starts none.
+- **One pair by default,** Deepgram Nova-3 with Groq. Anthropic is an option. AssemblyAI is out of the defaults, because its token endpoint refuses browser calls.
+- **Paced for Groq's free plan** (8,000 tokens a minute and 200,000 a day for `openai/gpt-oss-20b`). The run adds silence to each WAV so turns end 54 s apart, and plays 8 of the 30 scripts unless told otherwise.
+- **Each debrief ends,** so its recap and speech-to-text costs are counted. The report adds suggestions right, asked, wrong and missed, wrong accounts, words misheard, and the cost and tokens per debrief. A wrong suggestion is a measurement, not a failed run.
+- **The second witness is an input.** With it on, one run gives wrong accounts both before and after it.
+- **A rehearsal** (`EARSHOT_EVAL_REHEARSAL=1`) answers for the providers in the browser, at $0. It checks the plumbing, never the models.
+- **A run by hand** has its own commands, `pnpm live:start` and `pnpm live:score` ([docs/live-run.md](../live-run.md)).
+
 ## More information
 
 - Phase 3 build spec, WP11. Research notes: `capture_llm_eval.md` §5 (local TTS) and §6 (Chrome's fake microphone).

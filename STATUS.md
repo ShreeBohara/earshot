@@ -139,6 +139,7 @@ These need the owner's people, devices, accounts, money, or judgment. Agents rep
 - **Screen-reader passes** (gate G3b): VoiceOver on a Mac and an iPhone, and NVDA on Windows.
 - **The review-time target:** the scripted reviewer's estimated median is 6.49 s per card against a 4.0 s target. CI holds it at its own baseline for now. The options are shorter cards, a different target, or a hard 4.0 s.
 - **The loud-card ceiling:** loud cards are 15.8% (119 of 751) against a 15% budget. CI gates them at an interim 18%.
+- **The first real test:** one debrief read aloud on the owner's own Deepgram and Groq keys, then the automated live run. Both are rehearsed at $0 with fake providers, and neither has run on real ones. Together they cost under $0.10 at list price and fit the free plans. [How to run both](docs/live-run.md)
 - **Live checks, each needing approval:**
   - Phase 5's recap live check, under $0.01;
   - Phase 4's live smoke-eval baseline, about $0.09 with the prompt cache;

@@ -7,11 +7,13 @@
 export {
   type ActualProposal,
   type ActualTurn,
+  type DebriefUsage,
   datasetIdsFor,
   type TurnCheckOptions,
   type TurnLatency,
   turnProblems,
   turnsFromEvents,
+  usageFromEvents,
 } from "./check";
 export {
   COVERAGE_MINIMUMS,
@@ -28,16 +30,22 @@ export {
 } from "./coverage";
 export { DEBRIEF_FILES, DEBRIEFS, debrief, debriefAt } from "./debriefs";
 export {
+  ANTHROPIC_LIVE_PAIR,
   ASSEMBLYAI_STREAMS_PER_MINUTE,
+  estimateGroqDay,
   estimateLiveSpend,
+  GROQ_FREE_PLAN,
   LIVE_ESTIMATE,
   LIVE_PAIRS,
+  LIVE_SCRIPTS,
   type LiveFixture,
   type LivePair,
+  llmGapMs,
   type PairEstimate,
   type ProviderModel,
   pairName,
   parseBudget,
+  parseLiveScripts,
   parsePairs,
   type SpendEstimate,
   streamDelayMs,
@@ -130,3 +138,4 @@ export {
   resolveDatePhrase,
   resolveTimePhrase,
 } from "./verify";
+export { spokenWords, type WordCount, wordErrors } from "./words";

@@ -1,6 +1,7 @@
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { expect, type Page } from "@playwright/test";
+import { LOCAL_PORT } from "./ports";
 
 // Signing in for real against the zero-setup dev server, which has no email provider and prints
 // each magic link to its terminal, development only (lib/auth/email.ts). playwright.config.ts
@@ -32,7 +33,7 @@ async function linkPrintedAfter(offset: number, nonce: string): Promise<string> 
   }
   throw new Error(
     `No magic link appeared in ${DEV_SERVER_LOG}. Playwright's own dev server writes it there; ` +
-      "if another server already holds port 3100, stop it and run the tests again.",
+      `if another server already holds port ${LOCAL_PORT}, stop it and run the tests again.`,
   );
 }
 

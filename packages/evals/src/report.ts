@@ -61,6 +61,34 @@ const AudioProcessing = z.strictObject({
   autoGainControl: z.boolean().nullable(),
 });
 
+const Count = z.int().nonnegative();
+const Usd = z.number().nonnegative();
+
+/** `scoreDebrief`'s counts (understanding/score.ts). */
+export const EvalScore = z.strictObject({
+  expected: Count,
+  right: Count,
+  asked: Count,
+  wrong: Count,
+  missed: Count,
+  wrongAccounts: Count,
+  wrongAccountsBeforeWitness: Count,
+  accountsDecided: Count,
+  words: Count,
+  wordErrors: Count,
+});
+
+/** `usageFromEvents`' totals (check.ts). */
+export const EvalUsage = z.strictObject({
+  llmCalls: Count,
+  inputTokens: Count,
+  cachedInputTokens: Count,
+  outputTokens: Count,
+  llmUsd: Usd,
+  audioMs: Count,
+  sttUsd: Usd,
+});
+
 export const EvalScriptResult = z.strictObject({
   script: z.string().regex(/^d\d{3}$/),
   /** `ci`: the fake speech-to-text adapter and cassettes. `live`: real providers. */
@@ -83,6 +111,10 @@ export const EvalScriptResult = z.strictObject({
   peakRms: z.number().nonnegative().nullable(),
   retry: z.int().nonnegative(),
   turns: z.array(EvalTurnResult),
+  /** Whether the second witness listened too. Absent, like the two below, in older reports. */
+  witness: z.boolean().optional(),
+  score: EvalScore.optional(),
+  usage: EvalUsage.optional(),
   /** Problems with the run as a whole (the page, the audio), apart from any turn's. */
   problems: z.array(z.string()),
 });
@@ -269,6 +301,40 @@ function cell(text: string): string {
   return text.replace(/\\/g, "\\\\").replace(/\|/g, "\\|").replace(/\s+/g, " ");
 }
 
+const usd = (amount: number) => `$${amount.toFixed(4)}`;
+const share = (n: number, of: number) => (of === 0 ? "–" : `${((100 * n) / of).toFixed(1)}%`);
+
+/** What only a run on real providers can say, per pair: suggestions, accounts, words, and cost. */
+function liveLines(results: readonly EvalScriptResult[]): string[] {
+  const groups = new Map<string, EvalScriptResult[]>();
+  for (const result of results) {
+    if (result.mode !== "live" || !result.score || !result.usage) continue;
+    groups.set(pairOf(result), [...(groups.get(pairOf(result)) ?? []), result]);
+  }
+  if (groups.size === 0) return [];
+  const lines = [
+    "| Pair | Suggestions right | Asked which record | Wrong | Missed | Wrong accounts | Words misheard | Cost per debrief, mean (max) | Tokens per debrief: in (cached), out |",
+    "|---|---|---|---|---|---|---|---|---|",
+  ];
+  for (const [pair, group] of groups) {
+    const total = (of: (result: EvalScriptResult) => number) =>
+      group.reduce((sum, result) => sum + of(result), 0);
+    const score = (key: keyof z.infer<typeof EvalScore>) => total((r) => r.score?.[key] ?? 0);
+    const usage = (key: keyof z.infer<typeof EvalUsage>) => total((r) => r.usage?.[key] ?? 0);
+    const costs = group.map((r) => (r.usage?.llmUsd ?? 0) + (r.usage?.sttUsd ?? 0));
+    const each = (n: number) => Math.round(n / group.length).toLocaleString("en-US");
+    const decided = score("accountsDecided");
+    const wrong = score("wrongAccounts");
+    const accounts = group.some((r) => r.witness)
+      ? `${score("wrongAccountsBeforeWitness")} of ${decided} before the second witness, ${wrong} after`
+      : `${wrong} of ${decided}`;
+    lines.push(
+      `| ${cell(pair)} | ${score("right")} of ${score("expected")} | ${score("asked")} | ${score("wrong")} | ${score("missed")} | ${accounts} | ${share(score("wordErrors"), score("words"))} | ${usd(costs.reduce((a, b) => a + b, 0) / group.length)} (${usd(Math.max(...costs))}) | ${each(usage("inputTokens"))} (${each(usage("cachedInputTokens"))}), ${each(usage("outputTokens"))} |`,
+    );
+  }
+  return [...lines, ""];
+}
+
 export interface ReportMarkdownOptions {
   readonly title: string;
   /** Compared stage by stage, when there's one for the same pair. */
@@ -314,6 +380,7 @@ export function reportMarkdown(report: EvalReport, options: ReportMarkdownOption
     }
     lines.push("");
   }
+  lines.push(...liveLines(results));
   if (!options.baseline) lines.push("No baseline to compare with yet.", "");
 
   const processing = results.filter((result) => {

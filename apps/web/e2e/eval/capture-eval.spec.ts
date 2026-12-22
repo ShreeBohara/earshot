@@ -10,7 +10,21 @@
 // this doesn't run.
 import { pairName } from "@earshot/evals";
 import { expect, test } from "@playwright/test";
-import { addKeys, beforeStreamOpens, LIVE, livePairs, openLiveCapture } from "./live";
+import {
+  addKeys,
+  beforeModelCall,
+  beforeStreamOpens,
+  endDebrief,
+  gapMs,
+  LIVE,
+  livePairs,
+  liveScripts,
+  modelCalled,
+  openLiveCapture,
+  spaced,
+  WITNESS,
+} from "./live";
+import { REHEARSAL, rehearse } from "./rehearsal";
 import {
   evalScripts,
   type Fixture,
@@ -49,17 +63,22 @@ function providersOf(tap: SessionTap) {
 
 const runs = LIVE
   ? livePairs().flatMap((pair) =>
-      evalScripts().map((script) => ({ script, pair, title: `${script.id} on ${pairName(pair)}` })),
+      liveScripts().map((script) => ({ script, pair, title: `${script.id} on ${pairName(pair)}` })),
     )
   : evalScripts().map((script) => ({ script, pair: null, title: `${script.id}: ${script.title}` }));
 
 for (const { script, pair, title } of runs) {
   test(title, async ({ playwright, baseURL }, testInfo) => {
-    const fx: Fixture = fixture(script.id);
+    const gap = pair ? gapMs(pair) : 0;
+    const fx: Fixture = pair
+      ? spaced(fixture(script.id), gap, testInfo.outputPath("spaced.wav"))
+      : fixture(script.id);
     // Sign-in, the demo CRM, and a first compile under next dev, then the WAV in real time.
-    test.setTimeout(fx.timing.durationMs + 180_000);
-    const { browser, page } = await launchWithWav(playwright, baseURL, fx);
+    test.setTimeout(fx.timing.durationMs + 2 * gap + 300_000);
+    const { browser, context, page } = await launchWithWav(playwright, baseURL, fx);
+    if (REHEARSAL) await rehearse(context, script);
     const tap = tapSession(page);
+    const refusals: string[] = [];
     let playback: Playback | null = null;
     let failure: unknown = null;
     try {
@@ -67,29 +86,47 @@ for (const { script, pair, title } of runs) {
       if (pair) {
         await addKeys(page, pair);
         await openLiveCapture(page, pair, script.callTime);
+        // A refusal's status says what a failed turn can't: 429 and 413 are Groq's limits.
+        page.on("response", (response) => {
+          const { hostname } = new URL(response.url());
+          if (hostname !== "localhost" && response.status() >= 400) {
+            refusals.push(`${hostname} answered ${response.status()}`);
+          }
+        });
         await beforeStreamOpens(pair);
+        await beforeModelCall(pair);
       } else {
         await openFakeCapture(page, fx, CI_LLM);
       }
       await startDebrief(page);
       playback = await playTurns(page, fx.timing);
-      await waitForTurns(tap, script.turns.length, pair ? 60_000 : 30_000);
+      if (pair) modelCalled();
+      await waitForTurns(tap, script.turns.length, pair ? 120_000 : 30_000);
+      if (pair) {
+        await beforeModelCall(pair);
+        await endDebrief(page, tap);
+      }
     } catch (error) {
       failure = error;
     }
     const providers = providersOf(tap);
     const result = scriptResult(fx, {
       mode: pair ? "live" : "ci",
-      stt: pair ? label(pair.stt) : providers.stt,
+      // A rehearsal's numbers must never pass for a provider's.
+      stt: pair ? `${REHEARSAL ? "rehearsal:" : ""}${label(pair.stt)}` : providers.stt,
       llm: pair ? label(pair.llm) : providers.llm,
       retry: testInfo.retry,
       playback,
       probe: await readProbe(page).catch(() => null),
       events: tap.events(),
       entities: tap.entities(),
-      problems: failure
-        ? [failure instanceof Error ? (failure.message.split("\n")[0] ?? "") : String(failure)]
-        : [],
+      witness: Boolean(pair) && WITNESS,
+      problems: [
+        ...(failure
+          ? [failure instanceof Error ? (failure.message.split("\n")[0] ?? "") : String(failure)]
+          : []),
+        ...new Set(refusals),
+      ],
     });
     await testInfo.attach(RESULT_ATTACHMENT, {
       body: JSON.stringify(result),
@@ -99,9 +136,17 @@ for (const { script, pair, title } of runs) {
     if (failure) throw failure;
 
     for (const turn of result.turns) {
-      expect
-        .soft(turn.problems, `turn ${turn.index + 1}: ${script.turns[turn.index]?.text}`)
-        .toEqual([]);
+      const name = `turn ${turn.index + 1}: ${script.turns[turn.index]?.text}`;
+      // Live, a wrong suggestion is a measurement, which the report counts. A turn that never ended,
+      // ended in an error, or never showed its card is a run that broke.
+      if (pair) {
+        const finished =
+          turn.outcome === "nothing_to_propose" ||
+          (turn.outcome === "proposals" && turn.latency !== null);
+        expect.soft(finished, `${name} (${turn.outcome ?? "never ended"})`).toBe(true);
+      } else {
+        expect.soft(turn.problems, name).toEqual([]);
+      }
     }
     expect(result.problems).toEqual([]);
   });

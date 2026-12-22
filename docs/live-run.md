@@ -1,0 +1,93 @@
+# The first real test
+
+Two ways to try Earshot on real speech and a real model. In **Run A** you read a short script aloud on your Mac. In **Run B** GitHub plays synthetic speech through the app and counts the mistakes.
+
+Both need a [Deepgram key](https://console.deepgram.com) and a [Groq key](https://console.groq.com/keys). The free plans are enough, and neither asks for a card. Never paste a key into a chat, a file, or an issue.
+
+## Run A: read it yourself (about 10 minutes)
+
+Use Chrome, somewhere quiet. Any day works.
+
+1. **Start Earshot.** Open Terminal in the `earshot` folder and run these one at a time:
+
+   ```bash
+   pnpm install
+   ```
+
+   ```bash
+   pnpm live:start
+   ```
+
+   After a minute or two it says "Earshot is ready", and your browser opens on **Settings → Keys**, already signed in as a test user with made-up customers. Leave Terminal open.
+
+2. **Add your two keys.** Choose Deepgram, paste its key, and click **Check and save**. Do the same for Groq. Each should show a green **Checked**.
+
+3. **Open Capture** (top right). The page should show Deepgram Nova-3 and Groq. When it asks about a second witness, keep **Yes** and click **Save choice**. Click **Start debrief** and allow the microphone.
+
+4. **Read the four parts.** For each one, hold the space bar, read it in your normal voice, and let go. Then **wait a minute** before the next, and look over its card meanwhile. Groq's free plan allows about one part a minute, and going faster makes Earshot look slow.
+
+   > 1. Coastal Power Systems in Atlanta. Allen Foster, their COO, countersigned the site rollout this morning, so mark it closed won.
+   > 2. The final amount on the Coastal rollout was eighty-one thousand five hundred after we dropped the training bundle.
+   > 3. I promised Allen Foster an onboarding plan by the end of the week.
+   > 4. That's everything.
+
+   Your words appear on the left, and a card on the right a second or two after parts 1 to 3:
+
+   | Part | The card should say |
+   |---|---|
+   | 1 | Coastal Power Systems, Site rollout: stage **closed won** |
+   | 2 | The same deal: amount **$81,500** |
+   | 3 | A commitment to send an onboarding plan, due **this Friday** (the Friday after, if you read it on a weekend). It asks *which* Foster you meant, because three sound alike. Pick **Allen Foster, Coastal Power Systems**. |
+   | 4 | No card |
+
+5. **Click End debrief,** then accept, edit, or reject each card, as you would after a real call. Nothing reaches a real CRM.
+
+6. **Get the score.** Wait 20 seconds, open a second Terminal tab in the same folder, and run:
+
+   ```bash
+   pnpm live:score
+   ```
+
+   It prints the words heard right, the suggestions right, asked, wrong and missed, the time from the end of your speech to the words and to the card, and the cost. It saves the same report in `apps/web/.data/live-run/`. The report never contains what you said, your keys, or any audio.
+
+7. **Stop Earshot** with Ctrl+C in the first Terminal tab. To take your keys off this browser, click **Remove** beside each one in Settings → Keys first.
+
+### If something goes wrong
+
+| What you see | What to do |
+|---|---|
+| "Something is already running on port…" | Earshot is open in another Terminal. Press Ctrl+C there, then start again. |
+| "Unsupported engine", or an error about Node | Run `nvm install`, then start again. |
+| The browser didn't open | Copy the link from Terminal into Chrome. It works once; for a new one, press Ctrl+C and start again. |
+| A key says **Rejected** | Copy it again, all of it. If it still fails, make a new key. |
+| No words appear | Check that Chrome may use the microphone (the icon beside the address), and that the right one is picked in the Mac's Sound settings. |
+| "The model provider is limiting requests" | Groq's free limit. Earshot waits it out and carries on, so leave it a minute. A part that still gets no card counts as missed. |
+| A card is wrong or missing | That's a result, not a failure. Carry on, and the score will show it. |
+| "The last debrief isn't saved yet" | Click End debrief, wait 20 seconds, and score it again. |
+
+## Run B: the automated run (about 45 minutes, nothing to do while it runs)
+
+**Once, to set it up,** in the repository on GitHub:
+
+1. **Settings → Environments → New environment,** named exactly `eval-live`.
+2. In that environment, **Add environment secret** twice: `EVAL_DEEPGRAM_KEY` and `EVAL_GROQ_KEY`. The keys go here and nowhere else.
+3. **Settings → Secrets and variables → Actions → Variables → New repository variable:** `EVAL_LIVE_ENABLED`, with the value `true`. This only allows runs. Nothing starts by itself.
+
+**Each time:** **Actions → eval-live → Run workflow.** Leave the boxes empty for the usual run: 8 scripts on Deepgram and Groq. Tick **Second witness on** to see how many wrong accounts it catches; the report then counts them before and after it.
+
+The report is at the bottom of the run's page. It gives p50 and p95 (the usual time, and the slow one in twenty) from the end of speech to the words and to the card, suggestions right, asked, wrong and missed, wrong accounts, words misheard, and the cost per debrief. A wrong suggestion doesn't fail the run. A red run means a debrief broke or a provider refused it, and the last table says why.
+
+On a paid Groq key, set the variable `EVAL_LIVE_GROQ_TPM` to your tokens-a-minute limit and the run stops waiting between turns.
+
+## Reading the numbers
+
+- **Asked** isn't wrong. Earshot found the right record and wanted you to confirm it. It can't tell yet which account you have open, so even a perfect run asks about some of the suggestions.
+- **Cost and limits** (checked 2026-12-21):
+
+  | | Run A | Run B |
+  |---|---|---|
+  | Cost at list price | About half a cent | About 7 cents at most |
+  | Groq's free day (100 requests, 200,000 tokens) | 5 requests | 39 requests, at most 152,000 tokens |
+  | How many a day | About 10, on a day without Run B | One, with room for a few of Run A |
+
+  Deepgram's free $200 credit covers all of it. Run B refuses to start if it might cost over $1.

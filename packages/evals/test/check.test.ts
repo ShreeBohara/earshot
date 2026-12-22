@@ -92,6 +92,7 @@ describe("turnsFromEvents", () => {
             decision: "linked",
             candidates: ["deal_028"],
             fields: { amount: { value: 42000 } },
+            askedByWitness: null,
           },
         ],
         latency: {
@@ -167,6 +168,7 @@ describe("turnProblems", () => {
         fields: Object.fromEntries(
           Object.entries(expected.fields).map(([name, field]) => [name, { value: field?.value }]),
         ),
+        askedByWitness: null,
       })),
       latency:
         turn.expect.length > 0

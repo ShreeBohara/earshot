@@ -2,34 +2,38 @@ name: eval-live
 
 # The live eval (Phase 3 spec, WP11 step 8; gate G1b; ADR-0026): the debrief WAVs through
 # Chrome's fake microphone into the capture screen on real providers, to measure latency per
-# provider pair. The only workflow that spends money, so it's guarded:
+# provider pair, and count suggestions right, wrong, and missed. docs/live-run.md says how to run it.
+# It spends money, so it's guarded:
 #
-# - off unless the repository variable EVAL_LIVE_ENABLED is "true" (unset by default), and never
-#   on pull requests;
-# - its keys (EVAL_ASSEMBLYAI_KEY, EVAL_DEEPGRAM_KEY, EVAL_ANTHROPIC_KEY, EVAL_GROQ_KEY) are
-#   secrets of the eval-live environment only;
+# - it runs only when someone starts it by hand, and only once the repository variable
+#   EVAL_LIVE_ENABLED is "true" (unset by default);
+# - its keys are secrets of the eval-live environment only. The default pair needs EVAL_DEEPGRAM_KEY
+#   and EVAL_GROQ_KEY; other pairs need EVAL_ANTHROPIC_KEY or EVAL_ASSEMBLYAI_KEY;
 # - a budget guard estimates the run's spend from the WAVs' durations, the price table, and the
 #   pairs, and refuses to start above EVAL_LIVE_BUDGET_USD (a repository variable, default 1.00);
 # - traces, video, screenshots, and HAR stay off, since a key is typed into the page;
-# - the run waits so AssemblyAI gets at most 5 new streams a minute (the free tier's limit).
+# - it's paced for Groq's free plan (8,000 tokens a minute), and the default scripts fit in one day
+#   of it (200,000 tokens). EVAL_LIVE_GROQ_TPM (a repository variable) speeds it up on a paid key.
 #
 # It runs against `next dev` and the production edge entry (`wrangler dev src/index.ts`): the
 # production build G1b asks for needs a deployed stack (spec §6). Its report and a draft
 # baselines/live-<date>.json are artifacts to review before committing.
 
 on:
-  schedule:
-    - cron: "17 6 * * *"
   workflow_dispatch:
     inputs:
       scripts:
-        description: Script ids, comma-separated (empty for all 30)
+        description: Script ids, comma-separated (empty for the 8 that fit a day of Groq's free plan)
         type: string
         default: ""
       pairs:
-        description: Provider pairs, comma-separated stt-provider:model+llm-provider:model (empty for the gate's four)
+        description: Provider pairs, comma-separated stt-provider:model+llm-provider:model (empty for Deepgram Nova-3 with Groq)
         type: string
         default: ""
+      witness:
+        description: Second witness on (Groq Whisper checks the names, on the same Groq key)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -51,6 +55,8 @@ jobs:
     env:
       EARSHOT_EVAL_SCRIPTS: ${{ inputs.scripts || vars.EVAL_LIVE_SCRIPTS }}
       EVAL_LIVE_PAIRS: ${{ inputs.pairs || vars.EVAL_LIVE_PAIRS }}
+      EVAL_LIVE_WITNESS: ${{ inputs.witness && '1' || '' }}
+      EVAL_LIVE_GROQ_TPM: ${{ vars.EVAL_LIVE_GROQ_TPM }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
