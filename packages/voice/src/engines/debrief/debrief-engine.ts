@@ -12,8 +12,11 @@
 // Turns. In push-to-talk, a turn is one press. On release the engine flushes the worklet's
 // partial frame, sends the remainder (padded to 20 ms) and the provider's force-finalize, and
 // emits `turn_end` once the provider closes the turn, or after a timeout. If no provider turn is
-// open and no voiced audio went out recently, it doesn't wait at all. Hands-free turns are the
-// provider's own; the VAD only drives the UI state and closes the socket after a long silence.
+// open and no voiced audio went out recently, it doesn't wait at all. Hands-free turns end after
+// the provider's own end of turn, at once when the words read as finished and the rep is quiet, and
+// later when they don't or the rep is talking again (./turn-hold.ts; ADR 0061): the words that
+// follow then join the turn. The VAD also drives the UI state and closes the socket after a long
+// silence.
 //
 // Socket. Opened on the first press (or on arming hands-free), reused across presses, kept alive
 // while idle, and closed after 20 s idle, since AssemblyAI bills open sockets and its free tier
@@ -61,6 +64,7 @@ import {
   type TurnAudioRecorderOptions,
   type TurnAudioRecording,
 } from "../../witness/turn-audio";
+import { readsFinished, TURN_HOLD, type TurnHoldPolicy, turnHoldMs } from "./turn-hold";
 
 const SAMPLES_PER_MS = TARGET_SAMPLE_RATE / 1000;
 
@@ -113,6 +117,8 @@ export interface DebriefEngineOptions {
   readonly handsFreeSilenceMs?: number;
   /** Hands-free: audio from before the VAD fired, prepended when the socket wakes. */
   readonly preRollMs?: number;
+  /** Hands-free: how long a turn stays open past the provider's end of it (./turn-hold.ts). */
+  readonly turnHold?: Partial<TurnHoldPolicy>;
   readonly maxConnectAttempts?: number;
   readonly ringSeconds?: number;
   /**
@@ -126,6 +132,8 @@ export interface DebriefEngineOptions {
 interface Turn {
   readonly id: string;
   finals: number;
+  /** Its latest final's text. */
+  lastText: string;
   /** The stream position where the turn's audio ended, once it has. */
   endSample?: number;
   /** Its audio for the second witness, when the engine records it. */
@@ -145,7 +153,7 @@ interface Finalizing {
   expired: boolean;
 }
 
-const TIMER_NAMES = ["idle", "retry", "keepAlive", "flush", "silence"] as const;
+const TIMER_NAMES = ["idle", "retry", "keepAlive", "flush", "silence", "hold"] as const;
 type TimerName = (typeof TIMER_NAMES)[number];
 
 const RUNNING: ReadonlySet<EngineState> = new Set([
@@ -181,6 +189,7 @@ export class DebriefEngine implements VoiceEngine {
     handsFreeSilenceMs: number;
     preRollSamples: number;
     vadAssetPath: string | undefined;
+    turnHold: TurnHoldPolicy;
   };
   readonly #listeners = new Set<(event: VoiceEvent) => void>();
   readonly #speech: SpeechStream;
@@ -217,6 +226,11 @@ export class DebriefEngine implements VoiceEngine {
   #cursor: number;
 
   #currentTurn: Turn | undefined;
+  /**
+   * Hands-free: the provider ended the current turn, and the engine is keeping it open.
+   * `lastWordAt` is when its last word ended, on the clock; `resumed` once more words came.
+   */
+  #held: { readonly lastWordAt: number; resumed: boolean } | undefined;
   /**
    * Released turns still waiting on their finals, oldest first. A second release can come before
    * the first one's final lands; each queued turn then takes the finals that arrive until the
@@ -261,6 +275,7 @@ export class DebriefEngine implements VoiceEngine {
       handsFreeSilenceMs: options.handsFreeSilenceMs ?? 20_000,
       preRollSamples: (options.preRollMs ?? 1_000) * SAMPLES_PER_MS,
       vadAssetPath: options.vadAssetPath,
+      turnHold: { ...TURN_HOLD, ...options.turnHold },
     };
     this.#speech = new SpeechStream({
       ringSeconds: options.ringSeconds ?? 60,
@@ -570,10 +585,66 @@ export class DebriefEngine implements VoiceEngine {
   }
 
   #newTurn(): Turn {
-    return { id: this.#createId(), finals: 0 };
+    return { id: this.#createId(), finals: 0, lastText: "" };
   }
 
   // ---- hands-free ----
+
+  /** Takes the turn in progress, held or not: whoever calls ends it, or lets it go. */
+  #takeCurrentTurn(): Turn | undefined {
+    const turn = this.#currentTurn;
+    this.#currentTurn = undefined;
+    this.#held = undefined;
+    this.#clearTimer("hold");
+    return turn;
+  }
+
+  /** The provider ended the current turn: end it too, or hold it open for the rest of a sentence. */
+  #holdTurn(): void {
+    const quietMs = (this.#speech.end - this.#lastFinalEndSample) / SAMPLES_PER_MS;
+    this.#held = { lastWordAt: this.#clock.now() - Math.max(0, quietMs), resumed: false };
+    this.#settleHeldTurn();
+  }
+
+  /** Ends the held turn if its wait is over, or waits on. Runs again whenever the VAD changes. */
+  #settleHeldTurn(): void {
+    const held = this.#held;
+    const turn = this.#currentTurn;
+    if (!held || !turn || held.resumed) return;
+    const waitMs = turnHoldMs(
+      {
+        finished: !this.#adapter.punctuates || readsFinished(turn.lastText),
+        speaking: this.#speaking,
+        quietMs: this.#clock.now() - held.lastWordAt,
+      },
+      this.#settings.turnHold,
+    );
+    if (waitMs <= 0) {
+      this.#endHeldTurn();
+      return;
+    }
+    this.#clearTimer("hold");
+    this.#timers.hold = this.#clock.setTimeout(() => this.#settleHeldTurn(), waitMs);
+  }
+
+  /**
+   * More words for a held turn: it's in progress again until the provider's next end of turn. If
+   * that never comes (the words were taken back), it ends on its own.
+   */
+  #resumeHeldTurn(): void {
+    if (!this.#held) return;
+    this.#held.resumed = true;
+    this.#clearTimer("hold");
+    this.#timers.hold = this.#clock.setTimeout(
+      () => this.#endHeldTurn(),
+      this.#settings.turnHold.resumedMs,
+    );
+  }
+
+  #endHeldTurn(): void {
+    const turn = this.#takeCurrentTurn();
+    if (turn) this.#emitTurnEnd(turn, "provider_eot");
+  }
 
   #enterHandsFree(): void {
     this.#suspended = false;
@@ -589,8 +660,7 @@ export class DebriefEngine implements VoiceEngine {
     this.#speaking = false;
     this.#streaming = false;
     this.#gate = "closed";
-    const turn = this.#currentTurn;
-    this.#currentTurn = undefined;
+    const turn = this.#takeCurrentTurn();
     if (turn && (turn.finals > 0 || this.#providerTurnOpen)) {
       this.#claimStreamAudio(turn); // the audio ends here, with the streaming
       this.#beginFinalize(turn, "manual");
@@ -621,8 +691,7 @@ export class DebriefEngine implements VoiceEngine {
   #sleep(): void {
     this.#streaming = false;
     this.#gate = "closed";
-    const turn = this.#currentTurn;
-    this.#currentTurn = undefined;
+    const turn = this.#takeCurrentTurn();
     if (turn && turn.finals > 0) this.#emitTurnEnd(turn, "manual");
     this.#recorder?.drop(); // 20 s of quiet with no turn to give it to
     // The silence before now is done with: waking replays the pre-roll, not 20 s of quiet.
@@ -672,6 +741,7 @@ export class DebriefEngine implements VoiceEngine {
     this.#clearTimer("silence");
     if (!this.#streaming) this.#wake(true);
     else this.#updateState();
+    this.#settleHeldTurn();
   }
 
   #onSpeechEnd(): void {
@@ -679,6 +749,7 @@ export class DebriefEngine implements VoiceEngine {
     this.#speaking = false;
     this.#armSilenceTimer();
     this.#updateState();
+    this.#settleHeldTurn();
   }
 
   // ---- the speech socket ----
@@ -825,6 +896,7 @@ export class DebriefEngine implements VoiceEngine {
       case "partial":
         this.#providerTurnOpen = true;
         if (this.#mode === "hands_free") this.#currentTurn ??= this.#newTurn();
+        this.#resumeHeldTurn();
         this.#emit({
           type: "partial",
           text: event.text,
@@ -871,6 +943,8 @@ export class DebriefEngine implements VoiceEngine {
       if (this.#mode === "hands_free") this.#currentTurn = turn;
     }
     turn.finals += 1;
+    turn.lastText = utterance.text;
+    this.#resumeHeldTurn();
     this.#lastFinalEndSample = Math.max(this.#lastFinalEndSample, msToSamples(utterance.endMs));
     this.#emit({ type: "final", turnId: turn.id, utterance });
     // A late final after its press already ended: deliver it as a turn of its own.
@@ -885,9 +959,8 @@ export class DebriefEngine implements VoiceEngine {
       return;
     }
     if (this.#mode === "hands_free" && this.#currentTurn) {
-      const turn = this.#currentTurn;
-      this.#currentTurn = undefined;
-      if (turn.finals > 0) this.#emitTurnEnd(turn, "provider_eot");
+      if (this.#currentTurn.finals > 0) this.#holdTurn();
+      else this.#takeCurrentTurn();
     }
     // Push-to-talk, still pressed: the provider's endpointing split the press; it's one turn.
   }
@@ -933,8 +1006,7 @@ export class DebriefEngine implements VoiceEngine {
     if (this.#mode === "hands_free") {
       this.#clearTimer("silence");
       this.#streaming = false;
-      const turn = this.#currentTurn;
-      this.#currentTurn = undefined;
+      const turn = this.#takeCurrentTurn();
       if (turn && (turn.finals > 0 || this.#providerTurnOpen)) {
         this.#claimStreamAudio(turn);
         this.#beginFinalize(turn, "manual");
