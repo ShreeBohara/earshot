@@ -62,7 +62,7 @@ run(() => {
         ]),
     ...(second
       ? [
-          `Second witness: ${second.requests} Groq Whisper requests, about ${second.audioSeconds.toLocaleString("en-US")} s of audio. The free plan counts them apart, up to ${GROQ_FREE_WITNESS.requestsPerDay} and ${GROQ_FREE_WITNESS.audioSecondsPerDay.toLocaleString("en-US")} s a day${second.fits ? ", so they fit" : ": **on a free key, some turns will go unchecked**"}.`,
+          `Second witness: ${second.requests} Groq Whisper requests, at most ${second.audioSeconds.toLocaleString("en-US")} s of audio. The free plan counts them apart, up to ${GROQ_FREE_WITNESS.requestsPerDay} and ${GROQ_FREE_WITNESS.audioSecondsPerDay.toLocaleString("en-US")} s a day${second.fits ? ", so they fit" : ": **on a free key, some turns will go unchecked**"}.`,
           "",
         ]
       : []),

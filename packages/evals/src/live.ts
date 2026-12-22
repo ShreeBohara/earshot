@@ -155,14 +155,22 @@ export interface EstimateOptions {
   readonly witness?: boolean;
 }
 
-/** The audio the second witness hears in each turn: its share of the WAV, silences included. */
-const witnessMsPerTurn = ({ durationMs, turns }: LiveFixture) => durationMs / Math.max(1, turns);
+/** Groq bills a Whisper request for at least this much audio. */
+const WITNESS_MIN_MS = 10_000;
+
+/**
+ * The most audio the second witness can be billed for in a script, however its length is split
+ * between turns: one turn holds all of it, and every other is billed the minimum.
+ */
+const witnessBilledMs = ({ durationMs, turns }: LiveFixture) =>
+  turns < 1 ? 0 : Math.max(WITNESS_MIN_MS, durationMs) + (turns - 1) * WITNESS_MIN_MS;
 
 function witnessUsd(fixture: LiveFixture): number {
-  const audioMs = witnessMsPerTurn(fixture);
+  const audioMs = witnessBilledMs(fixture);
+  if (audioMs === 0) return 0;
   const price = priceStt({ ...WITNESS_MODEL, audioMs, socketMs: 0 });
   if (!price.ok) throw new Error(`no price for ${WITNESS_MODEL.provider}/${WITNESS_MODEL.model}`);
-  return price.costUsd * fixture.turns;
+  return price.costUsd;
 }
 
 /** What a live run of every fixture on every pair should cost at most, from the price table. */
@@ -246,10 +254,8 @@ export function estimateWitnessDay(
   const sum = (of: (fixture: LiveFixture) => number) =>
     fixtures.reduce((total, fixture) => total + of(fixture), 0) * pairs.length;
   const requests = sum(({ turns }) => turns);
-  // Billed at 10 s a request at least, so counted that way here too.
-  const audioSeconds = Math.ceil(
-    sum((fixture) => (fixture.turns * Math.max(10_000, witnessMsPerTurn(fixture))) / 1_000),
-  );
+  // Counted as it's billed, which can only overstate the day.
+  const audioSeconds = Math.ceil(sum(witnessBilledMs) / 1_000);
   const fits =
     requests <= GROQ_FREE_WITNESS.requestsPerDay &&
     audioSeconds <= GROQ_FREE_WITNESS.audioSecondsPerDay;

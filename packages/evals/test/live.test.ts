@@ -77,14 +77,15 @@ describe("estimateLiveSpend", () => {
     expect(all.totalUsd).toBeLessThan(5);
   });
 
-  it("adds the second witness when it listens: at least 10 s billed a turn", () => {
+  it("adds the second witness when it listens: never less than the bill, however long each turn is", () => {
     const fixtures = [
       { script: "d001", durationMs: 24_000, turns: 4 },
       { script: "d002", durationMs: 60_000, turns: 4 },
     ];
     const off = estimateLiveSpend(fixtures, LIVE_PAIRS);
     const on = estimateLiveSpend(fixtures, LIVE_PAIRS, { witness: true });
-    const seconds = 4 * 10 + 4 * 15;
+    // One turn as long as its script, and Groq's 10 s minimum for the other three.
+    const seconds = 24 + 3 * 10 + (60 + 3 * 10);
     const usd = ((seconds * 0.04) / 3_600) * LIVE_ESTIMATE.safetyFactor;
     expect(off.pairs[0]?.witnessUsd).toBe(0);
     expect(on.pairs[0]?.witnessUsd).toBeCloseTo(usd, 5);
