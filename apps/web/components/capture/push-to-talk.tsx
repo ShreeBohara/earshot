@@ -82,7 +82,7 @@ export function PushToTalkButton({
         aria-keyshortcuts="Space"
         aria-describedby={hintId}
         aria-label={stopped ? "Listen again" : handsFree ? "Hands-free is on" : "Push to talk"}
-        onClick={onResume}
+        onClick={stopped ? onResume : undefined}
         onPointerDown={down}
         onPointerUp={up}
         onPointerCancel={up}

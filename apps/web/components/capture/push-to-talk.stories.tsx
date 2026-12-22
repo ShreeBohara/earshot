@@ -56,5 +56,16 @@ export const HandsFreePaused: Story = {
   },
 };
 
+/** Push-to-talk while capture is paused: the button is off, and resuming is the notice's job. */
+export const PushToTalkPaused: Story = {
+  args: { disabled: true, onResume: fn() },
+  play: async ({ args, canvasElement }) => {
+    const button = within(themePanel(canvasElement)).getByRole("button", { name: "Push to talk" });
+    await expect(button).toHaveAttribute("aria-disabled", "true");
+    await userEvent.click(button);
+    await expect(args.onResume).not.toHaveBeenCalled();
+  },
+};
+
 /** The docked bar's size: 44 px, captions hidden. */
 export const Small: Story = { args: { size: "sm", hideCaption: true } };
