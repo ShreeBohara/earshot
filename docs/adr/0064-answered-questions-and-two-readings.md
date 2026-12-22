@@ -21,7 +21,7 @@ All three cards of the third debrief were right. Two questions on them were not:
 - Only the amount works this way, because it belongs to the deal. A due date belongs to one task, and another task's date doesn't answer it.
 - A question whose answer box is open stays until the box closes. One that leaves while it has focus hands focus to its card.
 
-**No percentages where the two witnesses named different records** (`comparableOdds` in `apps/web/lib/capture/copy.ts`). Each number came from its own reading, so side by side they rank nothing. The first-person line already quotes both names. A question from one reading keeps its odds. The pilot page keeps them everywhere, so its participants all see the same cards.
+**No percentages where the two witnesses named different records** (`comparableOdds` in `apps/web/lib/capture/copy.ts`). Each number came from its own reading, so side by side they rank nothing. The first-person line already quotes both names. A question from one reading keeps its odds. The pilot page shows the same: it kept them at first, but nobody had taken the pilot yet, and it should test the cards the product has.
 
 **The second witness's rule doesn't change.** The narrow exception was: don't ask when the live transcript's pick is a contact of the open account, the surname agrees, and the other name matches no record. It was measured first, on the 200 debriefs and on all 600 confusable names:
 

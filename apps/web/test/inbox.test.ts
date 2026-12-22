@@ -491,9 +491,6 @@ describe("what a card shows", () => {
       ).chooser?.options[0]?.detail;
     expect(flagged("title")).toBe("50%");
     expect(flagged("target")).toBe("");
-    // The pilot's cards don't change under its participants.
-    const pilot = cardModel(heardTwice, ENTITIES, QUOTES, undefined, { mergedOdds: true });
-    expect(pilot.chooser?.options.map((option) => option.detail)).toEqual(["93%", "98%"]);
   });
 
   it("offers a linked card's other records only in the correction panel", () => {
