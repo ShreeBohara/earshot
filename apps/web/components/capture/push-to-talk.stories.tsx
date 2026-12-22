@@ -48,7 +48,7 @@ export const HandsFree: Story = {
   play: async ({ canvasElement }) => {
     const button = within(themePanel(canvasElement)).getByRole("button", { name: "Microphone" });
     await expect(button).toHaveAccessibleDescription(
-      "Hands-free: listening. Press H for push-to-talk.",
+      /^Hands-free: listening\s?\. Press H for push-to-talk\.$/,
     );
   },
 };

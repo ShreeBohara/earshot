@@ -1241,6 +1241,8 @@ export class CaptureController {
     const engine = this.#engine;
     if (!live || !mic || !engine) return;
     this.#update({ switching: true });
+    // The next engine connects afresh, so the last one's provider error is no longer the case.
+    if (this.#state.capture.state === "provider_unavailable") this.#capture({ type: "retry" });
     this.#speechEnds();
     const audioContext = this.#deps.createAudioContext();
     const generation = this.#generation;

@@ -6,6 +6,7 @@ import {
   createDebriefEngine,
   type DebriefEngineOptions,
   type SttAdapter,
+  SttConnectError,
   type WitnessRunner,
 } from "@earshot/voice";
 import { createSessionClient } from "@earshot/voice/session";
@@ -1453,6 +1454,52 @@ describe("CaptureController and the way the rep talks (ADR 0065)", () => {
     expect(last.controller.getState().mode).toBe("push_to_talk");
     expect(saved.mode).toBe("push_to_talk");
     last.controller.dispose();
+  });
+
+  it("tries a provider that gave up again, on Try again or on H, and says it hears once it does", async () => {
+    let refuse = 5;
+    const t = setup();
+    const fake = createFakeVoice(SCENARIO);
+    t.controller.toggleHandsFree();
+    t.controller.start({
+      selection: null,
+      fake: {
+        ...fake,
+        createAdapter: (from) => {
+          const adapter = fake.createAdapter(from);
+          return {
+            ...adapter,
+            connect: async (options) => {
+              if (refuse > 0) {
+                refuse -= 1;
+                throw new SttConnectError("connection_failed", "refused", { retryable: true });
+              }
+              return adapter.connect(options);
+            },
+          };
+        },
+      },
+    });
+    // Long enough to give up, and short of the 20 s of quiet after which hands-free sleeps.
+    const failed = async () => {
+      await settle(100);
+      await t.clock.advance(8_000);
+      await settle(100);
+    };
+    await failed();
+    expect(listeningOf(t.controller.getState())).toBe("unreachable");
+    refuse = 5;
+    t.controller.retryProvider();
+    await failed();
+    expect(refuse).toBe(0); // it tried at once, with no one talking
+    expect(listeningOf(t.controller.getState())).toBe("unreachable");
+    t.controller.toggleHandsFree();
+    expect(listeningOf(t.controller.getState())).toBe("starting");
+    await settle(100);
+    await t.clock.advance(200);
+    expect(listeningOf(t.controller.getState())).toBe("ready");
+    expect(t.controller.getState().capture.context.error).toBeNull();
+    t.controller.dispose();
   });
 
   it("doesn't say it listens while H replaces the engine", async () => {
