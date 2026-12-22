@@ -1,4 +1,5 @@
 import type { EntityRef, TargetV2 } from "@earshot/core";
+import type { ProposalStatus } from "@earshot/events";
 import type { StoredKeyMeta } from "@earshot/keys";
 import { SessionStore } from "@earshot/voice/session";
 import { describe, expect, it } from "vitest";
@@ -6,6 +7,7 @@ import { demoState } from "@/components/capture/fixtures";
 import { deriveActivity } from "@/lib/capture/activity";
 import {
   askCandidates,
+  crmOutcomeText,
   listProposals,
   RISK_LABELS,
   riskLabel,
@@ -119,7 +121,9 @@ describe("provider choices", () => {
   });
 
   it("has no default without both kinds of key", () => {
-    expect(defaultSelection(providerChoices([key("assemblyai")]))).toBeNull();
+    expect(defaultSelection(providerChoices([key("deepgram")]))).toBeNull();
+    // An AssemblyAI key can't start a debrief from a browser, so it's no choice at all.
+    expect(providerChoices([key("assemblyai"), key("groq")]).stt).toEqual([]);
     expect(defaultSelection(providerChoices([]))).toBeNull();
   });
 });
@@ -329,6 +333,25 @@ describe("deriveActivity", () => {
       ["action", "Retrying in 2 s…"],
     ]);
     expect(rows.filter((row) => row.transient)).toHaveLength(1);
+  });
+});
+
+describe("what an ended debrief did to the CRM", () => {
+  const cards = (...statuses: ProposalStatus[]) => statuses.map((status) => ({ status }));
+
+  it("says nothing was written only while nothing is approved", () => {
+    for (const sealed of [true, false]) {
+      expect(crmOutcomeText([], sealed)).toBe("Nothing has been written to your CRM.");
+      expect(crmOutcomeText(cards("proposed", "rejected", "superseded"), sealed)).toBe(
+        "Nothing has been written to your CRM.",
+      );
+    }
+    expect(crmOutcomeText(cards("approved", "proposed"), false)).toBe(
+      "Once it’s saved, the approved change goes to your CRM if one is connected.",
+    );
+    expect(crmOutcomeText(cards("approved", "edited"), true)).toBe(
+      "The 2 approved changes go to your CRM if one is connected. The inbox shows where each one stands.",
+    );
   });
 });
 

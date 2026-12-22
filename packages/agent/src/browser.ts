@@ -12,7 +12,7 @@ import { ExtractionError } from "./errors";
 import { createProposalExtractor } from "./extractor";
 import { type RecapProposal, recapProposals } from "./recap/prompt";
 import { createRecapper, RECAP_RETRY_POLICY } from "./recap/run";
-import { abortableSleep, DEFAULT_RETRY_POLICY, nextRetryDelay } from "./retry";
+import { abortableSleep, DEFAULT_RETRY_POLICY, nextRetryDelay, rateLimitDelay } from "./retry";
 import { addUsage, ZERO_USAGE } from "./usage";
 
 export { recapProposals };
@@ -21,12 +21,21 @@ export type DeviceCall = {
   llm: { provider: LlmProvider; model: string };
   utterances: readonly UtteranceFinalV2[];
   key: () => Promise<string | undefined>;
+  /** Cancels the call. Its deadline, and how long it waits out a rate limit, are its own. */
   signal: AbortSignal;
   fetch: typeof fetch;
+  /** Told how long a rate limit holds the call up, then null once it carries on or stops. */
+  onRateLimit?: (waitMs: number | null) => void;
+  /** The waits between requests; tests pass their own. */
+  sleep?: typeof abortableSleep;
 } & (
   | { turnId: string; callTime: string; timeZone: string; openAccount: string | null }
   | { turnId: null; lens: RecapLensId | null; proposals: readonly RecapProposal[] }
 );
+
+/** The most LLM requests one result may report, and the most one run makes (its own retry). */
+const MAX_REQUESTS = 6;
+const REQUESTS_PER_RUN = 2;
 
 export async function deviceModelCall(input: DeviceCall): Promise<DeviceProviderResult> {
   const utterances =
@@ -34,8 +43,11 @@ export async function deviceModelCall(input: DeviceCall): Promise<DeviceProvider
   const inputHash = await deviceInputHash({ ...input, utterances });
   const empty = { inputHash, usage: ZERO_USAGE, attempts: 0, latencyMs: 0 };
   const policy = input.turnId === null ? RECAP_RETRY_POLICY : DEFAULT_RETRY_POLICY;
-  const started = performance.now();
-  const signal = AbortSignal.any([input.signal, AbortSignal.timeout(policy.deadlineMs)]);
+  const sleep = input.sleep ?? abortableSleep;
+  // The deadline bounds the time spent asking. A rate limit's wait starts it afresh.
+  let started = performance.now();
+  let signal = AbortSignal.any([input.signal, AbortSignal.timeout(policy.deadlineMs)]);
+  let waitedMs = 0;
   let usage = ZERO_USAGE;
   let attempts = 0;
   let latencyMs = 0;
@@ -51,24 +63,27 @@ export async function deviceModelCall(input: DeviceCall): Promise<DeviceProvider
     if (!apiKey) return { ...empty, status: "error", error: "key_rejected" };
     const direct = directProviderFetch(input.llm.provider, input.fetch);
     const options = { ...input.llm, fetch: direct };
-    const common = { utterances, apiKey, signal };
+    const common = { utterances, apiKey };
     const invoke =
       input.turnId === null
         ? () =>
             createRecapper(options).write({
               ...common,
+              signal,
               proposals: input.proposals,
               lens: input.lens,
             })
         : () =>
             createProposalExtractor(options).extract({
               ...common,
+              signal,
               callTime: input.callTime,
               timeZone: input.timeZone,
               openAccount: input.openAccount,
             });
     let call: Awaited<ReturnType<typeof invoke>>;
-    for (let attempt = 1; ; attempt++) {
+    let attempt = 1;
+    for (;;) {
       signal.throwIfAborted();
       try {
         call = await invoke();
@@ -81,14 +96,29 @@ export async function deviceModelCall(input: DeviceCall): Promise<DeviceProvider
         usage = addUsage(usage, error.usage);
         attempts += error.attempts;
         latencyMs += error.latencyMs;
+        if (error.code === "rate_limited") {
+          const wait = rateLimitDelay(error.retryAfterMs, waitedMs);
+          if (wait === null || attempts + REQUESTS_PER_RUN > MAX_REQUESTS) throw error;
+          waitedMs += wait;
+          input.onRateLimit?.(wait);
+          try {
+            await sleep(wait, input.signal);
+          } finally {
+            input.onRateLimit?.(null);
+          }
+          started = performance.now();
+          signal = AbortSignal.any([input.signal, AbortSignal.timeout(policy.deadlineMs)]);
+          continue;
+        }
         const delay = nextRetryDelay(policy, {
           attempt,
           failure: error,
           elapsedMs: performance.now() - started,
           random: Math.random(),
         });
-        if (delay === null) throw error;
-        await abortableSleep(delay, signal);
+        if (delay === null || attempts + REQUESTS_PER_RUN > MAX_REQUESTS) throw error;
+        attempt += 1;
+        await sleep(delay, signal);
       }
     }
     const draftJson = JSON.stringify("drafts" in call ? { proposals: call.drafts } : call.output);
@@ -103,14 +133,16 @@ export async function deviceModelCall(input: DeviceCall): Promise<DeviceProvider
     });
     return invalid.success ? invalid.data : { ...empty, status: "error", error: "invalid_output" };
   } catch (error) {
+    // The caller's own cancel says why first: during a wait, the last deadline may have passed too.
+    const ended = input.signal.aborted ? input.signal : signal;
     const report = DeviceProviderResult.safeParse({
       inputHash,
       status: "error",
       attempts,
       usage,
       latencyMs,
-      error: signal.aborted
-        ? signal.reason?.name === "TimeoutError"
+      error: ended.aborted
+        ? ended.reason?.name === "TimeoutError"
           ? "timeout"
           : "cancelled"
         : error instanceof ExtractionError

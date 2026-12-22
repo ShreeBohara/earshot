@@ -22,12 +22,7 @@ const meta = {
   decorators: [bothThemes],
   parameters: { ...bothThemesParameters, layout: "padded" },
   args: {
-    choices: providerChoices([
-      key("assemblyai"),
-      key("deepgram", "work", "9QxA"),
-      key("groq"),
-      key("anthropic"),
-    ]),
+    choices: providerChoices([key("deepgram", "work", "9QxA"), key("groq"), key("anthropic")]),
     value: null,
     onChange: fn(),
   },
@@ -41,7 +36,7 @@ export const FromDeviceKeys: Story = {
   play: async ({ args, canvasElement }) => {
     const panel = within(themePanel(canvasElement));
     const stt = panel.getByLabelText("Speech-to-text");
-    await expect(stt).toHaveValue("assemblyai:default");
+    await expect(stt).toHaveValue("deepgram-nova3:work");
     await userEvent.selectOptions(stt, "deepgram-flux:work");
     await expect(args.onChange).toHaveBeenCalledWith({
       stt: "deepgram-flux:work",
@@ -52,7 +47,7 @@ export const FromDeviceKeys: Story = {
 
 /** No model key yet: the picker points to Settings → Keys. */
 export const MissingModelKey: Story = {
-  args: { choices: providerChoices([key("assemblyai")]) },
+  args: { choices: providerChoices([key("deepgram")]) },
   play: async ({ canvasElement }) => {
     const link = within(themePanel(canvasElement)).getByRole("link", {
       name: "Add one in Settings → Keys",

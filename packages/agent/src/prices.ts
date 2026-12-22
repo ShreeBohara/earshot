@@ -36,9 +36,12 @@ export interface LlmPriceTable {
   readonly rows: readonly LlmPriceRow[];
 }
 
-/** The LLM rows of the Phase 3 price table (spec Appendix A, checked 2026-11-15). */
+/**
+ * Checked 2026-12-21: platform.claude.com/docs (pricing) for Haiku 5.5, and
+ * console.groq.com/docs/model/openai/gpt-oss-20b for Groq, which raised its prices since November.
+ */
 export const LLM_PRICES: LlmPriceTable = {
-  date: "2026-11-15",
+  date: "2026-12-21",
   rows: [
     {
       provider: "anthropic",
@@ -54,15 +57,15 @@ export const LLM_PRICES: LlmPriceTable = {
         cacheReadUsdPerMTok: 0.05,
         cacheWriteUsdPerMTok: 0.625,
       },
-      checkedAt: "2026-11-15",
+      checkedAt: "2026-12-21",
     },
     {
-      // Groq's cached-token price isn't in the research notes, so cached tokens price as input.
       provider: "groq",
       model: "openai/gpt-oss-20b",
-      inputUsdPerMTok: 0.075,
-      outputUsdPerMTok: 0.3,
-      checkedAt: "2026-11-15",
+      inputUsdPerMTok: 0.17,
+      outputUsdPerMTok: 0.36,
+      cacheReadUsdPerMTok: 0.09,
+      checkedAt: "2026-12-21",
     },
   ],
 };

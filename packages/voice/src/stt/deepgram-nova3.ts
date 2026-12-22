@@ -38,7 +38,7 @@ export interface DeepgramNova3Options {
   readonly utteranceEndMs?: number;
   /** Numbers, dates, and punctuation formatted. Included in the price. */
   readonly smartFormat?: boolean;
-  /** Keeps keyterms out of Deepgram's usage records. Off until WP1 confirms it. */
+  /** Keeps keyterms, which name CRM records, out of Deepgram's usage records. On by default. */
   readonly redactUsage?: boolean;
   /** Extra query parameters. */
   readonly params?: Readonly<Record<string, string>>;
@@ -81,7 +81,7 @@ export function deepgramNova3Url(opts: SttConnectOptions, options: DeepgramNova3
   params.set("smart_format", String(options.smartFormat ?? true));
   params.set("endpointing", String(options.endpointingMs ?? 500));
   params.set("utterance_end_ms", String(options.utteranceEndMs ?? 1_300));
-  if (options.redactUsage) params.set("redact_usage", "true");
+  if (options.redactUsage ?? true) params.set("redact_usage", "true");
   appendKeyterms(params, opts.keyterms);
   for (const [key, value] of Object.entries(options.params ?? {})) params.set(key, value);
   return url.toString();

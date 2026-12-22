@@ -2,7 +2,7 @@
   "format": 1,
   "scriptsSha256": "3d2888f6147e715293ed7bef772027fbe007bd89278f550b866105e57d1fa020",
   "labelsSha256": "2fd4148836e1817d3b58828253681f4a17679264869ba671fc17933012c3896b",
-  "recordedAt": "2026-11-20",
+  "recordedAt": "2026-12-22",
   "providers": {
     "anthropic": {
       "recaps": 200,
@@ -22,7 +22,7 @@
       "dropRate": 0.09018,
       "weakSupportShare": 0.103524,
       "lensMentionedShare": 0.3,
-      "costPerRecapUsd": 0.000189239
+      "costPerRecapUsd": 0.000319595
     }
   }
 }

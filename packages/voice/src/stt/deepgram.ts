@@ -1,16 +1,17 @@
 // What the Nova-3 and Flux adapters share.
 //
-// Credential: a grant JWT from POST /v1/auth/grant (TTL 30 s by default), valid only at the
-// handshake. Deepgram documents no browser transport for JWTs; the WebSocket subprotocol pair
-// ["token", deviceKey] was community-verified on /v1/listen in September 2026, and WP1 confirms it on
-// both paths. A failed handshake reaches the browser as a bare close 1006, so a refused JWT, a
-// network failure, and an Origin refusal look the same here.
+// Credential: the user's own key, as the WebSocket subprotocol pair ["token", key], which is all a
+// browser can send. Deepgram documents it for /v1/listen ("Using the Sec-WebSocket-Protocol", read
+// 2026-12-21) and doesn't mention it for /v2/listen, Flux's path. A failed handshake reaches the
+// browser as a bare close 1006, so a refused key, a network failure, and an Origin refusal look the
+// same here; the Settings check (`@earshot/keys`) can tell them apart.
 //
 // Keyterms: one `keyterm` query parameter per term at connect; mid-stream, a Configure message
-// with a `keyterms` array, which replaces the list. The server answers ConfigureSuccess or
-// ConfigureFailure (CONFIGURE_KEYTERM_LIMIT_EXCEEDED over the limit). Flux documents both answers;
-// Nova-3 documents only the failure, so an update with no answer counts as applied after a grace
-// period, and a late failure still raises an error event.
+// with a `keyterms` array, which replaces the list. The server answers each with one
+// ConfigureSuccess or ConfigureFailure, and refuses a second Configure sent before the first one's
+// answer (CONFIGURE_ALREADY_PENDING), so updates go one at a time, and a newer list replaces one
+// still waiting. An update with no answer counts as applied after a grace period, and a late failure
+// still raises an error event.
 import { VoiceError } from "../errors";
 import { type CloseMeaning, stringField, WebSocketSttConnection } from "./connection";
 import { DEEPGRAM_KEYTERM_LIMITS, prepareKeyterms } from "./keyterms";
@@ -52,23 +53,39 @@ interface PendingConfigure {
 export abstract class DeepgramConnection extends WebSocketSttConnection {
   /** How long an update waits for ConfigureSuccess before it counts as applied. */
   protected configureGraceMs = 3_000;
+  /** Sent and unanswered, oldest first: more than one only when an answer outlasts its grace. */
   readonly #configures: PendingConfigure[] = [];
+  /** The newest update, held until the one before it is settled. */
+  #waiting: { terms: readonly string[]; done: PendingConfigure } | null = null;
 
   async updateKeyterms(terms: readonly string[]): Promise<void> {
     if (!this.isOpen) return;
-    const plan = prepareKeyterms(terms, DEEPGRAM_KEYTERM_LIMITS);
     await new Promise<void>((resolve, reject) => {
-      const pending: PendingConfigure = { resolve, reject, settled: false, timer: undefined };
-      pending.timer = this.clock.setTimeout(() => {
-        // Stays queued, so the next reply still pairs with the update it answers.
-        if (!pending.settled) {
-          pending.settled = true;
-          resolve();
-        }
-      }, this.configureGraceMs);
-      this.#configures.push(pending);
-      this.sendJson({ type: "Configure", keyterms: plan.terms });
+      const done: PendingConfigure = { resolve, reject, settled: false, timer: undefined };
+      this.#waiting?.done.resolve(); // this list replaces the one that never went out
+      this.#waiting = { terms: prepareKeyterms(terms, DEEPGRAM_KEYTERM_LIMITS).terms, done };
+      this.#sendWaiting();
     });
+  }
+
+  #sendWaiting(): void {
+    if (!this.#waiting || this.#configures.some((sent) => !sent.settled)) return;
+    const { terms, done } = this.#waiting;
+    this.#waiting = null;
+    if (!this.isOpen) {
+      done.resolve();
+      return;
+    }
+    done.timer = this.clock.setTimeout(() => {
+      // Stays queued, so the next reply still pairs with the update it answers.
+      if (!done.settled) {
+        done.settled = true;
+        done.resolve();
+        this.#sendWaiting();
+      }
+    }, this.configureGraceMs);
+    this.#configures.push(done);
+    this.sendJson({ type: "Configure", keyterms: terms });
   }
 
   protected sendTerminate(): void {
@@ -98,6 +115,7 @@ export abstract class DeepgramConnection extends WebSocketSttConnection {
       pending.settled = true;
       pending.resolve();
     }
+    this.#sendWaiting();
     return true;
   }
 

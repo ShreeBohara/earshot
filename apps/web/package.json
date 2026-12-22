@@ -11,6 +11,7 @@
     "deploy": "earshot-voice-assets public && opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "cf-typegen": "wrangler types --strict-vars=false --env-interface CloudflareEnv cloudflare-env.d.ts",
     "typecheck": "next typegen && tsc --noEmit",
+    "check:providers": "tsx scripts/provider-access.ts",
     "test:e2e": "playwright test",
     "test": "vitest run"
   },
@@ -50,6 +51,7 @@
     "@types/react-dom": "catalog:",
     "babel-plugin-react-compiler": "catalog:",
     "storybook": "^10.6.0",
+    "tsx": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:",
     "wrangler": "catalog:"

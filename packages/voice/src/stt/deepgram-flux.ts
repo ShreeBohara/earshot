@@ -80,7 +80,7 @@ export function deepgramFluxUrl(opts: SttConnectOptions, options: DeepgramFluxOp
   }
   if (options.eotTimeoutMs !== undefined)
     params.set("eot_timeout_ms", String(options.eotTimeoutMs));
-  if (options.redactUsage) params.set("redact_usage", "true");
+  if (options.redactUsage ?? true) params.set("redact_usage", "true");
   appendKeyterms(params, opts.keyterms);
   for (const [key, value] of Object.entries(options.params ?? {})) params.set(key, value);
   return url.toString();

@@ -13,14 +13,14 @@ test.skip(
 test.setTimeout(120_000);
 
 /** Not a real key: Playwright intercepts this device's request to the provider. */
-const KEY = "sk-proj-E2EcanaryNotARealKeyQz7Xw2Lp9Rt4abcd";
+const KEY = "gsk_E2EcanaryNotARealKeyQz7Xw2Lp9Rt4abcd";
 
 type CheckRequest = { key: string | undefined; body: string | null; url: string };
 
 /** Answers every key check as the provider accepting the key, and records what was sent. */
 async function stubKeyChecks(page: Page): Promise<CheckRequest[]> {
   const checks: CheckRequest[] = [];
-  await page.route("https://api.openai.com/v1/models", async (route) => {
+  await page.route("https://api.groq.com/openai/v1/models", async (route) => {
     const request = route.request();
     checks.push({
       key: request.headers().authorization?.replace(/^Bearer /, ""),
@@ -65,7 +65,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     }
     expect(await seriousViolations(page)).toEqual([]);
 
-    await page.getByLabel("Provider", { exact: true }).selectOption("openai");
+    await page.getByLabel("Provider", { exact: true }).selectOption("groq");
     await page.getByLabel("Label", { exact: true }).fill("e2e");
     await page.getByLabel("Key", { exact: true }).fill(KEY);
     await page.getByRole("button", { name: "Check and save" }).click();
@@ -78,14 +78,16 @@ for (const colorScheme of ["light", "dark"] as const) {
     expect(await page.content()).not.toContain(KEY.slice(8));
     const list = page.getByRole("list", { name: "Keys on this device" });
     await expect(list.getByRole("listitem")).toHaveCount(1);
-    await expect(list).toContainText("OpenAI");
+    await expect(list).toContainText("Groq");
     await expect(list).toContainText("e2e");
     await expect(list).toContainText(KEY.slice(-4));
     await expect(list.getByText("Checked", { exact: true })).toBeVisible();
     expect(await seriousViolations(page)).toEqual([]);
 
     // The key went out in the header, never in the body or the URL.
-    expect(checks).toEqual([{ key: KEY, body: null, url: "https://api.openai.com/v1/models" }]);
+    expect(checks).toEqual([
+      { key: KEY, body: null, url: "https://api.groq.com/openai/v1/models" },
+    ]);
     expect(checks[0]?.url).not.toContain(KEY.slice(8));
     expect(leaks).toEqual([]);
 
@@ -93,13 +95,13 @@ for (const colorScheme of ["light", "dark"] as const) {
     // decrypts it for that one request.
     await page.reload();
     await expect(list.getByRole("listitem")).toHaveCount(1);
-    await list.getByRole("button", { name: "Check again: OpenAI key “e2e”" }).click();
+    await list.getByRole("button", { name: "Check again: Groq key “e2e”" }).click();
     await expect.poll(() => checks.length).toBe(2);
     expect(checks[1]?.key).toBe(KEY);
     await expect(list.getByText("Checked", { exact: true })).toBeVisible();
 
-    await list.getByRole("button", { name: "Remove the OpenAI key “e2e”" }).click();
-    await page.getByRole("button", { name: "Yes, remove the OpenAI key “e2e”" }).click();
+    await list.getByRole("button", { name: "Remove the Groq key “e2e”" }).click();
+    await page.getByRole("button", { name: "Yes, remove the Groq key “e2e”" }).click();
     await expect(page.getByText("No keys on this device yet")).toBeVisible();
     await page.reload();
     await expect(page.getByText("No keys on this device yet")).toBeVisible();
@@ -135,12 +137,17 @@ test("a blocked direct check can be saved locally as unchecked only after an exp
 }) => {
   await signInAsNewUser(page);
   await page.goto("/settings/keys");
-  await page.route("https://api.openai.com/v1/models", (route) => route.abort("failed"));
+  await page.route("https://api.deepgram.com/**", (route) => route.abort("failed"));
+  // A new user starts on the first key a debrief needs.
+  await expect(page.getByLabel("Provider", { exact: true })).toHaveValue("deepgram");
   const key = page.getByLabel("Key", { exact: true });
   await key.fill(KEY);
   await page.getByRole("button", { name: "Check and save" }).click();
   const allow = page.getByRole("checkbox", { name: /save its key on this device as unchecked/ });
   await expect(allow).toBeVisible();
+  await expect(page.getByRole("alert").filter({ hasText: "Deepgram" })).toContainText(
+    "so the key wasn’t checked",
+  );
   await expect(key).toHaveValue("");
   await allow.check();
   await key.fill(KEY);

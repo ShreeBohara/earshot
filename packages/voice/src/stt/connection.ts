@@ -333,6 +333,8 @@ export function stringField(message: Record<string, unknown>, key: string): stri
 /** A finite number field of a provider message, or undefined. */
 export function numberField(message: Record<string, unknown>, key: string): number | undefined {
   const value = message[key];
+  if (typeof value === "string")
+    return /^\d{1,9}(?:\.\d{1,9})?$/.test(value) ? Number(value) : undefined;
   return typeof value === "number" && Number.isFinite(value) ? value : undefined;
 }
 

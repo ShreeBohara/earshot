@@ -15,7 +15,9 @@ export type ProviderOption = { id: string; name: string; use: string };
 export type AddKeyValues = { provider: string; label: string; key: string };
 
 /** How a submit ended, for the form's status line. */
-export type AddKeyOutcome = { ok: true; message: string } | { ok: false; message: string };
+export type AddKeyOutcome =
+  /** `next` moves the form on to that provider. */
+  { ok: true; message: string; next?: string } | { ok: false; message: string };
 
 type Status =
   | { kind: "idle" }
@@ -32,6 +34,7 @@ type Status =
  */
 export function AddKeyForm({
   providers,
+  initialProvider,
   submitLabel,
   replaceLabel,
   workingLabel,
@@ -41,6 +44,8 @@ export function AddKeyForm({
   onSubmit,
 }: {
   providers: readonly ProviderOption[];
+  /** The provider picked to begin with; the first one when absent. */
+  initialProvider?: string;
   /** The button, for example "Check and save". */
   submitLabel: string;
   /** The button when the provider and label name a key that's already stored. */
@@ -58,7 +63,7 @@ export function AddKeyForm({
   const id = useId();
   const keyRef = useRef<HTMLInputElement>(null);
   const labelRef = useRef<HTMLInputElement>(null);
-  const [provider, setProvider] = useState(providers[0]?.id ?? "");
+  const [provider, setProvider] = useState(initialProvider ?? providers[0]?.id ?? "");
   const [replaces, setReplaces] = useState(false);
   const [pending, setPending] = useState(false);
   const [status, setStatus] = useState<Status>({ kind: "idle" });
@@ -98,6 +103,7 @@ export function AddKeyForm({
     setPending(false);
     if (outcome.ok) {
       if (labelInput) labelInput.value = DEFAULT_KEY_LABEL;
+      if (outcome.next) setProvider(outcome.next);
       setReplaces(false);
       setStatus({ kind: "done", message: outcome.message });
     } else {

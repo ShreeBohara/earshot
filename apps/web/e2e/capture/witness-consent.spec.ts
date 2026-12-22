@@ -56,7 +56,7 @@ test("with a Groq key, the capture screen asks once, yes preselected, and Settin
   await page.reload();
   await expect(page.getByRole("heading", { level: 1, name: "Debrief" })).toBeVisible();
   // The keys have loaded (a Groq key alone can't run a debrief), and still no question.
-  await expect(page.getByText("Add your keys to start")).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText("Add one more key to start")).toBeVisible({ timeout: 30_000 });
   await expect(page.getByRole("form", { name: QUESTION })).toHaveCount(0);
 
   await page.goto("/settings/capture");

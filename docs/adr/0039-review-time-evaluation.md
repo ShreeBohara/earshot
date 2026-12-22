@@ -58,7 +58,7 @@ What the kit has to work around:
 - **The manifest** (`manifest.json`) holds each log's file, SHA-256, session id, open account, call time, time zone, and proposals; every seeded error with its kind, place, what the card shows, and the right answer; the orders; and the tier mix of every card. Its `sha256` is the set's hash: SHA-256 of the file's text without that line, which covers every log by its own hash. The pre-registration names it, and every results file carries it.
 - **The builder refuses to bend.** If the 200 can't supply 4 flagged and 4 silent errors as written, a silent error touches its session's open account, the spread falls short, or `tierOf` reads a flagged one as anything but loud or a silent one as anything but the name note alone, it throws.
 
-As built (SHA-256 `443e6df7c384b7136549a22ff22e6f6057c60281ddba0eb5bb722e4432961c98`):
+As built (SHA-256 `8660cd7722531e5ec32481eee65f604b5d200d1aa2816ef5cd5883319a82d0ff`):
 
 | Session | Script | Open account | Cards | Seeded |
 |---|---|---|---|---|

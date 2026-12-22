@@ -2,7 +2,7 @@
 // Keys never pass through here: only their metadata (provider, label, last four characters).
 import type { LlmProvider } from "@earshot/core";
 import type { StoredKeyMeta } from "@earshot/keys";
-import { ASSEMBLYAI_MODEL, DEEPGRAM_FLUX_MODEL, DEEPGRAM_NOVA3_MODEL } from "@earshot/voice";
+import { DEEPGRAM_FLUX_MODEL, DEEPGRAM_NOVA3_MODEL } from "@earshot/voice";
 
 export type SttOptionId = "assemblyai" | "deepgram-nova3" | "deepgram-flux";
 
@@ -21,9 +21,12 @@ export interface LlmOption {
   readonly model: string;
 }
 
-/** AssemblyAI first: the spec's default (WP1 may change it). One Deepgram key serves both. */
+/**
+ * Nova-3 first: the default. One Deepgram key serves both. AssemblyAI isn't offered: a browser needs
+ * a temporary token to stream there, and its token endpoint refuses browsers (ADR-0048). Its adapter
+ * stays for when that changes.
+ */
 export const STT_OPTIONS: readonly SttOption[] = [
-  { id: "assemblyai", name: "AssemblyAI", keyProvider: "assemblyai", model: ASSEMBLYAI_MODEL },
   {
     id: "deepgram-nova3",
     name: "Deepgram Nova-3",

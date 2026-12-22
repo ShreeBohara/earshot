@@ -65,11 +65,11 @@ export const RECAP_RETRY_POLICY: RetryPolicy = Object.freeze({
 /**
  * Room for the recap's tool call: about 350 tokens of sentences and quotes (spec §4.10), and on
  * Groq the hidden reasoning that bills as output. Lower than extraction's, so a runaway answer
- * costs less.
+ * costs less, and Groq's limit on tokens a minute, which counts it, holds the recap up less.
  */
 export const RECAP_MAX_OUTPUT_TOKENS: Readonly<Record<LlmProvider, number>> = {
   anthropic: 2_048,
-  groq: 4_096,
+  groq: 2_048,
 };
 
 export interface RecapCallInput {

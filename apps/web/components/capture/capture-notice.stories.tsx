@@ -4,6 +4,7 @@ import { expect, fn, within } from "storybook/test";
 import {
   FakeEdgeNotice,
   MicrophoneNotice,
+  ModelWaitNotice,
   NoKeyNotice,
   OfflineNotice,
   ProviderNotice,
@@ -23,14 +24,41 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** No key on this device: a link to Settings → Keys. */
+/** No key on this device: what a debrief needs, where to get each key, and Settings → Keys. */
 export const NoKey: Story = {
   play: async ({ canvasElement }) => {
     const link = within(themePanel(canvasElement)).getByRole("link", {
       name: "Open Settings → Keys",
     });
     await expect(link).toHaveAttribute("href", "/settings/keys");
+    await expect(
+      within(themePanel(canvasElement)).getByRole("link", { name: /Get a key from Deepgram/ }),
+    ).toHaveAttribute("href", "https://console.deepgram.com/");
   },
+};
+
+/** The speech key is here; one model key is missing. */
+export const NoModelKey: Story = {
+  args: { missing: "llm" },
+  play: async ({ canvasElement }) => {
+    const panel = within(themePanel(canvasElement));
+    await expect(panel.getByText("Add one more key to start")).toBeVisible();
+    await expect(panel.queryByRole("link", { name: /Deepgram/ })).toBeNull();
+  },
+};
+
+/** A free plan's limit, mid-debrief: nothing is lost, and the rep can keep talking. */
+export const ModelRateLimited: Story = {
+  render: () => <ModelWaitNotice wait={{ provider: "groq", seconds: 38 }} ending={false} />,
+  play: async ({ canvasElement }) => {
+    await expect(within(themePanel(canvasElement)).getByRole("alert")).toHaveTextContent(
+      "Groq is limiting requests",
+    );
+  },
+};
+
+export const ModelRateLimitedWhileEnding: Story = {
+  render: () => <ModelWaitNotice wait={{ provider: "groq", seconds: 38 }} ending />,
 };
 
 export const MicrophoneDenied: Story = {

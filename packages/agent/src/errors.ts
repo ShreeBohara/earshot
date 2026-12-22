@@ -43,7 +43,7 @@ export interface ExtractionErrorInit {
   readonly detail: string;
   /** The provider's HTTP status, when there was one. */
   readonly status?: number;
-  /** How long the provider asked us to wait (`retry-after-ms` or `retry-after`). */
+  /** How long the provider asked us to wait: its `retry-after` headers, or its 429 message. */
   readonly retryAfterMs?: number;
   /** LLM calls made before the failure, retries included. */
   readonly attempts: number;
@@ -110,6 +110,25 @@ export function retryAfterMs(
   return Number.isNaN(at) ? undefined : Math.max(0, at - nowMs);
 }
 
+const UNIT_MS: Readonly<Record<string, number>> = { ms: 1, s: 1_000, m: 60_000, h: 3_600_000 };
+
+/**
+ * The wait in a 429's message ("Please try again in 1m26.4s"), in milliseconds. Groq doesn't let a
+ * browser read its `Retry-After` header, so on the device this sentence is all there is. Only the
+ * number leaves: the message itself is never kept.
+ */
+export function retryAfterFromMessage(body: string | undefined): number | undefined {
+  const wait = /try again in ((?:\d{1,6}(?:\.\d{1,9})?(?:ms|h|m|s)){1,4})/.exec(
+    body?.slice(0, 4_096) ?? "",
+  )?.[1];
+  if (wait === undefined) return undefined;
+  let ms = 0;
+  for (const [, count, unit] of wait.matchAll(/(\d{1,6}(?:\.\d{1,9})?)(ms|h|m|s)/g)) {
+    ms += Number(count) * (UNIT_MS[unit ?? ""] ?? 0);
+  }
+  return Math.ceil(ms);
+}
+
 function isAbort(error: unknown): boolean {
   return (
     (error instanceof Error || error instanceof DOMException) &&
@@ -143,7 +162,14 @@ export function classifyCallError(error: unknown, signal: AbortSignal, nowMs: nu
       return { code: "key_rejected", retryable: false, detail: `http_${status}`, status };
     }
     if (status === 429) {
-      return { code: "rate_limited", retryable: true, detail: "http_429", status, ...withWait };
+      const said = wait ?? retryAfterFromMessage(error.responseBody);
+      return {
+        code: "rate_limited",
+        retryable: true,
+        detail: "http_429",
+        status,
+        ...(said === undefined ? {} : { retryAfterMs: said }),
+      };
     }
     const retryable = status === 408 || status === 409 || status >= 500;
     return { code: "provider_error", retryable, detail: `http_${status}`, status, ...withWait };

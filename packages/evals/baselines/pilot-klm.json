@@ -1,8 +1,8 @@
 {
   "format": 1,
   "set": "pilot.v1",
-  "setSha256": "443e6df7c384b7136549a22ff22e6f6057c60281ddba0eb5bb722e4432961c98",
-  "recordedAt": "2026-11-20",
+  "setSha256": "8660cd7722531e5ec32481eee65f604b5d200d1aa2816ef5cd5883319a82d0ff",
+  "recordedAt": "2026-12-22",
   "model": {
     "mentalS": 1.35,
     "keyS": 0.28,

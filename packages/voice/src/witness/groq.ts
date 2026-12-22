@@ -3,7 +3,7 @@
 // browser on the user's own Groq key. Groq answers CORS preflights with `*` (probed 2026-11-20).
 //
 // The request, exactly as the spec gives it: multipart `file` (PCM16 mono 16 kHz WAV), `model`,
-// `response_format=verbose_json`, `timestamp_granularities[]=word`, `language=en`,
+// `response_format=verbose_json`, both `timestamp_granularities[]`, `language=en`,
 // `temperature=0`, and no `prompt`, so nothing biases this witness toward the CRM's spellings. The
 // key goes only to `api.groq.com`, only in `Authorization: Bearer`, read from the device store for
 // the request and dropped after it; no cookie and no referrer go with it.
@@ -13,10 +13,9 @@
 // turn's start plus each word's time, and the utterance is labelled `witness: "unbiased"`.
 //
 // Confidence is a proxy, exp(segment `avg_logprob`) clamped to [0, 1], which SessionDO never
-// compares with the biased witness's. Groq documents no per-word confidence, and says word-only
-// granularity "returns only word, start, and end timestamps", so segments may not come back at all
-// (spec Appendix B, question 4: the live check settles it). Without them every word gets
-// `UNKNOWN_CONFIDENCE`.
+// compares with the biased witness's. Groq documents no per-word confidence, and word granularity
+// alone returns no segments, so the request asks for both (docs read 2026-12-21). Without segments
+// every word gets `UNKNOWN_CONFIDENCE`.
 import { UtteranceFinalV2, uuidv7 } from "@earshot/core";
 import { type Clock, systemClock } from "../stt/socket";
 import {
@@ -82,6 +81,7 @@ function requestBody(wav: Uint8Array<ArrayBuffer>): FormData {
   form.append("model", WITNESS_MODEL);
   form.append("response_format", "verbose_json");
   form.append("timestamp_granularities[]", "word");
+  form.append("timestamp_granularities[]", "segment");
   form.append("language", "en");
   form.append("temperature", "0");
   return form;

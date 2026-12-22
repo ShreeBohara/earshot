@@ -1,6 +1,6 @@
 // Key validation as a fetch-style handler: a Next route (or any server that speaks Request and
 // Response) passes its request through. The key arrives only in the x-earshot-provider-key
-// header, is checked with one cheap GET to its provider, and goes nowhere else: no database, no
+// header, is checked with one cheap request to its provider, and goes nowhere else: no database, no
 // storage, no logs. The response carries the provider, the key's last four characters, and a
 // fixed reason code, and never anything the provider sent back, because some providers quote
 // part of the key in their error text.

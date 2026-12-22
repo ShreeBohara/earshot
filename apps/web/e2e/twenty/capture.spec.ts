@@ -49,9 +49,13 @@ test("a mirrored Twenty company receives exactly the note and association approv
     if (["127.0.0.1", "localhost"].includes(url.hostname)) return route.continue();
     const json = (data: unknown) =>
       route.fulfill({ json: data, headers: { "access-control-allow-origin": "*" } });
-    if (url.hostname === "api.assemblyai.com") return json({ transcripts: [] });
-    if (url.hostname === "token.assemblyai.com" || url.hostname === "streaming.assemblyai.com")
-      return json({ token: "fixture-device-session-token", expires_in_seconds: 60 });
+    // Settings' check sends no audio: an accepted key gets a complaint about that.
+    if (url.hostname === "api.deepgram.com")
+      return route.fulfill({
+        status: 400,
+        json: { err_code: "Bad Request" },
+        headers: { "access-control-allow-origin": "*" },
+      });
     if (url.hostname === "api.anthropic.com" && url.pathname.endsWith("/models"))
       return json({ data: [] });
     if (url.hostname === "api.anthropic.com" && url.pathname.endsWith("/messages")) {
@@ -96,31 +100,35 @@ test("a mirrored Twenty company receives exactly the note and association approv
       ws.connectToServer();
       return;
     }
-    if (url.hostname !== "streaming.assemblyai.com") {
+    if (url.hostname !== "api.deepgram.com") {
       unexpected.push(url.origin);
       ws.close();
       return;
     }
-    ws.send(
-      JSON.stringify({ type: "Begin", id: "local-stream", expires_at: Date.now() / 1000 + 60 }),
-    );
     ws.onMessage((data) => {
-      if (typeof data !== "string" || !data.includes("ForceEndpoint") || captures) return;
+      if (typeof data !== "string" || !data.includes("Finalize") || captures) return;
       captures++;
       ws.send(
         JSON.stringify({
-          type: "Turn",
-          transcript: line,
-          end_of_turn: true,
-          turn_is_formatted: true,
-          turn_order: 1,
-          words: line.split(" ").map((text, i) => ({
-            text,
-            start: i * 100,
-            end: i * 100 + 90,
-            confidence: 0.99,
-            word_is_final: true,
-          })),
+          type: "Results",
+          is_final: true,
+          speech_final: false,
+          from_finalize: true,
+          channel: {
+            alternatives: [
+              {
+                transcript: line,
+                confidence: 0.99,
+                words: line.split(" ").map((word, i) => ({
+                  word: word.toLowerCase(),
+                  punctuated_word: word,
+                  start: i * 0.1,
+                  end: i * 0.1 + 0.09,
+                  confidence: 0.99,
+                })),
+              },
+            ],
+          },
         }),
       );
     });
@@ -134,7 +142,7 @@ test("a mirrored Twenty company receives exactly the note and association approv
   await page.goto("/settings/keys");
   for (const [provider, token] of [
     ["anthropic", "sk-ant-api03-synthetic00-browser-gate-abcdef123456"],
-    ["assemblyai", "aabbccddeeff00112233445566778899"],
+    ["deepgram", "aabbccddeeff00112233445566778899"],
   ] as const) {
     await page.getByLabel("Provider", { exact: true }).selectOption(provider);
     await page.getByLabel("Label", { exact: true }).fill("G1");

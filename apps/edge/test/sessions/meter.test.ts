@@ -15,7 +15,7 @@ import {
 } from "./helpers";
 
 describe("speech-to-text prices", () => {
-  it("bill AssemblyAI and Deepgram on socket time, keyterms included", () => {
+  it("bill AssemblyAI on socket time and Deepgram on audio time, keyterms included", () => {
     // 2.5 minutes of socket time at $0.19/hr (the spec's §6 estimate).
     expect(
       priceStt({
@@ -32,7 +32,7 @@ describe("speech-to-text prices", () => {
     expect(
       priceStt({ provider: "deepgram", model: "nova-3", audioMs: 60_000, socketMs: 120_000 }),
     ).toMatchObject({
-      costUsd: 0.0122,
+      costUsd: 0.0061,
     });
     expect(
       priceStt({ provider: "fake", model: "fake", audioMs: 60_000, socketMs: 60_000 }),
