@@ -27,7 +27,7 @@ The first four change a card without marking it: the words are the rep's, and a 
 
 ## Only in the prompt
 
-- **A call someone wants is a task to set it up.** Code settles it only when the model made both cards. The 200 debriefs disagree with themselves here: "wants a security review call on Tuesday" is a task in the hand-written ones, and "wants a site visit tomorrow" is a meeting in the generated ones. A code rule would break the second kind.
+- **A call someone wants is a task to set it up.** Code settles it only when the model made both cards. The 200 debriefs disagree with themselves here: "wants a security review call on Tuesday" is a task in the hand-written ones, and "wants a site visit tomorrow" is a meeting in the generated ones. A code rule would break the second kind, so the scripts and the code stay as they are. The nine generated turns are `d049` turn 1, `d055` turn 1, `d093` turn 4, `d134` turn 3, `d140` turn 1, `d163` turn 2, `d168` turn 2, `d169` turn 1 and `d174` turn 4. Only `d049` is in the live smoke set, and that report says a task there isn't a model mistake.
 - **A note goes to the company unless it's only about the person.** The words don't settle what a note is about.
 
 ## Measured
