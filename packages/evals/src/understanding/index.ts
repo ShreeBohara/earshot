@@ -34,6 +34,12 @@ export {
   understandingGateFailures,
 } from "./gate";
 export {
+  forDay,
+  LIVE_RUN_SCRIPT,
+  type LiveRun,
+  liveRunMarkdown,
+} from "./live-run";
+export {
   matchTurn,
   type Ratio,
   type TypeCounts,
@@ -52,6 +58,12 @@ export {
   type TurnRun,
   type TurnUtterances,
 } from "./run";
+export {
+  type DebriefScore,
+  type ScoredProposal,
+  type ScoreOptions,
+  scoreDebrief,
+} from "./score";
 export {
   LOUD_FLOOR_KINDS,
   LOUD_SHARE_INTERIM_CEILING,

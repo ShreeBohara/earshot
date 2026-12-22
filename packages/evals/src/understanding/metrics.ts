@@ -26,6 +26,7 @@ import {
   type ProposalTypeV2,
   RiskKindV2,
   TARGET_FIELD,
+  type TargetDecision,
 } from "@earshot/core";
 import { foldName } from "@earshot/understanding/names";
 import { clopperPearsonUpper } from "../linking/metrics";
@@ -87,10 +88,21 @@ export interface UnderstandingMetrics {
 const DATE_FIELDS = new Set(["dueDate", "closeDate", "date"]);
 const DECIDED = new Set(["linked", "new"]);
 
+/** What scoring reads of a proposal: a `FinalProposal`, or one read back from a session's events. */
+export interface ComparableProposal {
+  readonly type: ProposalTypeV2;
+  readonly target: {
+    readonly decision: TargetDecision;
+    readonly entityId: string | null;
+    readonly candidates: readonly { readonly entityId: string | null }[];
+  };
+  readonly fields: Readonly<Record<string, { readonly value: unknown } | undefined>>;
+}
+
 /** Each expected proposal's matched actual proposal index, or -1. */
 export function matchTurn(
   expected: readonly ExpectedProposal[],
-  actual: readonly FinalProposal[],
+  actual: readonly Pick<ComparableProposal, "type">[],
 ): number[] {
   const taken = new Set<number>();
   return expected.map((proposal) => {
@@ -103,7 +115,10 @@ export function matchTurn(
 }
 
 /** Whether a final target is the expected one: the record, for a link; offered, for an ask. */
-export function targetMatches(expected: ExpectedProposal, actual: FinalProposal): boolean {
+export function targetMatches(
+  expected: ExpectedProposal,
+  actual: Pick<ComparableProposal, "target">,
+): boolean {
   const { id, decision } = expected.target;
   if (actual.target.decision !== decision) return false;
   if (decision === "linked") return actual.target.entityId === id;
@@ -112,7 +127,11 @@ export function targetMatches(expected: ExpectedProposal, actual: FinalProposal)
   return true;
 }
 
-function keyFieldResults(expected: ExpectedProposal, actual: FinalProposal | undefined) {
+/** Each key field the script expects, and whether the proposal has it exactly. */
+export function keyFieldResults(
+  expected: ExpectedProposal,
+  actual: Pick<ComparableProposal, "fields"> | undefined,
+) {
   const fields = expected.fields as Readonly<
     Record<string, { value: string | number } | undefined>
   >;

@@ -1,4 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
+import { EDGE_PORT, LOCAL_ORIGIN, LOCAL_PORT } from "./e2e/support/ports";
 
 // Smoke tests run against a deployed preview (set BASE_URL), or locally against `next dev` in its
 // zero-setup mode (in-process PGlite, no secrets), which Playwright starts on port 3100. The
@@ -26,9 +27,8 @@ import { defineConfig, devices } from "@playwright/test";
 // first and `capture-eval` only if it passes. The WAVs come from lab/scripts/render_debriefs.py
 // (EARSHOT_EVAL_WAVS; CONTRIBUTING.md). EARSHOT_EVAL_MODE=live runs the eval on real providers:
 // the production edge entry instead of the e2e one, and keys from the environment (e2e/eval/live.ts).
-const LOCAL_PORT = 3100;
-const LOCAL_ORIGIN = `http://localhost:${LOCAL_PORT}`;
-const EDGE_PORT = 8787;
+//
+// EARSHOT_WEB_PORT and EARSHOT_EDGE_PORT move both servers (e2e/support/ports.ts).
 const remote = process.env.BASE_URL;
 const live = process.env.EARSHOT_EVAL_MODE === "live";
 
@@ -45,7 +45,7 @@ export default defineConfig({
   // there's none yet.
   snapshotPathTemplate: "{testDir}/__screenshots__/{testFilePath}/{arg}-{platform}{ext}",
   use: {
-    baseURL: remote ?? `http://localhost:${LOCAL_PORT}`,
+    baseURL: remote ?? LOCAL_ORIGIN,
     trace: "retain-on-failure",
   },
   projects: [

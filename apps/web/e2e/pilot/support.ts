@@ -4,6 +4,7 @@ import { PilotManifest, type SeededError } from "@earshot/evals/pilot";
 import { expect, type Page, type Request, test } from "@playwright/test";
 import { settled } from "../inbox/support";
 import { seriousViolations } from "../support/axe";
+import { LOCAL_ORIGIN } from "../support/ports";
 
 /** pilot.v1's manifest: the seeded errors' right answers, and each participant's order. */
 export const MANIFEST = PilotManifest.parse(
@@ -37,7 +38,7 @@ export function watchNetwork(page: Page): { requests: Seen[]; sockets: string[] 
   return { requests, sockets };
 }
 
-const ORIGIN = new URL(process.env.BASE_URL ?? "http://localhost:3100").origin;
+const ORIGIN = new URL(process.env.BASE_URL ?? LOCAL_ORIGIN).origin;
 
 /**
  * The network check: every request a GET for the page itself or a static file of the build (its

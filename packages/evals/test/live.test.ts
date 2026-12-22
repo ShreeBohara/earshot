@@ -1,18 +1,29 @@
 import { priceLlm, priceStt } from "@earshot/voice/prices";
 import { describe, expect, it } from "vitest";
 import {
+  ANTHROPIC_LIVE_PAIR,
+  DEBRIEFS,
+  estimateGroqDay,
   estimateLiveSpend,
+  GROQ_FREE_PLAN,
   LIVE_ESTIMATE,
   LIVE_PAIRS,
+  LIVE_SCRIPTS,
+  llmGapMs,
   parseBudget,
+  parseLiveScripts,
   parsePairs,
   streamDelayMs,
 } from "../src";
 
 describe("parsePairs", () => {
-  it("defaults to the gate's four pairs, and reads provider:model pairs with slashes in models", () => {
+  it("defaults to Deepgram with Groq, and reads provider:model pairs with slashes in models", () => {
     expect(parsePairs(undefined)).toEqual(LIVE_PAIRS);
     expect(parsePairs("  ")).toEqual(LIVE_PAIRS);
+    expect(LIVE_PAIRS.map((pair) => `${pair.stt.model} ${pair.llm.model}`)).toEqual([
+      "nova-3 openai/gpt-oss-20b",
+    ]);
+    expect(parsePairs("deepgram:nova-3+anthropic:claude-haiku-5-5")).toEqual([ANTHROPIC_LIVE_PAIR]);
     expect(parsePairs("assemblyai:universal-streaming-english+groq:openai/gpt-oss-20b")).toEqual([
       {
         stt: { provider: "assemblyai", model: "universal-streaming-english" },
@@ -43,18 +54,20 @@ describe("estimateLiveSpend", () => {
       });
       const llm = priceLlm({
         ...pair.llm,
-        inputTokens: LIVE_ESTIMATE.inputTokensPerTurn * fixture.turns,
-        outputTokens: LIVE_ESTIMATE.outputTokensPerTurn * fixture.turns,
+        inputTokens:
+          LIVE_ESTIMATE.inputTokensPerTurn * fixture.turns + LIVE_ESTIMATE.recapInputTokens,
+        outputTokens:
+          LIVE_ESTIMATE.outputTokensPerTurn * fixture.turns + LIVE_ESTIMATE.recapOutputTokens,
       });
       if (!stt.ok || !llm.ok) throw new Error("unpriced");
       expected += stt.costUsd + llm.costUsd;
     }
     expect(estimate.totalUsd).toBeCloseTo(expected * LIVE_ESTIMATE.safetyFactor, 5);
     expect(estimate.pairs[0]?.totalUsd).toBe(estimate.totalUsd);
-    // The whole gate run stays around the spec's "under $1" estimate, with the margin.
+    // All 30 scripts on both pairs stay under the default $1 budget's order, with the margin.
     const all = estimateLiveSpend(
       Array.from({ length: 30 }, (_, n) => ({ script: `d${n}`, durationMs: 26_000, turns: 4 })),
-      LIVE_PAIRS,
+      [...LIVE_PAIRS, ANTHROPIC_LIVE_PAIR],
     );
     expect(all.totalUsd).toBeGreaterThan(0.1);
     expect(all.totalUsd).toBeLessThan(5);
@@ -67,6 +80,53 @@ describe("estimateLiveSpend", () => {
         [{ stt: { provider: "nope", model: "x" }, llm: { provider: "groq", model: "x" } }],
       ),
     ).toThrow(/no price for nope\/x/);
+  });
+});
+
+describe("the default run on Groq's free plan", () => {
+  const fixtures = (ids: readonly string[]) =>
+    DEBRIEFS.filter((script) => ids.includes(script.id)).map((script) => ({
+      script: script.id,
+      durationMs: 26_000,
+      turns: script.turns.length,
+    }));
+
+  it("fits in a day, and all 30 scripts don't", () => {
+    expect(parseLiveScripts(undefined)).toEqual(LIVE_SCRIPTS);
+    expect(parseLiveScripts(" d021, d023 ,")).toEqual(["d021", "d023"]);
+    const run = fixtures(LIVE_SCRIPTS);
+    expect(run).toHaveLength(LIVE_SCRIPTS.length);
+    const day = estimateGroqDay(run, LIVE_PAIRS);
+    expect(day.fits).toBe(true);
+    expect(day.requests).toBe(run.reduce((sum, { turns }) => sum + turns + 1, 0));
+    const every = fixtures(DEBRIEFS.map((script) => script.id));
+    expect(estimateGroqDay(every, LIVE_PAIRS).fits).toBe(false);
+    expect(estimateGroqDay(run, [ANTHROPIC_LIVE_PAIR]).requests).toBe(0);
+  });
+
+  it("plays every kind of suggestion but a meeting", () => {
+    const kinds = DEBRIEFS.filter((script) => LIVE_SCRIPTS.includes(script.id))
+      .flatMap((script) => script.turns)
+      .flatMap((turn) => turn.expect.map((proposal) => proposal.type));
+    expect([...new Set(kinds)].sort()).toEqual([
+      "commitment",
+      "contact",
+      "deal_update",
+      "note",
+      "task",
+    ]);
+  });
+
+  it("leaves room for a minute's tokens between calls", () => {
+    const [groq] = LIVE_PAIRS;
+    if (!groq) throw new Error("no pairs");
+    const gap = llmGapMs(groq, undefined);
+    const perTurn = LIVE_ESTIMATE.inputTokensPerTurn + 3_072;
+    expect((perTurn * 60_000) / gap).toBeLessThanOrEqual(GROQ_FREE_PLAN.tokensPerMinute);
+    expect(gap).toBe(54_000);
+    expect(llmGapMs(groq, "250000")).toBe(2_000);
+    expect(llmGapMs(ANTHROPIC_LIVE_PAIR, undefined)).toBe(0);
+    expect(() => llmGapMs(groq, "lots")).toThrow(/EVAL_LIVE_GROQ_TPM/);
   });
 });
 

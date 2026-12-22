@@ -31,6 +31,11 @@ export interface ActualProposal {
   /** The records an "ask" offers, most likely first; null is "new". */
   readonly candidates: readonly (string | null)[];
   readonly fields: Readonly<Record<string, { readonly value: unknown }>>;
+  /**
+   * The records the second witness's question offers, when it turned the target into one
+   * (`proposal.flagged`), or null. The fields above stay as the proposal was created.
+   */
+  readonly askedByWitness: readonly (string | null)[] | null;
 }
 
 /** `turn.measured`'s four stages, in ms on the client's clock. */
@@ -86,6 +91,15 @@ export function turnsFromEvents(events: Iterable<EventEnvelope>): ActualTurn[] {
         if (id) proposals.set(id, actualProposal(payload));
         break;
       }
+      case "proposal.flagged": {
+        const id = asString(payload.proposalId) ?? "";
+        const proposal = proposals.get(id);
+        const target = payload.target as Payload | null | undefined;
+        if (proposal && target) {
+          proposals.set(id, { ...proposal, askedByWitness: candidateIds(target) });
+        }
+        break;
+      }
       case "turn.measured": {
         const id = asString(payload.turnId);
         if (id) {
@@ -120,6 +134,57 @@ export function turnsFromEvents(events: Iterable<EventEnvelope>): ActualTurn[] {
   });
 }
 
+/** A target's candidates, by record id; null is "new". */
+function candidateIds(target: Payload): (string | null)[] {
+  return Array.isArray(target.candidates)
+    ? target.candidates.map((candidate) => asString((candidate as Payload)?.entityId) ?? null)
+    : [];
+}
+
+/** What a debrief used of its providers, summed over its `usage.recorded` events. */
+export interface DebriefUsage {
+  /** Usage records for LLM calls: one a turn, and the recap's. */
+  readonly llmCalls: number;
+  /** Every input token, cached ones included. */
+  readonly inputTokens: number;
+  readonly cachedInputTokens: number;
+  readonly outputTokens: number;
+  readonly llmUsd: number;
+  /** Audio sent to speech-to-text, the second witness's included. */
+  readonly audioMs: number;
+  readonly sttUsd: number;
+}
+
+export function usageFromEvents(events: Iterable<EventEnvelope>): DebriefUsage {
+  const seen = new Set<string>();
+  const total = {
+    llmCalls: 0,
+    inputTokens: 0,
+    cachedInputTokens: 0,
+    outputTokens: 0,
+    llmUsd: 0,
+    audioMs: 0,
+    sttUsd: 0,
+  };
+  const count = (value: unknown) => (typeof value === "number" ? value : 0);
+  for (const event of events) {
+    if (event.type !== "usage.recorded" || seen.has(event.id)) continue;
+    seen.add(event.id);
+    const payload = event.payload as Payload;
+    if (payload.kind === "llm") {
+      total.llmCalls++;
+      total.inputTokens += count(payload.inputTokens);
+      total.cachedInputTokens += count(payload.cachedInputTokens);
+      total.outputTokens += count(payload.outputTokens);
+      total.llmUsd += count(payload.costUsd);
+    } else {
+      total.audioMs += count(payload.audioMs);
+      total.sttUsd += count(payload.costUsd);
+    }
+  }
+  return total;
+}
+
 const DECISIONS: readonly TargetDecision[] = ["linked", "ask", "new", "none"];
 
 /**
@@ -132,15 +197,13 @@ function actualProposal(payload: Payload): ActualProposal {
   const target = payload.target as Payload | null | undefined;
   if (target && typeof target === "object") {
     const decision = DECISIONS.find((candidate) => candidate === target.decision) ?? "none";
-    const candidates = Array.isArray(target.candidates)
-      ? target.candidates.map((candidate) => asString((candidate as Payload)?.entityId) ?? null)
-      : [];
     return {
       type,
       targetEntityId: asString(target.entityId) ?? null,
       decision,
-      candidates,
+      candidates: candidateIds(target),
       fields,
+      askedByWitness: null,
     };
   }
   const targetEntityId = asString(payload.targetEntityId) ?? null;
@@ -151,7 +214,7 @@ function actualProposal(payload: Payload): ActualProposal {
       : flags.some((flag) => flag?.kind === "new_entity")
         ? "new"
         : "none";
-  return { type, targetEntityId, decision, candidates: [], fields };
+  return { type, targetEntityId, decision, candidates: [], fields, askedByWitness: null };
 }
 
 function show(value: unknown): string {

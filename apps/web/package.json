@@ -13,7 +13,9 @@
     "typecheck": "next typegen && tsc --noEmit",
     "check:providers": "tsx scripts/provider-access.ts",
     "test:e2e": "playwright test",
-    "test": "vitest run"
+    "test": "vitest run",
+    "live:start": "tsx scripts/live-start.ts",
+    "live:score": "tsx scripts/live-score.ts"
   },
   "dependencies": {
     "@better-auth/passkey": "catalog:",

@@ -5,6 +5,7 @@ import type {
   ConnectionSummary,
 } from "@/components/crm-connections/connection-api";
 import { seriousViolations, settled } from "../support/axe";
+import { LOCAL_ORIGIN } from "../support/ports";
 import { DEV_SERVER_LOG, signInAsNewUser } from "../support/sign-in";
 
 test.setTimeout(180_000);
@@ -181,7 +182,7 @@ test("explains refusals and sends an expired session back through sign-in", asyn
           .split("\n")
           .find(
             (line) =>
-              line.startsWith("http://localhost:3100/api/auth/magic-link/verify?") &&
+              line.startsWith(`${LOCAL_ORIGIN}/api/auth/magic-link/verify?`) &&
               new URL(line).searchParams.get("callbackURL") === "/settings/crm",
           ) ?? "";
       return Boolean(returnLink);

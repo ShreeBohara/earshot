@@ -58,7 +58,7 @@ The inbox’s write preview and delivery states live in `apps/web/lib/sync` and 
 - **CodeQL:** its `js/polynomial-redos` alerts block merging. They flag regexes that can backtrack across a run on input to exported functions, such as `/[^x]+$/`, `/\s+$/`, and `/\s+at\s+/`. Scan with `charCodeAt`, or collapse runs with `/\s+/g` first.
 - **Supply chain:** pnpm installs only versions at least 3 days old (`minimumReleaseAge`), and its `trustPolicy` refuses a version published with weaker provenance than earlier ones. A fresh release may not install yet. Pin, or wait.
 - **Browser tests:**
-  - Playwright's dev servers use fixed ports, 3100 and 8787. Run with `CI=1` so a busy port fails instead of reusing another checkout's server.
+  - Playwright's dev servers use ports 3100 and 8787. Set `EARSHOT_WEB_PORT` and `EARSHOT_EDGE_PORT` to run two checkouts at once. Run with `CI=1` so a busy port fails instead of reusing another checkout's server.
   - After a `goto` or `reload` of the inbox, wait for hydration (`hydrated()` in `e2e/inbox/support.ts`) before a click or key.
 - **PGlite tests** can time out at 30 s under heavy parallel load. Re-run that package alone before calling it a failure.
 - **The pilot's set:** `pnpm --filter @earshot/evals pilot:gen` must never run again once the pilot has begun; the pre-registration names its hash.

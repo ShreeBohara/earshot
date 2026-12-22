@@ -7,7 +7,15 @@
 //     [--summary "$GITHUB_STEP_SUMMARY"]
 import { readFileSync } from "node:fs";
 import { DEBRIEFS } from "../src/debriefs";
-import { estimateLiveSpend, pairName, parseBudget, parsePairs } from "../src/live";
+import {
+  estimateGroqDay,
+  estimateLiveSpend,
+  GROQ_FREE_PLAN,
+  pairName,
+  parseBudget,
+  parseLiveScripts,
+  parsePairs,
+} from "../src/live";
 import { isStubRender, RenderManifest } from "../src/timing";
 import { appendSummary, flag, parseArgs, run, userPath } from "./args";
 
@@ -23,13 +31,9 @@ run(() => {
   if (isStubRender(manifest)) {
     throw new Error("the manifest is --stub tones; a live run needs speech");
   }
-  // Empty means every script, as EARSHOT_EVAL_SCRIPTS does.
-  const named = (flag(args, "scripts") ?? "")
-    .split(",")
-    .map((id) => id.trim())
-    .filter(Boolean);
-  const only = named.length > 0 ? named : undefined;
-  const fixtures = DEBRIEFS.filter((script) => !only || only.includes(script.id)).map((script) => {
+  // Empty means LIVE_SCRIPTS, as EARSHOT_EVAL_SCRIPTS does in a live run.
+  const only = parseLiveScripts(flag(args, "scripts"));
+  const fixtures = DEBRIEFS.filter((script) => only.includes(script.id)).map((script) => {
     const entry = manifest.scripts[script.id];
     if (!entry) throw new Error(`the manifest has no WAV for ${script.id}`);
     return { script: script.id, durationMs: entry.durationMs, turns: script.turns.length };
@@ -37,6 +41,7 @@ run(() => {
   if (fixtures.length === 0) throw new Error("no scripts to run");
 
   const estimate = estimateLiveSpend(fixtures, pairs);
+  const groq = estimateGroqDay(fixtures, pairs);
   const audioMinutes = fixtures.reduce((sum, fixture) => sum + fixture.durationMs, 0) / 60_000;
   const over = estimate.totalUsd > budget;
   const markdown = [
@@ -44,6 +49,12 @@ run(() => {
     "",
     `${fixtures.length} scripts (${audioMinutes.toFixed(1)} min of audio) on ${pairs.length} pairs. Estimated at most ${usd(estimate.totalUsd)} against a budget of ${usd(budget)} (the price table, plus a quarter).`,
     "",
+    ...(groq.requests === 0
+      ? []
+      : [
+          `Groq: at most ${groq.requests} requests and ${groq.tokens.toLocaleString("en-US")} tokens. The free plan's day is ${GROQ_FREE_PLAN.requestsPerDay} and ${GROQ_FREE_PLAN.tokensPerDay.toLocaleString("en-US")}${groq.fits ? ", so a run fits" : ": **on a free key, Groq will refuse turns before this run ends**"}.`,
+          "",
+        ]),
     "| Pair | Speech-to-text | LLM | Total |",
     "|---|---|---|---|",
     ...estimate.pairs.map(

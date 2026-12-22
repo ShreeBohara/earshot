@@ -187,4 +187,40 @@ describe("reportMarkdown", () => {
     expect(stub).toContain("not an evaluation");
     expect(stub).toContain("No baseline to compare with yet.");
   });
+
+  it("adds what only a live run can say: suggestions, accounts, words, and cost", () => {
+    const score = {
+      expected: 4,
+      right: 2,
+      asked: 1,
+      wrong: 1,
+      missed: 1,
+      wrongAccounts: 0,
+      wrongAccountsBeforeWitness: 1,
+      accountsDecided: 3,
+      words: 50,
+      wordErrors: 1,
+    };
+    const usage = {
+      llmCalls: 5,
+      inputTokens: 10_000,
+      cachedInputTokens: 4_000,
+      outputTokens: 900,
+      llmUsd: 0.001,
+      audioMs: 30_000,
+      sttUsd: 0.003,
+    };
+    const live = { mode: "live" as const, score, usage };
+    const dear = { ...usage, llmUsd: 0.003 };
+    const runs = [result("d001", [100], live), result("d002", [100], { ...live, usage: dear })];
+    const off = reportMarkdown(report(runs), { title: "Live eval" });
+    expect(off).toContain(
+      "| 4 of 8 | 2 | 2 | 2 | 0 of 6 | 2.0% | $0.0050 ($0.0060) | 10,000 (4,000), 900 |",
+    );
+    const on = reportMarkdown(report(runs.map((run) => ({ ...run, witness: true }))), {
+      title: "Live eval",
+    });
+    expect(on).toContain("| 2 of 6 before the second witness, 0 after |");
+    expect(reportMarkdown(report([result("d001", [100])]), { title: "x" })).not.toContain("Cost");
+  });
 });

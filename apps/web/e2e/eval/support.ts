@@ -27,7 +27,9 @@ import {
   turnProblems,
   turnsFromEvents,
   turnTranscript,
+  usageFromEvents,
 } from "@earshot/evals";
+import { scoreDebrief } from "@earshot/evals/understanding";
 import {
   type Browser,
   type BrowserContext,
@@ -366,6 +368,8 @@ export interface RunFacts {
   /** What the client sent in `start`, to map live database ids to the scripts' dataset ids. */
   readonly entities: readonly EntityRef[];
   readonly problems: readonly string[];
+  /** Whether the second witness listened too. */
+  readonly witness?: boolean;
 }
 
 /** The run's result: each turn checked against the script, with its latency. */
@@ -376,6 +380,7 @@ export function scriptResult(fx: Fixture, facts: RunFacts): EvalScriptResult {
   const first = fx.timing.turns[0];
   const flag = (value: unknown) => (typeof value === "boolean" ? value : null);
   const problems = [...facts.problems];
+  const targetIds = datasetIdsFor(facts.entities);
   if (turns.length > fx.script.turns.length) {
     problems.push(`${turns.length} turns completed for ${fx.script.turns.length} presses`);
   }
@@ -412,10 +417,13 @@ export function scriptResult(fx: Fixture, facts: RunFacts): EvalScriptResult {
         latency: actual?.latency ?? null,
         problems: turnProblems(turn, actual, {
           exactTranscript: facts.mode === "ci",
-          targetIds: datasetIdsFor(facts.entities),
+          targetIds,
         }),
       };
     }),
+    witness: facts.witness ?? false,
+    score: scoreDebrief(fx.script.turns, turns, { targetIds }).score,
+    usage: usageFromEvents(facts.events),
     problems,
   };
 }
