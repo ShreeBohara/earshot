@@ -210,7 +210,9 @@ export const ChooseRecord: Story = {
     const chooser = within(panel.getByRole("group", { name: "Which record?" }));
     await userEvent.click(chooser.getByRole("button", { name: /Sean Murphy/ }));
     await expect(args.record?.pick).toHaveBeenCalledWith(RECORDS[1]);
-    await expect(chooser.getByRole("combobox", { name: "Search for a record" })).toBeVisible();
+    await expect(
+      chooser.getByRole("combobox", { name: "Which record? Search for a record" }),
+    ).toBeVisible();
   },
 };
 

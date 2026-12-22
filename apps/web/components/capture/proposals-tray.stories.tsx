@@ -1,6 +1,6 @@
 import { bothThemes, bothThemesParameters, themePanel } from "@earshot/ui/lib/story-themes";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import { expect, fn, screen, userEvent, waitFor, within } from "storybook/test";
 import type { ReviewWriter } from "@/lib/inbox/sinks";
 import { demoState, ENTITIES, PROPOSALS, QUOTES, SESSION_ID, WITNESS_CONFLICT } from "./fixtures";
 import { ProposalsTray } from "./proposals-tray";
@@ -167,6 +167,7 @@ export const SetRecord: Story = {
       endedAt: null,
       sealedAt: null,
       corrections: {
+        sessionId: writer.sessionId,
         sendCorrection,
         sendFollowupSkip: async () => ({ ok: true, via: "socket" }),
       },
@@ -175,7 +176,11 @@ export const SetRecord: Story = {
   play: async ({ canvasElement }) => {
     const panel = within(themePanel(canvasElement));
     const chooser = within(panel.getByRole("group", { name: "Which record?" }));
-    await userEvent.click(chooser.getByRole("button", { name: /Acme Corp - Security Platform/ }));
+    // The fixture's deal names no company, so it isn't offered from the open account: search finds it.
+    await userEvent.type(chooser.getByRole("combobox"), "security");
+    await userEvent.click(
+      await screen.findByRole("option", { name: /Acme Corp - Security Platform/ }),
+    );
     await waitFor(() =>
       expect(sendCorrection).toHaveBeenCalledWith(
         expect.objectContaining({ field: "target", entityId: ENTITIES[1]?.id }),

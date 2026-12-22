@@ -380,7 +380,7 @@ describe("CaptureController in fake mode", () => {
     const prompts: (string | null)[] = [];
     const t = setup({
       beforeModel: async (call) => {
-        prompts.push(call.openAccount);
+        if (call.turnId !== null) prompts.push(call.openAccount);
       },
     });
     const fake = createFakeVoice({

@@ -73,7 +73,7 @@ export function RecordChooser({
         Search for a record
       </span>
       <SearchPicker
-        labelledBy={`${id}-search`}
+        labelledBy={`${id}-label ${id}-search`}
         describedBy={error ? `${id}-error` : undefined}
         placeholder={suggestions.length > 0 ? "Or search your CRM" : "Search your CRM"}
         emptyHeading="Records in your CRM"

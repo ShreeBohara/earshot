@@ -113,9 +113,14 @@ export function SearchPicker<Item extends PickerItem>({
         // Picking would write the item's name into the box, which the pick empties instead.
         if (details.reason !== "item-press") setText(next);
       }}
-      onValueChange={(item) => {
-        // Only an item of the query as it stands: Enter mustn't take the last query's first match.
-        if (item === null || !settled) return;
+      onValueChange={(item, details) => {
+        // Enter waits for the query as it stands: it mustn't take the last query's first match. A
+        // click names the row it lands on, so it counts even while the next answer loads.
+        if (item !== null && !settled && details.event.type === "keydown") {
+          details.cancel();
+          return;
+        }
+        if (item === null) return;
         setText("");
         setOpen(false);
         onPick(item);

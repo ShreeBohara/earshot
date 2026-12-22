@@ -82,6 +82,24 @@ export const ByKeyboard: Story = {
   },
 };
 
+/** Mid-search the last list stays up: a click picks its row, and Enter waits for the new one. */
+export const WhileSearching: Story = {
+  args: { search: () => new Promise(() => {}) },
+  play: async ({ args, canvasElement }) => {
+    const panel = within(themePanel(canvasElement));
+    await userEvent.click(
+      panel.getByRole("combobox", { name: "Which account was this call with?" }),
+    );
+    await waitFor(() => expect(screen.getAllByRole("option")).toHaveLength(RECENT.length));
+    await userEvent.keyboard("harbor{Enter}");
+    await expect(args.onChange).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole("option", { name: /Atlas Freight/ }));
+    await expect(args.onChange).toHaveBeenCalledWith(
+      expect.objectContaining({ name: "Atlas Freight" }),
+    );
+  },
+};
+
 /** The chosen account, in the box's place. */
 export const Chosen: Story = {
   args: { initial: { id: RECENT[0]?.id ?? "", name: "Atlas Freight" } },
