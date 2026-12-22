@@ -6,7 +6,7 @@
 //
 // | Metric | Definition | Budget |
 // |---|---|---|
-// | Loud share | Final proposals with a loud reason ÷ final proposals | ≤ 15% (target); gated at the interim ceiling, 18% |
+// | Loud share | Final proposals with a loud reason ÷ final proposals | ≤ 15% (target); gated at the interim ceiling, 17% |
 // | Marked share | Final proposals with a loud reason or a quiet note on the card ÷ final proposals | ≤ 35%, gated |
 // | Name-note share | Final proposals whose only marker is the name note ÷ final proposals | Reported |
 // | Loud floor | Final proposals with an ask, a witness conflict, or an unsupported value ÷ final proposals: what stays loud whatever the display rules | Reported; sets the interim ceiling |
@@ -29,17 +29,18 @@ export const LOUD_SHARE_TARGET = 0.15;
 /**
  * The interim ceiling the gate holds the loud share to, in place of `LOUD_SHARE_TARGET`.
  *
- * WP4 measured the loud floor on the 200 debriefs before changing anything: asks, witness
- * conflicts, and unsupported values alone are 118 of 751 final proposals, 15.71% (32 asks, 68
- * conflicts, and 20 unsupported targets, 2 proposals both an ask and a conflict), the same on both
- * adapters. Display rules can't bring that under 15%, so the ceiling is the floor plus 2 points,
- * rounded up to a whole percent: 18%. The real fix is fewer false witness conflicts (22 of the 68
- * aren't conflicts the scripts expect, and 19 of those turned right links into asks): a linker or
- * witness change once Phase 4's mined set has run, not a change to the tiers. Lower this to
- * `LOUD_SHARE_TARGET` when the floor allows it; a test in understanding.test.ts fails when the
- * floor moves.
+ * It is the loud floor on the 200 debriefs plus 2 points, rounded up to a whole percent. The floor is
+ * what no display rule can quiet: asks, witness conflicts, and unsupported values. WP4 measured it at
+ * 118 of 751 final proposals, 15.71%, so the ceiling was 18%. It is 112 of 751 now, 14.91%, since a
+ * possessive only one witness wrote is no conflict (ADR-0064), so the ceiling is 17%. The same on both
+ * adapters.
+ *
+ * Every loud card together is 113 of 751, 15.05%: still over the budget, by one card. The fix is
+ * fewer false witness conflicts (15 still turn right links into asks), a linker or witness change,
+ * not a change to the tiers. Lower this to `LOUD_SHARE_TARGET` when the loud share allows it; a test
+ * in understanding.test.ts fails when the floor moves.
  */
-export const LOUD_SHARE_INTERIM_CEILING = 0.18;
+export const LOUD_SHARE_INTERIM_CEILING = 0.17;
 
 /** The spec's budget for any marker on the card, loud or quiet (the name note doesn't count). */
 export const MARKED_SHARE_BUDGET = 0.35;

@@ -65,7 +65,7 @@ The second real debrief heard "closed won" and lost it in a note, and asked abou
 
 The second real debrief, the same day in hands-free, split one line of the script into three turns, because Deepgram's end of turn landed while the rep was already talking again. The engine now keeps a turn open when the rep is talking again or the words read as unfinished. Replayed with that run's timing, the line is one turn. [Decision](docs/adr/0061-when-a-hands-free-turn-ends.md) Hands-free also asks "All done?" when the rep says so or goes quiet, and stops listening after a little more quiet; only the rep ends a debrief. [Decision](docs/adr/0062-all-done-and-quiet-listening.md) In a third real debrief the same script came out as four turns, as written. The next debrief now starts the way the last one was talked, and the words under the microphone button claim to listen only while it does; checked with the fake providers only. [Decision](docs/adr/0065-remember-how-the-rep-talks.md)
 
-The third real debrief's three cards were all right. A question about a deal's amount now goes when another card gives it, and a card two readings disagree on no longer shows percentages. The second witness still asks when it hears another first name: the exception was measured and let a wrong person through. [Decision](docs/adr/0064-answered-questions-and-two-readings.md)
+The third real debrief's three cards were all right. A question about a deal's amount now goes when another card gives it, and a card two readings disagree on no longer shows percentages. The second witness still asks when it hears another first name: the exception was measured and let a wrong person through. It no longer asks because of a possessive only one reading has ("Priya Nair's"). [Decision](docs/adr/0064-answered-questions-and-two-readings.md)
 
 A rep can also choose the call's account before talking, on the start screen or from the account's page, and give a card without a record one in Capture or the Inbox. Checked with the fake providers only. Decisions: [ADR-0035](docs/adr/0035-the-review-inbox.md), [ADR-0038](docs/adr/0038-corrections-and-follow-up-questions.md)
 
@@ -148,7 +148,7 @@ These need the owner's people, devices, accounts, money, or judgment. Agents rep
 - **Phase 5's pilot** (gates G1b and G2b): five people, about five hours. First, fill the pre-registration's three blanks: the commit SHA, the set's SHA-256, and the Phase 8 reporting and ethics decision.
 - **Screen-reader passes** (gate G3b): VoiceOver on a Mac and an iPhone, and NVDA on Windows.
 - **The review-time target:** the scripted reviewer's estimated median is 6.49 s per card against a 4.0 s target. CI holds it at its own baseline for now. The options are shorter cards, a different target, or a hard 4.0 s.
-- **The loud-card ceiling:** loud cards are 15.8% (119 of 751) against a 15% budget. CI gates them at an interim 18%.
+- **The loud-card ceiling:** loud cards are 15.05% (113 of 751) against a 15% budget, one card over. CI gates them at an interim 17%.
 - **The first real test:** one debrief read aloud on the owner's own Deepgram and Groq keys, then the automated live run. Both are rehearsed at $0 with fake providers, and neither has run on real ones. Together they cost under $0.10 at list price and fit the free plans. [How to run both](docs/live-run.md)
 - **Live checks, each needing approval:**
   - Phase 5's recap live check, under $0.01;

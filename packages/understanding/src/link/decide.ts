@@ -172,7 +172,11 @@ export interface GridResult {
   readonly feasiblePoints: number;
 }
 
-/** An item's decision at a grid point, after the witness: what `link` then `compareWitnesses` give. */
+/**
+ * An item's decision at a grid point, after the witness: what `link` then `compareWitnesses` give.
+ * The one exception is a possessive only one witness wrote, which `compareWitnesses` doesn't count
+ * as a conflict; the confusable-name set this runs on has none.
+ */
 export function finalDecision(item: GridItem, thresholds: Thresholds): RuleDecision {
   const decision = decide(item.p, item.newAllowed, thresholds);
   const witness = item.witness;

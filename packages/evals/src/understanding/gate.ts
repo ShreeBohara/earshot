@@ -11,7 +11,7 @@
 // - a cassette couldn't answer a request (the cassettes are stale: regenerate them);
 // - the baseline was recorded on other scripts or other seeded errors (re-record it on purpose);
 // - the likely-edit tiers break their budgets (Phase 5 WP4, spec §4.4): loud on more than the
-//   interim ceiling's share of final proposals (18%, until false witness conflicts fall and the
+//   interim ceiling's share of final proposals (17%, until false witness conflicts fall and the
 //   spec's 15% can hold; tiers.ts), any card marker on more than 35%, or fewer than 95% of the
 //   seeded errors marked, the name note included.
 import { RiskKindV2 } from "@earshot/core";
