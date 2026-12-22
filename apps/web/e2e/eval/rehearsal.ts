@@ -9,7 +9,6 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import type { LlmProvider } from "@earshot/core";
 import { type DebriefScript, turnTranscript } from "@earshot/evals";
-import { evalCassette } from "@earshot/evals/cassettes";
 import type { BrowserContext, Route } from "@playwright/test";
 
 export const REHEARSAL = process.env.EARSHOT_EVAL_REHEARSAL === "1";
@@ -18,7 +17,7 @@ export const REHEARSAL = process.env.EARSHOT_EVAL_REHEARSAL === "1";
 export const REHEARSAL_STT_MS = 300;
 export const REHEARSAL_LLM_MS = 500;
 
-const RECAPS = path.resolve(import.meta.dirname, "../../../../packages/evals/cassettes/recap");
+const CASSETTES = path.resolve(import.meta.dirname, "../../../../packages/evals/cassettes");
 const BYTES_PER_SECOND = 32_000; // PCM16 mono at 16 kHz
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -38,15 +37,20 @@ function timed(text: string, start: number, seconds: number) {
   return words.map((word, n) => ({ word, start: start + n * step, end: start + (n + 0.9) * step }));
 }
 
+/** A cassette's answer. Read from the file: the package's own module brings the Worker's types. */
+function recorded(file: string, scriptId: string, call: number): unknown {
+  const { cassettes } = JSON.parse(readFileSync(path.join(CASSETTES, file), "utf8"));
+  return cassettes[scriptId]?.interactions[call]?.response.body;
+}
+
 function llmAnswer(provider: LlmProvider, script: DebriefScript, request: string): unknown {
   if (!request.includes("submit_proposals")) {
-    const file = JSON.parse(readFileSync(path.join(RECAPS, `${provider}.json`), "utf8"));
-    return file.cassettes[script.id]?.interactions[0]?.response.body;
+    return recorded(`recap/${provider}.json`, script.id, 0);
   }
   const turn = script.turns.findIndex((candidate) =>
     request.includes(JSON.stringify(turnTranscript(candidate)).slice(1, -1)),
   );
-  return evalCassette(provider, script.id).interactions[turn]?.response.body;
+  return recorded(`${provider}.json`, script.id, turn);
 }
 
 /** Stands in for every provider on every page of `context`, which will play `script`. */

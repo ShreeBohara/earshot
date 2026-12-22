@@ -15,7 +15,7 @@ import type { ActualProposal, ActualTurn } from "../check";
 import { type DebriefTurn, type ExpectedProposal, KEY_FIELDS } from "../schema";
 import { turnTranscript } from "../session";
 import { wordErrors } from "../words";
-import { keyFieldResults, matchTurn, targetMatches } from "./metrics";
+import { keyFieldResults, matchTurn, targetMatches } from "./match";
 
 export interface DebriefScore {
   readonly expected: number;

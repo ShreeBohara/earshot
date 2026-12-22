@@ -15,10 +15,12 @@
     "./fixtures/*": "./fixtures/*",
     "./linking": "./src/linking/index.ts",
     "./linking/*": "./linking/*",
+    "./live-run": "./src/understanding/live-run.ts",
     "./memory/timeline.v1.json": "./memory/timeline.v1.json",
     "./pilot": "./src/pilot/index.ts",
     "./pilot/*": "./pilot/*",
     "./recap": "./src/recap/index.ts",
+    "./score": "./src/understanding/score.ts",
     "./smoke": "./src/smoke/index.ts",
     "./understanding": "./src/understanding/index.ts"
   },

@@ -9,7 +9,7 @@ import path from "node:path";
 import { parseArgs } from "node:util";
 import type { EventEnvelope } from "@earshot/core";
 import { debrief } from "@earshot/evals";
-import { LIVE_RUN_SCRIPT, liveRunMarkdown } from "@earshot/evals/understanding";
+import { LIVE_RUN_SCRIPT, liveRunMarkdown } from "@earshot/evals/live-run";
 import { PGlite } from "@electric-sql/pglite";
 import { pg_trgm } from "@electric-sql/pglite/contrib/pg_trgm";
 import { vector } from "@electric-sql/pglite-pgvector";

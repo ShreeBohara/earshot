@@ -29,7 +29,7 @@ import {
   turnTranscript,
   usageFromEvents,
 } from "@earshot/evals";
-import { scoreDebrief } from "@earshot/evals/understanding";
+import { scoreDebrief } from "@earshot/evals/score";
 import {
   type Browser,
   type BrowserContext,

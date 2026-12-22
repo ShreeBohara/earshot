@@ -135,12 +135,18 @@ for (const { script, pair, title } of runs) {
     await browser.close();
     if (failure) throw failure;
 
-    // Live, a wrong suggestion is a measurement, which the report counts. Only a run that broke, or
-    // that a provider refused, fails.
-    for (const turn of pair ? [] : result.turns) {
-      expect
-        .soft(turn.problems, `turn ${turn.index + 1}: ${script.turns[turn.index]?.text}`)
-        .toEqual([]);
+    for (const turn of result.turns) {
+      const name = `turn ${turn.index + 1}: ${script.turns[turn.index]?.text}`;
+      // Live, a wrong suggestion is a measurement, which the report counts. A turn that never ended,
+      // ended in an error, or never showed its card is a run that broke.
+      if (pair) {
+        const finished =
+          turn.outcome === "nothing_to_propose" ||
+          (turn.outcome === "proposals" && turn.latency !== null);
+        expect.soft(finished, `${name} (${turn.outcome ?? "never ended"})`).toBe(true);
+      } else {
+        expect.soft(turn.problems, name).toEqual([]);
+      }
     }
     expect(result.problems).toEqual([]);
   });
