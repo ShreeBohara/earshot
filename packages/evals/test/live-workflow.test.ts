@@ -10,6 +10,7 @@ import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { parse } from "yaml";
 import { checkUpload } from "../scripts/upload-io";
+import { QUICK_MODELS } from "../src/quick";
 
 const TEXT = readFileSync(
   new URL("../../../.github/workflows/eval-live.yml", import.meta.url),
@@ -29,26 +30,27 @@ interface Input {
   readonly type: string;
   readonly default: unknown;
 }
+interface Job {
+  readonly if: string;
+  readonly environment: string;
+  readonly env: Record<string, string>;
+  readonly steps: readonly Step[];
+}
 const workflow = parse(TEXT) as {
   readonly on: { readonly workflow_dispatch: { readonly inputs: Record<string, Input> } };
   readonly permissions: Record<string, string>;
-  readonly jobs: {
-    readonly live: {
-      readonly if: string;
-      readonly environment: string;
-      readonly env: Record<string, string>;
-      readonly steps: readonly Step[];
-    };
-  };
+  readonly jobs: Record<"live" | "quick", Job>;
 };
-const { live } = workflow.jobs;
+const { live, quick } = workflow.jobs;
 const at = (id: string) => live.steps.findIndex((step) => step.id === id);
 
 describe("the eval-live workflow", () => {
   it("starts by hand only, once allowed, and can only read the repository", () => {
     expect(Object.keys(workflow.on)).toEqual(["workflow_dispatch"]);
-    expect(live.if).toBe("vars.EVAL_LIVE_ENABLED == 'true'");
-    expect(live.environment).toBe("eval-live");
+    expect(Object.keys(workflow.jobs)).toEqual(["live", "quick"]);
+    expect(live.if).toBe("vars.EVAL_LIVE_ENABLED == 'true' && !inputs.quick");
+    expect(quick.if).toBe("vars.EVAL_LIVE_ENABLED == 'true' && inputs.quick");
+    for (const job of [live, quick]) expect(job.environment).toBe("eval-live");
     expect(workflow.permissions).toEqual({ contents: "read" });
   });
 
@@ -89,6 +91,44 @@ describe("the eval-live workflow", () => {
     // The report's summary goes through the check, never straight to the job's.
     expect(live.steps[at("report")]?.run).not.toContain("GITHUB_STEP_SUMMARY");
     expect(check?.run).toContain('--publish "$OUT/summary.md" --summary "$GITHUB_STEP_SUMMARY"');
+  });
+});
+
+describe("the quick check's job", () => {
+  const step = (id: string) => quick.steps.find((candidate) => candidate.id === id);
+
+  it("is off unless ticked, and offers the models the check knows", () => {
+    const { inputs } = workflow.on.workflow_dispatch;
+    expect(inputs.quick).toMatchObject({ type: "boolean", default: false });
+    expect(inputs.model).toMatchObject({ type: "choice", options: QUICK_MODELS });
+    expect(inputs.model?.default).toBe(QUICK_MODELS[0]);
+  });
+
+  it("has a budget guard before the key, and gives the key to the run and its check only", () => {
+    const keyed = quick.steps.filter((one) => JSON.stringify(one).includes("secrets."));
+    expect(keyed.map((one) => one.id)).toEqual(["live", "keycheck"]);
+    for (const one of keyed) {
+      expect(JSON.stringify(one).match(/secrets\.\w+/g)).toEqual(["secrets.EVAL_GROQ_KEY"]);
+      expect(one.run).not.toContain("secrets.");
+    }
+    expect(JSON.stringify(quick.env)).not.toContain("secrets.");
+    expect(step("live")?.run).toMatch(/^env -u GITHUB_STEP_SUMMARY /);
+    const guard = quick.steps.findIndex((one) => one.run?.includes("--estimate"));
+    expect(guard).toBe(quick.steps.indexOf(keyed[0] as Step) - 1);
+    for (const one of [quick.steps[guard], keyed[0]]) {
+      expect(one?.run).toContain('--budget "$BUDGET" --model "$MODEL" --scripts "$SCRIPTS"');
+    }
+  });
+
+  it("uploads the one folder its check has read, straight after it passed", () => {
+    const check = step("keycheck") as Step;
+    const upload = quick.steps[quick.steps.indexOf(check) + 1];
+    expect(quick.steps.at(-1)).toBe(upload);
+    expect(upload?.uses).toMatch(/^actions\/upload-artifact@/);
+    expect(upload?.with?.path).toBe(check.env?.OUT);
+    expect(step("live")?.env?.OUT).toBe(check.env?.OUT);
+    expect(upload?.if).toBe(`\${{ !cancelled() && steps.keycheck.outcome == 'success' }}`);
+    expect(check.run).toContain('--publish "$OUT/summary.md" --summary "$GITHUB_STEP_SUMMARY"');
   });
 });
 

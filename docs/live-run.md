@@ -81,6 +81,19 @@ The report is at the bottom of the run's page. It gives p50 and p95 (the usual t
 
 On a paid Groq key, set the variable `EVAL_LIVE_GROQ_TPM` to your tokens-a-minute limit and the run stops waiting between turns.
 
+## The quick check: Run B's words, without the audio (about 10 minutes)
+
+To see whether a change to Earshot helped, there's no need to play the audio again. The quick check sends the same 8 scripts to the model as text, in the words Deepgram heard in Run B of 2026-12-22, and scores the suggestions as Run B does. It shows that run's score beside its own, so a difference comes from the code, the model chosen, or the model answering differently this time.
+
+**Actions → eval-live → Run workflow,** on `main`, with **Quick check instead** ticked. It needs only the Groq key that's already there. The boxes for pairs, the second witness and the account don't apply.
+
+- **The model:** `gpt-oss-20b` is what Earshot uses. `gpt-oss-120b` is there to compare, in this check only.
+- **What it leaves out:** speech, the second witness, the recap, and how fast a card appears. Run B still has the last word.
+- **Which answers were refused:** the last column says which field and which rule, and whether Groq or Earshot refused it.
+- **Groq's limits:** it waits for room in each minute, and waits out a refusal for going too fast, so neither can cost a suggestion. If the day's limit runs out it stops, says so, and the run is red.
+
+A model can answer the same words differently, so a change of one or two suggestions may be chance. Run it twice before you believe one.
+
 ## Reading the numbers
 
 - **Asked** isn't wrong. Earshot found the right record and wanted you to confirm it. In Run B, with each account chosen, a perfect run gets all 27 suggestions right and asks about none, with the second witness on or off. Without an account, even a perfect run asks about some.
@@ -92,5 +105,7 @@ On a paid Groq key, set the variable `EVAL_LIVE_GROQ_TPM` to your tokens-a-minut
   | Groq's free day (100 requests, 200,000 tokens) | 5 requests | 39 requests, at most 152,000 tokens |
   | The second witness's own free day (100 requests) | 4 requests | 31 requests |
   | How many a day | About 10, on a day without Run B | One, with room for a few of Run A |
+
+  The quick check (checked 2026-12-22) makes 31 requests, a few more if answers are refused, and uses at most 136,400 tokens, or more likely 60,000 to 80,000. That's about 2 cents on `gpt-oss-20b` and 4 on `gpt-oss-120b`. Groq counts each model's day apart, so a check of one takes nothing from the other's.
 
   Deepgram's free $200 credit covers all of it. Run B refuses to start if it might cost over $1.

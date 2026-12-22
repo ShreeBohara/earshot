@@ -146,6 +146,10 @@ export interface SmokeRunOptions {
   readonly perCallUsd: number;
   /** Anthropic's prompt cache on the stable prefix (`ExtractorOptions.promptCache`). */
   readonly promptCache: boolean;
+  /** False leaves each script's recap out, as the quick live check does. */
+  readonly recap?: boolean;
+  /** The model `fetchFor` really asks, and what its tokens cost, when it isn't the product's. */
+  readonly asked?: { readonly model: string; readonly costUsd: (usage: TokenUsage) => number };
   /** Shared by every run of one process, so its limits hold across them. */
   readonly pacer: Pacer;
   readonly retry?: RetryPolicy;
@@ -194,18 +198,21 @@ function metered(
   extractor: ProposalExtractor,
   meter: ReturnType<typeof createBudgetMeter>,
   perCallUsd: number,
+  costOf?: (usage: TokenUsage) => number,
 ): ProposalExtractor {
   return {
     ...extractor,
     async extract(input) {
       try {
         const result = await extractor.extract(input);
-        meter.add(result.usage, result.costUsd, result.attempts);
+        meter.add(result.usage, costOf?.(result.usage) ?? result.costUsd, result.attempts);
         return result;
       } catch (error) {
         if (error instanceof ExtractionError && error.attempts > 0) {
           const billed = error.usage.inputTokens > 0 || error.usage.outputTokens > 0;
-          if (billed) meter.add(error.usage, error.costUsd, error.attempts);
+          if (billed) {
+            meter.add(error.usage, costOf?.(error.usage) ?? error.costUsd, error.attempts);
+          }
           // A request that timed out or lost its connection may have been processed, and billed,
           // with no usage to show for it: charge the estimate. HTTP errors aren't billed.
           else if (error.detail === "timeout" || error.detail === "network") {
@@ -239,7 +246,8 @@ export async function runSmoke(options: SmokeRunOptions): Promise<SmokeRun> {
   const failures: Partial<Record<ExtractionFailure, number>> = {};
   const runs: ScriptRun[] = [];
   const recaps: SmokeRecap[] = [];
-  const model = LLM_MODELS[options.provider];
+  const model = options.asked?.model ?? LLM_MODELS[options.provider];
+  const recapped = options.recap !== false;
   const requestsBefore = options.pacer.started;
   try {
     for (const script of options.scripts) {
@@ -252,6 +260,7 @@ export async function runSmoke(options: SmokeRunOptions): Promise<SmokeRun> {
         }),
         meter,
         options.perCallUsd,
+        options.asked?.costUsd,
       );
       const run = await runScriptWith(script, {
         extractor,
@@ -275,7 +284,7 @@ export async function runSmoke(options: SmokeRunOptions): Promise<SmokeRun> {
         },
       });
       runs.push(run);
-      if (stop === null) {
+      if (stop === null && recapped) {
         const recap = await smokeRecap({
           provider: options.provider,
           script,
@@ -321,7 +330,7 @@ export async function runSmoke(options: SmokeRunOptions): Promise<SmokeRun> {
     complete:
       finished === null &&
       runs.length === options.scripts.length &&
-      recaps.length === options.scripts.length &&
+      (!recapped || recaps.length === options.scripts.length) &&
       answered,
     stop: finished,
     budgetUsd: options.budgetUsd,

@@ -191,7 +191,7 @@ const DECISIONS: readonly TargetDecision[] = ["linked", "ask", "new", "none"];
  * A `proposal.created` payload, v2 or v1, as an eval compares it. A v1 payload reads as the
  * upcaster has it: a `targetEntityId` is linked; none is new when flagged `new_entity`, else none.
  */
-function actualProposal(payload: Payload): ActualProposal {
+export function actualProposal(payload: Payload): ActualProposal {
   const fields = (payload.fields ?? {}) as ActualProposal["fields"];
   const type = payload.type as ProposalTypeV2;
   const target = payload.target as Payload | null | undefined;
@@ -248,6 +248,8 @@ export interface TurnCheckOptions {
    * already uses dataset ids, so it needs none. See `datasetIdsFor`.
    */
   readonly targetIds?: ReadonlyMap<string, string>;
+  /** False for a turn sent as text, which has no speech or card to measure. */
+  readonly measured?: boolean;
 }
 
 /**
@@ -313,7 +315,7 @@ export function turnProblems(
       if (value !== want) problems.push(`${where} ${name} is ${show(value)}, not ${show(want)}`);
     }
   });
-  if (actual.outcome === "proposals" && actual.latency === null) {
+  if (options.measured !== false && actual.outcome === "proposals" && actual.latency === null) {
     problems.push("has no turn.measured, so its latency is unknown");
   }
   return problems;

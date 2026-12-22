@@ -1,0 +1,786 @@
+{
+  "version": 1,
+  "createdAt": "2026-12-22T22:49:20.887Z",
+  "results": [
+    {
+      "script": "d001",
+      "mode": "live",
+      "stt": "deepgram/nova-3",
+      "llm": "groq/openai/gpt-oss-20b",
+      "wavs": "kokoro",
+      "wav": "e9ba0879266d2f022655f40de8cf7797",
+      "durationMs": 176722,
+      "audioProcessing": {
+        "echoCancellation": true,
+        "noiseSuppression": true,
+        "autoGainControl": true
+      },
+      "onsetMs": 91,
+      "peakRms": 0.4792,
+      "retry": 0,
+      "turns": [
+        {
+          "index": 0,
+          "expected": 1,
+          "outcome": "proposals",
+          "proposals": 1,
+          "transcript": "Just left Acme Dynamics in Columbus. Dana Lee, their general manager, wants to expand the rollout to two more plants.",
+          "pressLateMs": 12,
+          "latency": {
+            "totalMs": 700,
+            "speechEndToFinalMs": 88,
+            "finalToProposalMs": 554,
+            "proposalToPaintMs": 58
+          },
+          "problems": ["proposal 1 targets ct_045, not co_011"]
+        },
+        {
+          "index": 1,
+          "expected": 1,
+          "outcome": "proposals",
+          "proposals": 1,
+          "transcript": "Bump the Acme Dynamics expansion deal to $42,000. And move it to presentation scheduled.",
+          "pressLateMs": 10,
+          "latency": {
+            "totalMs": 803,
+            "speechEndToFinalMs": 61,
+            "finalToProposalMs": 672,
+            "proposalToPaintMs": 70
+          },
+          "problems": [
+            "proposal 1 stage is \"Presentation scheduled\", not \"presentation scheduled\""
+          ]
+        },
+        {
+          "index": 2,
+          "expected": 1,
+          "outcome": "proposals",
+          "proposals": 2,
+          "transcript": "I owe Dana Lee a revised quote by Friday.",
+          "pressLateMs": 19,
+          "latency": {
+            "totalMs": 1033,
+            "speechEndToFinalMs": 62,
+            "finalToProposalMs": 880,
+            "proposalToPaintMs": 91
+          },
+          "problems": ["made 2 proposals, not 1"]
+        },
+        {
+          "index": 3,
+          "expected": 0,
+          "outcome": "nothing_to_propose",
+          "proposals": 0,
+          "transcript": "That's all for Acme.",
+          "pressLateMs": 29,
+          "latency": null,
+          "problems": []
+        }
+      ],
+      "witness": true,
+      "account": "Acme Dynamics",
+      "score": {
+        "expected": 3,
+        "right": 1,
+        "asked": 0,
+        "wrong": 3,
+        "missed": 0,
+        "wrongAccounts": 1,
+        "wrongAccountsBeforeWitness": 1,
+        "accountsDecided": 3,
+        "words": 47,
+        "wordErrors": 0
+      },
+      "usage": {
+        "llmCalls": 5,
+        "inputTokens": 12482,
+        "cachedInputTokens": 5632,
+        "outputTokens": 1107,
+        "llmUsd": 0.0020699,
+        "audioMs": 42128,
+        "sttUsd": 0.002554231
+      },
+      "problems": []
+    },
+    {
+      "script": "d002",
+      "mode": "live",
+      "stt": "deepgram/nova-3",
+      "llm": "groq/openai/gpt-oss-20b",
+      "wavs": "kokoro",
+      "wav": "89f63d20b818df5ef1c8eba3a776ce6b",
+      "durationMs": 177785,
+      "audioProcessing": {
+        "echoCancellation": true,
+        "noiseSuppression": true,
+        "autoGainControl": true
+      },
+      "onsetMs": 131,
+      "peakRms": 0.5039,
+      "retry": 0,
+      "turns": [
+        {
+          "index": 0,
+          "expected": 1,
+          "outcome": "proposals",
+          "proposals": 1,
+          "transcript": "Quick one on Acme Dynamics, the Tampa account. Their controller, Dana Li, confirmed the budget for next year is approved.",
+          "pressLateMs": 10,
+          "latency": {
+            "totalMs": 1055,
+            "speechEndToFinalMs": 110,
+            "finalToProposalMs": 893,
+            "proposalToPaintMs": 52
+          },
+          "problems": ["proposal 1 targets a question, not co_044"]
+        },
+        {
+          "index": 1,
+          "expected": 1,
+          "outcome": "proposals",
+          "proposals": 1,
+          "transcript": "Dana Li wants a security review call with our team on Tuesday.",
+          "pressLateMs": 15,
+          "latency": {
+            "totalMs": 794,
+            "speechEndToFinalMs": 74,
+            "finalToProposalMs": 646,
+            "proposalToPaintMs": 74
+          },
+          "problems": ["proposal 1 is a meeting, not a task"]
+        },
+        {
+          "index": 2,
+          "expected": 1,
+          "outcome": "proposals",
+          "proposals": 1,
+          "transcript": "And the new procurement lead at Acme is Hiroshi Tanabe, He'll sign off on the order form.",
+          "pressLateMs": 31,
+          "latency": {
+            "totalMs": 634,
+            "speechEndToFinalMs": 88,
+            "finalToProposalMs": 461,
+            "proposalToPaintMs": 85
+          },
+          "problems": [
+            "proposal 1 title is missing, not \"procurement lead\"",
+            "proposal 1 company is \"Acme\", not \"Akme\""
+          ]
+        },
+        {
+          "index": 3,
+          "expected": 1,
+          "outcome": "proposals",
+          "proposals": 1,
+          "transcript": "I told Dana Li we'd hold Akme's pricing through March.",
+          "pressLateMs": 29,
+          "latency": {
+            "totalMs": 763,
+            "speechEndToFinalMs": 90,
+            "finalToProposalMs": 570,
+            "proposalToPaintMs": 103
+          },
+          "problems": ["proposal 1 is a note, not a commitment"]
+        }
+      ],
+      "witness": true,
+      "account": "Akme Dynamics",
+      "score": {
+        "expected": 4,
+        "right": 0,
+        "asked": 1,
+        "wrong": 3,
+        "missed": 2,
+        "wrongAccounts": 0,
+        "wrongAccountsBeforeWitness": 0,
+        "accountsDecided": 1,
+        "words": 59,
+        "wordErrors": 2
+      },
+      "usage": {
+        "llmCalls": 5,
+        "inputTokens": 12485,
+        "cachedInputTokens": 3328,
+        "outputTokens": 1227,
+        "llmUsd": 0.00229793,
+        "audioMs": 52416,
+        "sttUsd": 0.003073137
+      },
+      "problems": []
+    },
+    {
+      "script": "d009",
+      "mode": "live",
+      "stt": "deepgram/nova-3",
+      "llm": "groq/openai/gpt-oss-20b",
+      "wavs": "kokoro",
+      "wav": "3a7e275981561424e64af492c984564e",
+      "durationMs": 176504,
+      "audioProcessing": {
+        "echoCancellation": true,
+        "noiseSuppression": true,
+        "autoGainControl": true
+      },
+      "onsetMs": 60,
+      "peakRms": 0.4206,
+      "retry": 0,
+      "turns": [
+        {
+          "index": 0,
+          "expected": 1,
+          "outcome": "proposals",
+          "proposals": 1,
+          "transcript": "Summit Ridge Medical, not Summit Ridge Capital. Their CFO, Yara Yilmaz, approved the starter plan at 22,000.",
+          "pressLateMs": 7,
+          "latency": {
+            "totalMs": 22610,
+            "speechEndToFinalMs": 106,
+            "finalToProposalMs": 22442,
+            "proposalToPaintMs": 62
+          },
+          "problems": ["proposal 1 is a note, not a deal_update"]
+        },
+        {
+          "index": 1,
+          "expected": 1,
+          "outcome": "proposals",
+          "proposals": 1,
+          "transcript": "Push the close date on the Summit Ridge Medical Starter plan to January 15, because their board meets that week.",
+          "pressLateMs": 10,
+          "latency": {
+            "totalMs": 40605,
+            "speechEndToFinalMs": 136,
+            "finalToProposalMs": 40403,
+            "proposalToPaintMs": 66
+          },
+          "problems": []
+        },
+        {
+          "index": 2,
+          "expected": 1,
+          "outcome": "proposals",
+          "proposals": 1,
+          "transcript": "I told Summit Ridge Medical we'd send over the HIPAA addendum by Friday.",
+          "pressLateMs": 17,
+          "latency": {
+            "totalMs": 751,
+            "speechEndToFinalMs": 125,
+            "finalToProposalMs": 539,
+            "proposalToPaintMs": 87
+          },
+          "problems": []
+        },
+        {
+          "index": 3,
+          "expected": 0,
+          "outcome": "nothing_to_propose",
+          "proposals": 0,
+          "transcript": "That's it for today.",
+          "pressLateMs": 20,
+          "latency": null,
+          "problems": []
+        }
+      ],
+      "witness": true,
+      "account": "Summit Ridge Medical",
+      "score": {
+        "expected": 3,
+        "right": 2,
+        "asked": 0,
+        "wrong": 1,
+        "missed": 1,
+        "wrongAccounts": 0,
+        "wrongAccountsBeforeWitness": 0,
+        "accountsDecided": 1,
+        "words": 54,
+        "wordErrors": 1
+      },
+      "usage": {
+        "llmCalls": 5,
+        "inputTokens": 12485,
+        "cachedInputTokens": 0,
+        "outputTokens": 952,
+        "llmUsd": 0.00246517,
+        "audioMs": 46334,
+        "sttUsd": 0.002763867
+      },
+      "problems": ["api.groq.com answered 400", "api.groq.com answered 429"]
+    },
+    {
+      "script": "d010",
+      "mode": "live",
+      "stt": "deepgram/nova-3",
+      "llm": "groq/openai/gpt-oss-20b",
+      "wavs": "kokoro",
+      "wav": "6d1f3c0f8eeb10a9f3c93753c4931dec",
+      "durationMs": 178301,
+      "audioProcessing": {
+        "echoCancellation": true,
+        "noiseSuppression": true,
+        "autoGainControl": true
+      },
+      "onsetMs": 80,
+      "peakRms": 0.4421,
+      "retry": 0,
+      "turns": [
+        {
+          "index": 0,
+          "expected": 1,
+          "outcome": "proposals",
+          "proposals": 1,
+          "transcript": "Harborview Marine renewal. Muhammad Hassan, their controller, wants it at 180,000. Sorry. 185,000.",
+          "pressLateMs": 8,
+          "latency": {
+            "totalMs": 18042,
+            "speechEndToFinalMs": 104,
+            "finalToProposalMs": 17874,
+            "proposalToPaintMs": 64
+          },
+          "problems": []
+        },
+        {
+          "index": 1,
+          "expected": 1,
+          "outcome": "rate_limited",
+          "proposals": 0,
+          "transcript": "Keep the Harborview Marine renewal at contract sent. But the close date slips to January 20.",
+          "pressLateMs": 12,
+          "latency": null,
+          "problems": ["ended as rate_limited, not proposals", "made 0 proposals, not 1"]
+        },
+        {
+          "index": 2,
+          "expected": 0,
+          "outcome": "nothing_to_propose",
+          "proposals": 0,
+          "transcript": "Harborview Health is a separate account, so don't touch that one.",
+          "pressLateMs": 10,
+          "latency": null,
+          "problems": []
+        },
+        {
+          "index": 3,
+          "expected": 1,
+          "outcome": "proposals",
+          "proposals": 1,
+          "transcript": "I need to send Muhammad Hassan the updated terms tomorrow.",
+          "pressLateMs": 21,
+          "latency": {
+            "totalMs": 829,
+            "speechEndToFinalMs": 88,
+            "finalToProposalMs": 678,
+            "proposalToPaintMs": 63
+          },
+          "problems": []
+        }
+      ],
+      "witness": true,
+      "account": "Harborview Marine",
+      "score": {
+        "expected": 3,
+        "right": 2,
+        "asked": 0,
+        "wrong": 0,
+        "missed": 1,
+        "wrongAccounts": 0,
+        "wrongAccountsBeforeWitness": 0,
+        "accountsDecided": 2,
+        "words": 50,
+        "wordErrors": 1
+      },
+      "usage": {
+        "llmCalls": 4,
+        "inputTokens": 9533,
+        "cachedInputTokens": 3328,
+        "outputTokens": 1237,
+        "llmUsd": 0.0017996899999999998,
+        "audioMs": 53035,
+        "sttUsd": 0.003103536
+      },
+      "problems": ["api.groq.com answered 400", "api.groq.com answered 429"]
+    },
+    {
+      "script": "d016",
+      "mode": "live",
+      "stt": "deepgram/nova-3",
+      "llm": "groq/openai/gpt-oss-20b",
+      "wavs": "kokoro",
+      "wav": "6c597169964657a9b88338c185215104",
+      "durationMs": 177497,
+      "audioProcessing": {
+        "echoCancellation": true,
+        "noiseSuppression": true,
+        "autoGainControl": true
+      },
+      "onsetMs": 80,
+      "peakRms": 0.5304,
+      "retry": 0,
+      "turns": [
+        {
+          "index": 0,
+          "expected": 1,
+          "outcome": "invalid_output",
+          "proposals": 0,
+          "transcript": "Pier Logistics, p I e r, here in Chicago. Ingrid Dalgaard says the expansion is approved, so move it to contract sent.",
+          "pressLateMs": 7,
+          "latency": null,
+          "problems": ["ended as invalid_output, not proposals", "made 0 proposals, not 1"]
+        },
+        {
+          "index": 1,
+          "expected": 1,
+          "outcome": "invalid_output",
+          "proposals": 0,
+          "transcript": "Pier wants to start in February instead of March. So pull the expansion's close date into January 29.",
+          "pressLateMs": 6,
+          "latency": null,
+          "problems": ["ended as invalid_output, not proposals", "made 0 proposals, not 1"]
+        },
+        {
+          "index": 2,
+          "expected": 1,
+          "outcome": "proposals",
+          "proposals": 1,
+          "transcript": "And I need to call Asia Khan over at Pier Logistics about their invoice dispute tomorrow.",
+          "pressLateMs": 18,
+          "latency": {
+            "totalMs": 1264,
+            "speechEndToFinalMs": 103,
+            "finalToProposalMs": 1104,
+            "proposalToPaintMs": 57
+          },
+          "problems": [
+            "proposal 1 targets a question, not ct_007",
+            "proposal 1 dueDate is missing, not \"2026-12-11\""
+          ]
+        },
+        {
+          "index": 3,
+          "expected": 1,
+          "outcome": "proposals",
+          "proposals": 1,
+          "transcript": "Also, Ingrid Dalgaard's email changed to Ingrid Dalgaard at Pier Logistics. Example.",
+          "pressLateMs": 21,
+          "latency": {
+            "totalMs": 764,
+            "speechEndToFinalMs": 58,
+            "finalToProposalMs": 623,
+            "proposalToPaintMs": 83
+          },
+          "problems": [
+            "proposal 1 company is \"Pier Logistics\", not missing",
+            "proposal 1 email is \"Ingrid Dalgaard at Pier Logistics\", not \"ingrid.dalgaard@pier-logistics.example\""
+          ]
+        }
+      ],
+      "witness": true,
+      "account": "Pier Logistics",
+      "score": {
+        "expected": 4,
+        "right": 0,
+        "asked": 0,
+        "wrong": 2,
+        "missed": 2,
+        "wrongAccounts": 0,
+        "wrongAccountsBeforeWitness": 0,
+        "accountsDecided": 1,
+        "words": 66,
+        "wordErrors": 10
+      },
+      "usage": {
+        "llmCalls": 3,
+        "inputTokens": 6688,
+        "cachedInputTokens": 5632,
+        "outputTokens": 1183,
+        "llmUsd": 0.00111228,
+        "audioMs": 58562,
+        "sttUsd": 0.003388915
+      },
+      "problems": ["api.groq.com answered 400"]
+    },
+    {
+      "script": "d018",
+      "mode": "live",
+      "stt": "deepgram/nova-3",
+      "llm": "groq/openai/gpt-oss-20b",
+      "wavs": "kokoro",
+      "wav": "6998ee4c57fc9fa3844a96167ea4a247",
+      "durationMs": 177532,
+      "audioProcessing": {
+        "echoCancellation": true,
+        "noiseSuppression": true,
+        "autoGainControl": true
+      },
+      "onsetMs": 60,
+      "peakRms": 0.4732,
+      "retry": 0,
+      "turns": [
+        {
+          "index": 0,
+          "expected": 1,
+          "outcome": "invalid_output",
+          "proposals": 0,
+          "transcript": "Coastal Power Systems in Atlanta, Allen Foster, their COO, countersigned the site rollout this morning, so market closed won.",
+          "pressLateMs": 8,
+          "latency": null,
+          "problems": ["ended as invalid_output, not proposals", "made 0 proposals, not 1"]
+        },
+        {
+          "index": 1,
+          "expected": 1,
+          "outcome": "proposals",
+          "proposals": 1,
+          "transcript": "The final amount on the Coastal rollout was 81,500 after we dropped the training bundle.",
+          "pressLateMs": 6,
+          "latency": {
+            "totalMs": 1086,
+            "speechEndToFinalMs": 116,
+            "finalToProposalMs": 899,
+            "proposalToPaintMs": 71
+          },
+          "problems": []
+        },
+        {
+          "index": 2,
+          "expected": 1,
+          "outcome": "proposals",
+          "proposals": 1,
+          "transcript": "I promised Allen Foster an onboarding plan by the end of the week.",
+          "pressLateMs": 28,
+          "latency": {
+            "totalMs": 1340,
+            "speechEndToFinalMs": 179,
+            "finalToProposalMs": 1094,
+            "proposalToPaintMs": 67
+          },
+          "problems": []
+        },
+        {
+          "index": 3,
+          "expected": 0,
+          "outcome": "nothing_to_propose",
+          "proposals": 0,
+          "transcript": "That's everything.",
+          "pressLateMs": 29,
+          "latency": null,
+          "problems": []
+        }
+      ],
+      "witness": true,
+      "account": "Coastal Power Systems",
+      "score": {
+        "expected": 3,
+        "right": 2,
+        "asked": 0,
+        "wrong": 0,
+        "missed": 1,
+        "wrongAccounts": 0,
+        "wrongAccountsBeforeWitness": 0,
+        "accountsDecided": 2,
+        "words": 50,
+        "wordErrors": 2
+      },
+      "usage": {
+        "llmCalls": 4,
+        "inputTokens": 9580,
+        "cachedInputTokens": 5632,
+        "outputTokens": 882,
+        "llmUsd": 0.0014955600000000002,
+        "audioMs": 44586,
+        "sttUsd": 0.0026739940000000003
+      },
+      "problems": ["api.groq.com answered 400"]
+    },
+    {
+      "script": "d021",
+      "mode": "live",
+      "stt": "deepgram/nova-3",
+      "llm": "groq/openai/gpt-oss-20b",
+      "wavs": "kokoro",
+      "wav": "3e0e6c4f1e66f7faee17d594f5e201b7",
+      "durationMs": 175693,
+      "audioProcessing": {
+        "echoCancellation": true,
+        "noiseSuppression": true,
+        "autoGainControl": true
+      },
+      "onsetMs": 60,
+      "peakRms": 0.4542,
+      "retry": 0,
+      "turns": [
+        {
+          "index": 0,
+          "expected": 1,
+          "outcome": "proposals",
+          "proposals": 1,
+          "transcript": "Quarry Lane Media. Priya Nair, their general manager. Wants the analytics add on live before their spring campaign.",
+          "pressLateMs": 7,
+          "latency": {
+            "totalMs": 681,
+            "speechEndToFinalMs": 89,
+            "finalToProposalMs": 544,
+            "proposalToPaintMs": 48
+          },
+          "problems": []
+        },
+        {
+          "index": 1,
+          "expected": 1,
+          "outcome": "proposals",
+          "proposals": 1,
+          "transcript": "Move the Quarry Lane Analytics add on to qualified to buy. And bump it to 7,000, actually 7,500.",
+          "pressLateMs": 16,
+          "latency": {
+            "totalMs": 682,
+            "speechEndToFinalMs": 114,
+            "finalToProposalMs": 508,
+            "proposalToPaintMs": 60
+          },
+          "problems": []
+        },
+        {
+          "index": 2,
+          "expected": 1,
+          "outcome": "proposals",
+          "proposals": 1,
+          "transcript": "Shawn Murphy on their supply chain team will handle the paperwork. Send him the order form by Tuesday.",
+          "pressLateMs": 27,
+          "latency": {
+            "totalMs": 1025,
+            "speechEndToFinalMs": 129,
+            "finalToProposalMs": 811,
+            "proposalToPaintMs": 85
+          },
+          "problems": []
+        },
+        {
+          "index": 3,
+          "expected": 1,
+          "outcome": "proposals",
+          "proposals": 1,
+          "transcript": "Not urgent, but update Priya Nair's title to managing director.",
+          "pressLateMs": 26,
+          "latency": {
+            "totalMs": 1120,
+            "speechEndToFinalMs": 90,
+            "finalToProposalMs": 933,
+            "proposalToPaintMs": 97
+          },
+          "problems": []
+        }
+      ],
+      "witness": true,
+      "account": "Quarry Lane Media",
+      "score": {
+        "expected": 4,
+        "right": 4,
+        "asked": 0,
+        "wrong": 0,
+        "missed": 0,
+        "wrongAccounts": 0,
+        "wrongAccountsBeforeWitness": 0,
+        "accountsDecided": 4,
+        "words": 64,
+        "wordErrors": 0
+      },
+      "usage": {
+        "llmCalls": 5,
+        "inputTokens": 12585,
+        "cachedInputTokens": 6144,
+        "outputTokens": 1113,
+        "llmUsd": 0.00204861,
+        "audioMs": 52912,
+        "sttUsd": 0.00310079
+      },
+      "problems": ["api.groq.com answered 400"]
+    },
+    {
+      "script": "d023",
+      "mode": "live",
+      "stt": "deepgram/nova-3",
+      "llm": "groq/openai/gpt-oss-20b",
+      "wavs": "kokoro",
+      "wav": "d888af85569ff5ac6a672819bcb75516",
+      "durationMs": 122765,
+      "audioProcessing": {
+        "echoCancellation": true,
+        "noiseSuppression": true,
+        "autoGainControl": true
+      },
+      "onsetMs": 80,
+      "peakRms": 0.3764,
+      "retry": 0,
+      "turns": [
+        {
+          "index": 0,
+          "expected": 1,
+          "outcome": "proposals",
+          "proposals": 1,
+          "transcript": "Copperleaf Retail called back. Mohammed Hassan says they want to reopen the starter plan we lost in July.",
+          "pressLateMs": 9,
+          "latency": {
+            "totalMs": 744,
+            "speechEndToFinalMs": 94,
+            "finalToProposalMs": 606,
+            "proposalToPaintMs": 44
+          },
+          "problems": []
+        },
+        {
+          "index": 1,
+          "expected": 1,
+          "outcome": "proposals",
+          "proposals": 1,
+          "transcript": "Move the Copperleaf starter plan back to qualified to buy at 12,000.",
+          "pressLateMs": 15,
+          "latency": {
+            "totalMs": 754,
+            "speechEndToFinalMs": 84,
+            "finalToProposalMs": 606,
+            "proposalToPaintMs": 64
+          },
+          "problems": []
+        },
+        {
+          "index": 2,
+          "expected": 1,
+          "outcome": "proposals",
+          "proposals": 1,
+          "transcript": "I promised Mohammed Hassan a new quote by the end of the month.",
+          "pressLateMs": 28,
+          "latency": {
+            "totalMs": 561,
+            "speechEndToFinalMs": 100,
+            "finalToProposalMs": 381,
+            "proposalToPaintMs": 80
+          },
+          "problems": []
+        }
+      ],
+      "witness": true,
+      "account": "Copperleaf Retail",
+      "score": {
+        "expected": 3,
+        "right": 3,
+        "asked": 0,
+        "wrong": 0,
+        "missed": 0,
+        "wrongAccounts": 0,
+        "wrongAccountsBeforeWitness": 0,
+        "accountsDecided": 3,
+        "words": 43,
+        "wordErrors": 0
+      },
+      "usage": {
+        "llmCalls": 4,
+        "inputTokens": 9558,
+        "cachedInputTokens": 3840,
+        "outputTokens": 705,
+        "llmUsd": 0.0015714599999999998,
+        "audioMs": 37088,
+        "sttUsd": 0.0021918
+      },
+      "problems": []
+    }
+  ]
+}

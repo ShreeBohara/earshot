@@ -35,6 +35,7 @@
     "eval:linking": "tsx scripts/eval-linking.ts",
     "eval:memory": "tsx scripts/eval-memory.ts",
     "eval:memory-model": "tsx scripts/eval-memory-model.ts",
+    "eval:quick": "tsx scripts/eval-quick.ts",
     "eval:recap": "tsx scripts/eval-recap.ts",
     "eval:report": "tsx scripts/eval-report.ts",
     "eval:smoke": "tsx scripts/eval-smoke.ts",
