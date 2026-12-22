@@ -18,7 +18,7 @@ Use Chrome, somewhere quiet. Any day works.
    pnpm live:start
    ```
 
-   After up to a minute it says "Earshot is ready", and your browser opens on **Settings → Keys**, already signed in as a test user with made-up customers. Leave Terminal open.
+   After a minute or two it says "Earshot is ready", and your browser opens on **Settings → Keys**, already signed in as a test user with made-up customers. Leave Terminal open.
 
 2. **Add your two keys.** Choose Deepgram, paste its key, and click **Check and save**. Do the same for Groq. Each should show a green **Checked**.
 

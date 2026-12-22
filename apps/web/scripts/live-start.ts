@@ -112,7 +112,7 @@ async function main(): Promise<void> {
   console.log("Preparing the demo CRM…");
   await prepareDatabase();
 
-  console.log("Starting Earshot (up to a minute the first time)…");
+  console.log("Starting Earshot (a minute or two the first time)…");
   await new Promise<void>((resolve, reject) => {
     spawn("pnpm", ["exec", "earshot-voice-assets", "public"], { cwd: WEB, stdio: "inherit" }).on(
       "exit",
@@ -132,13 +132,13 @@ async function main(): Promise<void> {
     "--var",
     `WEB_ORIGIN:${origin}`,
   ]);
-  const link = new Promise<string>((resolve) => {
-    let printed = "";
-    next.stdout?.on("data", (chunk: Buffer) => {
-      printed = (printed + chunk.toString("utf8")).slice(-20_000);
-      const found = /http:\/\/localhost:\d+\/api\/auth\/magic-link\/verify\?\S+/.exec(printed);
-      if (found) resolve(found[0]);
-    });
+  const links: string[] = [];
+  let printed = "";
+  next.stdout?.on("data", (chunk: Buffer) => {
+    printed += chunk.toString("utf8");
+    const lines = printed.split("\n");
+    printed = lines.pop() ?? "";
+    links.push(...lines.filter((line) => line.startsWith(`${origin}/api/auth/magic-link/verify?`)));
   });
   // Quiet unless something goes wrong: the servers' errors, and nothing else.
   next.stderr?.pipe(process.stderr);
@@ -146,13 +146,35 @@ async function main(): Promise<void> {
   worker.stdout?.resume();
   await Promise.all([until(`${origin}/sign-in`), until(`${edge}/health`)]);
 
-  const asked = await fetch(`${origin}/api/auth/sign-in/magic-link`, {
-    method: "POST",
-    headers: { "content-type": "application/json", origin },
-    body: JSON.stringify({ email: LIVE_RUN_USER, callbackURL: "/settings/keys" }),
-  });
-  if (!asked.ok) throw new Error(`signing in answered ${asked.status}`);
-  const url = await link;
+  /** Asks for a sign-in link, and reads it where the development server prints it. */
+  const signInLink = async (): Promise<string> => {
+    const before = links.length;
+    const asked = await fetch(`${origin}/api/auth/sign-in/magic-link`, {
+      method: "POST",
+      headers: { "content-type": "application/json", origin },
+      body: JSON.stringify({ email: LIVE_RUN_USER, callbackURL: "/settings/keys" }),
+    });
+    if (!asked.ok) throw new Error(`signing in answered ${asked.status}`);
+    for (let tries = 0; tries < 100; tries++) {
+      const link = links[before];
+      if (link) return link.trim();
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+    throw new Error("the sign-in link never came");
+  };
+  // Open the pages the test uses once, signed in: `next dev` builds each on its first visit, which
+  // can take most of a minute.
+  const signedIn = await fetch(await signInLink(), { redirect: "manual" });
+  const cookie = signedIn.headers
+    .getSetCookie()
+    .map((header) => header.split(";")[0])
+    .join("; ");
+  for (const page of ["/settings/keys", "/capture"]) {
+    const response = await fetch(`${origin}${page}`, { headers: { cookie }, redirect: "manual" });
+    if (response.status !== 200) throw new Error(`${page} answered ${response.status}`);
+    await response.text();
+  }
+  const url = await signInLink();
   const open = process.platform === "darwin" && process.env.EARSHOT_NO_OPEN !== "1";
   if (open) spawn("open", [url], { stdio: "ignore" });
   console.log(
