@@ -38,4 +38,5 @@ Looking at the other states found the same claim in more places: with the microp
 ## Consequences
 
 - Someone else on the same browser starts the way the last person talked, and sees so before Start.
+- Where storage is blocked, the start screen works, but a started debrief still fails: the proposal tray uses the inbox's shortcuts setting, which reads localStorage directly (`apps/web/components/inbox/use-shortcuts-setting.ts`).
 - With a key the provider rejects, each new sentence in hands-free tries once more and shows the problem again.

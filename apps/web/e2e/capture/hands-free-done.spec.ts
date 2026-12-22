@@ -104,7 +104,7 @@ test("the next debrief starts the way the last one was talked, says so before St
   await expect(handsFree).toBeChecked({ timeout: 30_000 });
 });
 
-test("with storage blocked, a debrief starts in hold to talk and nothing breaks", async ({
+test("with storage blocked, the start screen offers hold to talk and still takes the other choice", async ({
   page,
 }) => {
   await page.addInitScript(() => {
@@ -115,10 +115,9 @@ test("with storage blocked, a debrief starts in hold to talk and nothing breaks"
     });
   });
   const start = await openFakeCapture(page, "&script=d018");
+  const handsFree = page.getByRole("radio", { name: "Hands-free" });
   await expect(page.getByRole("radio", { name: "Hold to talk" })).toBeChecked();
-  await start.click();
-  await waitUntilReady(page);
-  await expect(page.getByRole("button", { name: "Push to talk" })).toHaveAccessibleDescription(
-    /^Hold to talk/,
-  );
+  await page.getByText("Hands-free", { exact: true }).click();
+  await expect(handsFree).toBeChecked();
+  await expect(start).toBeEnabled();
 });

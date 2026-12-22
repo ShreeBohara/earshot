@@ -411,6 +411,23 @@ describe("the second witness's setting (decision 8)", () => {
     expect(readWitnessSetting(throwing)).toBeNull();
   });
 
+  it("keeps an answer storage couldn't take until the page is closed", () => {
+    const events = new EventTarget();
+    writeWitnessSetting("groq", { storage: null, events });
+    expect(readWitnessSetting(null)).toBe("groq");
+    const full = {
+      getItem: () => null,
+      setItem: () => {
+        throw new Error("full");
+      },
+    };
+    writeWitnessSetting("off", { storage: full, events });
+    expect(readWitnessSetting(full)).toBe("off");
+    // An answer the device did keep is the only one that counts again.
+    writeWitnessSetting("groq", { storage: { setItem: () => {} }, events });
+    expect(readWitnessSetting(null)).toBeNull();
+  });
+
   it("says the spec's line", () => {
     expect(WITNESS_COPY.line).toBe(
       "Sends each turn’s audio to Groq too, about $0.001 per debrief.",
