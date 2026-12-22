@@ -64,9 +64,10 @@ function target(text: string, draft: ToolProposal, focus: string | null = null) 
   };
 }
 
-const note = (text: string): ToolProposal => ({
+type Target = Extract<ToolProposal, { type: "note" }>["target"];
+const note = (text: string, target: Target = null): ToolProposal => ({
   type: "note",
-  target: null,
+  target,
   fields: { body: { value: text, quote: text } },
 });
 const stage = (quote: string): ToolProposal => ({
@@ -186,7 +187,7 @@ describe("a name the CRM only holds sound-alikes of", () => {
   // Donna Lee and Dana Li are in the demo CRM, and Dana Lee isn't.
   const text = "Met Dana Lee. The pilot starts Monday.";
   const drafts: ToolProposal[] = [
-    { ...note("Met Dana Lee"), target: { quote: "Dana Lee", kind: "contact", company: null } },
+    note("Met Dana Lee", { quote: "Dana Lee", kind: "contact", company: null }),
     note("The pilot starts Monday"),
   ];
   const second = (focusEntityId: string | null) =>
