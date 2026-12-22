@@ -77,10 +77,11 @@ import type { ReviewWriter } from "../inbox/sinks";
 import type { CreateSessionResponse, VoiceRouteError } from "../voice/types";
 import type { CaptureAccount } from "./accounts";
 import type { ActivityKind, ActivityRow } from "./activity";
+import { type AllDoneReason, QuietWatch, saysDone } from "./all-done";
 import { createSession, mintCredential } from "./api";
 import type { SpokenConfirmations } from "./audio-out";
 import { turnOutcomeText, VOICE_ERROR_COPY } from "./copy";
-import type { FakeVoice } from "./fake";
+import type { FakeLineStart, FakeVoice } from "./fake";
 import type { DeviceKeySource } from "./keys";
 import { LevelMeter } from "./levels";
 import { TurnMarksRecorder } from "./marks";
@@ -137,6 +138,11 @@ export interface CaptureUiState {
   readonly frozen: SessionState | null;
   /** Capture stopped without ending the session: a pause, a hidden iOS page, or navigation. */
   readonly suspended: boolean;
+  /**
+   * Hands-free, and the debrief looks finished (ADR 0062): the rep said so, or it has been quiet.
+   * With `suspended`, listening paused because of it. Only the rep ends the debrief.
+   */
+  readonly allDone: AllDoneReason | null;
   readonly online: boolean;
   readonly speak: { readonly available: boolean; readonly enabled: boolean };
   /** The screen's own feed rows: voice errors, connection changes, waits. */
@@ -243,7 +249,7 @@ interface SessionPlan {
   readonly providers: SessionProviders;
   readonly llm: { readonly provider: LlmProvider; readonly model: string };
   readonly getModelKey: () => Promise<string | undefined>;
-  readonly createAdapter: (fromTurn: number) => SttAdapter;
+  readonly createAdapter: (from: FakeLineStart) => SttAdapter;
   readonly getCredential: (sessionId: string) => (signal: AbortSignal) => Promise<TempCredential>;
   readonly keyterms: (created: CreateSessionResponse) => readonly string[];
   readonly start: (created: CreateSessionResponse) => {
@@ -362,6 +368,10 @@ export class CaptureController {
   #mic: Microphone | null = null;
   #releasing: Promise<void> = Promise.resolve();
   #rowCount = 0;
+  /** Hands-free: how long it has been quiet. Runs only while an engine listens. */
+  readonly #quiet: QuietWatch;
+  /** The turn in progress's words so far, to tell when the rep says they're done. */
+  #saying: { readonly turnId: string; readonly text: string } | null = null;
   /** A card's spoken correction (WP13), armed until the next turn ends and the bridge takes it. */
   #armed: {
     readonly correction: ArmedCorrection;
@@ -384,6 +394,20 @@ export class CaptureController {
       setTimeout: (callback, ms) => globalThis.setTimeout(callback, ms),
       clearTimeout: (handle) => globalThis.clearTimeout(handle as ReturnType<typeof setTimeout>),
     };
+    this.#quiet = new QuietWatch({
+      now: deps.clock,
+      timers: this.#timers,
+      speaking: () => this.#engineState === "recording",
+      onAsk: (reason) => {
+        // Quiet from the start: there's nothing to be done with yet.
+        if (reason === "said" || this.#state.turnsSent > 0) this.#update({ allDone: reason });
+      },
+      onPause: (reason) => {
+        void this.#suspendCapture();
+        this.#update({ allDone: reason });
+        this.#log("action", "Listening paused.");
+      },
+    });
     this.#state = {
       phase: "setup",
       keys: { status: "loading" },
@@ -395,6 +419,7 @@ export class CaptureController {
       paused: false,
       frozen: null,
       suspended: false,
+      allDone: null,
       online: true,
       // Known once mounted: server rendering has no speech synthesis, and hydration must match.
       speak: { available: false, enabled: false },
@@ -495,6 +520,7 @@ export class CaptureController {
       paused: false,
       frozen: null,
       suspended: false,
+      allDone: null,
       activity: [],
       store: null,
       sessionId: null,
@@ -531,7 +557,7 @@ export class CaptureController {
         providers: fake.providers,
         llm: scenario.llm,
         getModelKey: async () => fake.turnKey,
-        createAdapter: (fromTurn) => fake.createAdapter(fromTurn),
+        createAdapter: (from) => fake.createAdapter(from),
         getCredential: () => async () => fake.credential(),
         keyterms: () => scenario.entities.map((entity) => entity.name),
         // The cassettes were recorded with these, so each turn's request matches its recording.
@@ -815,11 +841,16 @@ export class CaptureController {
     }
     const mode = this.#state.mode;
     const clips = this.#deps.clips;
+    const audioClockStartMs = previous?.audioClockMs ?? 0;
     const engine = this.#deps.createEngine({
-      adapter: live.plan.createAdapter(this.#state.turnsSent),
+      adapter: live.plan.createAdapter({
+        turn: this.#state.turnsSent,
+        mode,
+        audioClockMs: audioClockStartMs,
+      }),
       getCredential: live.plan.getCredential(live.sessionId),
       mode,
-      audioClockStartMs: previous?.audioClockMs ?? 0,
+      audioClockStartMs,
       // Each turn's audio is kept for a witness that runs, and for the device's evidence clips.
       turnAudio: (live.witness?.recordsAudio ?? false) || (clips?.enabled() ?? false),
       // Hands-free hears whatever the speakers play: a clip playing here mustn't become a turn.
@@ -958,6 +989,7 @@ export class CaptureController {
         this.#engineState = event.state;
         if (previous === "recording" && event.state !== "recording") live.marks.speechStopped(at);
         this.#capture({ type: "engine_state", state: event.state });
+        this.#watchQuiet();
         this.#silent(live, {
           type: "output",
           safe: isAudioOutputSafe({
@@ -974,20 +1006,52 @@ export class CaptureController {
         return;
       case "partial":
         this.#update({ partial: event.text });
+        if (event.text.trim() !== "") this.#wordsHeard();
         return;
-      case "final":
+      case "final": {
         live.marks.final(event.turnId, at);
         this.#update({ partial: null });
+        const before = this.#saying?.turnId === event.turnId ? `${this.#saying.text} ` : "";
+        this.#saying = { turnId: event.turnId, text: before + event.utterance.text };
+        this.#wordsHeard();
         return;
-      case "turn_end":
+      }
+      case "turn_end": {
         this.#countTurn(live, engine, event, at);
+        const said = this.#saying?.turnId === event.turnId ? this.#saying.text : "";
+        this.#saying = null;
+        if (saysDone(said)) this.#quiet.saidDone(); // hands-free only: otherwise it isn't running
         return;
+      }
       case "level":
         this.levels.set(event.mic, event.agent);
         return;
       default:
         return;
     }
+  }
+
+  /** Runs the quiet clock while a hands-free engine listens, and drops its question otherwise. */
+  #watchQuiet(): void {
+    const { capture, mode, phase, allDone } = this.#state;
+    if (
+      phase === "live" &&
+      mode === "hands_free" &&
+      (capture.state === "armed" || capture.state === "recording")
+    ) {
+      this.#quiet.start();
+      return;
+    }
+    // Reconnecting, or a microphone error: the rep can't be heard, so quiet says nothing.
+    this.#quiet.stop();
+    if (allDone !== null && !this.#state.suspended) this.#update({ allDone: null });
+  }
+
+  /** The rep is talking: not done after all. */
+  #wordsHeard(): void {
+    if (this.#state.mode !== "hands_free") return;
+    if (this.#state.allDone !== null) this.#update({ allDone: null });
+    this.#quiet.restart();
   }
 
   /** A turn went out: its marks, the count, the fake's next line, and the wait for its answer. */
@@ -1084,10 +1148,31 @@ export class CaptureController {
     return armed?.correction;
   }
 
-  /** Push-to-talk down. `at` is the DOM event's timestamp, on the page's clock. */
+  /**
+   * "Not done": the question goes away and hands-free listens on, or again. Call it from the click
+   * or key press itself: listening again makes a new AudioContext.
+   */
+  keepListening(): void {
+    if (this.#state.mode !== "hands_free") return;
+    if (this.#state.suspended) {
+      this.resumeCapture();
+    } else if (this.#state.allDone !== null) {
+      this.#update({ allDone: null });
+      this.#quiet.restart();
+    }
+  }
+
+  /**
+   * Push-to-talk down. `at` is the DOM event's timestamp, on the page's clock. In hands-free, where
+   * there's no press, the key answers "All done?" with "not yet" and wakes paused listening.
+   */
   press(): void {
     const { capture, mode, pressed } = this.#state;
-    if (pressed || mode !== "push_to_talk" || !this.#engine) return;
+    if (mode === "hands_free") {
+      this.keepListening();
+      return;
+    }
+    if (pressed || !this.#engine) return;
     if (!CAPTURE_RUNNING.has(capture.state)) return;
     if (capture.state === "provider_unavailable") this.#capture({ type: "retry" });
     // The rep is talking, not listening: a clip still playing stops, so it can't ride along.
@@ -1112,8 +1197,15 @@ export class CaptureController {
   toggleHandsFree(): void {
     if (this.#state.pressed) this.release();
     const mode: CaptureMode = this.#state.mode === "push_to_talk" ? "hands_free" : "push_to_talk";
-    this.#update({ mode, partial: null });
+    const pausedByQuiet = this.#state.suspended && this.#state.allDone !== null;
+    this.#quiet.stop();
+    this.#update({ mode, partial: null, allDone: null });
     this.#log("action", mode === "hands_free" ? "Hands-free on." : "Push-to-talk on.");
+    // Hands-free had paused itself: choosing push-to-talk is choosing to go on.
+    if (pausedByQuiet) {
+      this.resumeCapture();
+      return;
+    }
     const live = this.#live;
     const mic = this.#mic;
     const engine = this.#engine;
@@ -1147,7 +1239,8 @@ export class CaptureController {
   /** Stops capture but keeps the session: a pause, a hidden iOS page, or navigation on iOS. */
   #suspendCapture(): Promise<void> {
     if (!this.#engine && !this.#mic) return this.#releasing;
-    this.#update({ suspended: true });
+    this.#quiet.stop();
+    this.#update({ suspended: true, allDone: null });
     this.#capture({ type: "disarm" });
     return this.#releasing;
   }
@@ -1163,7 +1256,7 @@ export class CaptureController {
   resumeCapture(): void {
     if (this.#state.phase !== "live" || this.#engine || this.#mic) return;
     const audioContext = this.#deps.createAudioContext();
-    this.#update({ suspended: false });
+    this.#update({ suspended: false, allDone: null });
     if (this.#state.capture.state !== "idle") this.#capture({ type: "disarm" });
     void this.#arm(this.#generation, audioContext);
   }
@@ -1183,7 +1276,14 @@ export class CaptureController {
   async end(): Promise<void> {
     const live = this.#live;
     if (!live || this.#state.phase !== "live") return;
-    this.#update({ phase: "ending", paused: false, frozen: null, suspended: false });
+    this.#quiet.stop();
+    this.#update({
+      phase: "ending",
+      paused: false,
+      frozen: null,
+      suspended: false,
+      allDone: null,
+    });
     // Invalidate capture still in flight, such as a microphone prompt the rep hasn't answered:
     // if they grant it after ending, #arm sees a stale generation and closes the mic at once,
     // rather than starting an engine for a session that's over.
@@ -1407,6 +1507,9 @@ export class CaptureController {
   }
 
   #teardownSession(): void {
+    this.#quiet.stop();
+    this.#saying = null;
+    if (this.#state.allDone !== null) this.#update({ allDone: null });
     // A spoken correction still armed has no turn to ride on now.
     const armed = this.#armed;
     this.#armed = null;
