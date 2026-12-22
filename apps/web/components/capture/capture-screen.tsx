@@ -13,6 +13,7 @@ import { crmOutcomeText } from "@/lib/capture/copy";
 import type { FakeVoice, FakeVoiceSetup } from "@/lib/capture/fake";
 import { defaultSelection, type ProviderSelection, providerChoices } from "@/lib/capture/providers";
 import { WITNESS_COPY, witnessPromptDue } from "@/lib/capture/witness";
+import { browserStorage } from "@/lib/evidence/setting";
 import { ClipsNotice, useClipsNotice } from "../evidence/clips-notice";
 import { CaptureRecap } from "../recap/capture-recap";
 import { AccountPicker } from "./account-picker";
@@ -38,9 +39,11 @@ import {
   captureStatus,
   useCaptureController,
   useCaptureUi,
+  useListening,
   useSessionState,
 } from "./session-provider";
 import { ShortcutsDialog } from "./shortcuts-dialog";
+import { TalkModePicker } from "./talk-mode-picker";
 import { useCaptureShortcuts } from "./use-capture-shortcuts";
 import { useWitnessSetting } from "./use-witness-setting";
 import { WitnessPrompt } from "./witness-prompt";
@@ -48,13 +51,13 @@ import { WitnessPrompt } from "./witness-prompt";
 /** The rep's choice to hear confirmations, per device. Off unless they turn it on. */
 const SPEAK_PREFERENCE = "earshot.capture.speak";
 
-const RUNNING = new Set([
-  "armed",
-  "recording",
-  "finalizing",
-  "reconnecting",
-  "provider_unavailable",
-]);
+function readSpeakPreference(): boolean {
+  try {
+    return browserStorage()?.getItem(SPEAK_PREFERENCE) === "on";
+  } catch {
+    return false;
+  }
+}
 
 /** The session's second witness in a line (Phase 4 WP9), and how many names it disagreed on. */
 function WitnessStatus({ witness, conflicts }: { witness: WitnessView; conflicts: number }) {
@@ -136,7 +139,7 @@ export function CaptureScreen({
 
   useEffect(() => {
     void controller.loadKeys();
-    if (window.localStorage.getItem(SPEAK_PREFERENCE) === "on") {
+    if (readSpeakPreference()) {
       controller.setSpokenConfirmations(true);
     }
   }, [controller]);
@@ -179,7 +182,7 @@ export function CaptureScreen({
     (ui.phase === "setup" || ui.phase === "ended") &&
     ui.online &&
     (fakeMode ? fakeVoice !== null : selection !== null);
-  const running = ui.phase === "live" && RUNNING.has(ui.capture.state);
+  const listening = useListening(ui);
   const error = ui.capture.context.error;
   const allDone = allDoneOf(ui);
   const errorKind = error ? captureErrorKind(error) : null;
@@ -197,7 +200,11 @@ export function CaptureScreen({
       : null;
   const setSpeak = (enabled: boolean) => {
     controller.setSpokenConfirmations(enabled);
-    window.localStorage.setItem(SPEAK_PREFERENCE, enabled ? "on" : "off");
+    try {
+      browserStorage()?.setItem(SPEAK_PREFERENCE, enabled ? "on" : "off");
+    } catch {
+      // Storage full or blocked: the choice lasts for this page only.
+    }
   };
 
   return (
@@ -280,6 +287,11 @@ export function CaptureScreen({
             <WitnessPrompt onAnswer={saveWitnessSetting} />
           ) : null}
           {clipsNotice.due ? <ClipsNotice onDismiss={clipsNotice.seen} /> : null}
+          <TalkModePicker
+            value={ui.mode}
+            onChange={(mode) => controller.setTalkMode(mode)}
+            disabled={ui.phase === "starting"}
+          />
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
             <Button size="lg" onClick={start} disabled={!canStart}>
               {ui.phase === "starting" ? "Starting…" : "Start debrief"}
@@ -309,7 +321,7 @@ export function CaptureScreen({
             <PushToTalkButton
               pressed={ui.pressed}
               mode={ui.mode}
-              disabled={!running}
+              listening={listening}
               onPress={() => controller.press()}
               onRelease={(at) => controller.release(at)}
               onResume={
@@ -319,7 +331,7 @@ export function CaptureScreen({
             <div className="flex min-w-0 flex-1 flex-col gap-3">
               <div className="flex min-w-0 flex-col gap-1">
                 <p className="font-medium" data-slot="capture-status">
-                  {captureStatus(ui)}
+                  {captureStatus(ui, listening)}
                 </p>
                 {ui.account ? (
                   <p

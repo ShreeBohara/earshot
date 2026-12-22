@@ -6,6 +6,7 @@ import {
   createDebriefEngine,
   type DebriefEngineOptions,
   type SttAdapter,
+  SttConnectError,
   type WitnessRunner,
 } from "@earshot/voice";
 import { createSessionClient } from "@earshot/voice/session";
@@ -29,6 +30,7 @@ import {
 } from "@/lib/capture/controller";
 import { createFakeVoice } from "@/lib/capture/dev/fake-voice";
 import type { FakeScenario } from "@/lib/capture/fake";
+import { listeningOf } from "@/lib/capture/talk-mode";
 import type { WitnessSetting } from "@/lib/capture/witness";
 import { decisionReview, undoReview } from "@/lib/inbox/review";
 import { socketSink } from "@/lib/inbox/sinks";
@@ -70,6 +72,8 @@ function setup(
     clips?: CaptureClips;
     /** The device's recap lens (Phase 5 WP10); absent, the app wires none. */
     recapLens?: RecapLensId | null;
+    /** The device's last way of talking (ADR 0065); absent, the app keeps none. */
+    talkMode?: CaptureDeps["talkMode"];
     /** How the fake SessionDO reads a correction (Phase 5 WP13); absent, it changes nothing. */
     correct?: FakeSessionServerOptions["correct"];
     /** Runs before the fake model answers a turn, with what the controller asked it. */
@@ -211,6 +215,7 @@ function setup(
       : {}),
     ...(options.createWitness ? { createWitness: options.createWitness } : {}),
     ...(options.clips ? { clips: options.clips } : {}),
+    ...(options.talkMode ? { talkMode: options.talkMode } : {}),
     ...(options.recapLens !== undefined ? { recapLens: () => options.recapLens ?? null } : {}),
     clock: () => clock.now() + (options.clockOffset?.() ?? 0),
     now: () => new Date("2026-11-19T12:00:00.000Z"),
@@ -1392,5 +1397,131 @@ describe("CaptureController's spoken corrections (Phase 5 WP13)", () => {
     });
     t.controller.dispose();
     expect(await outcome).toEqual({ ok: false, code: "unavailable" });
+  });
+});
+
+describe("CaptureController and the way the rep talks (ADR 0065)", () => {
+  /** A device that remembers, as the browser's storage does. */
+  function device(kept: "push_to_talk" | "hands_free" | null = null) {
+    const saved = { mode: kept };
+    return {
+      saved,
+      talkMode: {
+        read: () => saved.mode,
+        save: (mode: "push_to_talk" | "hands_free") => {
+          saved.mode = mode;
+        },
+      },
+    };
+  }
+
+  it("starts a first visit in push-to-talk, and saves nothing until the rep chooses", () => {
+    const { saved, talkMode } = device();
+    const t = setup({ talkMode });
+    t.controller.mount();
+    expect(t.controller.getState().mode).toBe("push_to_talk");
+    expect(saved.mode).toBeNull();
+    t.controller.dispose();
+  });
+
+  it("starts the next debrief the way the last one ended, and remembers a change made before Start", async () => {
+    const { saved, talkMode } = device();
+    const first = setup({ talkMode });
+    first.controller.mount();
+    first.controller.start({ selection: null, fake: createFakeVoice(SCENARIO) });
+    await settle(100);
+    await first.clock.advance(200);
+    first.controller.toggleHandsFree();
+    await settle(100);
+    await first.clock.advance(200);
+    expect(saved.mode).toBe("hands_free");
+    first.controller.dispose();
+
+    const next = setup({ talkMode });
+    next.controller.mount();
+    expect(next.controller.getState().mode).toBe("hands_free");
+    next.controller.start({ selection: null, fake: createFakeVoice(SCENARIO) });
+    await settle(100);
+    await next.clock.advance(200);
+    expect(next.engines.map((engine) => engine.mode)).toEqual(["hands_free"]);
+    next.controller.setTalkMode("push_to_talk"); // only before Start: during a debrief, H switches
+    expect(next.controller.getState().mode).toBe("hands_free");
+    next.controller.dispose();
+
+    const last = setup({ talkMode });
+    last.controller.mount();
+    last.controller.setTalkMode("push_to_talk");
+    expect(last.controller.getState().mode).toBe("push_to_talk");
+    expect(saved.mode).toBe("push_to_talk");
+    last.controller.dispose();
+  });
+
+  it("tries a provider that gave up again, on Try again or on H, and says it hears once it does", async () => {
+    let refuse = 5;
+    const t = setup();
+    const fake = createFakeVoice(SCENARIO);
+    t.controller.toggleHandsFree();
+    t.controller.start({
+      selection: null,
+      fake: {
+        ...fake,
+        createAdapter: (from) => {
+          const adapter = fake.createAdapter(from);
+          return {
+            ...adapter,
+            connect: async (options) => {
+              if (refuse > 0) {
+                refuse -= 1;
+                throw new SttConnectError("connection_failed", "refused", { retryable: true });
+              }
+              return adapter.connect(options);
+            },
+          };
+        },
+      },
+    });
+    // Long enough to give up, and short of the 20 s of quiet after which hands-free sleeps.
+    const failed = async () => {
+      await settle(100);
+      await t.clock.advance(8_000);
+      await settle(100);
+    };
+    await failed();
+    expect(listeningOf(t.controller.getState())).toBe("unreachable");
+    refuse = 5;
+    t.controller.retryProvider();
+    await failed();
+    expect(refuse).toBe(0); // it tried at once, with no one talking
+    expect(listeningOf(t.controller.getState())).toBe("unreachable");
+    t.controller.toggleHandsFree();
+    expect(listeningOf(t.controller.getState())).toBe("starting");
+    await settle(100);
+    await t.clock.advance(200);
+    expect(listeningOf(t.controller.getState())).toBe("ready");
+    expect(t.controller.getState().capture.context.error).toBeNull();
+    t.controller.dispose();
+  });
+
+  it("doesn't say it listens while H replaces the engine", async () => {
+    const t = setup();
+    t.controller.start({ selection: null, fake: createFakeVoice(SCENARIO) });
+    await settle(100);
+    await t.clock.advance(200);
+    t.controller.toggleHandsFree();
+    expect(t.controller.getState()).toMatchObject({ mode: "hands_free", switching: true });
+    expect(listeningOf(t.controller.getState())).toBe("starting");
+    await settle(100);
+    await t.clock.advance(200);
+    expect(t.controller.getState().switching).toBe(false);
+    expect(listeningOf(t.controller.getState())).toBe("ready");
+    // Ended in the middle of a switch: nothing is left saying it's still switching.
+    t.controller.toggleHandsFree();
+    const ended = t.controller.end();
+    await settle(100);
+    await t.clock.advance(10_000);
+    await ended;
+    expect(t.controller.getState().switching).toBe(false);
+    expect(listeningOf(t.controller.getState())).toBe("off");
+    t.controller.dispose();
   });
 });

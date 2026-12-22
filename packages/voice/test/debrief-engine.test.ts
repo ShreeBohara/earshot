@@ -601,6 +601,46 @@ describe("hands-free", () => {
     expect(h.fake.stats().samplesReceived).toBe(Math.floor((25_000 * 16) / 1_024) * 1_024);
   });
 
+  /** Hands-free with a provider that refused every connect until the engine gave up. */
+  async function gaveUp() {
+    const h = harness({
+      mode: "hands_free",
+      maxConnectAttempts: 2,
+      fake: {
+        timeline: "absolute",
+        endpointingMs: 600,
+        punctuates: false,
+        faults: { refuseConnects: { count: 2, code: "connection_failed", retryable: true } },
+      },
+    });
+    await h.start();
+    await h.talk(960, 0);
+    expect(h.story()).toEqual(["error provider_unavailable"]);
+    return h;
+  }
+
+  it("tries a provider it gave up on again when the rep talks, and keeps their words", async () => {
+    const h = await gaveUp();
+    h.vad.speechStart();
+    await h.talk(2_400);
+    h.vad.speechEnd();
+    await h.talk(640, 0);
+    expect(h.fake.stats().connects).toBe(1);
+    expect(h.story().slice(1)).toEqual([
+      "final 1 Acme renewed for two years",
+      "turn_end 1 provider_eot",
+    ]);
+  });
+
+  it("tries it again at once when asked", async () => {
+    const h = await gaveUp();
+    await h.talk(2_000, 0);
+    expect(h.fake.stats().connects).toBe(0);
+    h.engine.retry();
+    await h.clock.advance(0);
+    expect(h.fake.stats().connects).toBe(1);
+  });
+
   it("finalizes the hands-free turn in progress when switching back to push-to-talk", async () => {
     const h = harness({ fake: { timeline: "absolute", endpointingMs: 5_000 } });
     await h.start();

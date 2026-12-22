@@ -15,6 +15,8 @@ import {
 import { createBrowserCaptureController, isIosHomeScreenApp } from "@/lib/capture/browser";
 import type { CaptureController, CaptureUiState } from "@/lib/capture/controller";
 import { MODEL_PROVIDER_NAMES } from "@/lib/capture/copy";
+import { canTalk, type Listening, listeningOf } from "@/lib/capture/talk-mode";
+import { useClipPlaying } from "../evidence/evidence-provider";
 import { type AllDone, AllDoneStatus } from "./all-done-prompt";
 import { CaptureLinkContext } from "./link";
 import { MiniSession } from "./mini-session";
@@ -103,8 +105,13 @@ export function useSessionState(store: SessionStore | null): SessionState | null
   );
 }
 
+/** What the microphone does right now: `listeningOf`, with the clip playing on this page. */
+export function useListening(ui: CaptureUiState): Listening {
+  return listeningOf(ui, useClipPlaying());
+}
+
 /** What the rep is doing, in a word or two, for the docked bar and the screen's status. */
-export function captureStatus(ui: CaptureUiState): string {
+export function captureStatus(ui: CaptureUiState, listening: Listening): string {
   if (ui.phase === "starting") return "Starting…";
   if (ui.phase === "ending") {
     return ui.modelWait
@@ -112,6 +119,10 @@ export function captureStatus(ui: CaptureUiState): string {
       : "Ending…";
   }
   if (ui.suspended) return ui.allDone ? "Not listening" : "Paused";
+  if (ui.switching) {
+    return ui.mode === "hands_free" ? "Switching to hands-free…" : "Switching to push-to-talk…";
+  }
+  if (listening === "muted") return "Playing a clip";
   switch (ui.capture.state) {
     case "requesting_permission":
       return "Waiting for the microphone…";
@@ -148,15 +159,11 @@ export function DockedSession() {
   const state = useSessionState(ui.store);
   const pathname = usePathname();
   const docked = (ui.phase === "live" || ui.phase === "ending") && pathname !== CAPTURE_PATH;
-  const canTalk =
-    ui.phase === "live" &&
-    ["armed", "recording", "finalizing", "reconnecting", "provider_unavailable"].includes(
-      ui.capture.state,
-    );
+  const listening = useListening(ui);
 
   useCaptureShortcuts(controller, "dock", {
     // Space also wakes hands-free after it paused itself.
-    enabled: docked && (canTalk || ui.allDone !== null),
+    enabled: docked && (canTalk(listening) || ui.allDone !== null),
   });
 
   if (!docked) return null;
@@ -170,13 +177,13 @@ export function DockedSession() {
       <AllDoneStatus allDone={allDone} keys="dock" />
       <MiniSession
         levels={controller.levels}
-        status={captureStatus(ui)}
+        status={captureStatus(ui, listening)}
         account={ui.account?.name ?? null}
         lastLine={ui.partial ?? utterances.at(-1)?.text ?? null}
         proposalCount={state?.projections.proposals.length ?? 0}
         mode={ui.mode}
         pressed={ui.pressed}
-        canTalk={canTalk}
+        listening={listening}
         suspended={ui.suspended}
         allDone={allDone !== null}
         onPress={() => controller.press()}
