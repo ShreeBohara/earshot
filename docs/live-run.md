@@ -18,7 +18,7 @@ Find somewhere quiet. Any day works. Earshot opens in your default browser: Chro
 
 2. **Add your two keys,** unless they're still there from last time. Choose Deepgram, paste its key, and click **Check and save**. Do the same for Groq. Each should show a green **Checked**.
 
-3. **Open Capture** (top right). The page should show Deepgram Nova-3 and Groq. When it asks about a second witness, keep **Yes** and click **Save choice**. Click **Start debrief** and allow the microphone.
+3. **Open Capture** (top right). The page should show Deepgram Nova-3 and Groq. When it asks about a second witness, keep **Yes** and click **Save choice**. Under "Which account was this call with?", choose **Coastal Power Systems**. Then click **Start debrief** and allow the microphone.
 
 4. **Read the four parts.** For each one, hold the space bar, read it in your normal voice, and let go. Look over its card before the next. There's no need to wait longer: in the first run the parts were 10 to 24 seconds apart, and Groq's free plan never slowed it down. **Hands-free** works too: switch to it and pause after each part. Everything it hears then counts, so save "hello, is this on?" for another time.
 
@@ -33,7 +33,7 @@ Find somewhere quiet. Any day works. Earshot opens in your default browser: Chro
    |---|---|
    | 1 | Coastal Power Systems, Site rollout: stage **closed won** |
    | 2 | The same deal: amount **$81,500** |
-   | 3 | A commitment to send an onboarding plan, due **this Friday** (the Friday after, if you read it on a weekend). It asks *which* Foster you meant, because three sound alike. Pick **Allen Foster, Coastal Power Systems**. |
+   | 3 | A commitment to send an onboarding plan, due **this Friday** (the Friday after, if you read it on a weekend). If it asks *which* Foster you meant, because three sound alike, pick **Allen Foster, Coastal Power Systems**. |
    | 4 | No card |
 
 5. **Click End debrief,** then accept, edit, or reject each card, as you would after a real call. Nothing reaches a real CRM.
@@ -78,7 +78,7 @@ On a paid Groq key, set the variable `EVAL_LIVE_GROQ_TPM` to your tokens-a-minut
 
 ## Reading the numbers
 
-- **Asked** isn't wrong. Earshot found the right record and wanted you to confirm it. It can't tell yet which account you have open, so even a perfect run asks about some of the suggestions.
+- **Asked** isn't wrong. Earshot found the right record and wanted you to confirm it. Run B chooses no account, so even a perfect run asks about some of the suggestions.
 - **Cost and limits** (checked 2026-12-21):
 
   | | Run A | Run B |

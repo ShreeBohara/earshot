@@ -3,7 +3,8 @@
 # `scripts/live score` scores the last debrief.
 #
 # Plain shell, because the pinned pnpm can't start on an old Node, so nothing it runs could say
-# what's wrong. This finds Node 26 or newer, in the PATH or among nvm's, and starts pnpm with it.
+# what's wrong. This finds Node 26 or newer with a pnpm that works, in the PATH or among nvm's, and
+# runs everything with it.
 set -eu
 cd "$(dirname "$0")/.."
 
@@ -11,22 +12,27 @@ new_enough() {
   [ -x "$1" ] && [ "$("$1" -p 'Number(process.versions.node.split(".")[0]) >= 26' 2>/dev/null)" = true ]
 }
 
-node="$(command -v node || true)"
-if ! new_enough "$node"; then
-  for found in "${NVM_DIR:-$HOME/.nvm}"/versions/node/v*/bin/node; do
-    if new_enough "$found"; then node="$found"; fi
-  done
+node=""
+without_pnpm=""
+for found in "$(command -v node || true)" "${NVM_DIR:-$HOME/.nvm}"/versions/node/v*/bin/node; do
+  new_enough "$found" || continue
+  # Run it, not just look for it: the PATH's pnpm can belong to another Node, and crash with this one.
+  if PATH="$(dirname "$found"):$PATH" pnpm --version >/dev/null 2>&1; then
+    node="$found"
+    break
+  fi
+  without_pnpm="${without_pnpm:-$found}"
+done
+if [ -z "$node" ] && [ -n "$without_pnpm" ]; then
+  echo "Earshot needs pnpm. Run \"$(dirname "$without_pnpm")/npm install -g pnpm\", then try again." >&2
+  exit 1
 fi
-if ! new_enough "$node"; then
+if [ -z "$node" ]; then
   echo "Earshot needs Node 26. Run \"nvm install 26\", then try again." >&2
   exit 1
 fi
 PATH="$(dirname "$node"):$PATH"
 export PATH
-if [ ! -x "$(dirname "$node")/pnpm" ] && ! pnpm --version >/dev/null 2>&1; then
-  echo "Earshot needs pnpm. Run \"$(dirname "$node")/npm install -g pnpm\", then try again." >&2
-  exit 1
-fi
 
 case "${1:-}" in
   start)
