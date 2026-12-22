@@ -22,6 +22,8 @@ export interface MiniSessionProps {
   canTalk: boolean;
   /** Capture stopped without ending the session (iOS stops the mic on navigation). */
   suspended: boolean;
+  /** The debrief looks finished: ending it is the main button. */
+  allDone?: boolean;
   onPress: (at: number) => void;
   onRelease: (at: number) => void;
   onResume: () => void;
@@ -46,6 +48,7 @@ export function MiniSession({
   pressed,
   canTalk,
   suspended,
+  allDone = false,
   onPress,
   onRelease,
   onResume,
@@ -66,7 +69,7 @@ export function MiniSession({
         <Orb levels={levels} size={40} label="Microphone level" />
         <div className="min-w-0 flex-1">
           <p className="truncate text-muted-foreground text-xs">
-            {status}
+            {allDone ? `All done? · ${status}` : status}
             {account ? ` · ${account}` : null}
           </p>
           <p className="truncate font-serif text-base">{lastLine ?? "Nothing said yet"}</p>
@@ -76,7 +79,11 @@ export function MiniSession({
           {proposalCount === 1 ? "proposal" : "proposals"}
         </p>
         {suspended ? (
-          <button type="button" onClick={onResume} className={linkButton({ size: "sm" })}>
+          <button
+            type="button"
+            onClick={onResume}
+            className={linkButton({ variant: allDone ? "outline" : "default", size: "sm" })}
+          >
             Resume
           </button>
         ) : (
@@ -96,7 +103,7 @@ export function MiniSession({
         <button
           type="button"
           onClick={onEnd}
-          className={linkButton({ variant: "ghost", size: "sm" })}
+          className={linkButton({ variant: allDone ? "default" : "ghost", size: "sm" })}
         >
           End
         </button>

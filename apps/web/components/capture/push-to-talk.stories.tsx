@@ -44,5 +44,17 @@ export const Disabled: Story = {
 
 export const HandsFree: Story = { args: { mode: "hands_free" } };
 
+/** Hands-free stopped listening after a quiet spell: one click starts it again. */
+export const HandsFreePaused: Story = {
+  args: { mode: "hands_free", disabled: true, onResume: fn() },
+  play: async ({ args, canvasElement }) => {
+    const button = within(themePanel(canvasElement)).getByRole("button", { name: "Listen again" });
+    await expect(button).not.toHaveAttribute("aria-disabled");
+    await userEvent.click(button);
+    await expect(args.onResume).toHaveBeenCalledTimes(1);
+    await expect(args.onPress).not.toHaveBeenCalled();
+  },
+};
+
 /** The docked bar's size: 44 px, captions hidden. */
 export const Small: Story = { args: { size: "sm", hideCaption: true } };

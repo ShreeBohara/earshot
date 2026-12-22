@@ -16,6 +16,7 @@ import { WITNESS_COPY, witnessPromptDue } from "@/lib/capture/witness";
 import { ClipsNotice, useClipsNotice } from "../evidence/clips-notice";
 import { CaptureRecap } from "../recap/capture-recap";
 import { AccountPicker } from "./account-picker";
+import { AllDonePrompt, AllDoneStatus } from "./all-done-prompt";
 import {
   CaptureNotice,
   FakeEdgeNotice,
@@ -33,6 +34,7 @@ import { ProviderPickers } from "./provider-pickers";
 import { PushToTalkButton } from "./push-to-talk";
 import { SessionPanels } from "./session-panels";
 import {
+  allDoneOf,
   captureStatus,
   useCaptureController,
   useCaptureUi,
@@ -117,6 +119,7 @@ export function CaptureScreen({
   const [witnessSetting, saveWitnessSetting] = useWitnessSetting();
   const clipsNotice = useClipsNotice();
   const mounts = useRef(0);
+  const controls = useRef<HTMLElement>(null);
 
   // Leaving the screen: an ended debrief's client stops waiting for the seal (spec WP6 step 3).
   // React's development double mount unmounts and remounts in one go, so only an unmount with no
@@ -178,6 +181,7 @@ export function CaptureScreen({
     (fakeMode ? fakeVoice !== null : selection !== null);
   const running = ui.phase === "live" && RUNNING.has(ui.capture.state);
   const error = ui.capture.context.error;
+  const allDone = allDoneOf(ui);
   const errorKind = error ? captureErrorKind(error) : null;
 
   const start = () => {
@@ -295,7 +299,9 @@ export function CaptureScreen({
         </section>
       ) : (
         <>
+          <AllDoneStatus allDone={allDone} keys="screen" />
           <section
+            ref={controls}
             aria-label="Capture controls"
             className="flex flex-col items-center gap-6 rounded-xl border bg-card p-6 text-card-foreground sm:flex-row sm:items-center"
           >
@@ -306,6 +312,9 @@ export function CaptureScreen({
               disabled={!running}
               onPress={() => controller.press()}
               onRelease={(at) => controller.release(at)}
+              onResume={
+                ui.phase === "live" && ui.suspended ? () => controller.resumeCapture() : undefined
+              }
             />
             <div className="flex min-w-0 flex-1 flex-col gap-3">
               <div className="flex min-w-0 flex-col gap-1">
@@ -363,7 +372,19 @@ export function CaptureScreen({
           </section>
 
           {!ui.online && ui.phase === "live" ? <OfflineNotice live /> : null}
-          {ui.suspended && ui.phase === "live" ? (
+          {allDone ? (
+            <AllDonePrompt
+              allDone={allDone}
+              onEnd={() => void controller.end()}
+              onContinue={() => controller.keepListening()}
+              onFocusLost={() =>
+                controls.current
+                  ?.querySelector<HTMLElement>("[data-ptt]")
+                  ?.focus({ preventScroll: true })
+              }
+            />
+          ) : null}
+          {ui.suspended && ui.phase === "live" && !allDone ? (
             <CaptureNotice
               tone="info"
               icon={PauseIcon}

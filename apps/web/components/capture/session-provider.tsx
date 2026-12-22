@@ -15,6 +15,7 @@ import {
 import { createBrowserCaptureController, isIosHomeScreenApp } from "@/lib/capture/browser";
 import type { CaptureController, CaptureUiState } from "@/lib/capture/controller";
 import { MODEL_PROVIDER_NAMES } from "@/lib/capture/copy";
+import { type AllDone, AllDoneStatus } from "./all-done-prompt";
 import { CaptureLinkContext } from "./link";
 import { MiniSession } from "./mini-session";
 import { useCaptureShortcuts } from "./use-capture-shortcuts";
@@ -110,7 +111,7 @@ export function captureStatus(ui: CaptureUiState): string {
       ? `Ending: waiting for ${MODEL_PROVIDER_NAMES[ui.modelWait.provider]}…`
       : "Ending…";
   }
-  if (ui.suspended) return "Paused";
+  if (ui.suspended) return ui.allDone ? "Not listening" : "Paused";
   switch (ui.capture.state) {
     case "requesting_permission":
       return "Waiting for the microphone…";
@@ -134,6 +135,12 @@ export function captureStatus(ui: CaptureUiState): string {
   }
 }
 
+/** What the "All done?" question says, or null while there's nothing to ask. */
+export function allDoneOf(ui: CaptureUiState): AllDone | null {
+  if (ui.phase !== "live" || ui.allDone === null) return null;
+  return { reason: ui.allDone, paused: ui.suspended, heardAnything: ui.turnsSent > 0 };
+}
+
 /** The docked mini-session, everywhere in the signed-in app except the capture screen. */
 export function DockedSession() {
   const controller = useCaptureController();
@@ -147,15 +154,20 @@ export function DockedSession() {
       ui.capture.state,
     );
 
-  useCaptureShortcuts(controller, "dock", { enabled: docked && canTalk });
+  useCaptureShortcuts(controller, "dock", {
+    // Space also wakes hands-free after it paused itself.
+    enabled: docked && (canTalk || ui.allDone !== null),
+  });
 
   if (!docked) return null;
   // The biased stream's lines: the second witness's never stand in for what was heard.
   const utterances = (state?.projections.utterances ?? []).filter((u) => u.witness !== "unbiased");
+  const allDone = allDoneOf(ui);
   return (
     <>
       {/* Keeps the page's end clear of the fixed bar. */}
       <div aria-hidden="true" className="h-16" />
+      <AllDoneStatus allDone={allDone} keys="dock" />
       <MiniSession
         levels={controller.levels}
         status={captureStatus(ui)}
@@ -166,6 +178,7 @@ export function DockedSession() {
         pressed={ui.pressed}
         canTalk={canTalk}
         suspended={ui.suspended}
+        allDone={allDone !== null}
         onPress={() => controller.press()}
         onRelease={(at) => controller.release(at)}
         onResume={() => controller.resumeCapture()}

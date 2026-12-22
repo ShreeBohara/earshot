@@ -11,6 +11,7 @@ import { Kbd } from "@earshot/ui/components/kbd";
 
 export const CAPTURE_SHORTCUTS = [
   { keys: ["Space"], action: "Hold to talk (when you’re not typing)" },
+  { keys: ["Space"], action: "In hands-free: keep listening when Earshot asks if you’re done" },
   { keys: ["H"], action: "Switch between push-to-talk and hands-free" },
   { keys: ["P"], action: "Pause or resume live updates on screen" },
   { keys: ["Esc"], action: "End the debrief" },

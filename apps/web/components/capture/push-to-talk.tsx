@@ -2,7 +2,7 @@
 
 import { cn } from "@earshot/ui/lib/utils";
 import type { CaptureMode } from "@earshot/voice";
-import { MicIcon, RadioIcon } from "lucide-react";
+import { MicIcon, MicOffIcon, RadioIcon } from "lucide-react";
 import { type PointerEvent, useId, useRef } from "react";
 import { measurePressFeedback } from "@/lib/capture/feedback";
 
@@ -15,6 +15,8 @@ export interface PushToTalkButtonProps {
   /** With the DOM event's timestamp, on the page's clock. */
   onPress: (at: number) => void;
   onRelease: (at: number) => void;
+  /** Hands-free, and listening is paused: the button starts it again. */
+  onResume?: (() => void) | undefined;
   /** Hide the visible caption (the docked bar has no room); the name stays. */
   hideCaption?: boolean;
   className?: string;
@@ -24,7 +26,7 @@ export interface PushToTalkButtonProps {
  * Hold to talk. Pointer capture keeps the press when a finger slides off the button, and a lost
  * capture or a cancelled pointer releases it. Space works too: the capture shortcuts handle it
  * page-wide, this button included. In hands-free mode the button only shows that Earshot is
- * listening.
+ * listening, unless `onResume` is given: then listening is paused, and a click starts it again.
  */
 export function PushToTalkButton({
   pressed,
@@ -34,15 +36,17 @@ export function PushToTalkButton({
   onPress,
   onRelease,
   hideCaption = false,
+  onResume,
   className,
 }: PushToTalkButtonProps) {
   const hintId = useId();
   const holding = useRef(false);
   const handsFree = mode === "hands_free";
-  const inactive = disabled || handsFree;
+  const stopped = handsFree && onResume !== undefined;
+  const inactive = !stopped && (disabled || handsFree);
 
   const down = (event: PointerEvent<HTMLButtonElement>) => {
-    if (inactive || event.button !== 0) return;
+    if (inactive || stopped || event.button !== 0) return;
     event.preventDefault();
     try {
       event.currentTarget.setPointerCapture(event.pointerId);
@@ -59,11 +63,13 @@ export function PushToTalkButton({
     onRelease(event.timeStamp);
   };
 
-  const caption = handsFree
-    ? "Hands-free: listening"
-    : pressed
-      ? "Listening… release to send"
-      : "Hold to talk";
+  const caption = stopped
+    ? "Not listening"
+    : handsFree
+      ? "Hands-free: listening"
+      : pressed
+        ? "Listening… release to send"
+        : "Hold to talk";
 
   return (
     <div className={cn("flex flex-col items-center gap-2", className)}>
@@ -75,7 +81,8 @@ export function PushToTalkButton({
         aria-disabled={inactive || undefined}
         aria-keyshortcuts="Space"
         aria-describedby={hintId}
-        aria-label={handsFree ? "Hands-free is on" : "Push to talk"}
+        aria-label={stopped ? "Listen again" : handsFree ? "Hands-free is on" : "Push to talk"}
+        onClick={onResume}
         onPointerDown={down}
         onPointerUp={up}
         onPointerCancel={up}
@@ -91,7 +98,9 @@ export function PushToTalkButton({
             "scale-95 border-state-proposed bg-state-proposed-bg text-state-proposed-text motion-reduce:scale-100",
         )}
       >
-        {handsFree ? (
+        {stopped ? (
+          <MicOffIcon aria-hidden="true" className={size === "lg" ? "size-8" : "size-5"} />
+        ) : handsFree ? (
           <RadioIcon aria-hidden="true" className={size === "lg" ? "size-8" : "size-5"} />
         ) : (
           <MicIcon aria-hidden="true" className={size === "lg" ? "size-8" : "size-5"} />
@@ -103,9 +112,11 @@ export function PushToTalkButton({
       >
         {caption}
         <span className="sr-only">
-          {handsFree
-            ? ". Press H for push-to-talk."
-            : ". Hold the button, or hold Space, while you speak."}
+          {stopped
+            ? ". Press Space to listen again."
+            : handsFree
+              ? ". Press H for push-to-talk."
+              : ". Hold the button, or hold Space, while you speak."}
         </span>
       </p>
     </div>
