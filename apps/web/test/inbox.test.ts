@@ -453,6 +453,49 @@ describe("what a card shows", () => {
     expect(model.correction).toEqual([]);
   });
 
+  // The third real debrief: "Allen Foster" (93%) in one reading, "Alvin Foster" (a new record, 98%)
+  // in the other. Side by side, the wrong choice looked likelier (ADR-0064).
+  it("shows no odds where the records come from two witnesses' readings", () => {
+    const heardTwice = proposal({
+      type: "contact",
+      target: {
+        ...ASK,
+        candidates: [
+          { entityId: "ct_dana", p: 0.93 },
+          { entityId: null, p: 0.98 },
+        ],
+      },
+      riskFlags: [{ kind: "witness_conflict", field: "target" }],
+    });
+    const { chooser } = cardModel(heardTwice, ENTITIES, QUOTES);
+    expect(chooser).toEqual({
+      label: "Which record?",
+      options: [
+        { kind: "record", entityId: "ct_dana", label: "Dana Lee, Acme Corp", detail: "" },
+        { kind: "record", entityId: null, label: "A new record", detail: "" },
+      ],
+    });
+    // A field heard two ways says nothing about the records: their odds are one reading's.
+    const title = { ...heardTwice, target: ASK };
+    const flagged = (field: string) =>
+      cardModel(
+        {
+          ...title,
+          riskFlags: [
+            { kind: "ambiguous_target", field: "target" },
+            { kind: "witness_conflict", field },
+          ],
+        },
+        ENTITIES,
+        QUOTES,
+      ).chooser?.options[0]?.detail;
+    expect(flagged("title")).toBe("50%");
+    expect(flagged("target")).toBe("");
+    // The pilot's cards don't change under its participants.
+    const pilot = cardModel(heardTwice, ENTITIES, QUOTES, undefined, { mergedOdds: true });
+    expect(pilot.chooser?.options.map((option) => option.detail)).toEqual(["93%", "98%"]);
+  });
+
   it("offers a linked card's other records only in the correction panel", () => {
     const linked = proposal({
       target: target({

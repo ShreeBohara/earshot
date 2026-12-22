@@ -308,6 +308,27 @@ export function askCandidates(target: Pick<TargetV2, "candidates">): TargetCandi
   return likely.length > 0 ? likely : target.candidates.slice(0, 1);
 }
 
+/**
+ * Whether a question's odds can stand beside its records. Not for one record alone, and not where
+ * the two witnesses heard different names: those records come from two readings, each with its own
+ * odds, so "93%" beside "98%" would rank what was never compared (ADR-0064).
+ */
+export function comparableOdds(proposal: {
+  readonly target: Pick<TargetV2, "candidates">;
+  readonly riskFlags: readonly { readonly kind: string; readonly field?: string | null }[];
+}): boolean {
+  return askCandidates(proposal.target).length > 1 && !heardTwoNames(proposal.riskFlags);
+}
+
+/** Whether the witnesses disagreed on the record's name. */
+export function heardTwoNames(
+  flags: readonly { readonly kind: string; readonly field?: string | null }[],
+): boolean {
+  return flags.some(
+    (flag) => flag.kind === "witness_conflict" && (flag.field ?? "target") === "target",
+  );
+}
+
 /** "A", "A or B", "A, B, or C". */
 function either(names: readonly string[]): string {
   if (names.length <= 2) return names.join(" or ");

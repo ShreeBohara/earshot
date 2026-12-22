@@ -67,3 +67,4 @@ Earshot records architectural decisions as short MADR files, one per decision. S
 | [0061](0061-when-a-hands-free-turn-ends.md) | Keep a hands-free turn open while the rep is only pausing, whatever the speech engine says | Accepted |
 | [0062](0062-all-done-and-quiet-listening.md) | Ask "All done?" in hands-free when the rep says so or goes quiet, and stop listening after a little more quiet; only the rep ends a debrief | Accepted |
 | [0063](0063-spoken-stages-and-the-open-accounts-deal.md) | Ask about a deal stage the rep said and no card carries, and link the open account's own deal when nothing said contradicts it | Accepted |
+| [0064](0064-answered-questions-and-two-readings.md) | Hide a follow-up question while another card answers it, and show no odds beside records that come from two different readings | Accepted |

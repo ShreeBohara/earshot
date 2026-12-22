@@ -65,6 +65,8 @@ The second real debrief heard "closed won" and lost it in a note, and asked abou
 
 The second real debrief, the same day in hands-free, split one line of the script into three turns, because Deepgram's end of turn landed while the rep was already talking again. The engine now keeps a turn open when the rep is talking again or the words read as unfinished. Replayed with that run's timing, the line is one turn; it hasn't been heard on a real microphone yet. [Decision](docs/adr/0061-when-a-hands-free-turn-ends.md) Hands-free also asks "All done?" when the rep says so or goes quiet, and stops listening after a little more quiet; only the rep ends a debrief. [Decision](docs/adr/0062-all-done-and-quiet-listening.md)
 
+The third real debrief's three cards were all right. A question about a deal's amount now goes when another card gives it, and a card two readings disagree on no longer shows percentages. The second witness still asks when it hears another first name: the exception was measured and let a wrong person through. [Decision](docs/adr/0064-answered-questions-and-two-readings.md)
+
 A rep can also choose the call's account before talking, on the start screen or from the account's page, and give a card without a record one in Capture or the Inbox. Checked with the fake providers only. Decisions: [ADR-0035](docs/adr/0035-the-review-inbox.md), [ADR-0038](docs/adr/0038-corrections-and-follow-up-questions.md)
 
 ### Phase 6 gate evidence

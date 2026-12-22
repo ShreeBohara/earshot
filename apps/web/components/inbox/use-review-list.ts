@@ -56,6 +56,7 @@ import {
   focusAfterRemoval,
   followupStopId,
 } from "@/lib/inbox/focus";
+import { openFollowups } from "@/lib/inbox/followups";
 import {
   cardOrder,
   type InboxSections,
@@ -299,6 +300,8 @@ export function useReviewList(options: ReviewListOptions): ReviewList {
   const { entities, quotes, surface } = options;
   const preview = useWritePreview();
   const reviewable = options.reviewable ?? isSealed;
+  // The pilot's cards stay as its participants have seen them (ADR-0064).
+  const mergedOdds = surface === "pilot";
   const [shortcuts] = useShortcutsSetting();
   const [helpOpen, setHelpOpen] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
@@ -346,15 +349,21 @@ export function useReviewList(options: ReviewListOptions): ReviewList {
     () => inboxSections(sessions, entities, now, reviewable),
     [sessions, entities, now, reviewable],
   );
-  /** The open questions a card shows after it: none where corrections can't be written. */
+  /**
+   * The open questions a card shows after it: none where corrections can't be written, and none that
+   * another of the debrief's cards answers. One being answered stays, so typed words aren't lost.
+   */
   const openQuestions = useMemo(() => {
-    return (proposal: InboxProposal): FollowupView[] =>
+    const open = new Map(
       sink
-        ? proposal.followups.filter(
-            (question) => question.status === "open" && !closedQuestions.has(question.questionId),
-          )
-        : [];
-  }, [sink, closedQuestions]);
+        ? sessions.flatMap(({ proposals }) => [
+            ...openFollowups(proposals, { closed: closedQuestions, answering }),
+          ])
+        : [],
+    );
+    return (proposal: InboxProposal): readonly FollowupView[] =>
+      open.get(proposal.proposalId) ?? [];
+  }, [sink, sessions, closedQuestions, answering]);
   // Each group's stops: every card, each followed by its open questions' cards.
   const order = useMemo(
     () =>
@@ -381,10 +390,10 @@ export function useReviewList(options: ReviewListOptions): ReviewList {
     const map = new Map<string, CardModel>();
     for (const id of order.flat()) {
       const entry = found.get(id);
-      if (entry) map.set(id, cardModel(entry.proposal, entities, quotes, now));
+      if (entry) map.set(id, cardModel(entry.proposal, entities, quotes, now, { mergedOdds }));
     }
     return map;
-  }, [order, found, entities, quotes, now]);
+  }, [order, found, entities, quotes, now, mergedOdds]);
   // Recomputed as changes leave and land: a card with a change on its way waits out of a batch.
   const plans = useMemo(() => {
     const map = new Map<string, BatchPlan>();
@@ -426,13 +435,22 @@ export function useReviewList(options: ReviewListOptions): ReviewList {
       return ref;
     };
   });
-  /** One ref callback per question's card (WP13): the roving focus only. */
+  /** The question whose card just left the page with focus inside it. */
+  const lostQuestion = useRef<string | null>(null);
+  /** One ref callback per question's card (WP13): the roving focus, and whether it left with it. */
   const [questionRef] = useState(() => {
     const refs = new Map<string, (element: HTMLElement | null) => void>();
     return (stop: string) => {
       let ref = refs.get(stop);
       if (!ref) {
-        ref = (element: HTMLElement | null) => register(stop, element);
+        let shown: HTMLElement | null = null;
+        ref = (element: HTMLElement | null) => {
+          if (element === null && shown?.contains(document.activeElement)) {
+            lostQuestion.current = stop;
+          }
+          shown = element;
+          register(stop, element);
+        };
         refs.set(stop, ref);
       }
       return ref;
@@ -1064,6 +1082,20 @@ export function useReviewList(options: ReviewListOptions): ReviewList {
       replacing.current = null;
       roving.focus({ kind: "card", id: proposal.proposalId });
       return;
+    }
+  });
+
+  // A question another card just answered can leave while it holds focus: focus goes to the card it
+  // asked about. Where an action already moved focus on, `rescue` leaves it there.
+  useEffect(() => {
+    const lost = lostQuestion.current;
+    if (lost === null) return;
+    lostQuestion.current = null;
+    for (const { proposal } of found.values()) {
+      if (proposal.followups.some((question) => followupStopId(question.questionId) === lost)) {
+        roving.rescue({ kind: "card", id: proposal.proposalId });
+        return;
+      }
     }
   });
 
