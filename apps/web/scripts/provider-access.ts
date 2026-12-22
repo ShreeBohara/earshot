@@ -41,7 +41,11 @@ export interface SocketRequest {
   readonly url: string;
 }
 
-/** A `fetch` that records each request and answers 400, so nothing is retried. */
+/**
+ * A `fetch` that records each request and answers 400, so nothing is retried as it was. Groq's model
+ * is asked twice: a 400 with no answer in it reads as the strict request refused, so the app goes
+ * on to the forced tool call (ADR-0066), and that request is checked too.
+ */
 function recorder(use: string, into: BrowserRequest[]): typeof fetch {
   return async (input, init) => {
     const request = new Request(input, init);

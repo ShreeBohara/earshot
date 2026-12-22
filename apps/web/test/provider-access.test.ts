@@ -18,6 +18,8 @@ describe("the provider access check", () => {
       "POST https://api.deepgram.com/v1/listen",
       "GET https://api.groq.com/openai/v1/models",
       "GET https://api.anthropic.com/v1/models",
+      // The strict JSON request, then the forced tool call it falls back to (ADR-0066).
+      "POST https://api.groq.com/openai/v1/chat/completions",
       "POST https://api.groq.com/openai/v1/chat/completions",
       "POST https://api.anthropic.com/v1/messages",
       "POST https://api.groq.com/openai/v1/audio/transcriptions",
@@ -28,6 +30,8 @@ describe("the provider access check", () => {
         expect(headers).toContain("anthropic-dangerous-direct-browser-access");
       expect(headers).toEqual([...headers].sort());
     }
+    const [strict, tool] = requests.filter(({ url }) => url.endsWith("/chat/completions"));
+    expect(tool).toEqual(strict);
     expect((await speechSockets()).map(({ url }) => at(url))).toEqual([
       "wss://api.deepgram.com/v1/listen",
       "wss://api.deepgram.com/v2/listen",
