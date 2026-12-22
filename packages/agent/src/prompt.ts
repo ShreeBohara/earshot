@@ -22,7 +22,13 @@
 import type { UtteranceFinalV2 } from "@earshot/core";
 import { SUBMIT_PROPOSALS } from "./schema";
 
-const RULES = `You draft CRM updates from a sales rep's spoken debrief. Call ${SUBMIT_PROPOSALS} once, with every change this turn's words support. If they support none, call it with an empty list.
+/** How the prompt asks for the proposals: as a tool call, and as a plain JSON answer. */
+export const ASK_FOR_PROPOSALS = {
+  tool: `Call ${SUBMIT_PROPOSALS} once, with every change this turn's words support. If they support none, call it with an empty list.`,
+  json: "Answer with every change this turn's words support. If they support none, answer with an empty list.",
+} as const;
+
+const RULES = `You draft CRM updates from a sales rep's spoken debrief. ${ASK_FOR_PROPOSALS.tool}
 
 Rules:
 1. Use only this turn's transcript. Don't infer, guess, or add advice.
@@ -60,13 +66,6 @@ export function buildPrompt(input: PromptInput): Prompt {
     instructions: lines.join("\n\n"),
     transcript: describeTranscript(input.utterances),
   };
-}
-
-/** The user message for a retry: the transcript, then why the last call was rejected. */
-export function withFeedback(transcript: string, problems: readonly string[]): string {
-  return `${transcript}\n\nYour previous ${SUBMIT_PROPOSALS} call was rejected:\n${problems
-    .map((problem) => `- ${problem}`)
-    .join("\n")}\nCall ${SUBMIT_PROPOSALS} again with the input corrected.`;
 }
 
 function describeTranscript(utterances: readonly UtteranceFinalV2[]): string {

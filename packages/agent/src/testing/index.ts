@@ -68,6 +68,7 @@ export {
   DEMO_TIME_ZONE,
   DEMO_UTTERANCES,
   demoTurnId,
+  groqAnswer,
   groqError,
   groqText,
   groqToolCall,

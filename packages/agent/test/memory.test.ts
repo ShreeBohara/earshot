@@ -23,7 +23,6 @@ import {
   selectContext,
   submitAnswerInput,
   utcLabel,
-  withMemoryFeedback,
 } from "../src/memory";
 import { llmCostUsd } from "../src/prices";
 import { STRICT_UNSUPPORTED_KEYWORDS } from "../src/schema";
@@ -252,12 +251,6 @@ describe("buildMemoryPrompt", () => {
     const empty = buildMemoryPrompt({ accountId: ACCOUNT, asOf: AS_OF, question: "?", turns: [] });
     expect(empty.prompt).toContain("(none)");
     expect(utcLabel("2027-01-20T12:00:00Z")).toBe("Wednesday 2027-01-20 12:00 UTC");
-  });
-
-  it("adds the problems to the retry's message", () => {
-    expect(withMemoryFeedback("P", ["answer: answer is empty; use null to abstain"])).toBe(
-      "P\n\nYour previous submit_answer call was rejected:\n- answer: answer is empty; use null to abstain\nCall submit_answer again with the input corrected.",
-    );
   });
 });
 
@@ -526,9 +519,9 @@ describe("answerQuestion", () => {
       expect(result.usage).toMatchObject({ inputTokens: TOKENS.input, outputTokens: output });
       const row = createMemoryReader({ provider }).price;
       expect(result.costUsd).toBe(llmCostUsd(result.usage, row));
-      // The forced tool and its output room; the request holds labels, never source IDs or the key.
+      // Anthropic's forced tool and its output room; the request holds labels, never source IDs or the key.
       const excerpt = JSON.stringify(cassette.interactions[0]?.request.excerpt);
-      expect(excerpt).toContain("submit_answer");
+      if (provider === "anthropic") expect(excerpt).toContain("submit_answer");
       expect(excerpt).toContain(String(MEMORY_MAX_OUTPUT_TOKENS[provider]));
       expect(excerpt).not.toContain("harbor-turn-");
       expect(excerpt).not.toContain(SCENARIO_API_KEY);

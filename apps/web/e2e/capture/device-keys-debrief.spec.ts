@@ -57,7 +57,8 @@ async function answerProviders(page: Page): Promise<Seen> {
     if (at === "POST https://api.groq.com/openai/v1/chat/completions") {
       expect(request.headers().authorization).toBe(`Bearer ${KEYS.groq}`);
       const body = request.postDataJSON();
-      const tool: string = body.tool_choice.function.name;
+      // Groq is asked for strict structured output, named after the tool it stands for (ADR-0066).
+      const tool: string = body.response_format.json_schema.name;
       expect(JSON.stringify(body.messages)).toContain(LINE);
       if (tool === "submit_proposals" && ++seen.turns === 1) {
         return route.fulfill({
@@ -96,17 +97,8 @@ async function answerProviders(page: Page): Promise<Seen> {
           choices: [
             {
               index: 0,
-              finish_reason: "tool_calls",
-              message: {
-                role: "assistant",
-                tool_calls: [
-                  {
-                    id: "fc_e2e",
-                    type: "function",
-                    function: { name: tool, arguments: JSON.stringify(answer) },
-                  },
-                ],
-              },
+              finish_reason: "stop",
+              message: { role: "assistant", content: JSON.stringify(answer) },
             },
           ],
           usage: { prompt_tokens: 600, completion_tokens: 80, total_tokens: 680 },

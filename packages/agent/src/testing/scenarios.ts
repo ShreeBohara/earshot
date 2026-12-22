@@ -338,12 +338,7 @@ export function groqToolCall(
   return groqCompletion(
     {
       role: "assistant",
-      reasoning:
-        name === "submit_proposals"
-          ? "The rep listed CRM changes; submitting them with quotes."
-          : name === "submit_answer"
-            ? "Answering from the account's debrief turns, quoting their words."
-            : "Writing the recap from the rep's own words, with quotes.",
+      reasoning: "Submitting the answer with quotes.",
       tool_calls: [
         {
           id: `fc_earshot_${id}`,
@@ -356,6 +351,20 @@ export function groqToolCall(
       ],
     },
     "tool_calls",
+    tokens,
+    id,
+  );
+}
+
+/** A Groq chat completion whose text is the answer: what a strict JSON request gets. */
+export function groqAnswer(answer: unknown, tokens: Tokens, id = "01"): ScriptedResponse {
+  return groqCompletion(
+    {
+      role: "assistant",
+      reasoning: "Answering in the JSON the schema asks for, quoting the exact words.",
+      content: JSON.stringify(answer),
+    },
+    "stop",
     tokens,
     id,
   );
@@ -450,7 +459,7 @@ function demoScenarios(provider: LlmProvider): Scenario[] {
     const response =
       provider === "anthropic"
         ? anthropicToolUse({ proposals }, { input: tokens.input, output: tokens.output }, id)
-        : groqToolCall(
+        : groqAnswer(
             { proposals },
             {
               input: tokens.input,
@@ -597,8 +606,8 @@ function anthropicEdgeScenarios(): Scenario[] {
 }
 
 function groqEdgeScenarios(): Scenario[] {
-  const valid = groqToolCall({ proposals: TASK }, RETRY_TOKENS, "retry");
-  const missingQuote = groqToolCall(TASK_MISSING_QUOTE, EDGE_TOKENS, "missing_quote");
+  const valid = groqAnswer({ proposals: TASK }, RETRY_TOKENS, "retry");
+  const missingQuote = groqAnswer(TASK_MISSING_QUOTE, EDGE_TOKENS, "missing_quote");
   const toolUseFailed = groqError(400, {
     message:
       "Failed to call a function. Please adjust your prompt. See 'failed_generation' for more details.",
@@ -609,25 +618,36 @@ function groqEdgeScenarios(): Scenario[] {
       arguments: { proposals: TASK_WITH_WEEKDAY_DATE },
     }),
   });
+  const noStrictMode = groqError(400, {
+    message: "invalid JSON schema for response_format: 'submit_proposals'",
+    type: "invalid_request_error",
+  });
   return [
     edgeScenario(
       "groq",
+      "strict-refused-then-tool",
+      "Groq refuses the strict request itself; the same call goes on as the forced tool call.",
+      [noStrictMode, groqToolCall({ proposals: TASK }, EDGE_TOKENS, "tool")],
+      { outcome: "proposals", attempts: 2 },
+    ),
+    edgeScenario(
+      "groq",
       "invalid-then-valid",
-      "The first call leaves out a quote; the retry, told so, is valid.",
+      "The first answer leaves out a quote; the retry, told so, is valid.",
       [missingQuote, valid],
       { outcome: "proposals", attempts: 2 },
     ),
     edgeScenario(
       "groq",
       "tool-use-failed-then-valid",
-      "Groq refuses the call itself (400 tool_use_failed, a weekday as the due date); the retry is valid.",
+      "Groq refuses the answer (400 tool_use_failed, a weekday as the due date); the retry is valid.",
       [toolUseFailed, valid],
       { outcome: "proposals", attempts: 2 },
     ),
     edgeScenario(
       "groq",
       "text-then-valid",
-      "The first answer is text with no tool call; the retry calls the tool.",
+      "The first answer is text, not JSON; the retry is valid.",
       [groqText("I'll submit the proposals now.", EDGE_TOKENS, "text"), valid],
       { outcome: "proposals", attempts: 2 },
     ),
@@ -652,7 +672,7 @@ function groqEdgeScenarios(): Scenario[] {
           },
           { "retry-after": "1" },
         ),
-        groqToolCall({ proposals: TASK }, EDGE_TOKENS, "after_429"),
+        groqAnswer({ proposals: TASK }, EDGE_TOKENS, "after_429"),
       ],
       { outcome: "proposals", attempts: 2 },
     ),
@@ -662,7 +682,7 @@ function groqEdgeScenarios(): Scenario[] {
       "A 503, then a valid answer after a backoff.",
       [
         groqError(503, { message: "Service Unavailable", type: "internal_server_error" }),
-        groqToolCall({ proposals: TASK }, EDGE_TOKENS, "after_503"),
+        groqAnswer({ proposals: TASK }, EDGE_TOKENS, "after_503"),
       ],
       { outcome: "proposals", attempts: 2 },
     ),

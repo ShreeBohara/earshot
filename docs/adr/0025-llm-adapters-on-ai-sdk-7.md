@@ -50,7 +50,7 @@ Phase 3's gate needs a proposal card within 2.5 s of the rep releasing push-to-t
 **Bad**
 
 - The AI SDK adds about 1.8 MB (310 KB gzipped) to a Worker that imports it. Startup time is measured on the first deploy.
-- Groq's invalid output costs a second round trip. Groq does have strict structured output (`response_format`), but not with tools.
+- Groq's invalid output costs a second round trip. Groq does have strict structured output (`response_format`), but not with tools. (Since December 22, 2026 Groq is asked for that instead of the tool: [ADR-0066](0066-strict-answers-from-groq.md).)
 - Quote matching is literal: a paraphrased quote loses its field. Phase 4's faithfulness check and normalizers replace this.
 - Two pieces are local stand-ins: the price table belongs in `@earshot/voice/prices` (WP4) and the retry policy in WP8's shared `retry` machine. Both are single functions to swap.
 

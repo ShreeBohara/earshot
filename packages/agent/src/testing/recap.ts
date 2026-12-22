@@ -23,8 +23,8 @@ import {
 import {
   anthropicError,
   anthropicToolUse,
+  groqAnswer,
   groqError,
-  groqToolCall,
   SCENARIO_API_KEY,
   type ScriptedResponse,
   type Tokens,
@@ -61,7 +61,7 @@ export function recapResponse(
 ): ScriptedResponse {
   return provider === "anthropic"
     ? anthropicToolUse(input, { input: tokens.input, output: tokens.output }, id, SUBMIT_RECAP)
-    : groqToolCall(
+    : groqAnswer(
         input,
         {
           input: tokens.input,
@@ -69,7 +69,6 @@ export function recapResponse(
           reasoning: tokens.reasoning ?? 0,
         },
         id,
-        SUBMIT_RECAP,
       );
 }
 

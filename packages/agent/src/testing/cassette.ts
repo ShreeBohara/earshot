@@ -84,13 +84,19 @@ export async function cassetteKey(method: string, path: string, body: string): P
 
 /**
  * A request body without what's the same in every request of a session: the system prompt (a
- * top-level `system`, or `system` messages) and the `tools`. Those are reviewed in source and
+ * top-level `system`, or `system` messages) and the `tools` or the `response_format`. Those are reviewed in source and
  * covered by the key, and leaving them out keeps a cassette to the transcript, the retry's
  * feedback, and the call options.
  */
 export function requestExcerpt(body: unknown): unknown {
   if (body === null || typeof body !== "object" || Array.isArray(body)) return body;
-  const { system: _system, tools: _tools, messages, ...rest } = body as Record<string, unknown>;
+  const {
+    system: _system,
+    tools: _tools,
+    response_format: _format,
+    messages,
+    ...rest
+  } = body as Record<string, unknown>;
   if (!Array.isArray(messages)) return rest;
   return {
     ...rest,

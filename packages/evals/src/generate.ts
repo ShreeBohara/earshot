@@ -24,7 +24,7 @@ import {
   type Cassette,
   type CassetteFile,
   createCassetteFetch,
-  groqToolCall,
+  groqAnswer,
   recordScenario,
   SCENARIO_API_KEY,
   type Scenario,
@@ -207,7 +207,7 @@ export function evalResponse(
   const count = tokens(script, turnIndex, proposals.length);
   return provider === "anthropic"
     ? anthropicToolUse({ proposals }, { input: count.input, output: count.output }, id)
-    : groqToolCall(
+    : groqAnswer(
         { proposals },
         {
           input: count.input,

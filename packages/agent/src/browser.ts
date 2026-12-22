@@ -8,6 +8,7 @@ import {
   type RecapLensId,
   type UtteranceFinalV2,
 } from "@earshot/core";
+import type { AskProgress } from "./ask";
 import { directProviderFetch } from "./direct";
 import { ExtractionError } from "./errors";
 import { createProposalExtractor } from "./extractor";
@@ -40,9 +41,8 @@ export type DeviceCall = {
   | { turnId: null; lens: RecapLensId | null; proposals: readonly RecapProposal[] }
 );
 
-/** The most LLM requests one result may report, and the most one run makes (its own retry). */
+/** The most LLM requests one result may report, over every run. */
 const MAX_REQUESTS = 6;
-const REQUESTS_PER_RUN = 2;
 
 export async function deviceModelCall(input: DeviceCall): Promise<DeviceProviderResult> {
   const utterances =
@@ -59,6 +59,12 @@ export async function deviceModelCall(input: DeviceCall): Promise<DeviceProvider
   let attempts = 0;
   let latencyMs = 0;
   let rejections: readonly ModelRejection[] = [];
+  // Carried from run to run. A run that started afresh after a rate limit would forget why its last
+  // answer was refused, ask the same way, and could be refused again. On Groq's free plan a refused
+  // answer and the retry right after it pass the minute's tokens, so that loop can spend every
+  // request a turn has (ADR-0066).
+  const progress: AskProgress = { requestsLeft: MAX_REQUESTS };
+  const spent = () => (progress.requestsLeft ?? 0) <= 0;
   const rejected = () => (rejections.length > 0 ? { rejections: [...rejections] } : {});
   try {
     if (signal.aborted)
@@ -72,7 +78,7 @@ export async function deviceModelCall(input: DeviceCall): Promise<DeviceProvider
     if (!apiKey) return { ...empty, status: "error", error: "key_rejected" };
     const direct = directProviderFetch(input.llm.provider, input.fetch);
     const options = { ...input.llm, fetch: direct };
-    const common = { utterances, apiKey };
+    const common = { utterances, apiKey, progress };
     const invoke =
       input.turnId === null
         ? () =>
@@ -104,12 +110,13 @@ export async function deviceModelCall(input: DeviceCall): Promise<DeviceProvider
       } catch (error) {
         if (!(error instanceof ExtractionError)) throw error;
         usage = addUsage(usage, error.usage);
-        rejections = withRejections(rejections, error.rejections, attempts);
+        if (input.turnId !== null)
+          rejections = withRejections(rejections, error.rejections, attempts);
         attempts += error.attempts;
         latencyMs += error.latencyMs;
         if (error.code === "rate_limited") {
           const wait = rateLimitDelay(error.retryAfterMs, waitedMs);
-          if (wait === null || attempts + REQUESTS_PER_RUN > MAX_REQUESTS) throw error;
+          if (wait === null || spent()) throw error;
           waitedMs += wait;
           input.onRateLimit?.(wait);
           try {
@@ -127,7 +134,7 @@ export async function deviceModelCall(input: DeviceCall): Promise<DeviceProvider
           elapsedMs: performance.now() - started,
           random: Math.random(),
         });
-        if (delay === null || attempts + REQUESTS_PER_RUN > MAX_REQUESTS) throw error;
+        if (delay === null || spent()) throw error;
         attempt += 1;
         await sleep(delay, signal);
       }

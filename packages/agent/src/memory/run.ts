@@ -1,5 +1,5 @@
-// The memory reader's call (Phase 7 WP1; ADR 0057): one forced `submit_answer` on the device's
-// chosen provider, through the same adapters as extraction and the recap, on the key passed for
+// The memory reader's call (Phase 7 WP1; ADR 0057): one `submit_answer` answer from the
+// device's chosen provider, through the same adapters as extraction and the recap, on the key passed for
 // that call, then the checks in code (`./checks.ts`), priced from the price table.
 //
 // - `createMemoryReader` builds the provider for each call from the key passed for that call, and
@@ -11,16 +11,8 @@
 // - An account with no turns by the question's instant abstains without a call.
 import type { LlmProvider } from "@earshot/core";
 import type { TimelineSource } from "@earshot/understanding/timeline";
+import { type AnswerForm, askModel, parseAnswer } from "../ask";
 import {
-  APICallError,
-  generateText,
-  type JSONSchema7,
-  jsonSchema,
-  ToolChoiceViolationError,
-  tool,
-} from "ai";
-import {
-  type CallFailure,
   classifyCallError,
   ExtractionError,
   type ExtractionFailure,
@@ -28,11 +20,10 @@ import {
 } from "../errors";
 import { ADAPTERS, type ExtractorOptions, LLM_MODELS } from "../extractor";
 import { providerEndpoint } from "../gateway";
-import { findLlmPrice, LLM_PRICES, type LlmPriceRow, llmCostUsd, roundUsd } from "../prices";
-import { describeIssues } from "../schema";
-import { addUsage, fromSdkUsage, type TokenUsage, ZERO_USAGE } from "../usage";
+import { findLlmPrice, LLM_PRICES, type LlmPriceRow } from "../prices";
+import { type TokenUsage, ZERO_USAGE } from "../usage";
 import { ABSTAINED, type AnswerTrace, type CheckedAnswer, checkAnswer } from "./checks";
-import { buildMemoryPrompt, type MemoryPrompt, withMemoryFeedback } from "./prompt";
+import { ASK_FOR_ANSWER, buildMemoryPrompt, type MemoryPrompt } from "./prompt";
 import {
   SUBMIT_ANSWER,
   SUBMIT_ANSWER_DESCRIPTION,
@@ -69,7 +60,7 @@ export interface MemoryCall {
   readonly output: SubmitAnswerInput;
   readonly usage: TokenUsage;
   readonly costUsd: number;
-  readonly attempts: 1 | 2;
+  readonly attempts: number;
   readonly latencyMs: number;
 }
 
@@ -91,16 +82,14 @@ export type MemoryReaderOptions = Pick<
   "provider" | "model" | "fetch" | "gateway" | "prices" | "now"
 >;
 
-type AttemptOutcome =
-  | { readonly kind: "valid"; readonly input: SubmitAnswerInput }
-  | { readonly kind: "invalid"; readonly problems: readonly string[] }
-  | { readonly kind: "refused" };
-
-const REFUSED: CallFailure = { code: "refused", retryable: false, detail: "content_filter" };
-const UNEXPECTED: CallFailure = { code: "provider_error", retryable: false, detail: "unexpected" };
-const NO_CALL = `the reply had no ${SUBMIT_ANSWER} call; call it, with answer null to abstain`;
-const NOT_JSON = `the ${SUBMIT_ANSWER} arguments weren't valid JSON`;
-const TRUNCATED = "the output was cut off at the token limit; answer briefly";
+const FORM: AnswerForm = {
+  name: SUBMIT_ANSWER,
+  description: SUBMIT_ANSWER_DESCRIPTION,
+  schema: SUBMIT_ANSWER_JSON_SCHEMA,
+  wording: ASK_FOR_ANSWER,
+  noCall: `the reply had no ${SUBMIT_ANSWER} call; call it, with answer null to abstain`,
+  truncated: "the output was cut off at the token limit; answer briefly",
+};
 
 /** Throws a RangeError for a model the package has no adapter or price for. */
 export function createMemoryReader(options: MemoryReaderOptions): MemoryReader {
@@ -115,12 +104,6 @@ export function createMemoryReader(options: MemoryReaderOptions): MemoryReader {
   const adapter = ADAPTERS[provider];
   const endpoint = providerEndpoint(provider, options.gateway);
   const now = options.now ?? Date.now;
-  const submit = tool({
-    description: SUBMIT_ANSWER_DESCRIPTION,
-    // No `validate`: every check runs below with Zod, and in `checkAnswer` after it.
-    inputSchema: jsonSchema(SUBMIT_ANSWER_JSON_SCHEMA as JSONSchema7),
-    ...(adapter.strict ? { strict: true } : {}),
-  });
 
   return {
     provider,
@@ -149,143 +132,32 @@ export function createMemoryReader(options: MemoryReaderOptions): MemoryReader {
         },
         model,
       );
-      let usage = ZERO_USAGE;
-      let costUsd = 0;
-      let latencyMs = 0;
-      let problems: readonly string[] | undefined;
-      for (const attempt of [1, 2] as const) {
-        const started = now();
-        let callUsage: TokenUsage | undefined;
-        let outcome: AttemptOutcome | undefined;
-        let failure: CallFailure | undefined;
-        try {
-          const result = await generateText({
-            model: languageModel,
-            instructions: input.prompt.instructions,
-            messages: [
-              {
-                role: "user",
-                content: problems
-                  ? withMemoryFeedback(input.prompt.prompt, problems)
-                  : input.prompt.prompt,
-              },
-            ],
-            tools: { [SUBMIT_ANSWER]: submit },
-            toolChoice: { type: "tool", toolName: SUBMIT_ANSWER },
-            maxRetries: 0,
-            maxOutputTokens: MEMORY_MAX_OUTPUT_TOKENS[provider],
-            abortSignal: input.signal,
-            providerOptions: adapter.providerOptions,
-            onLanguageModelCallEnd: (event) => {
-              callUsage = fromSdkUsage(event.usage);
-            },
-          });
-          callUsage ??= fromSdkUsage(result.usage);
-          outcome = readOutput(result.content, result.finishReason);
-        } catch (error) {
-          outcome =
-            unansweredToolChoice(error) ??
-            (provider === "groq" ? groqRejectedToolCall(error) : undefined);
-          if (outcome === undefined) failure = classifyCallError(error, input.signal, now());
-        }
-        latencyMs += now() - started;
-        if (callUsage) {
-          usage = addUsage(usage, callUsage);
-          costUsd = roundUsd(costUsd + llmCostUsd(callUsage, price));
-        }
-        if (failure || outcome === undefined) {
-          throw extractionError(failure ?? UNEXPECTED, {
-            attempts: attempt,
-            latencyMs,
-            usage,
-            costUsd,
-          });
-        }
-        if (outcome.kind === "refused") {
-          throw extractionError(REFUSED, { attempts: attempt, latencyMs, usage, costUsd });
-        }
-        if (outcome.kind === "valid") {
-          return {
-            output: outcome.input,
-            usage,
-            costUsd,
-            attempts: attempt,
-            latencyMs: Math.round(latencyMs),
-          };
-        }
-        problems = outcome.problems;
-      }
-      throw extractionError(
-        { code: "invalid_output", retryable: false, detail: "validation_failed_twice" },
-        { attempts: 2, latencyMs, usage, costUsd },
-      );
+      const answer = await askModel({
+        form: FORM,
+        provider,
+        model: languageModel,
+        strictTool: adapter.strict,
+        jsonOptions: adapter.jsonOptions,
+        providerOptions: adapter.providerOptions,
+        maxOutputTokens: MEMORY_MAX_OUTPUT_TOKENS[provider],
+        instructions: input.prompt.instructions,
+        prompt: input.prompt.prompt,
+        price,
+        signal: input.signal,
+        now,
+        // One call: a second one is ignored.
+        parse: ([first], by) =>
+          parseAnswer(submitAnswerInput, SUBMIT_ANSWER_JSON_SCHEMA, first, by),
+      });
+      return {
+        output: answer.value,
+        usage: answer.usage,
+        costUsd: answer.costUsd,
+        attempts: answer.attempts,
+        latencyMs: answer.latencyMs,
+      };
     },
   };
-}
-
-interface ContentPartShape {
-  readonly type: string;
-  readonly toolName?: string;
-  readonly input?: unknown;
-}
-
-/** The first `submit_answer` call in a response, validated. An answer is one call. */
-function readOutput(content: readonly ContentPartShape[], finishReason: string): AttemptOutcome {
-  const call = content.find((part) => part.type === "tool-call" && part.toolName === SUBMIT_ANSWER);
-  if (!call) {
-    if (finishReason === "content-filter") return { kind: "refused" };
-    if (finishReason === "length") return { kind: "invalid", problems: [TRUNCATED] };
-    return { kind: "invalid", problems: [NO_CALL] };
-  }
-  if (typeof call.input === "string") {
-    return { kind: "invalid", problems: finishReason === "length" ? [TRUNCATED] : [NOT_JSON] };
-  }
-  return validate(call.input);
-}
-
-/** AI SDK 7 throws when a forced tool isn't called: a refusal, or invalid output to retry. */
-function unansweredToolChoice(error: unknown): AttemptOutcome | undefined {
-  if (!ToolChoiceViolationError.isInstance(error)) return undefined;
-  if (error.finishReason === "content-filter") return { kind: "refused" };
-  return { kind: "invalid", problems: [error.finishReason === "length" ? TRUNCATED : NO_CALL] };
-}
-
-function validate(input: unknown): AttemptOutcome {
-  const parsed = submitAnswerInput.safeParse(input);
-  return parsed.success
-    ? { kind: "valid", input: parsed.data }
-    : { kind: "invalid", problems: describeIssues(parsed.error) };
-}
-
-/** Groq's 400 `tool_use_failed` carries the model's arguments: invalid output, read back out. */
-function groqRejectedToolCall(error: unknown): AttemptOutcome | undefined {
-  if (!APICallError.isInstance(error) || error.statusCode !== 400) return undefined;
-  let body: unknown;
-  try {
-    body = JSON.parse(error.responseBody ?? "");
-  } catch {
-    return undefined;
-  }
-  const failure = (body as { error?: { code?: unknown; failed_generation?: unknown } } | null)
-    ?.error;
-  if (failure?.code !== "tool_use_failed") return undefined;
-  const generation = parseJson(failure.failed_generation);
-  const call = Array.isArray(generation) ? generation[0] : generation;
-  const args = (call as { arguments?: unknown } | null)?.arguments;
-  const input = typeof args === "string" ? parseJson(args) : (args ?? call);
-  if (input === undefined || input === null || typeof input !== "object") {
-    return { kind: "invalid", problems: [`the ${SUBMIT_ANSWER} call didn't match its schema`] };
-  }
-  return validate(input);
-}
-
-function parseJson(text: unknown): unknown {
-  if (typeof text !== "string") return text;
-  try {
-    return JSON.parse(text);
-  } catch {
-    return undefined;
-  }
 }
 
 // ─── answerQuestion ───────────────────────────────────────────────────────────────────────────

@@ -26,7 +26,6 @@ export {
   type MemoryPromptInput,
   type MemoryPromptTurn,
   utcLabel,
-  withMemoryFeedback,
 } from "./prompt";
 export {
   type AnswerQuestionInput,

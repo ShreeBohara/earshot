@@ -527,9 +527,9 @@ describe("runRecap", () => {
           row,
         ),
       );
-      // The forced tool, and nothing in the recorded request but the transcript and options.
+      // Anthropic's forced tool, and nothing in the recorded request but the transcript and options.
       const excerpt = JSON.stringify(cassette.interactions[0]?.request.excerpt);
-      expect(excerpt).toContain("submit_recap");
+      if (provider === "anthropic") expect(excerpt).toContain("submit_recap");
       expect(excerpt).not.toContain(SCENARIO_API_KEY);
     });
   }
