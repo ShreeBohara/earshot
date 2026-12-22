@@ -28,7 +28,7 @@ export {
   createRecapper,
   failedRecap,
   RECAP_DEADLINE_MS,
-  RECAP_MAX_OUTPUT_TOKENS,
+  RECAP_OUTPUT_TOKENS,
   RECAP_RETRY_POLICY,
   type RecapCall,
   type RecapCallInput,

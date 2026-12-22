@@ -9,13 +9,13 @@
       "description": "Demo session, turn 1: \"Just got out of the meeting with Acme Corp. Met Dana Lee, their new VP of Operations.\"",
       "interactions": [
         {
-          "key": "49f99c847077b86a80769383011f968c43d87f607aba9dbf6c5fb94ccfcefb20",
+          "key": "742f7a462951508e5663d998daa47170acad446bd5360d263c1489c35e05469e",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -64,13 +64,13 @@
       "description": "Demo session, turn 2: \"She's taking over the evaluation, so she's our main contact now.\"",
       "interactions": [
         {
-          "key": "ae9bedfdc67192d8dacc9a43c153fab3013f9ee69180260c313c2ed8ca1a8fc8",
+          "key": "de0d7ccd4982c49518942fe2dfe8bb634fdda3fbd55254638059f073fc1657b3",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -119,13 +119,13 @@
       "description": "Demo session, turn 3: \"They want a revised proposal with the security add-on, so move the deal to the proposal stage.\"",
       "interactions": [
         {
-          "key": "8aa7c56450ff266913f32b82c4be94a9f1b2b03efad60cbf0ff7d50cd6f08c72",
+          "key": "a8ebace0f94cd0b24fd82b3f1cd75ce9f60d21c906b0e4770e4334a913d916c8",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -174,13 +174,13 @@
       "description": "Demo session, turn 4: \"I need to send Dana the pricing breakdown by Thursday.\"",
       "interactions": [
         {
-          "key": "172f577d376df7231913ba7e25e7721f720fbfe8da4aa6bf2df36dce73706139",
+          "key": "9722aa7be733feeb2f741ad9003c2b1c95953e690365dfc99c96fe0cb931eddd",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -229,13 +229,13 @@
       "description": "Demo session, turn 5: \"Overall the pilot's going well. Their main concern is how long SSO setup takes.\"",
       "interactions": [
         {
-          "key": "2f57eb8579a00883b93a8e8789655fe467b3c7b5b33aee71c8a652734c3f390a",
+          "key": "4f7353c6d2d927846fe4482446ea163b6e241332da92c439119ffd8f1733676b",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -284,13 +284,13 @@
       "description": "Demo session, turn 6: \"Maybe we could run a security workshop with their IT team next month.\"",
       "interactions": [
         {
-          "key": "e10fcd0dd732e3035d307c8314cfbb78baa4a7d3f42f269116244a85e19e30a9",
+          "key": "38d21086d1d553f8c61cba2b5cc6ff4bf570efd61116f11515bebef414997ab4",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -339,13 +339,13 @@
       "description": "Demo session, turn 7: \"That's it.\"",
       "interactions": [
         {
-          "key": "6b28e5c11bd341b1b7caac8e8fae0d05fc4ab6e616565c7e837ff8270567b6db",
+          "key": "d31e679d442692cc0a0cac6e4a1d5f2bbd4d6f86bd9c492f5201856e8d45d40d",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -394,13 +394,13 @@
       "description": "Groq refuses the strict request itself; the same call goes on as the forced tool call.",
       "interactions": [
         {
-          "key": "172f577d376df7231913ba7e25e7721f720fbfe8da4aa6bf2df36dce73706139",
+          "key": "9722aa7be733feeb2f741ad9003c2b1c95953e690365dfc99c96fe0cb931eddd",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -424,13 +424,13 @@
           }
         },
         {
-          "key": "5a67e7dde2f2beb555e722714109fef71baf63678013f58d61691ae9ae1c8c1e",
+          "key": "6f929aa995aa41ef9fa306f4d96a515bdd32c20a28f8588071238bdd28608d5a",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "tool_choice": {
                 "type": "function",
@@ -494,13 +494,13 @@
       "description": "The first answer leaves out a quote; the retry, told so, is valid.",
       "interactions": [
         {
-          "key": "172f577d376df7231913ba7e25e7721f720fbfe8da4aa6bf2df36dce73706139",
+          "key": "9722aa7be733feeb2f741ad9003c2b1c95953e690365dfc99c96fe0cb931eddd",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -543,13 +543,13 @@
           }
         },
         {
-          "key": "7a2cf3deb6a71ed0f3269cbb44aadc3510ea9020e9b2827b31e8706d71cd651f",
+          "key": "84349be1a81bfc2450528a4f0f87b964ad409b4dac124aa83bf8d57c671a2524",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -598,13 +598,13 @@
       "description": "Groq refuses the answer (400 tool_use_failed, a weekday as the due date); the retry is valid.",
       "interactions": [
         {
-          "key": "172f577d376df7231913ba7e25e7721f720fbfe8da4aa6bf2df36dce73706139",
+          "key": "9722aa7be733feeb2f741ad9003c2b1c95953e690365dfc99c96fe0cb931eddd",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -630,13 +630,13 @@
           }
         },
         {
-          "key": "abb763c18ffcffe1f38e5f4e7280e2fd420c50d6c52324e15f6c73997ab3ff60",
+          "key": "8b37c7c5fab328f7fd4fa058755ad35d7d000b9e47ced1daf36bb86d16001af9",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -685,13 +685,13 @@
       "description": "The first answer is text, not JSON; the retry is valid.",
       "interactions": [
         {
-          "key": "172f577d376df7231913ba7e25e7721f720fbfe8da4aa6bf2df36dce73706139",
+          "key": "9722aa7be733feeb2f741ad9003c2b1c95953e690365dfc99c96fe0cb931eddd",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -788,13 +788,13 @@
       "description": "A missing quote, then a 400 tool_use_failed: invalid output.",
       "interactions": [
         {
-          "key": "172f577d376df7231913ba7e25e7721f720fbfe8da4aa6bf2df36dce73706139",
+          "key": "9722aa7be733feeb2f741ad9003c2b1c95953e690365dfc99c96fe0cb931eddd",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -837,13 +837,13 @@
           }
         },
         {
-          "key": "7a2cf3deb6a71ed0f3269cbb44aadc3510ea9020e9b2827b31e8706d71cd651f",
+          "key": "84349be1a81bfc2450528a4f0f87b964ad409b4dac124aa83bf8d57c671a2524",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -875,13 +875,13 @@
       "description": "A 429 with retry-after: 1, then a valid answer.",
       "interactions": [
         {
-          "key": "172f577d376df7231913ba7e25e7721f720fbfe8da4aa6bf2df36dce73706139",
+          "key": "9722aa7be733feeb2f741ad9003c2b1c95953e690365dfc99c96fe0cb931eddd",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -907,13 +907,13 @@
           }
         },
         {
-          "key": "172f577d376df7231913ba7e25e7721f720fbfe8da4aa6bf2df36dce73706139",
+          "key": "9722aa7be733feeb2f741ad9003c2b1c95953e690365dfc99c96fe0cb931eddd",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -962,13 +962,13 @@
       "description": "A 503, then a valid answer after a backoff.",
       "interactions": [
         {
-          "key": "172f577d376df7231913ba7e25e7721f720fbfe8da4aa6bf2df36dce73706139",
+          "key": "9722aa7be733feeb2f741ad9003c2b1c95953e690365dfc99c96fe0cb931eddd",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -992,13 +992,13 @@
           }
         },
         {
-          "key": "172f577d376df7231913ba7e25e7721f720fbfe8da4aa6bf2df36dce73706139",
+          "key": "9722aa7be733feeb2f741ad9003c2b1c95953e690365dfc99c96fe0cb931eddd",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -1047,13 +1047,13 @@
       "description": "401 invalid_api_key: the key is refused, and there's no retry.",
       "interactions": [
         {
-          "key": "172f577d376df7231913ba7e25e7721f720fbfe8da4aa6bf2df36dce73706139",
+          "key": "9722aa7be733feeb2f741ad9003c2b1c95953e690365dfc99c96fe0cb931eddd",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {

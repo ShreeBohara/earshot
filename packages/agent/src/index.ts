@@ -22,6 +22,7 @@ export {
 } from "./evidence";
 export {
   createProposalExtractor,
+  EXTRACTION_OUTPUT_TOKENS,
   type ExtractInput,
   type ExtractorOptions,
   type ExtractResult,

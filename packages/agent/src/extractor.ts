@@ -11,7 +11,14 @@ import { createAnthropic } from "@ai-sdk/anthropic";
 import { createGroq } from "@ai-sdk/groq";
 import type { LlmProvider, ModelRejection, UtteranceFinalV2 } from "@earshot/core";
 import type { generateText, LanguageModel } from "ai";
-import { type AnswerForm, type AskProgress, askModel, type ParsedAnswer, parseAnswer } from "./ask";
+import {
+  type AnswerForm,
+  type AskProgress,
+  askModel,
+  type OutputRoom,
+  type ParsedAnswer,
+  parseAnswer,
+} from "./ask";
 import { classifyCallError, extractionError } from "./errors";
 import { type AiGatewayConfig, providerEndpoint } from "./gateway";
 import { findLlmPrice, LLM_PRICES, type LlmPriceRow, type LlmPriceTable } from "./prices";
@@ -120,9 +127,21 @@ export interface Adapter {
   /** Groq's strict structured output, which it's asked for instead of the tool (ADR-0066). */
   readonly jsonOptions?: Adapter["providerOptions"];
   readonly providerOptions: NonNullable<Parameters<typeof generateText>[0]["providerOptions"]>;
-  /** Room for the tool call, and on Groq for the hidden reasoning that bills as output. */
-  readonly maxOutputTokens: number;
 }
+
+/**
+ * Room for a turn's answer, and on Groq for the hidden reasoning that bills as output.
+ *
+ * Groq holds the whole allowance against the tokens a minute (8,000 on the free plan) before it
+ * starts a request, so what an answer doesn't use is a wait: 1,000 tokens are 7.5 s. The longest
+ * answer in the 200 debriefs is 601 characters, 241 tokens at a careful 2.5 characters each. Half
+ * again for longer wording, 50 for framing, 400 for reasoning, and a quarter on top is 1,014 (the
+ * smoke eval's own margins). An answer that's cut off is asked for again with 3,072 (ADR-0068).
+ */
+export const EXTRACTION_OUTPUT_TOKENS: Readonly<Record<LlmProvider, OutputRoom>> = {
+  anthropic: { first: 4_096, cutOff: 4_096 },
+  groq: { first: 1_024, cutOff: 3_072 },
+};
 
 /** Each provider's adapter: the extractor's, and the recap's (`./recap/run.ts`) too. */
 export const ADAPTERS: Readonly<Record<LlmProvider, Adapter>> = {
@@ -133,7 +152,6 @@ export const ADAPTERS: Readonly<Record<LlmProvider, Adapter>> = {
     // At most one tool_use block, so a forced call is exactly one call. Haiku 5.5 skips thinking
     // on a forced tool call, and takes no temperature, so neither is set.
     providerOptions: { anthropic: { disableParallelToolUse: true } },
-    maxOutputTokens: 4_096,
   },
   groq: {
     createModel: ({ apiKey, baseURL, headers, fetch }, model) =>
@@ -144,11 +162,6 @@ export const ADAPTERS: Readonly<Record<LlmProvider, Adapter>> = {
     jsonOptions: {
       groq: { reasoningEffort: "low", structuredOutputs: true, strictJsonSchema: true },
     },
-    // Groq counts this whole allowance against the tokens a minute, and refuses (413) a request
-    // whose prompt and allowance pass them: 8,000 on the free plan. A turn's prompt is 600 to
-    // 3,700 tokens, by how Groq renders the schema. A proposal is about 70 tokens, so this has room
-    // for more than a turn's worth, and the reasoning.
-    maxOutputTokens: 3_072,
   },
 };
 
@@ -215,7 +228,7 @@ export function createProposalExtractor(options: ExtractorOptions): ProposalExtr
         // With the cache on, the system prompt is the second breakpoint: the session's later calls,
         // a retry's included, read the tools and it back.
         cache: cache ? EPHEMERAL_CACHE : undefined,
-        maxOutputTokens: adapter.maxOutputTokens,
+        room: EXTRACTION_OUTPUT_TOKENS[provider],
         instructions: prompt.instructions,
         prompt: prompt.transcript,
         price,

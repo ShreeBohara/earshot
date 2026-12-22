@@ -139,7 +139,10 @@ export function createMemoryReader(options: MemoryReaderOptions): MemoryReader {
         strictTool: adapter.strict,
         jsonOptions: adapter.jsonOptions,
         providerOptions: adapter.providerOptions,
-        maxOutputTokens: MEMORY_MAX_OUTPUT_TOKENS[provider],
+        room: {
+          first: MEMORY_MAX_OUTPUT_TOKENS[provider],
+          cutOff: MEMORY_MAX_OUTPUT_TOKENS[provider],
+        },
         instructions: input.prompt.instructions,
         prompt: input.prompt.prompt,
         price,

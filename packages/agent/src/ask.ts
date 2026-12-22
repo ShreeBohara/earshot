@@ -48,12 +48,24 @@ export interface AnswerForm {
   readonly truncated: string;
 }
 
+/**
+ * How many tokens an answer may take, hidden reasoning included. Groq holds all of it against the
+ * minute's tokens before it starts, so the first try asks for little, and one that was cut off asks
+ * for more (ADR-0068).
+ */
+export interface OutputRoom {
+  readonly first: number;
+  readonly cutOff: number;
+}
+
 /** What one run learned that the next should know, when a rate limit or a 5xx came between them. */
 export interface AskProgress {
   /** Why the last answer was rejected: field paths and fixed messages, for the model only. */
   problems?: readonly string[];
   /** Groq refused the strict request, so it's asked with the tool from here on. */
   toolOnly?: boolean;
+  /** An answer didn't fit, so the rest are asked for with `OutputRoom.cutOff`. */
+  moreRoom?: boolean;
   /** The requests that may still be made; no limit but the run's own when absent. */
   requestsLeft?: number;
 }
@@ -77,7 +89,7 @@ export interface Ask<T> {
   readonly providerOptions: ProviderOptions;
   /** Marks the tool and the system prompt for the provider's cache. */
   readonly cache?: ProviderOptions | undefined;
-  readonly maxOutputTokens: number;
+  readonly room: OutputRoom;
   readonly instructions: string;
   readonly prompt: string;
   readonly price: LlmPriceRow;
@@ -105,6 +117,8 @@ const INVALID: CallFailure = {
   retryable: false,
   detail: "validation_failed_twice",
 };
+/** What a cut-off answer is told when the next has more room: nothing should be left out. */
+const CUT_OFF = "the answer was cut off; there is room for all of it now, so give it in full";
 /** The answers one run takes: the first, and one more with the first's problems. */
 const MAX_ANSWERS = 2;
 
@@ -158,7 +172,7 @@ export async function askModel<T>(ask: Ask<T>): Promise<Answer<T>> {
   while (answers < MAX_ANSWERS && (attempts === 0 || mayAsk())) {
     const json = ask.jsonOptions !== undefined && progress.toolOnly !== true;
     const started = ask.now();
-    const { reply, tokens } = await request(ask, json, progress.problems);
+    const { reply, tokens } = await request(ask, json, progress);
     latencyMs += ask.now() - started;
     attempts += 1;
     if (progress.requestsLeft !== undefined) progress.requestsLeft -= 1;
@@ -174,12 +188,17 @@ export async function askModel<T>(ask: Ask<T>): Promise<Answer<T>> {
       continue;
     }
     answers += 1;
+    // Groq can refuse an answer it cut off, and doesn't always say that's why. So any answer that
+    // couldn't be read gets the room, not only one that's known to be cut off.
+    const grows =
+      reply.kind === "invalid" && !progress.moreRoom && ask.room.cutOff > ask.room.first;
+    if (grows) progress.moreRoom = true;
     const parsed: ParsedAnswer<T> =
       reply.kind === "inputs"
         ? ask.parse(reply.inputs, reply.by)
         : {
             ok: false,
-            problems: [reply.problem],
+            problems: [grows && reply.rule === "truncated" ? CUT_OFF : reply.problem],
             rejections: [{ attempt: 1, by: reply.by, field: null, rule: reply.rule }],
           };
     if (parsed.ok) {
@@ -202,7 +221,7 @@ export async function askModel<T>(ask: Ask<T>): Promise<Answer<T>> {
 async function request<T>(
   ask: Ask<T>,
   json: boolean,
-  problems: readonly string[] | undefined,
+  { problems, moreRoom }: AskProgress,
 ): Promise<{ readonly reply: Reply; readonly tokens: TokenUsage | undefined }> {
   const { form } = ask;
   // Usage arrives through the callback even when the SDK then throws (a forced tool that wasn't
@@ -221,7 +240,7 @@ async function request<T>(
       },
     ],
     maxRetries: 0,
-    maxOutputTokens: ask.maxOutputTokens,
+    maxOutputTokens: moreRoom ? ask.room.cutOff : ask.room.first,
     abortSignal: ask.signal,
     onLanguageModelCallEnd: (event: { usage: Parameters<typeof fromSdkUsage>[0] }) => {
       tokens = fromSdkUsage(event.usage);
@@ -349,6 +368,11 @@ function groqRefusedAnswer(form: AnswerForm, body: string | undefined): Reply | 
   ) {
     return undefined;
   }
+  // A strict answer that ran out of room is refused too: "max completion tokens reached before
+  // generating a valid document".
+  if (OUT_OF_ROOM.test(`${failure.message} ${failure.failed_generation}`)) {
+    return invalid(form.truncated, "truncated", "provider");
+  }
   const generation = parseJson(failure.failed_generation);
   const call = Array.isArray(generation) ? generation[0] : generation;
   const args = (call as { arguments?: unknown } | null | undefined)?.arguments;
@@ -357,6 +381,8 @@ function groqRefusedAnswer(form: AnswerForm, body: string | undefined): Reply | 
     ? { kind: "inputs", inputs: [input], by: "provider" }
     : invalid(`the ${form.name} answer didn't match its schema`, "schema_mismatch", "provider");
 }
+
+const OUT_OF_ROOM = /\bmax(?:imum)? completion tokens\b/iu;
 
 function parseJson(text: unknown): unknown {
   if (typeof text !== "string") return text;

@@ -71,6 +71,8 @@ The first eight scripts on real providers (December 22, 2026) lost four turns to
 
 The same run made some cards of the wrong kind: a price and a promise in notes, one debt as two cards, a wanted call as a meeting. The model now has a rule for each close call, and code settles the ones the words alone decide. Tested on the sentences as they were heard, offline; whether the model follows the rules needs another live run. [Decision](docs/adr/0067-the-right-kind-of-card.md)
 
+Groq now holds less room for each answer (1,024 tokens, not 3,072), so on the free plan a card that waits for the limit should start up to 15 seconds sooner. That is arithmetic, not a measurement: the next live run will show it. [Decision](docs/adr/0068-reserve-less-room-for-groq.md)
+
 A rep can also choose the call's account before talking, on the start screen or from the account's page, and give a card without a record one in Capture or the Inbox. Checked with the fake providers only. Decisions: [ADR-0035](docs/adr/0035-the-review-inbox.md), [ADR-0038](docs/adr/0038-corrections-and-follow-up-questions.md)
 
 ### Phase 6 gate evidence

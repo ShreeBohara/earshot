@@ -71,3 +71,4 @@ Earshot records architectural decisions as short MADR files, one per decision. S
 | [0065](0065-remember-how-the-rep-talks.md) | Start a debrief the way the rep last talked on this device, say so before Start, and never say Earshot listens when it doesn't | Accepted |
 | [0066](0066-strict-answers-from-groq.md) | Ask Groq for strict structured output instead of a forced tool call, repair an answer that only leaves out empty fields, and remember across a rate limit why an answer was refused | Accepted |
 | [0067](0067-the-right-kind-of-card.md) | State the close calls between card types in the prompt, and settle in code the ones the words alone decide | Accepted |
+| [0068](0068-reserve-less-room-for-groq.md) | Ask Groq for less output room at first, and for more when an answer is cut off | Accepted |

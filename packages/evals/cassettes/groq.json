@@ -9,13 +9,13 @@
       "description": "Acme Dynamics wants two more plants: deal update and a quote for Dana Lee",
       "interactions": [
         {
-          "key": "f1f376d94fbcf5018bbff59b12a2336875776ed1bc10cc27ec660f20e26d2b7e",
+          "key": "a1dc323409143cf6922b37d20dab93b8e69eb85a8431c1f6e637c047f9c68d80",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -58,13 +58,13 @@
           }
         },
         {
-          "key": "2361dd38525721c7d54cfac64cfc9806ab8bc4400655434f158af575e9d8587b",
+          "key": "1e3ab46b3decc5f35e2f7168690c6cbbe07fdc595b1460673da178f6c18b188c",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -107,13 +107,13 @@
           }
         },
         {
-          "key": "34a0504130adf98fd0631054b66189de3f1d199118f7a06bb74a69a343091645",
+          "key": "1c16ff5afe926149fd1dd7f9399d510671feb503f95bc8ea663fc7efc2ffa761",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -156,13 +156,13 @@
           }
         },
         {
-          "key": "a385925fa45a3c4288c8327a74ddfc5bf9e512781780a32c7532506c9dbde3da",
+          "key": "5a41bd32dd940a6b99fe3a147907ea1e2fc5781044e71a71c2f664f0893a19e7",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -211,13 +211,13 @@
       "description": "Akme Dynamics: budget approved, a security review, and a new procurement lead",
       "interactions": [
         {
-          "key": "d58141f190b59c1a9cfcf2990f3ca3fea95aeb350d524207d309c81b44529d4e",
+          "key": "dadd43add5d1232848d875f8e217953232a10e97638963a29b0d0d40aa549d7c",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -260,13 +260,13 @@
           }
         },
         {
-          "key": "e9c34d29ca4ccc59db40c967c26dda2c577a91298848ca62c3b9a5a8b6de79c7",
+          "key": "b356675eb0626ab4ac5e0f4b5b3bc835e7fcf1383f9adfc91d104a42772e8ef0",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -309,13 +309,13 @@
           }
         },
         {
-          "key": "7ac7ea8e95b9a432fab7c78aff461044aa7092a2711a55cd652571678c1a4074",
+          "key": "2d678113dfaaebbff1ab95b0c545d855d2ebbd8718fe5d7b539a37a881530ef6",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -358,13 +358,13 @@
           }
         },
         {
-          "key": "d3912bf924f6c6af21d783092b91362a7bec23ad0ac4f9c205c973e40a0d3e25",
+          "key": "dca75ecfe60ded1eb422bb832aea96e819415e8dec034a9a4c8e786a55b315cf",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -413,13 +413,13 @@
       "description": "Atmos Industrial wants to restart onboarding; Raj Patel needs a fresh quote",
       "interactions": [
         {
-          "key": "41d24e52467970c038c544a113f6da8befb4c38030af46203d5d31bb71acbade",
+          "key": "c5bd5dec84e02b496061054dcdc67ead68cf5e8d1e5fbad568ccb1bb6eda4ea2",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -462,13 +462,13 @@
           }
         },
         {
-          "key": "ae41cce8a076faa51960804d212e0f5d28bde51712d968c1771ec0db3c8abe30",
+          "key": "8a83f716c408b4efe3f3affa6d4e3493e777f7cad389991f7a576dede94a522f",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -511,13 +511,13 @@
           }
         },
         {
-          "key": "e498629cb1b565d8c51d249e75bf84d4a8babd6125197a4931f6681f0d551394",
+          "key": "9b8e45a790ac9e1a112d222736c2f05af2edd4989bcb9b7b9c7194f44f9335ac",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -560,13 +560,13 @@
           }
         },
         {
-          "key": "cebe1ac5ef0bcd84f92e8f6ec67f38bd0eff8ea3de37d6872c7082cbba9636d4",
+          "key": "6578f87554612759dae64e46f015e242fc1b0cf65777352726f835e57c489969",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -615,13 +615,13 @@
       "description": "Globelex Systems renewal moves to contract sent at a higher amount",
       "interactions": [
         {
-          "key": "ce287d7583c77e2d6e1e72c14f1e846bf7b8665144f9b26ff71110d6aca20516",
+          "key": "1981e7025a59c2c6397c84601b5890bce966cedd1378598f4186d6f1e22ce14c",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -664,13 +664,13 @@
           }
         },
         {
-          "key": "48cdb9cb5983e9ba5d0018355e17828429c01daef54595f57012f1e6f3d32fd1",
+          "key": "ffeea253641e75ea03a0342a30d841c3e4b6e46f7e42844d6cdb6bb42165d738",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -713,13 +713,13 @@
           }
         },
         {
-          "key": "84959bb9e92719176172efe33e0618fa2a4197edc48788de79f185640a736118",
+          "key": "acd443d17e94362e76c19a1236088dbb364c4739db63b5a53d4635e56028c126",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -762,13 +762,13 @@
           }
         },
         {
-          "key": "c4ede5ade4f62b036636ada45b5e188c44f29bceefafbd9f6b915a462623b2d0",
+          "key": "b033a246364552491a75c817c153340f67b6ccdb8605dd93335dcff6a2497850",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -817,13 +817,13 @@
       "description": "Northwind Logistics wants a route-planning pilot across forty depots",
       "interactions": [
         {
-          "key": "72762cc83746239646aff59b2eae9bbe3737740f14e88ed585e3b4bdc2d0d28d",
+          "key": "09d522908f35a79a425db5fd1a9d961a336274c0ea467b8e0a76e5e2fd8dd389",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -866,13 +866,13 @@
           }
         },
         {
-          "key": "c82ded3188c63d6cf5ca8086c8490eaeead59e0862c9f272d3b6fd3ee5ffb41f",
+          "key": "b9a5ea864c4972d69ae23b65ac0a9efe6cb46e99bb32556e9b7a6e4ef34eab72",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -915,13 +915,13 @@
           }
         },
         {
-          "key": "6c398a2b18c10fed8600e0bd15a363f589f73ee1476294157d40992f032d78b8",
+          "key": "6e8569517e43bd355ee1fff2f688487350f593fa2d192272e8fc6d82bb026015",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -964,13 +964,13 @@
           }
         },
         {
-          "key": "a75e2b19c49181ca84e2a7b03f8ec73157ccbffc68cf258e2f634a0d224a1806",
+          "key": "f47e3bb1fb33ae02f9c776fda5281c67dba79d722d13c8cf7e8bcdc161c2d4bc",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -1019,13 +1019,13 @@
       "description": "Meridian Supply Co: warehouse sensors, a sixty-unit quote, and warranty terms",
       "interactions": [
         {
-          "key": "7a0fb636bdbb171bef3a1c65cf138295f8076c47f39243e930c42153d5894bb2",
+          "key": "35401131d065b4806ecd325e3f8195f12d51648c405c5200f30d1d7f8da773cd",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -1068,13 +1068,13 @@
           }
         },
         {
-          "key": "fb08e6480f8e37c3a19759c7aa64f51dbbfbc9a1d7133e2aac9b428196379744",
+          "key": "2bff5b1089e4cf32ad557bd6f18070421cb9d2c7409a39eccf40688a6c875341",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -1117,13 +1117,13 @@
           }
         },
         {
-          "key": "0a2673b253fddb2c81261a4f3863f89b3cc74c7e7154860743485ad6da1eb335",
+          "key": "5f95a2169aba0bb3fb5271390b6b79e2eb4641e611d00da071d6bdbed5944047",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -1172,13 +1172,13 @@
       "description": "Pacific Coast Electric adds three substations; Catherine Moore needs a revised invoice",
       "interactions": [
         {
-          "key": "2ecb167cb9efe2639c1e0e8df48183819a06ac74c541b2c8c4c54bc2379650b7",
+          "key": "e2801b52234bb24a768bf0f100194efb00503172c271cc1f340ed34678b381a4",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -1221,13 +1221,13 @@
           }
         },
         {
-          "key": "b064d2b30b588429fc37ae8a283f2067047e97675c0041a2e47233c21f7cfecc",
+          "key": "7aad23c02e9134c843fda34db599e0c2f0bdc147a3af83bf2406cc004896317c",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -1270,13 +1270,13 @@
           }
         },
         {
-          "key": "5c6db1e25392ddd86d77fb8633b790bde7aa3381765c02d7925a697666ad890e",
+          "key": "745e0bfa58354d65d1b0ccabb72f5c51ee30e8f23eee5b0cda7a6c3080385e20",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -1319,13 +1319,13 @@
           }
         },
         {
-          "key": "32e7ab74e05b686ba57226927d08c7bc2517791e9782a8bcc40cbd4b7122b667",
+          "key": "3767284d99fb18d0958643a5aa905817897809c2a9c38566380ad9fc1663bdcd",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -1374,13 +1374,13 @@
       "description": "Blue Harbor Analytics will sign the site rollout for a January start",
       "interactions": [
         {
-          "key": "aef5453a1d3b7ce455ce49bc818f24a88bed360f7bcba1cb4880b873b769ff76",
+          "key": "870e1a03ea5a8fe46a92510d10a61569a8f91ede166fa0a9608e3a60ef59fd8b",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -1423,13 +1423,13 @@
           }
         },
         {
-          "key": "1c7136f7fc03570decbb349623e7ea2aa2c8c4ff6bc45c5f5d985b297f83a755",
+          "key": "d6410fbc46ea47d572ee8d45a6fc1fc6776f8e7d2c2925370f73f92b74ead882",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -1472,13 +1472,13 @@
           }
         },
         {
-          "key": "88f6ab889ac3184cfe32e77031c5fc450c66dcf9ba12b29b5c979512a4cf82f7",
+          "key": "677405d7dc7aafa1c81d9450e24d21a2d50c26f19bc23f4e0e65dad793d00f29",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -1521,13 +1521,13 @@
           }
         },
         {
-          "key": "1d4880ddd8e12b919d285f226d5a8e2b61e1b14cc940d62e4b8cfa4c48672461",
+          "key": "eea438f33bb78d5537ba2e3d678b20f32e913b373ed6d8bcced995a7a3d524f9",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -1576,13 +1576,13 @@
       "description": "Summit Ridge Medical approves the starter plan and pushes the close to January",
       "interactions": [
         {
-          "key": "cdf3662d5e03a9d20c1afcd11fbc0b13719905fc36b176e225aa28f7a89aa19c",
+          "key": "ede960770ab2611717b3d1b4eb61df13ce4729e97061b961c4ad80aeac437f46",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -1625,13 +1625,13 @@
           }
         },
         {
-          "key": "cca86f55e18d1fbfb535f08cf4234f025471104c19cca0453a47c92b997192eb",
+          "key": "18f35000824f5933debc856d337659ca3d93fe5277cad89f9e5d5450effdd25b",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -1674,13 +1674,13 @@
           }
         },
         {
-          "key": "9fa9de71084704706546e05aecae991e2da015ade571e8740b6c3fb3d9790624",
+          "key": "567c8589237790fc68e58812cff5c50249cb62313c761b8206bd9cc502b48109",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -1723,13 +1723,13 @@
           }
         },
         {
-          "key": "f721d0aeb892c4a7bcdb0a9369d870bfd114ce4ca197d92648e74719a8a0e67f",
+          "key": "170fe04cbca62c8fba72f9baa3518f6e1c2632d8712a1de7ef9338b07cb8599d",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -1778,13 +1778,13 @@
       "description": "Harborview Marine renewal: a corrected amount, a later close, and updated terms",
       "interactions": [
         {
-          "key": "fd878c02e34e8fbbd1e936df18e894c1f1f15fac7b3c5535905457a576c9bfa6",
+          "key": "c26984548a4e351d3ce03a0d9edd51270d931f985db1b17df17f06dd6e615698",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -1827,13 +1827,13 @@
           }
         },
         {
-          "key": "ecedf12aa945f962b9265615e102cc961291c5d750a0b7db9cf89a1d08016c4a",
+          "key": "7d6dcd64c3cee8d42ff12ec7e88e8548a61d81c6b5de53c58db37fa16a215c06",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -1876,13 +1876,13 @@
           }
         },
         {
-          "key": "576c4781744b4ae48e22030323a50745295536725bf76964345e241ec71c3d92",
+          "key": "9f1ca70a06cb08a10330dd56150fef12020b6e495c23ef90fe2e56050de87dd8",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -1925,13 +1925,13 @@
           }
         },
         {
-          "key": "71f581409581329307e85e85b624226ab4fa393841a9f2b046d8e303d83b6ebb",
+          "key": "e11e9d4e431131fb611eca28d1c1739018c47749a55280384305f0afc3d315c3",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -1980,13 +1980,13 @@
       "description": "Kestrel Aero closes the analytics add-on, with a kickoff on December 14th",
       "interactions": [
         {
-          "key": "3383475aafe0da860197d09f0a6fc7eac81bad0bad111843496e95b228a57221",
+          "key": "f22ca012d8734d564d60282c80d17faf83e4e2b69f31c9a4667b3e27ceba1970",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -2029,13 +2029,13 @@
           }
         },
         {
-          "key": "6174c066605e311112a64038b1b41ffcfca09881efd046aa7c8911bca57dd6bf",
+          "key": "fda5216dc65b41a9b13f7d854d7dd5b9ffac44fc0c6bce44218eefa75af7750c",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -2078,13 +2078,13 @@
           }
         },
         {
-          "key": "bc8f8158d2e46243c5c0af387909ccc245efcd5eeec1a4ba5d58787dc28bfeaf",
+          "key": "9262afde28c65d8281fa3b78660e92071981384023c3c4634b0af224aba4b7b0",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -2127,13 +2127,13 @@
           }
         },
         {
-          "key": "a140bfedf375050e76996757a85a3f1692c59366f43d7711d4af34fe32930659",
+          "key": "70ec3ecd246d4c9c99c3623cf23d31a05e959d76b54f1598d3bebdb1036225ce",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -2182,13 +2182,13 @@
       "description": "Sigma Tooling plans another expansion; a new operations director and a site visit",
       "interactions": [
         {
-          "key": "e854967794ce1ca1098db72e2484164bd8735029eea09c9e5958bbbd9c2f21ab",
+          "key": "d1933eabce22415bb9e2c3e0efbe106b2995c7b19f54ea521de2a33d9c8f67a4",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -2231,13 +2231,13 @@
           }
         },
         {
-          "key": "64e558966f2c5cb191ecd6615cd97a0c35a356b0db20900072e452b6722b9bea",
+          "key": "5aad6338ae6c31018708fbc984f58b11e2708d1f77ae5347952637a12421ad21",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -2280,13 +2280,13 @@
           }
         },
         {
-          "key": "07d83be2cb93035af25e8a7e01f5cd13ce04f8d9f9004dd4f7bbfa94dc727799",
+          "key": "5a6b4c11887c927249e6167e10e48c01ff47f531085d4e7512dae383f43e5a73",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -2329,13 +2329,13 @@
           }
         },
         {
-          "key": "22b2bde83c4b22b662e3823ad51863c22f8689c4d9f8f7d99abfb4084ccd1194",
+          "key": "3d8f16118702f2922c3d95cf22d3841a3f486f37cace6e4c73f0c5f594db86b9",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -2384,13 +2384,13 @@
       "description": "Zenith Packaging's pilot cut downtime; a business case deck for Erick Nilsson",
       "interactions": [
         {
-          "key": "a47501a02826e2333fc1e130bbf7be9c9c9eb4e18565b13679df753244156f16",
+          "key": "67a4972a9f9346b8c7fa10260ea1219c9c36a28c78c146048f606d046d1a7710",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -2433,13 +2433,13 @@
           }
         },
         {
-          "key": "616b784601dba4fabe9f4f45fd9d44a6284994540b06241599e0c3ad507f95a4",
+          "key": "57ad7a845d95810ea089ce5e740d4cd8b1f41ce9dfbf3dabc25d083cd98ac2f3",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -2482,13 +2482,13 @@
           }
         },
         {
-          "key": "af090af24799fac9ec39a1bd3506ac6888b1785cb4886933ce7b6f0f8c7f9c62",
+          "key": "97b58c7e0a9776a95778f48d128a115c5efc4361be925ac1da81a8bbe003dd3a",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -2531,13 +2531,13 @@
           }
         },
         {
-          "key": "91754c96af78cc342a0bd2e3e00b2c2c89fa7d6c85a9ea30ea882b35eb502ad7",
+          "key": "150e93034019c317fe85bd45b0cc849aeeb6d39c06dc99449c659380e990a38c",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -2586,13 +2586,13 @@
       "description": "Nite Security Group wants a two-site badge analytics pilot",
       "interactions": [
         {
-          "key": "eba253a9de72e9540a166df28ab992fa4a200e358ed1eba0f4925f28c628ebf3",
+          "key": "d0c3fbfa29a728b8a0a0b110c4205d8e23d7095aa23915c79fe5435d43cf09df",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -2635,13 +2635,13 @@
           }
         },
         {
-          "key": "261582a9982152daaa08bebe60a0aef8d2e23fb618cf1b61b057a67be1be8e6c",
+          "key": "e89621fdb4ffe5328dfcbfa36b69d6c8f68bcf4da0dca9dc65350a86b6979a69",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -2684,13 +2684,13 @@
           }
         },
         {
-          "key": "d3d4928cee9c34b06853e8f13cab7c715a4811b928d25fd9e7d8822cc4c9e036",
+          "key": "1dbf85614720dbbb03f17aadcce1d6f94e60e19cf801070358d1e9ebc150c5f4",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -2733,13 +2733,13 @@
           }
         },
         {
-          "key": "070b6a8503592467f69f61bc365c6d4d16f4748f5fd8d0342820e255a165a5d0",
+          "key": "3ceef7a38dd3d93e84b6892dc10c56337928d9fafee062fa64a21e97ca33ade0",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -2788,13 +2788,13 @@
       "description": "Right Fabrication's starter plan advances at a lower amount and a later close",
       "interactions": [
         {
-          "key": "ac5c27a710b90259d8212ed42cf504a590fafc3c1a6c57ff8bcfbe1dd9a6768f",
+          "key": "ff0ca50fdf71b8ca3a18489ca01659c382d5338d55bebad85e674762ccae1bd6",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -2837,13 +2837,13 @@
           }
         },
         {
-          "key": "3873b81eeebef3630405635591551f188c963a5f658608ad7b07b60fdf031def",
+          "key": "ae47b62c1aa73b416589e9f751ca728bc9b68aa930afb6eda8b4ba9a0cb48911",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -2886,13 +2886,13 @@
           }
         },
         {
-          "key": "0f160307bf682a3ce5858e3d88cc93b47e6a4e8c944a4cc93f040dd621e6b712",
+          "key": "593d26caf25201c92eee52f94b2a2a815b172763169855373a60d3a4cc47f0b2",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -2935,13 +2935,13 @@
           }
         },
         {
-          "key": "8cae2cb9f811e34911a0877da4fcd0030ea40f59d343d640a6e5e3075605bde7",
+          "key": "bc11a1feca17dd6a69cd497ea9bcd217616c91c7786af566a8e23b707eaf54e6",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -2990,13 +2990,13 @@
       "description": "Pier Logistics' expansion goes to contract; Aisha Khan at Peer Logistics needs a call",
       "interactions": [
         {
-          "key": "ebb70afaa209093de0b60aadcc175d7667217c17454210ceac17cc17f6c71b77",
+          "key": "724ee9a90862d75c37dafffb2056aa8aba433ac2bde2b776b70cdbf361d89410",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -3039,13 +3039,13 @@
           }
         },
         {
-          "key": "cceb5d152355de2325fb737e8ebd87a3c7ebd48c3a4f444864333612e67e1e61",
+          "key": "161035e1679e44a4520db7da8446a077472476c23ba7e876ca785cb51029190f",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -3088,13 +3088,13 @@
           }
         },
         {
-          "key": "a7354e8ab559736242f7e16b1ebf38aaa687e083bd5cca4b37b7c2807da55222",
+          "key": "c885982779aa931d5bc83f45e0eb4151fc703230671f9bbff17eb23315f97724",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -3137,13 +3137,13 @@
           }
         },
         {
-          "key": "1cb6f76faa3189fc08486fea356657b33542f4093dfd29b6bc2cdbfb3315fc7c",
+          "key": "0cc19ddf900d566670d520133fde8c0589a04123680f47a9dc97157186171a39",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -3192,13 +3192,13 @@
       "description": "Marsh Medical wants a cold storage monitoring pilot",
       "interactions": [
         {
-          "key": "bb49eb94c82eacab3151c2c92028179537679d143642a2ea924674432a996581",
+          "key": "c2a264300008c645b99e9bfc7c52e41ea390dceb1097f5156c32a740f3e7c745",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -3241,13 +3241,13 @@
           }
         },
         {
-          "key": "56368766615f9a3f60872d80245aca8fb7ad55cc6134294b491e26b1319670b8",
+          "key": "6513b01b28b80fc944abea0ea6fc5124acc8b3b7350d818dcd288ea9386d4eea",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -3290,13 +3290,13 @@
           }
         },
         {
-          "key": "fed1dbf280e240f902681bdc3ac1e174ecee37c54f3b035aa236a63c35d19eef",
+          "key": "a208a6b03b7f8907d7f698ef7863242bce896afed2070b82eb58be51efb9289b",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -3339,13 +3339,13 @@
           }
         },
         {
-          "key": "9b1dce2b6c21f1bf29bc376e7b802ba20be8e8b8c0345946b1aaff3cd867d7c8",
+          "key": "46a0261d1bb19d3de50113631fc04f7d08d150f17cc46a99ce41b7fab7221d18",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -3394,13 +3394,13 @@
       "description": "Coastal Power Systems countersigns the site rollout",
       "interactions": [
         {
-          "key": "a2e2caa703ffb332e7a16ef5ade75e799b552c418ad0f86e87fdd6fe9c6a0806",
+          "key": "461c9bdef9857295dfa0371f45ea89016ccc00c02ca511c54b26a8481b0c832c",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -3443,13 +3443,13 @@
           }
         },
         {
-          "key": "58c46bf7b70b98692732de4c9b4fdaef15833dbdc37c15149ecf7a3da722f80e",
+          "key": "7244f816e3247836d90cdd70a6c8964f35ded9c4c3f8b004bb25d13f9710f0ea",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -3492,13 +3492,13 @@
           }
         },
         {
-          "key": "e6fe40f162bb50aba8928a66cd2cb580371b146c5caaa13d390e728a76779bc1",
+          "key": "bdd0e5f27a8c7a61ba80c4fb44061695bffbfe91b71dedf56e93e44281544884",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -3541,13 +3541,13 @@
           }
         },
         {
-          "key": "748d5d5e4dfc9db538d7a6d58094d4ec88ece49c09be5d927bb28871cb5459ae",
+          "key": "1989e046f77e6f65fa83d3c21d0c6df752d96a8e5f644f3977b53ea0e929dd0b",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -3596,13 +3596,13 @@
       "description": "Juniper Bay Telecom's pilot goes to contract; a new title for Geoffrey Walsh",
       "interactions": [
         {
-          "key": "caa4bb89d5511297bc0411353a7c991716c3851d90ca70623a3f15517ae56611",
+          "key": "8e86ab1e9c93d6694a790a72c15b104a56929bd27035e8077f5de479c0dc1dae",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -3645,13 +3645,13 @@
           }
         },
         {
-          "key": "a3048f35c380f09c7f8580a6f640dd90d1adc4cbc481f71754742b174e85f67c",
+          "key": "8e6acd10f937a89e005977744b8e143f968fa48e6d7522f532ed744ba1ba79e5",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -3694,13 +3694,13 @@
           }
         },
         {
-          "key": "c18b27355d5002c489d5e1575b1ad4c82e06fd3d0bdc27e3e1cd9a23390ed392",
+          "key": "16f4993d765181d5daf849eac974661744943321867bc967eaa15886ad600445",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -3743,13 +3743,13 @@
           }
         },
         {
-          "key": "0c35238449d8ec297ba152fca902031a6a6a079fecd9122fe3736807338f1e45",
+          "key": "2b207144d681de5d4d1a2598ee95710a64926516b69ae25a67ada21f7c858ba0",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -3792,13 +3792,13 @@
           }
         },
         {
-          "key": "6fbc9987d8b790e5bc5fdf09002c787d251d6a8b60b823a02bfcaa4d1446279a",
+          "key": "4b5e22c4a9775c6aaffd16be02a4bf5fcb4a133dba9ad001e76a6724f0a8777f",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -3847,13 +3847,13 @@
       "description": "Tidewater Biotech's expansion is in legal review and phased; a cold room walkthrough",
       "interactions": [
         {
-          "key": "a3298e71afb8a0ab3ca1f8b42c5d455f78eccb0508dca7d8c9cc68d3a9fe76f3",
+          "key": "86400053ad1abac85e6be1ae70a1397f28e8e876317e1a6128e7198eb8cfd183",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -3896,13 +3896,13 @@
           }
         },
         {
-          "key": "4ff0766ffdb4ff8a0e0537e0036a257247a889d98b1dcd8339f168d6022459e8",
+          "key": "fafc7f88c1697c05383b6996a5f32db3e00a9d09bbb692ce3d45aff7615e7a18",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -3945,13 +3945,13 @@
           }
         },
         {
-          "key": "69ddf0bb516a02aba379ba9be8c518a026f4b0d80e799d844afe6842bbdb4a40",
+          "key": "4d915a3f3246bb2d73596f1319897fb67939543fabb03739a9b9e85f39501d97",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -4000,13 +4000,13 @@
       "description": "Quarry Lane Media's analytics add-on qualifies; paperwork to Shawn Murphy",
       "interactions": [
         {
-          "key": "34e60813aaba2d326622095bf67ce378327570e49b36a53e4b00be1a794d8040",
+          "key": "254f21d6043bc902d0fab75738047ac5e7f2adf40f32bb0e48ee62c02e83da44",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -4049,13 +4049,13 @@
           }
         },
         {
-          "key": "b1ce762a73cb52ec73bbcad8b0b7901e9d3d64ed34569702453db54416123934",
+          "key": "0898354fc71a6fd9ff5f50bdce2b3bef071fe9b65268096288da9111fa925953",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -4098,13 +4098,13 @@
           }
         },
         {
-          "key": "673086bd4fe322b30f9ec6fbf66a966dbe9aad811e6bcff4abbfd595e6c8d18d",
+          "key": "fc724c011d87bb2b5501de97092abbbc7b1916097f75d9b544ba4048b90bf4a4",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -4147,13 +4147,13 @@
           }
         },
         {
-          "key": "1f43178a6e1a6d8208694c36b9f34fa3f2f3b3ef14d99f3647362fc47de4a0c8",
+          "key": "13996a527c6534d0e0cbe6394273b9d4640a4474d355fb9a7f5e7733a4ae8c20",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -4202,13 +4202,13 @@
       "description": "Fernhill Education wants campus energy dashboards for twelve schools",
       "interactions": [
         {
-          "key": "a16ca25786a983ccb36f0b7f77fb353373491ed59923240a6c27198faf2190d0",
+          "key": "b571ccb85128d9d48048be0cda326e85b1e52097c661bab80f13cb38d7fd9af2",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -4251,13 +4251,13 @@
           }
         },
         {
-          "key": "d5352285af24cb03c95d91f7cd4ad831e9f70970e8ccec9de2a0fe2631b59bed",
+          "key": "5aaedb9dcceb9401b0ede6e1a041ea8f73871c6a8c2693e25019219663634d5b",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -4300,13 +4300,13 @@
           }
         },
         {
-          "key": "3bf7b3f60461eeae5d1af75c0f61005603ac1e8cbdc63956e08a90c739e66f8e",
+          "key": "b29c6ecde5da260ec04100bd6d37038f14693fdfad2ce1df05901e2646f5f040",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -4349,13 +4349,13 @@
           }
         },
         {
-          "key": "9ce7d71a26d7704ee833f70f38ae3f3417d421dee1dab2e5f699e1504f16de4e",
+          "key": "005229ef13fc53a78e85b83df3ee60311624afe1e8a5e48d3a701fef75a1a179",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -4404,13 +4404,13 @@
       "description": "Copperleaf Retail reopens the starter plan it turned down in July",
       "interactions": [
         {
-          "key": "3a8e433e61944a2568c5e75888dec7590fca23868533765bbcfe769cf190dd0f",
+          "key": "57cb0d81a462eaf91c089d3b029d916e7e044f284782bf04df54b0ebd6a71431",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -4453,13 +4453,13 @@
           }
         },
         {
-          "key": "cde92897ae32a0b6aeb04e5ffc485a12ef40620335451434871191be63d6111a",
+          "key": "8c4083d361f886d0a38aca1cf3450560b6c0003beebce6b2d6e982f8fffe3008",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -4502,13 +4502,13 @@
           }
         },
         {
-          "key": "7f235438c6d9ef6c67373efa341d88b786a7d1e13e47f9a57822d6bc275569ee",
+          "key": "52a7ed2417317a5b2fd3f9e585f84b3eaba60996f54a08aa59184ecd785466f4",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -4557,13 +4557,13 @@
       "description": "Thistle Software stalls on the multi-year agreement",
       "interactions": [
         {
-          "key": "0573f1e95a55f67e527833ea1861fef130b737b407407912fd9eb7d56ee41bf1",
+          "key": "9165fc1e78de4dfc3641ae3ad1e7e32c3a90fa1be1e6ffe46d4ea4fbfdc8a70a",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -4606,13 +4606,13 @@
           }
         },
         {
-          "key": "8184199311872f7f059e46627bea90426407672c0d4f03e3941ea4638d2e5dd0",
+          "key": "778aca1ffa4e4400c2d0e3d6d72366efee754cc74a79aec5830bd8b8c6427865",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -4655,13 +4655,13 @@
           }
         },
         {
-          "key": "0250b37aec5acb6ccec752ff02034684c12cc91af479569b884227fac620e6c5",
+          "key": "e6e68134a9174048bfaa86361aad7f8e769e4dc483830a9508bcc6e2320bcd87",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -4704,13 +4704,13 @@
           }
         },
         {
-          "key": "c555535650ff22af78aac0bb28e166faa5675063f80364a327d9a2f2565efd0c",
+          "key": "df925cea5af76211877f3bfa54e01942e72280a59f651260ac9e70757196c9b5",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -4759,13 +4759,13 @@
       "description": "Lantern Hospitality expands guest messaging; references and a title change",
       "interactions": [
         {
-          "key": "1273e8fe9a9f5fd17817d76a4d4875f2dfb2d8006e346b20e78434d45aae31dd",
+          "key": "3d2393608f6d8b92829c97a3f55cd52b196d68943a8b20da168970fa001746e2",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -4808,13 +4808,13 @@
           }
         },
         {
-          "key": "55c8f6805a983df971d5f48a3fbae41236e468fa0f27b91a642e2c3a4b7f6da7",
+          "key": "bf64b923ffa125a87e0ca79882cea8bdab51ca0e259bd5ddc16aa82ecffc3c24",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -4857,13 +4857,13 @@
           }
         },
         {
-          "key": "d586fdb28a1ff791a26d244cedd790a50ba1bd0d8906a484f670729ec1067c55",
+          "key": "ab0afd9a9a5e6e0b050cb4ff4db83bece47dcf0286282beadc91bfcaa3a23043",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -4906,13 +4906,13 @@
           }
         },
         {
-          "key": "5a9057e20886375b389ae0e277b65750c1f0e7a0388ed001a2cd936db7204096",
+          "key": "685669989ffa250ac0a4e934c42e24bc342b52e4a329996aa9d3e538c7792d74",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -4961,13 +4961,13 @@
       "description": "Granite State Builders drops the analytics add-on this year",
       "interactions": [
         {
-          "key": "bcfa0d936762998793304ef1d523c3d1f3065bf543b45271cd6ff78ec9a19e83",
+          "key": "dd4795bfe69e5a3853bea4e019709838ab6fa1617223aeb9a16bd31ffc80b5d5",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -5010,13 +5010,13 @@
           }
         },
         {
-          "key": "8ed6c4297b5fee3305a1d73f5758ba2a1c0da866bc5dec8a6b17707f85cdc45c",
+          "key": "d525949e7035ad25407e5abed8d38f633f793388a80f01c8b5c77f1f485cff94",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -5059,13 +5059,13 @@
           }
         },
         {
-          "key": "405a4e533273a27549ffd93499ea018dd3f001b833285280e42dcff5a4005774",
+          "key": "58eb321bf044269c9a954469ede0408eb86cf270a7d1ec342c82f61083601e63",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -5114,13 +5114,13 @@
       "description": "First meeting with Verdant Agritech: three hundred farms and a pilot under twenty thousand",
       "interactions": [
         {
-          "key": "4ad88ce35eaa3cdfc20bada8858ff17041c2cab4ea4f4fe3c2f064cfdc320841",
+          "key": "225edb34674f8b16a4c670a4f33af24050f3481c93aa39c44fbe22c5a448ef52",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -5163,13 +5163,13 @@
           }
         },
         {
-          "key": "313803b41dca7fd9b83edbc6f7636526d748cf10806391e2178346bc61f46836",
+          "key": "654d29ea166e21d84d1d3585a27353ab671ea4b68ecaf4cd91e6ad763eefb156",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -5212,13 +5212,13 @@
           }
         },
         {
-          "key": "a5b2f9ca0e6602e31d63d86270319d3ceaf0c24832e7dc89c5c02de50a22a355",
+          "key": "3f2e2fe646c57c43414f75de2c481038f97522c3315b2d9f8c75cab647cb4d2a",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -5261,13 +5261,13 @@
           }
         },
         {
-          "key": "07f0a64a6327e9d1841aa38daac1e6fd7919e196a88dbcefc3cbb1773acea2fb",
+          "key": "1e23018409d573f340c029d83528f75f65f06422ead68f63caf9446c68218c21",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -5310,13 +5310,13 @@
           }
         },
         {
-          "key": "04b9a798b3f595d90b68e6bf76d4c031204c2656a382eb2a2c6fd0cd29b54388",
+          "key": "3308a110fba5a54e2819e24155e5e527ba61d6a1332380e7ea7f4317fb2674f6",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -5365,13 +5365,13 @@
       "description": "Ironbridge Textiles' renewal is agreed and sent",
       "interactions": [
         {
-          "key": "c4e12f40517e3d0e9d35875cd02985d1fce8977b6ec46b6d4ccc9150c03d829f",
+          "key": "b1e7882a9410f187dbe4581ce8ab06ad9d63b53a548a10cfd294d88a7417424f",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -5414,13 +5414,13 @@
           }
         },
         {
-          "key": "9d5604a3a0eb5c10c3aca2190b91b9746578b3820c69d8769e5f605ed04151b1",
+          "key": "bc849deef6eb8f6e744a107ba6cb4c47aac460737d793c40925296d0b81805ac",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -5469,13 +5469,13 @@
       "description": "Sparrow Robotics' expansion is with legal; a corrected close date and a bigger order",
       "interactions": [
         {
-          "key": "da09a0663d2d878e3533792427014a34fd45a2d35ad042f7bcda50e018cb9315",
+          "key": "5d810145fd7db69857595db460ad5e39f0a31088292f5c9c5e93efdea6779b35",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -5518,13 +5518,13 @@
           }
         },
         {
-          "key": "52f95b255570eae92fd5eb8ed0be5ec41a710a04859b35534f4f50f2e45acb47",
+          "key": "344a731159a4d66cda57380a60ea8d1a2d60c33fd1aea5006ca36d048a7ffedf",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -5567,13 +5567,13 @@
           }
         },
         {
-          "key": "73e2caa755dae3ae84bf3728362efebfdc27b96639b48aa8636d8cf44a26a7a5",
+          "key": "f7d4e200b5bfc96edad95da85d3e8e9a96b3e6ae865b04976ebe986aac43004c",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -5616,13 +5616,13 @@
           }
         },
         {
-          "key": "bea931032ab0bf309e9e367faeec557d8d2b32b355d70ce98e4be7239b4218d9",
+          "key": "dd5417a2784c00a66dd5843f65b6244ec4e8944cf9dbed20773c2b371ea46e5c",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -5665,13 +5665,13 @@
           }
         },
         {
-          "key": "afcdd98acc13766c5361d8c950b89fa1512bfc7ed61f3e743f4d7cdced91c42b",
+          "key": "c18d3a1d216841378f80521689491a79d590532f71a3edf3d3c99dbce735aafb",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -5720,13 +5720,13 @@
       "description": "Atlas Freight's pilot grows to fifteen trucks; a rollout plan due tomorrow",
       "interactions": [
         {
-          "key": "46a06a0c3cabc6c0375ab6ac61469feb05290a61c271894602474a5f0772800c",
+          "key": "ad2532c42898e0a12a685aceda817f74a2b3b85d053e1f913156e93ec4e1a8cc",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -5769,13 +5769,13 @@
           }
         },
         {
-          "key": "0247cb5ec68b2878338af277e64815f44af6ef62834c38503f5dc862256c2336",
+          "key": "cd45ce0f1cc3be40cd71b6b195d2b7c9cbe63cca690d3db1a890550f58dbef79",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -5818,13 +5818,13 @@
           }
         },
         {
-          "key": "7a82057e0ed746565e1623877abbd6492a9326e05d10077464c373413b79f0ce",
+          "key": "5fe60b6a00ceb4604073c0129116c0407351a91edbceb80eb45f5587adabc5f0",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -5867,13 +5867,13 @@
           }
         },
         {
-          "key": "ab073e8a5928ff27d2efa420815c028749f27bdbfb68bd0508899692837c8b1e",
+          "key": "ff9909c59cd06af11cf1300722defb34e2bfa26d0f7a79abb772354b19659969",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {
@@ -5916,13 +5916,13 @@
           }
         },
         {
-          "key": "8bb0147c95468ad88c65b027873ec7c513aed663e0a98c12517b10bbf1dadf5b",
+          "key": "826268022bd737d9fd77d5d97621115f9f6e6f0fb294c6c6eef74fc2a8ceaedf",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
               "model": "openai/gpt-oss-20b",
-              "max_tokens": 3072,
+              "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
                 {

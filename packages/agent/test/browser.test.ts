@@ -10,6 +10,7 @@ import {
   DEMO_TIME_ZONE,
   DEMO_UTTERANCES,
   groqAnswer,
+  groqText,
   groqToolCall,
 } from "../src/testing/scenarios";
 
@@ -213,6 +214,44 @@ describe("a provider's rate limit", () => {
     const { result, fetch } = await run([...turn, limit]);
     expect(result).toMatchObject({ status: "error", error: "rate_limited", attempts: 6 });
     expect(fetch).toHaveBeenCalledTimes(6);
+  });
+
+  const room = (bodies: readonly string[]) =>
+    bodies.map((body) => (JSON.parse(body) as { max_tokens: number }).max_tokens);
+  const outOfRoom = "max completion tokens reached before generating a valid document";
+  const cutOff = (body: ReturnType<typeof groqText>["body"]) => () => {
+    const [choice] = (body as { choices: object[] }).choices;
+    return Response.json({
+      ...(body as object),
+      choices: [{ ...choice, finish_reason: "length" }],
+    });
+  };
+  const refusal = (failed_generation: string) => () =>
+    Response.json(
+      { error: { message: "no JSON", code: "json_validate_failed", failed_generation } },
+      { status: 400 },
+    );
+
+  it.each([
+    [
+      "Groq sends what it has",
+      cutOff(groqText('{"proposals":[{"ty', { input: 9, output: 9 }).body),
+    ],
+    ["the reasoning took it all", cutOff(groqText("", { input: 9, output: 9 }).body)],
+    ["Groq refuses it and says why", refusal(outOfRoom)],
+  ])("asks for a cut-off answer again with more room, and all of it: %s", async (_, first) => {
+    const { result, bodies } = await run([first, limited("Please try again in 20s."), answered]);
+    expect(result).toMatchObject({ status: "ok", attempts: 3 });
+    expect(room(bodies)).toEqual([1_024, 3_072, 3_072]);
+    expect(bodies[1]).toContain("there is room for all of it now");
+    expect(bodies[2]).toBe(bodies[1]);
+  });
+
+  it("gives more room to an answer Groq refused and nobody could read, and to no other", async () => {
+    expect(room((await run([refusal('{"proposals":[{"ty'), answered])).bodies)).toEqual([
+      1_024, 3_072,
+    ]);
+    expect(room((await run([refused, answered])).bodies)).toEqual([1_024, 1_024]);
   });
 
   it("asks with the tool from then on once Groq refuses the strict request", async () => {
