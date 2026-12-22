@@ -162,6 +162,7 @@ describe("liveRunMarkdown", () => {
     expect(report).toContain("(100%)");
     expect(report).toContain("0 right, 0 asked, 0 wrong, 3 missed, of 3 expected");
     expect(report).toContain("**Cost:** $0.0050 (speech $0.0030, model $0.0020)");
+    expect(report).toContain("over 4 calls; the first took 3,000 in, 100 out");
     expect(report).toContain("| Deal update: 81500 | **missed**: no such suggestion |");
     expect(report).not.toContain("aren't saved yet");
   });

@@ -107,6 +107,11 @@ export function liveRunMarkdown(source: DebriefScript, run: LiveRun): string {
   }
   const { score, proposals } = scoreDebrief(parts, turns, { targetIds: run.targetIds });
   const usage = usageFromEvents(run.events);
+  // The first call's size says how much of Groq's 8,000 tokens a minute each part takes.
+  const firstCall = run.events
+    .filter((event) => event.type === "usage.recorded")
+    .map((event) => event.payload as { kind?: string; inputTokens?: number; outputTokens?: number })
+    .find((payload) => payload.kind === "llm");
   const all = turnsFromEvents(run.events);
   const failed = all.filter(
     (turn) => turn.outcome !== "proposals" && turn.outcome !== "nothing_to_propose",
@@ -133,7 +138,7 @@ export function liveRunMarkdown(source: DebriefScript, run: LiveRun): string {
     `- **Suggestions:** ${score.right} right, ${score.asked} asked, ${score.wrong} wrong, ${score.missed} missed, of ${score.expected} expected`,
     `- **Wrong accounts:** ${score.wrongAccounts}`,
     `- **Cost:** ${usd(usage.sttUsd + usage.llmUsd)} (speech ${usd(usage.sttUsd)}, model ${usd(usage.llmUsd)})`,
-    `- **Tokens:** ${count(usage.inputTokens)} in (${count(usage.cachedInputTokens)} cached), ${count(usage.outputTokens)} out, over ${usage.llmCalls} calls`,
+    `- **Tokens:** ${count(usage.inputTokens)} in (${count(usage.cachedInputTokens)} cached), ${count(usage.outputTokens)} out, over ${usage.llmCalls} calls; the first took ${count(firstCall?.inputTokens ?? 0)} in, ${count(firstCall?.outputTokens ?? 0)} out`,
     ...(failed.length > 0
       ? [
           `- **Parts that failed:** ${failed.length} (${[...new Set(failed.map((turn) => turn.outcome))].join(", ")})`,
