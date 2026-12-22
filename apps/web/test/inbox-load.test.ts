@@ -22,6 +22,7 @@ import {
   snoozed,
   started,
   utterance,
+  uuid,
 } from "@earshot/events/testing";
 import type { PGlite } from "@electric-sql/pglite";
 import { and, eq } from "drizzle-orm";
@@ -29,6 +30,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
 import type { MagicLinkMessage } from "@/lib/auth/email";
 import type { Auth } from "@/lib/auth/server";
 import { loadViewer, type Viewer } from "@/lib/auth/viewer-core";
+import { openFollowups } from "@/lib/inbox/followups";
 import { cardOrder, inboxSections } from "@/lib/inbox/groups";
 import { INBOX_PAGE_SIZE, loadInbox } from "@/lib/inbox/load";
 import { parseOlderCursor } from "@/lib/inbox/pages";
@@ -172,6 +174,68 @@ function debrief(
 }
 
 describe("the inbox's loader", () => {
+  it("brings what hides an answered question, and shows it once the answer is rejected (ADR-0064)", async () => {
+    const viewer = await signIn("dana@earshot.example");
+    const evidence = {
+      utteranceId: uuid(2001),
+      span: [0, 4],
+      audioMs: [1000, 1200],
+      confidence: 0.9,
+    };
+    const deal = (n: number, fields: Record<string, string | number>) =>
+      proposalV2(
+        n,
+        { kind: "deal" },
+        {
+          type: "deal_update",
+          riskFlags: [],
+          fields: Object.fromEntries(
+            Object.entries(fields).map(([name, value]) => [name, { value, evidence }]),
+          ),
+        },
+      );
+    const log = (after: EventDraft[]) =>
+      debrief(1, "2026-11-20T14:00:00.000Z", {
+        after: [
+          draft(6, deal(2, { stage: "closed won" })),
+          draft(7, {
+            type: "followup.asked",
+            schemaVersion: 1,
+            payload: {
+              questionId: uuid(9001),
+              turnId: uuid(9002),
+              proposalId: uuid(3002),
+              field: "amount",
+              rule: "deal_amount",
+              text: "What's the amount?",
+            },
+          }),
+          draft(8, deal(3, { amount: 81_500 })),
+          ...after,
+        ],
+        seal: false,
+      });
+    const questions = async () => {
+      const [session] = (await load(viewer)).sessions;
+      const proposals = session?.proposals ?? [];
+      expect(proposals.flatMap((p) => p.followups.map((q) => q.status))).toEqual(["open"]);
+      const open = openFollowups(proposals, { closed: new Set(), answering: null });
+      return [...open.values()].flat().map((question) => question.text);
+    };
+    const sessionId = await sessionWithLog(viewer, log([]));
+    expect(await questions()).toEqual([]);
+
+    await db.delete(sessions).where(eq(sessions.id, sessionId));
+    const rejectedId = await sessionWithLog(viewer, log([draft(9, reviewV2(3, "rejected"))]));
+    expect(await questions()).toEqual(["What's the amount?"]);
+
+    // Accepted with the amount cleared, the card no longer gives one.
+    await db.delete(sessions).where(eq(sessions.id, rejectedId));
+    const editDiff = { amount: { before: 81_500, after: null } };
+    await sessionWithLog(viewer, log([draft(9, reviewV2(3, "edited", { editDiff }))]));
+    expect(await questions()).toEqual(["What's the amount?"]);
+  });
+
   it("reads the sample debriefs newest first, with their words, records, accounts, and values", async () => {
     const viewer = await signIn("dana@earshot.example");
     await withTenant(db, tenantOf(viewer), async (tx) => {

@@ -127,3 +127,39 @@ test("r skips a follow-up question: it closes, and focus moves on as when a card
   await expect(proposalCards(page)).toHaveCount(2);
   await expect(page.getByRole("region", { name: "Reviewed" })).toHaveCount(0);
 });
+
+// The third real debrief, in fake mode: d018 closes the deal in one sentence and says its amount in
+// the next. The amount's card answers the question about the stage's (ADR-0064).
+test("a question goes when the next sentence answers it, and comes back if that card is rejected", async ({
+  page,
+}) => {
+  const start = await openFakeCapture(page, "&script=d018");
+  await start.click();
+  await waitUntilReady(page);
+  await sayWithSpace(page);
+  const tray = page.getByRole("region", { name: "Proposals" });
+  const deals = proposalCards(page).filter({
+    has: page.getByRole("heading", { name: /^Deal update · Coastal Power Systems/ }),
+  });
+  await expect(deals).toHaveCount(1, { timeout: 20_000 });
+  const question = tray.locator("[data-inbox-followup]");
+  await expect(question).toHaveCount(1, { timeout: 20_000 });
+  await expect(question).toHaveAccessibleName(/^What's the amount\?/);
+
+  // The question leaves while it has focus: focus goes to the card it asked about.
+  await question.focus();
+  await sayWithSpace(page);
+  await expect(deals).toHaveCount(2, { timeout: 20_000 });
+  await expect(deals.nth(1).locator("dl")).toContainText("81,500");
+  await expect(question).toHaveCount(0);
+  await expect(deals.nth(0)).toBeFocused();
+
+  // Without the card that answered it, the amount is missing again; undoing brings the answer back.
+  await deals.nth(1).focus();
+  await page.keyboard.press("r");
+  await expect(deals).toHaveCount(1);
+  await expect(question).toHaveCount(1);
+  await page.keyboard.press("u");
+  await expect(deals).toHaveCount(2);
+  await expect(question).toHaveCount(0);
+});

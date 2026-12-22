@@ -62,6 +62,8 @@ test("a scripted mishearing turns a link into a question, which the tray's card 
   const choices = card.getByRole("radiogroup", { name: "Which record?" });
   await expect(choices).toContainText("Atmos Industrial");
   await expect(choices).toContainText("A new record");
+  // The two records come from two readings, so no odds rank them.
+  await expect(choices).not.toContainText("%");
   await expect(page.locator("[data-slot=witness-status]")).toContainText("1 name heard two ways");
   expect(await seriousViolations(page)).toEqual([]);
 

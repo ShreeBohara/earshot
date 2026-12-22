@@ -22,6 +22,7 @@ import {
 import {
   askCandidates,
   CONFLICT_COPY,
+  comparableOdds,
   fieldLabel,
   NAME_NOTES,
   PROPOSAL_TYPE_LABELS,
@@ -141,8 +142,8 @@ function percent(p: number): string {
 }
 
 /**
- * Under the heading: the words that named the record, and for a question its candidates with
- * their probabilities. Read-only in Phase 4: choosing one is Phase 5's.
+ * Under the heading: the words that named the record, and for a question its candidates, with
+ * their probabilities where those compare. Read-only in Phase 4: choosing one is Phase 5's.
  */
 function TargetDetails({
   proposal,
@@ -155,6 +156,7 @@ function TargetDetails({
   const candidates = target.decision === "ask" ? askCandidates(target) : [];
   if (target.mention === null && candidates.length === 0) return null;
   const nameOf = nameIn(entities);
+  const odds = comparableOdds(proposal);
   return (
     <div className="grid gap-1 text-xs" data-slot="target">
       {target.mention ? (
@@ -170,8 +172,8 @@ function TargetDetails({
               className="rounded-md border px-2 py-0.5 text-foreground"
             >
               {candidate.entityId === null ? "A new record" : nameOf(candidate.entityId)}
-              {/* Odds compare records: one alone is asked about plainly, as on the inbox's card. */}
-              {candidates.length > 1 ? (
+              {/* Only odds that compare the records, as on the inbox's card. */}
+              {odds ? (
                 <span className="font-mono text-muted-foreground tabular-nums">
                   {" "}
                   {percent(candidate.p)}
