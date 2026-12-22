@@ -1,3 +1,4 @@
+import { companies } from "@earshot/demo-crm";
 import { priceLlm, priceStt } from "@earshot/voice/prices";
 import { describe, expect, it } from "vitest";
 import {
@@ -5,6 +6,7 @@ import {
   DEBRIEFS,
   estimateGroqDay,
   estimateLiveSpend,
+  estimateWitnessDay,
   GROQ_FREE_PLAN,
   LIVE_ESTIMATE,
   LIVE_PAIRS,
@@ -13,7 +15,9 @@ import {
   parseBudget,
   parseLiveScripts,
   parsePairs,
+  scriptAccount,
   streamDelayMs,
+  TUNED_SCRIPTS,
 } from "../src";
 
 describe("parsePairs", () => {
@@ -73,6 +77,27 @@ describe("estimateLiveSpend", () => {
     expect(all.totalUsd).toBeLessThan(5);
   });
 
+  it("adds the second witness when it listens: at least 10 s billed a turn", () => {
+    const fixtures = [
+      { script: "d001", durationMs: 24_000, turns: 4 },
+      { script: "d002", durationMs: 60_000, turns: 4 },
+    ];
+    const off = estimateLiveSpend(fixtures, LIVE_PAIRS);
+    const on = estimateLiveSpend(fixtures, LIVE_PAIRS, { witness: true });
+    const seconds = 4 * 10 + 4 * 15;
+    const usd = ((seconds * 0.04) / 3_600) * LIVE_ESTIMATE.safetyFactor;
+    expect(off.pairs[0]?.witnessUsd).toBe(0);
+    expect(on.pairs[0]?.witnessUsd).toBeCloseTo(usd, 5);
+    expect(on.totalUsd - off.totalUsd).toBeCloseTo(usd, 5);
+    expect(estimateWitnessDay(fixtures, LIVE_PAIRS)).toEqual({
+      requests: 8,
+      audioSeconds: seconds,
+      fits: true,
+    });
+    const many = Array.from({ length: 13 }, () => fixtures).flat();
+    expect(estimateWitnessDay(many, LIVE_PAIRS)).toMatchObject({ requests: 104, fits: false });
+  });
+
   it("refuses a model the price table doesn't know", () => {
     expect(() =>
       estimateLiveSpend(
@@ -80,6 +105,27 @@ describe("estimateLiveSpend", () => {
         [{ stt: { provider: "nope", model: "x" }, llm: { provider: "groq", model: "x" } }],
       ),
     ).toThrow(/no price for nope\/x/);
+  });
+});
+
+describe("scriptAccount", () => {
+  it("names the account a script assumes is open, whichever record it gives", () => {
+    const named = (id: string) => scriptAccount({ focusEntityId: id });
+    expect(named("co_054")).toBe("Coastal Power Systems");
+    const [company] = companies;
+    if (!company) throw new Error("no companies");
+    expect(named(company.id)).toBe(company.name);
+    for (const id of ["ct_001", "deal_001"]) {
+      expect(companies.map((row) => row.name)).toContain(named(id));
+    }
+    expect(scriptAccount({})).toBeNull();
+  });
+
+  it("names one for each script of the default run, and no two accounts share a name", () => {
+    for (const id of LIVE_SCRIPTS) {
+      expect(scriptAccount(DEBRIEFS.find((script) => script.id === id) ?? {}), id).not.toBeNull();
+    }
+    expect(new Set(companies.map((row) => row.name)).size).toBe(companies.length);
   });
 });
 
@@ -102,6 +148,11 @@ describe("the default run on Groq's free plan", () => {
     const every = fixtures(DEBRIEFS.map((script) => script.id));
     expect(estimateGroqDay(every, LIVE_PAIRS).fits).toBe(false);
     expect(estimateGroqDay(run, [ANTHROPIC_LIVE_PAIR]).requests).toBe(0);
+  });
+
+  it("plays mostly scripts Earshot wasn't tuned on", () => {
+    const untuned = LIVE_SCRIPTS.filter((id) => !TUNED_SCRIPTS.includes(id));
+    expect(untuned).toHaveLength(7);
   });
 
   it("plays every kind of suggestion but a meeting", () => {

@@ -223,4 +223,62 @@ describe("reportMarkdown", () => {
     expect(on).toContain("| 2 of 6 before the second witness, 0 after |");
     expect(reportMarkdown(report([result("d001", [100])]), { title: "x" })).not.toContain("Cost");
   });
+
+  const score = {
+    expected: 3,
+    right: 2,
+    asked: 1,
+    wrong: 0,
+    missed: 0,
+    wrongAccounts: 0,
+    wrongAccountsBeforeWitness: 0,
+    accountsDecided: 3,
+    words: 50,
+    wordErrors: 1,
+  };
+  const live = (script: string, overrides: Partial<EvalScriptResult> = {}) =>
+    result(script, [100], { mode: "live", score, ...overrides });
+
+  it("scores each script, and leads with the total without the one Earshot was tuned on", () => {
+    const runs = [
+      live("d001", { score: { ...score, right: 1, asked: 0, wrong: 2, missed: 1 } }),
+      live("d002"),
+      live("d018", { score: { ...score, right: 3, asked: 0 } }),
+    ];
+    const markdown = reportMarkdown(report(runs), { title: "Live eval" });
+    expect(markdown).toContain(
+      "**Without d018, which Earshot was tuned on: 3 of 6 suggestions right, 1 asked, 2 wrong, 1 missed**.",
+    );
+    expect(markdown).toContain("| Script | Pair | Right | Asked | Wrong | Missed | Turns");
+    const row = (id: string) => markdown.split("\n").find((line) => line.startsWith(`| ${id} `));
+    expect(row("d001")).toContain("| 1 of 3 | 0 | 2 | 1 | 1 of 1 |");
+    expect(row("d018")).toContain("| 3 of 3 | 0 | 0 | 0 | 1 of 1 |");
+    // Nothing to leave out, nothing else to count, or an older report with no scores.
+    for (const others of [[live("d001")], [live("d018")], [result("d001", [1])]]) {
+      expect(reportMarkdown(report(others), { title: "x" })).not.toContain("tuned on");
+    }
+    expect(reportMarkdown(report([result("d001", [1])]), { title: "x" })).toContain(
+      "| – | – | – | – | 1 of 1 |",
+    );
+  });
+
+  it("says in its heading whether an account was chosen", () => {
+    const heading = (...accounts: (string | null | undefined)[]) =>
+      reportMarkdown(
+        report(
+          accounts.map((account, n) =>
+            live(`d00${n + 1}`, account === undefined ? {} : { account }),
+          ),
+        ),
+        { title: "Live eval" },
+      ).split("\n")[0];
+    expect(heading("Acme Dynamics", "Akme Dynamics")).toBe(
+      "### Live eval, account chosen before Start: 2 of 2 scripts as scripted",
+    );
+    expect(heading(null, null)).toBe(
+      "### Live eval, no account chosen: 2 of 2 scripts as scripted",
+    );
+    expect(heading("Acme Dynamics", null)).toContain("account chosen before Start in 1 of 2:");
+    expect(heading(undefined)).toBe("### Live eval: 1 of 1 scripts as scripted");
+  });
 });

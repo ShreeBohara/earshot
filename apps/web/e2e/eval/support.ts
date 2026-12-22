@@ -237,12 +237,15 @@ export interface SessionTap {
   events(): EventEnvelope[];
   /** The entities the client sent in `start`: database ids in live runs, dataset ids in CI. */
   entities(): EntityRef[];
+  /** The record `start` said is open in Earshot: null for none, undefined before a `start`. */
+  focus(): EntityRef | null | undefined;
 }
 
 /** Listens to the session socket (and any that replace it) for the events it delivers. */
 export function tapSession(page: Page): SessionTap {
   const events = new Map<string, EventEnvelope>();
   let entities: EntityRef[] = [];
+  let focus: EntityRef | null | undefined;
   page.on("websocket", (socket) => {
     if (!SESSION_SOCKET.test(new URL(socket.url()).pathname)) return;
     socket.on("framesent", ({ payload }) => {
@@ -250,7 +253,9 @@ export function tapSession(page: Page): SessionTap {
         const message = JSON.parse(
           typeof payload === "string" ? payload : payload.toString("utf8"),
         );
-        if (message?.t === "start" && Array.isArray(message.entities)) entities = message.entities;
+        if (message?.t !== "start" || !Array.isArray(message.entities)) return;
+        entities = message.entities;
+        focus = entities.find((entity) => entity.id === message.focusEntityId) ?? null;
       } catch {
         // Heartbeats and other non-JSON frames.
       }
@@ -265,7 +270,7 @@ export function tapSession(page: Page): SessionTap {
       if (message?.t === "event" && message.event?.id) events.set(message.event.id, message.event);
     });
   });
-  return { events: () => [...events.values()], entities: () => entities };
+  return { events: () => [...events.values()], entities: () => entities, focus: () => focus };
 }
 
 /** Signs up a new user and loads the demo CRM, whose records every script names. */
@@ -370,6 +375,8 @@ export interface RunFacts {
   readonly problems: readonly string[];
   /** Whether the second witness listened too. */
   readonly witness?: boolean;
+  /** Live runs: the account open during the debrief, by name, or null for none. */
+  readonly account?: string | null;
 }
 
 /** The run's result: each turn checked against the script, with its latency. */
@@ -422,6 +429,7 @@ export function scriptResult(fx: Fixture, facts: RunFacts): EvalScriptResult {
       };
     }),
     witness: facts.witness ?? false,
+    ...(facts.account === undefined ? {} : { account: facts.account }),
     score: scoreDebrief(fx.script.turns, turns, { targetIds }).score,
     usage: usageFromEvents(facts.events),
     problems,

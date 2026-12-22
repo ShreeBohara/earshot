@@ -12,6 +12,9 @@ name: eval-live
 # - a budget guard estimates the run's spend from the WAVs' durations, the price table, and the
 #   pairs, and refuses to start above EVAL_LIVE_BUDGET_USD (a repository variable, default 1.00);
 # - traces, video, screenshots, and HAR stay off, since a key is typed into the page;
+# - everything it uploads, its summary included, is gathered in one folder and read for the keys
+#   first (scripts/check-upload.ts): GitHub hides secrets in logs, not in files. One hit fails the
+#   run and uploads nothing;
 # - it's paced for Groq's free plan (8,000 tokens a minute), and the default scripts fit in one day
 #   of it (200,000 tokens). EVAL_LIVE_GROQ_TPM (a repository variable) speeds it up on a paid key.
 #
@@ -34,6 +37,10 @@ on:
         description: Second witness on (Groq Whisper checks the names, on the same Groq key)
         type: boolean
         default: false
+      account:
+        description: Choose each script's account before Start, as a rep does
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -56,6 +63,7 @@ jobs:
       EARSHOT_EVAL_SCRIPTS: ${{ inputs.scripts || vars.EVAL_LIVE_SCRIPTS }}
       EVAL_LIVE_PAIRS: ${{ inputs.pairs || vars.EVAL_LIVE_PAIRS }}
       EVAL_LIVE_WITNESS: ${{ inputs.witness && '1' || '' }}
+      EVAL_LIVE_ACCOUNT: ${{ inputs.account && '1' || '0' }}
       EVAL_LIVE_GROQ_TPM: ${{ vars.EVAL_LIVE_GROQ_TPM }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -76,7 +84,8 @@ jobs:
           MANIFEST: ${{ steps.wavs.outputs.manifest }}
         run: |
           pnpm --filter @earshot/evals eval:budget --manifest "$MANIFEST" --budget "$BUDGET" \
-            --pairs "$EVAL_LIVE_PAIRS" --scripts "$EARSHOT_EVAL_SCRIPTS" --summary "$GITHUB_STEP_SUMMARY"
+            --pairs "$EVAL_LIVE_PAIRS" --scripts "$EARSHOT_EVAL_SCRIPTS" \
+            --witness "$EVAL_LIVE_WITNESS" --summary "$GITHUB_STEP_SUMMARY"
       - name: Read the Playwright version
         id: playwright
         working-directory: apps/web
@@ -98,26 +107,42 @@ jobs:
           EVAL_DEEPGRAM_KEY: ${{ secrets.EVAL_DEEPGRAM_KEY }}
           EVAL_ANTHROPIC_KEY: ${{ secrets.EVAL_ANTHROPIC_KEY }}
           EVAL_GROQ_KEY: ${{ secrets.EVAL_GROQ_KEY }}
-        run: pnpm exec playwright test --project=capture-eval --workers=1 --retries=0 --trace=off
-      - name: Report and draft baseline
+        # Without the job summary's path: this step has the keys, and nothing checks what it writes there.
+        run: >-
+          env -u GITHUB_STEP_SUMMARY
+          pnpm exec playwright test --project=capture-eval --workers=1 --retries=0 --trace=off
+      - name: Report and draft baseline, into the folder to upload
+        id: report
         if: ${{ !cancelled() && steps.live.outcome != 'skipped' }}
         env:
-          REPORT: ${{ runner.temp }}/eval/live-report.json
+          OUT: ${{ runner.temp }}/eval
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          if [ ! -f "$REPORT" ]; then
-            echo "No live report: the run stopped before any debrief finished." | tee -a "$GITHUB_STEP_SUMMARY"
+          mkdir -p "$OUT"
+          if [ ! -f "$OUT/live-report.json" ]; then
+            echo "No live report: the run stopped before any debrief finished." | tee "$OUT/summary.md"
             exit 0
           fi
-          pnpm --filter @earshot/evals eval:report "$REPORT" --title "Live eval" --summary "$GITHUB_STEP_SUMMARY"
-          pnpm --filter @earshot/evals baseline:update "$REPORT" --live --run "$RUN_URL"
-      - name: Upload the report and the draft baseline
+          pnpm --filter @earshot/evals eval:report "$OUT/live-report.json" --title "Live eval" --summary "$OUT/summary.md"
+          pnpm --filter @earshot/evals baseline:update "$OUT/live-report.json" --live --run "$RUN_URL"
+          cp packages/evals/baselines/live-*.json "$OUT/"
+      - name: Check the folder for keys, then publish the summary
+        id: keycheck
         if: ${{ !cancelled() && steps.live.outcome != 'skipped' }}
+        env:
+          OUT: ${{ runner.temp }}/eval
+          EVAL_ASSEMBLYAI_KEY: ${{ secrets.EVAL_ASSEMBLYAI_KEY }}
+          EVAL_DEEPGRAM_KEY: ${{ secrets.EVAL_DEEPGRAM_KEY }}
+          EVAL_ANTHROPIC_KEY: ${{ secrets.EVAL_ANTHROPIC_KEY }}
+          EVAL_GROQ_KEY: ${{ secrets.EVAL_GROQ_KEY }}
+        run: >-
+          pnpm --filter @earshot/evals eval:check-upload "$OUT"
+          --publish "$OUT/summary.md" --summary "$GITHUB_STEP_SUMMARY"
+      - name: Upload the report and the draft baseline
+        if: ${{ !cancelled() && steps.keycheck.outcome == 'success' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: eval-live
-          path: |
-            ${{ runner.temp }}/eval
-            packages/evals/baselines/live-*.json
+          path: ${{ runner.temp }}/eval
           retention-days: 30
           if-no-files-found: ignore

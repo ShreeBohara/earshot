@@ -4,13 +4,15 @@
 //
 //   pnpm --filter @earshot/evals eval:budget --manifest lab/.cache/wavs/manifest.json
 //     --budget "$EVAL_LIVE_BUDGET_USD" [--pairs "$EVAL_LIVE_PAIRS"] [--scripts d001,d002]
-//     [--summary "$GITHUB_STEP_SUMMARY"]
+//     [--witness 1] [--summary "$GITHUB_STEP_SUMMARY"]
 import { readFileSync } from "node:fs";
 import { DEBRIEFS } from "../src/debriefs";
 import {
   estimateGroqDay,
   estimateLiveSpend,
+  estimateWitnessDay,
   GROQ_FREE_PLAN,
+  GROQ_FREE_WITNESS,
   pairName,
   parseBudget,
   parseLiveScripts,
@@ -40,7 +42,10 @@ run(() => {
   });
   if (fixtures.length === 0) throw new Error("no scripts to run");
 
-  const estimate = estimateLiveSpend(fixtures, pairs);
+  // As EVAL_LIVE_WITNESS reads in the run: only "1" turns it on.
+  const witness = flag(args, "witness") === "1";
+  const estimate = estimateLiveSpend(fixtures, pairs, { witness });
+  const second = witness ? estimateWitnessDay(fixtures, pairs) : null;
   const groq = estimateGroqDay(fixtures, pairs);
   const audioMinutes = fixtures.reduce((sum, fixture) => sum + fixture.durationMs, 0) / 60_000;
   const over = estimate.totalUsd > budget;
@@ -55,11 +60,17 @@ run(() => {
           `Groq: at most ${groq.requests} requests and ${groq.tokens.toLocaleString("en-US")} tokens. The free plan's day is ${GROQ_FREE_PLAN.requestsPerDay} and ${GROQ_FREE_PLAN.tokensPerDay.toLocaleString("en-US")}${groq.fits ? ", so a run fits" : ": **on a free key, Groq will refuse turns before this run ends**"}.`,
           "",
         ]),
-    "| Pair | Speech-to-text | LLM | Total |",
-    "|---|---|---|---|",
+    ...(second
+      ? [
+          `Second witness: ${second.requests} Groq Whisper requests, about ${second.audioSeconds.toLocaleString("en-US")} s of audio. The free plan counts them apart, up to ${GROQ_FREE_WITNESS.requestsPerDay} and ${GROQ_FREE_WITNESS.audioSecondsPerDay.toLocaleString("en-US")} s a day${second.fits ? ", so they fit" : ": **on a free key, some turns will go unchecked**"}.`,
+          "",
+        ]
+      : []),
+    "| Pair | Speech-to-text | LLM | Second witness | Total |",
+    "|---|---|---|---|---|",
     ...estimate.pairs.map(
       (entry) =>
-        `| ${pairName(entry.pair)} | ${usd(entry.sttUsd)} | ${usd(entry.llmUsd)} | ${usd(entry.totalUsd)} |`,
+        `| ${pairName(entry.pair)} | ${usd(entry.sttUsd)} | ${usd(entry.llmUsd)} | ${witness ? usd(entry.witnessUsd) : "off"} | ${usd(entry.totalUsd)} |`,
     ),
     "",
   ].join("\n");
