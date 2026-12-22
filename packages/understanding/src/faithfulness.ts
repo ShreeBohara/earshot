@@ -15,6 +15,10 @@
 // `norm.readings`, and is flagged `ambiguous_value`. Names, emails, phones, and stages are flagged
 // but never replaced: their only "reading" is the transcript's own spelling.
 //
+// **Stages** (ADR-0060): the model knows the list of stages, so it can snap misheard words to one.
+// A listed stage its quote doesn't say is a question, `ambiguous_value` with two readings, however
+// likely it looks: "Closed Won" from "market closed to win" asks "Closed Won or Closed lost?".
+//
 // **Corrections** come first. A quote that stops at a value the rep took back ("one hundred
 // eighty thousand, sorry, one hundred eighty-five thousand") gets `self_correction`, and
 // `value_mismatch` if the model kept the retracted value; nothing is replaced, because the
@@ -36,6 +40,7 @@ import {
   resolveTime,
   type ValueFinder,
 } from "./normalize";
+import { stageReadings } from "./stages";
 
 /**
  * A field value, a JSON scalar: `@earshot/core`'s `FieldValue`. Like the linker's contract types,
@@ -468,24 +473,24 @@ function stem(word: string): string {
   return out;
 }
 
+const TEXT_WORD = /\p{N}{1,3}(?:,\p{N}{3})+|[\p{L}\p{N}]+(?:'\p{L}+)?/gu;
+
+function foldText(text: string): string {
+  return text.normalize("NFKC").toLowerCase().replace(/[‘’ʼ]/gu, "'");
+}
+
+/** A folded word as content: its stem, or null for a function word. */
+function contentWord(raw: string): string | null {
+  const word = raw.endsWith("n't") || raw === "cannot" ? "not" : raw.replaceAll(",", "");
+  return STOPWORDS.has(word) ? null : (NUMBER_WORDS[word] ?? stem(word));
+}
+
 /**
  * The content words of a text, stemmed: function words dropped, number words as digits ("sixty"
  * is "60"), and every "n't" as "not".
  */
 export function contentWords(text: string): string[] {
-  const words =
-    text
-      .normalize("NFKC")
-      .toLowerCase()
-      .replace(/[‘’ʼ]/gu, "'")
-      .match(/\p{N}{1,3}(?:,\p{N}{3})+|[\p{L}\p{N}]+(?:'\p{L}+)?/gu) ?? [];
-  const out: string[] = [];
-  for (const raw of words) {
-    const word = raw.endsWith("n't") || raw === "cannot" ? "not" : raw.replaceAll(",", "");
-    if (STOPWORDS.has(word)) continue;
-    out.push(NUMBER_WORDS[word] ?? stem(word));
-  }
-  return out;
+  return (foldText(text).match(TEXT_WORD) ?? []).flatMap((raw) => contentWord(raw) ?? []);
 }
 
 /**
@@ -506,6 +511,92 @@ function checkText(value: FieldValue, turnText: string): Outcome {
   return overlap >= WEAK_SUPPORT_THRESHOLD
     ? { value, flags: [], verdict: "supported", overlap }
     : { value, flags: ["weak_support"], verdict: "weak", overlap };
+}
+
+// ─── The words that carry a value ─────────────────────────────────────────────────────────────
+
+/** `[start, end)` in the utterance. */
+type Span = readonly [number, number];
+
+/** Each whitespace-separated word of the quote, as a span of the utterance. */
+function quoteWords(input: FieldInput): Span[] {
+  const [start, end] = input.span;
+  return [...input.utterance.slice(start, end).matchAll(/\S+/gu)].map((match) => {
+    const at = start + (match.index ?? 0);
+    return [at, at + match[0].length] as const;
+  });
+}
+
+/** The run of the quote's words that says the value, once both are folded; none if none does. */
+function wordsSaying(input: FieldInput, value: string): Span[] {
+  const words = quoteWords(input);
+  const written = foldName(value);
+  if (written === "") return [];
+  for (let first = 0; first < words.length; first++) {
+    for (let last = first; last < words.length; last++) {
+      const span: Span = [words[first]?.[0] ?? 0, words[last]?.[1] ?? 0];
+      const said = foldName(input.utterance.slice(span[0], span[1]));
+      if (said === written) return [span];
+      if (said.length > written.length) break;
+    }
+  }
+  return [];
+}
+
+/**
+ * The words of the quote that carry the value, for judging how sure the speech engine was of it
+ * (ADR-0060). Models quote whole sentences, and a doubtful word beside "81,500" says nothing
+ * about the 81,500.
+ * - Amounts and dates: the expressions that read as the value ("81,500", "the end of the week").
+ * - Stages, names, emails, and phones: the words that say the value.
+ * - Free text and times: the quote's content words. For free text only those the value uses, once
+ *   they account for every content word of the value: an unsure "fifteen" behind a "$15,000" the
+ *   model wrote has no match in it, and must still show.
+ *
+ * Empty when no words can be singled out: then the whole quote counts, so doubt is never hidden.
+ * `value` is the value as stored, after the check.
+ */
+export function carryingSpans(
+  input: FieldInput,
+  value: FieldValue,
+  context: CheckContext,
+): readonly Span[] {
+  const [start, end] = input.span;
+  const quote = input.utterance.slice(start, end);
+  const inUtterance = (found: { readonly start: number; readonly end: number }): Span => [
+    start + found.start,
+    start + found.end,
+  ];
+  switch (input.kind) {
+    case "amount": {
+      const canonical = AMOUNT_READER.canonical(value);
+      return findAmounts(quote)
+        .filter(({ readings }) => readings.some((reading) => reading === canonical))
+        .map(inUtterance);
+    }
+    case "date":
+      return findDates(quote, context.callTime, context.timeZone)
+        .filter(({ readings }) => readings.some((reading) => reading === value))
+        .map(inUtterance);
+    case "name":
+    case "email":
+    case "phone":
+    case "verbatim":
+      return typeof value === "string" ? wordsSaying(input, value) : [];
+    case "time":
+    case "text": {
+      const content = quoteWords(input).flatMap((span) => {
+        const words = contentWords(input.utterance.slice(span[0], span[1]));
+        return words.length > 0 ? [{ span, words }] : [];
+      });
+      const used = new Set(input.kind === "text" ? contentWords(String(value)) : []);
+      const said = new Set(content.flatMap(({ words }) => words));
+      const accounted = used.size > 0 && [...used].every((word) => said.has(word));
+      return content
+        .filter(({ words }) => !accounted || words.some((word) => used.has(word)))
+        .map(({ span }) => span);
+    }
+  }
 }
 
 // ─── The check ───────────────────────────────────────────────────────────────────────────────
@@ -533,8 +624,18 @@ function outcomeFor(input: FieldInput, context: CheckContext): Outcome {
       return checkEqual(input.value, quote, (value, said) =>
         samePhone(normalizePhone(value), normalizePhone(said)),
       );
-    case "verbatim":
-      return checkEqual(input.value, quote, verbatim);
+    case "verbatim": {
+      const outcome = checkEqual(input.value, quote, verbatim);
+      if (input.field !== "stage" || outcome.verdict === "supported") return outcome;
+      const readings = stageReadings(String(input.value), quote);
+      if (readings === null) return outcome;
+      return {
+        value: input.value,
+        norm: { readings },
+        flags: ["ambiguous_value"],
+        verdict: "ambiguous",
+      };
+    }
     case "text":
       return checkText(input.value, context.turnText);
   }

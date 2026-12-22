@@ -3,6 +3,7 @@
 // browser's token requests, which doesn't exist yet. Its targets are copied here: honor
 // `Retry-After`, then exponential backoff with jitter, at most 3 attempts within an 8-second
 // turn deadline. Swap `nextRetryDelay` for the machine when it lands.
+import { MAX_MODEL_REJECTIONS, type ModelRejection } from "@earshot/core";
 import type { ExtractionFailure } from "./errors";
 
 export interface RetryPolicy {
@@ -88,4 +89,20 @@ export function abortableSleep(ms: number, signal: AbortSignal): Promise<void> {
     }, ms);
     signal.addEventListener("abort", onAbort, { once: true });
   });
+}
+
+/**
+ * A run's rejections as the turn counts them: each run numbers its own calls from 1, and
+ * `callsBefore` calls came before it. At most `MAX_MODEL_REJECTIONS` are kept, the first ones.
+ */
+export function withRejections(
+  kept: readonly ModelRejection[],
+  run: readonly ModelRejection[] | undefined,
+  callsBefore: number,
+): readonly ModelRejection[] {
+  if (!run || run.length === 0) return kept;
+  return [
+    ...kept,
+    ...run.map((rejection) => ({ ...rejection, attempt: rejection.attempt + callsBefore })),
+  ].slice(0, MAX_MODEL_REJECTIONS);
 }

@@ -19,7 +19,7 @@ import type { Auth } from "@/lib/auth/server";
 import { loadViewer, type Viewer } from "@/lib/auth/viewer-core";
 import type { AppDb } from "@/lib/db/types";
 import { utf8Length } from "@/lib/voice/entities";
-import { estimateKeytermTokens, KEYTERM_LIMITS } from "@/lib/voice/keyterms";
+import { estimateKeytermTokens, KEYTERM_LIMITS, STAGE_KEYTERMS } from "@/lib/voice/keyterms";
 import { sessionTicketRoute, VOICE_LIMITS, type VoiceRouteDeps } from "@/lib/voice/routes";
 import type { SessionKeyterms } from "@/lib/voice/types";
 import {
@@ -310,7 +310,7 @@ describe("POST /api/sessions", () => {
     expect(result.body.entities).toEqual([]);
     expect(result.body.focusEntityId).toBeNull();
     expect(result.body.policy).toBeNull();
-    expect(result.body.keyterms).toEqual({ assemblyai: [], deepgram: [] });
+    expect(result.body.keyterms).toEqual(ONLY_STAGES);
 
     const [row] = await sessionRows();
     expect(row).toMatchObject({
@@ -353,7 +353,7 @@ describe("POST /api/sessions", () => {
       reason: "expired",
     });
     expect(log.lines.join("\n")).toContain(
-      'session created {"entities":0,"focus":false,"keyterms":{"assemblyai":0,"deepgram":0},"policyVersion":null}',
+      'session created {"entities":0,"focus":false,"keyterms":{"assemblyai":7,"deepgram":7},"policyVersion":null}',
     );
   });
 
@@ -389,7 +389,7 @@ describe("POST /api/sessions", () => {
     const companyNames = entities
       .filter((entity) => entity.kind === "company")
       .map((entity) => entity.name);
-    expect(keyterms.assemblyai.slice(0, companyNames.length)).toEqual(companyNames);
+    expect(namesIn(keyterms.assemblyai).slice(0, companyNames.length)).toEqual(companyNames);
     expect(keyterms.assemblyai).toContain("Willowbrook Pharma");
     expect(keyterms.assemblyai).toHaveLength(100);
   });
@@ -440,13 +440,13 @@ describe("POST /api/sessions", () => {
 
     const keyterms = result.body.keyterms as SessionKeyterms;
     const expected = ["Harborview Health", "Harborview", ...contactNames, ...dealNames];
-    expect(keyterms.assemblyai.slice(0, expected.length)).toEqual(expected);
+    expect(namesIn(keyterms.assemblyai).slice(0, expected.length)).toEqual(expected);
     // Then every other company's name, the most recently updated first, before any alias.
-    expect(keyterms.assemblyai.slice(expected.length, expected.length + 2)).toEqual([
+    expect(namesIn(keyterms.assemblyai).slice(expected.length, expected.length + 2)).toEqual([
       "Redwood Robotics",
       "Acme Dynamics",
     ]);
-    expect(keyterms.deepgram.slice(0, expected.length)).toEqual(expected);
+    expect(namesIn(keyterms.deepgram).slice(0, expected.length)).toEqual(expected);
     expectWithinLimits(keyterms);
   });
 
@@ -494,7 +494,7 @@ describe("POST /api/sessions", () => {
     );
     expect(parseClientMessage(frame)).toMatchObject({ ok: true });
     // The keyterms skip names past AssemblyAI's 50 characters, so these companies give it none.
-    expect((result.body.keyterms as SessionKeyterms).assemblyai).toEqual([]);
+    expect(namesIn((result.body.keyterms as SessionKeyterms).assemblyai)).toEqual([]);
   });
 
   it("leaves out CRM records the session socket would refuse", async () => {
@@ -523,8 +523,8 @@ describe("POST /api/sessions", () => {
       (result.body.entities as EntityRef[]).map(({ name, aliases }) => ({ name, aliases })),
     ).toEqual([{ name: "Acme Corp", aliases: ["Acme"] }]);
     expect(result.body.keyterms).toEqual({
-      assemblyai: ["Acme Corp", "Acme"],
-      deepgram: ["Acme Corp", "Acme"],
+      assemblyai: [...STAGE_KEYTERMS, "Acme Corp", "Acme"],
+      deepgram: [...STAGE_KEYTERMS, "Acme Corp", "Acme"],
     });
     expect(parseClientMessage(startFrame(result.body.entities))).toMatchObject({ ok: true });
   });
@@ -535,7 +535,7 @@ describe("POST /api/sessions", () => {
     const bo = await signIn("bo@globex.example");
     const result = await createSession();
     expect(result.body.entities).toEqual([]);
-    expect(result.body.keyterms).toEqual({ assemblyai: [], deepgram: [] });
+    expect(result.body.keyterms).toEqual(ONLY_STAGES);
     const rows = await sessionRows();
     expect(rows.map((row) => [row.workspaceId, row.userId])).toEqual([
       [bo.workspaceId, bo.user.id],
@@ -881,6 +881,15 @@ describe("the gate: keys, credentials, and tickets go only where they belong", (
     );
   });
 });
+
+/** What a workspace with no CRM records gets: the deal stages (ADR-0060). */
+const ONLY_STAGES = { assemblyai: STAGE_KEYTERMS, deepgram: STAGE_KEYTERMS };
+
+/** The names after the deal stages, which lead every list. */
+function namesIn(terms: readonly string[]): string[] {
+  expect(terms.slice(0, STAGE_KEYTERMS.length)).toEqual(STAGE_KEYTERMS);
+  return terms.slice(STAGE_KEYTERMS.length);
+}
 
 /** Keyterms within each provider's limits, and no term twice, ignoring case. */
 function expectWithinLimits(keyterms: SessionKeyterms): void {

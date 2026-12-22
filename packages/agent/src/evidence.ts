@@ -89,8 +89,22 @@ export function locateInText(quote: string, text: string): TextQuoteLocation | n
  * - Without word timings, or with no recognized word left to attribute, the window is
  *   interpolated by character position across the utterance, and the confidence is the
  *   utterance's.
+ *
+ * `carrying` narrows the confidence, and nothing else, to the words that carry the value
+ * (`carryingSpans`, ADR-0060): models quote whole sentences, and the play button should still
+ * play them. Empty, or absent, means every word of the quote.
  */
-export function evidenceFor(location: QuoteLocation): Evidence {
+export function evidenceFor(
+  location: QuoteLocation,
+  carrying: readonly (readonly [number, number])[] = [],
+): Evidence {
+  const evidence = evidenceOf(location);
+  if (carrying.length === 0) return evidence;
+  const confidences = carrying.map((span) => evidenceOf({ ...location, span }).confidence);
+  return { ...evidence, confidence: Math.min(...confidences) };
+}
+
+function evidenceOf(location: QuoteLocation): Evidence {
   const { utterance, span } = location;
   const [start, end] = span;
   const fromWords = (recognized: readonly Word[], confidence: number): Evidence => ({
@@ -164,6 +178,11 @@ export function wordsBefore(location: QuoteLocation, count: number): string {
 /** The utterance text the span covers. */
 export function spanText(location: QuoteLocation): string {
   return location.utterance.text.slice(location.span[0], location.span[1]);
+}
+
+/** `[start, end)` of each word of a text, without the punctuation at its edges. */
+export function wordSpans(text: string): (readonly [number, number])[] {
+  return words(text).map((word) => [word.start, word.end] as const);
 }
 
 // --- Matching helpers -------------------------------------------------------------------------

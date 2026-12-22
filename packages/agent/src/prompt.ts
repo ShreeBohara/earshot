@@ -12,7 +12,11 @@
 // exactly as transcribed, and the linker resolves them. The list was about 1,600 of a turn's
 // 3,600 input tokens. At most one line names the account open in Earshot, so "their" and "the
 // deal" read naturally; the model still sets `target` to null when no record was named, and the
-// understanding step fills in the open account (`implied_target`).
+// understanding step reads the record out of the words, or fills in the open account.
+//
+// The deal stages are the one list it does see, in the tool's schema (`STAGE_DESCRIPTION`,
+// ADR-0060): seven fixed phrases, the same for everyone. The same snapping can happen there, so
+// rule 5's caution is repeated beside them, and a stage its quote doesn't say becomes a question.
 import type { UtteranceFinalV2 } from "@earshot/core";
 import { SUBMIT_PROPOSALS } from "./schema";
 

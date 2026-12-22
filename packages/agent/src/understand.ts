@@ -13,9 +13,16 @@
 // Spec §4.3's rules:
 // - An unquoted target, whose words aren't in the transcript, is "none", flagged `unsupported` on
 //   the target. It's never linked.
-// - An implied target: no record named, and an account open in Earshot. The target is that
-//   account, basis "focus", flagged `implied_target`. A deal update can't target a company, so it
-//   takes the open account's only deal; with no deal or several, it has no target.
+// - No target from the model (ADR-0060). It often leaves one empty when the rep did name a record,
+//   so the words decide, in this order:
+//   1. The name the card itself carries: a commitment's counterpart, a meeting's attendees. The
+//      linker reads it like any named target, so "Alan Foster" asks which Foster, or links the
+//      open account's own. It wins over the open account.
+//   2. A record named elsewhere in the turn, when exactly one fits. The link is an inference, so
+//      it's always marked `link_uncertain`, and "accept all" and policies leave the card alone.
+//      When several fit, or the name belongs to another account than the open one, it asks.
+//   3. The open account: basis "focus", flagged `implied_target`. A deal update can't target a
+//      company, so it takes the open account's only deal; with no deal or several, no target.
 // - A contact proposal links on its `name` field, with its `company` field as context.
 // - A deal named only by its company resolves to that company's only deal (the linker's
 //   "context" basis); with several deals, the linker asks.
@@ -38,7 +45,13 @@ import {
   type TargetV2,
   type UtteranceFinalV2,
 } from "@earshot/core";
-import { checkField, type FieldCheck, fieldKind } from "@earshot/understanding/faithfulness";
+import {
+  carryingSpans,
+  checkField,
+  type FieldCheck,
+  type FieldInput,
+  fieldKind,
+} from "@earshot/understanding/faithfulness";
 import {
   isLinkUncertain,
   LINKER_PARAMS_V1,
@@ -49,8 +62,10 @@ import {
   link,
   type MentionInput,
 } from "@earshot/understanding/link";
+import { normalizeName } from "@earshot/understanding/names";
 import { evidenceFor, locateQuote, type QuoteLocation, spanText } from "./evidence";
 import { linkedMention, linkerMention, TARGET_KINDS, withRecentLinks } from "./link-context";
+import { companiesSaid, type NameSaid, namesSaid, within } from "./names-said";
 import { type ToolField, type ToolProposal, toolTarget } from "./schema";
 
 export { linkerMention, MAX_RECENT_LINKS, withRecentLinks } from "./link-context";
@@ -59,8 +74,9 @@ export { linkerMention, MAX_RECENT_LINKS, withRecentLinks } from "./link-context
 export type ProposalDraft = Omit<ProposalCreatedV2, "proposalId">;
 
 /**
- * Evidence below this confidence gets `low_confidence` (target). With word timings it's the
- * lowest word's confidence, so one shaky word in a quote is enough.
+ * Evidence below this confidence gets `low_confidence` (target). With word timings it's the lowest
+ * confidence among the words that carry the value (`carryingSpans`), so one shaky word there is
+ * enough, and one beside them isn't.
  */
 export const LOW_CONFIDENCE_THRESHOLD = 0.7;
 
@@ -166,17 +182,16 @@ export function understand(draft: ToolProposal, ctx: UnderstandContext): Proposa
 
   // 3 and 4. Each value against its quote. A meeting's time reads its date, so the date goes first.
   const checks = new Map<string, FieldCheck>();
+  const said = { turnText, callTime: ctx.callTime, timeZone: ctx.timeZone };
+  const inputOf = (entry: (typeof located)[number]): FieldInput => ({
+    field: entry.name,
+    kind: fieldKind(draft.type, entry.name),
+    value: entry.value,
+    utterance: entry.location.utterance.text,
+    span: entry.location.span,
+  });
   const check = (entry: (typeof located)[number], date: string | null) => {
-    const result = checkField(
-      {
-        field: entry.name,
-        kind: fieldKind(draft.type, entry.name),
-        value: entry.value,
-        utterance: entry.location.utterance.text,
-        span: entry.location.span,
-      },
-      { turnText, callTime: ctx.callTime, timeZone: ctx.timeZone, date },
-    );
+    const result = checkField(inputOf(entry), { ...said, date });
     checks.set(entry.name, result);
     return result;
   };
@@ -188,7 +203,7 @@ export function understand(draft: ToolProposal, ctx: UnderstandContext): Proposa
     const result =
       checks.get(entry.name) ??
       check(entry, typeof dateValue === "string" && entry.name === "time" ? dateValue : null);
-    const evidence = evidenceFor(entry.location);
+    const evidence = evidenceFor(entry.location, carryingSpans(inputOf(entry), result.value, said));
     fields[entry.name] = {
       value: result.value,
       evidence,
@@ -239,7 +254,7 @@ function resolveTarget(
     return linkedTarget(draft.type, name, "contact", company, ctx);
   }
   const drafted = toolTarget(draft);
-  if (drafted === null) return impliedTarget(draft.type, ctx.session);
+  if (drafted === null) return unnamedTarget(draft, ctx);
   const mention = locateQuote(drafted.quote, ctx.utterances);
   if (mention === null) {
     // Spec §4.3: an unquoted target is never linked.
@@ -297,6 +312,173 @@ function linkedTarget(
 function linkCompany(text: string, ctx: UnderstandContext): string | null {
   const result = link({ text, kind: "company" }, linkContext(ctx, ["company"]));
   return result.decision === "linked" ? result.entityId : null;
+}
+
+type Resolved = { target: TargetV2; flags: RiskFlagV2[] };
+
+/** A record in a question must be at least this likely: the tray's `ASK_MIN_P`. */
+const ASK_MIN_P = 0.05;
+/** The most records a question offers. */
+const MAX_ASKED = 3;
+
+/** The turn's other named records, and for a draft with no target every company the turn names. */
+function turnMentionsFor(
+  draft: ToolProposal,
+  ctx: Pick<UnderstandContext, "utterances" | "session" | "turnMentions">,
+): readonly MentionInput[] {
+  const others = ctx.turnMentions ?? [];
+  if (draft.type === "contact" || toolTarget(draft) !== null) return others;
+  const said = namesSaid(ctx.utterances, ctx.session.index, others);
+  const known = new Set(others.map((mention) => mention.text));
+  return [...others, ...companiesSaid(said).filter((mention) => !known.has(mention.text))];
+}
+
+/** The quote of the name a card carries besides its target: who a promise or a meeting is with. */
+function carriedName(draft: ToolProposal): string | undefined {
+  if (draft.type === "commitment") return draft.fields.counterpart?.quote;
+  if (draft.type === "meeting") return draft.fields.attendees?.quote;
+  return undefined;
+}
+
+/** A target that names a record, or asks between likely ones; not a new record, or no record. */
+function fits({ target }: Resolved): boolean {
+  if (target.decision === "linked") return true;
+  return target.decision === "ask" && target.candidates.some(isLikely);
+}
+
+function isLikely(candidate: TargetV2["candidates"][number]): boolean {
+  return candidate.entityId !== null && candidate.p >= ASK_MIN_P;
+}
+
+/** The records a target links or asks about. */
+function recordsOf(target: TargetV2): string[] {
+  if (target.entityId !== null) return [target.entityId];
+  return target.candidates.filter(isLikely).flatMap(({ entityId }) => entityId ?? []);
+}
+
+/** The model named no record: the words do, or the open account is implied (see the header). */
+function unnamedTarget(draft: ToolProposal, context: UnderstandContext): Resolved {
+  const ctx = { ...context, turnMentions: turnMentionsFor(draft, context) };
+  const said = namesSaid(ctx.utterances, ctx.session.index, context.turnMentions);
+  const implied = impliedTarget(draft.type, ctx.session);
+
+  const quote = carriedName(draft);
+  const carried = quote === undefined ? null : locateQuote(quote, ctx.utterances);
+  if (carried !== null) {
+    const inside = said.filter((name) => within(name, carried));
+    const named = pickNamed(draft.type, inside, implied, ctx) ?? heardAs(carried, draft, ctx);
+    if (named !== null) return named;
+  }
+
+  const named = pickNamed(draft.type, said, implied, ctx);
+  if (named === null) return implied;
+  const { focusEntityId, index } = ctx.session;
+  const outside = recordsOf(named.target).filter(
+    (id) => id !== focusEntityId && index.byId.get(id)?.entity.parentId !== focusEntityId,
+  );
+  if (outside.length > 0 && implied.target.entityId !== null) {
+    // Another account's record was named while this one is open: either may be meant.
+    return askBetween([...recordsOf(named.target), implied.target.entityId], named.target);
+  }
+  // "Acme Corp", said with Acme Corp open, may be the company or its deal: it's still the account.
+  if (named.target.decision === "ask" && implied.target.entityId !== null) return implied;
+  if (named.target.decision !== "linked" || named.target.basis === "focus") return named;
+  const uncertain = named.flags.some((item) => item.kind === "link_uncertain");
+  return {
+    target: { ...named.target, basis: "context" },
+    flags: uncertain ? named.flags : [...named.flags, flag("link_uncertain", TARGET_FIELD)],
+  };
+}
+
+/** A carried name the CRM doesn't hold word for word, as the person or company it sounds like. */
+function heardAs(
+  quote: QuoteLocation,
+  draft: ToolProposal,
+  ctx: UnderstandContext,
+): Resolved | null {
+  const read = (["contact", "company"] as const)
+    .map((kind) => linkedTarget(draft.type, quote, kind, null, ctx))
+    .filter(fits);
+  const linked = read.filter(({ target }) => target.decision === "linked");
+  const best = (linked.length > 0 ? linked : read).sort(
+    (a, b) => (b.target.p ?? 0) - (a.target.p ?? 0),
+  );
+  return best[0] ?? null;
+}
+
+/** The one record among the names that fits the proposal, or a question; null when none fits. */
+function pickNamed(
+  type: ProposalTypeV2,
+  names: readonly NameSaid[],
+  implied: Resolved,
+  ctx: UnderstandContext,
+): Resolved | null {
+  const { focusEntityId, index } = ctx.session;
+  const parentOf = (id: string) => index.byId.get(id)?.entity.parentId;
+  const found: Resolved[] = [];
+  for (const name of names) {
+    const result = linkedName(type, name, ctx);
+    if (result === null) continue;
+    // A name the CRM doesn't hold, between people it only sounds like, is its own card's question.
+    // It's no reason to doubt the open account on this one.
+    const held = index.byForm.has(normalizeName(spanText(name.location)));
+    if (result.target.decision === "ask" && !held && implied.target.entityId !== null) continue;
+    const records = recordsOf(result.target).join();
+    if (!found.some(({ target }) => recordsOf(target).join() === records)) found.push(result);
+  }
+  // "Coastal Power Systems. Allen Foster, their CEO": the company says which Foster it is.
+  const specific = found.filter(
+    ({ target }) =>
+      target.entityId === null ||
+      !found.some(
+        (other) => other.target.entityId && parentOf(other.target.entityId) === target.entityId,
+      ),
+  );
+  const [only, ...rest] = specific;
+  if (only === undefined) return null;
+  if (rest.length === 0) return only;
+  const records = [...new Set(found.flatMap(({ target }) => recordsOf(target)))];
+  // Two people from the open account are the account's.
+  const oneAccount = records.every((id) => id === focusEntityId || parentOf(id) === focusEntityId);
+  if (focusEntityId !== null && oneAccount && implied.target.entityId !== null) return implied;
+  return askBetween(records, only.target);
+}
+
+/** A name as the record it links to, or a question when it's the name of two kinds of record. */
+function linkedName(type: ProposalTypeV2, name: NameSaid, ctx: UnderstandContext): Resolved | null {
+  const read = name.kinds.flatMap((said) => {
+    // A deal is often named by its company (spec §4.3). A person names no deal.
+    const kind = TARGET_KINDS[type].includes(said) ? said : said === "company" ? "deal" : null;
+    const result = kind === null ? null : linkedTarget(type, name.location, kind, null, ctx);
+    return result !== null && fits(result) ? [result] : [];
+  });
+  const [first] = read;
+  if (first === undefined) return null;
+  const records = [...new Set(read.flatMap(({ target }) => recordsOf(target)))];
+  return read.length > 1 && records.length > 1 ? askBetween(records, first.target) : first;
+}
+
+/** A question between records nothing separates, on the words that named the first. */
+function askBetween(records: readonly string[], named: TargetV2): Resolved {
+  const distinct = [...new Set(records)];
+  const p = 1 / distinct.length;
+  // The last is the open account when there is one, so it keeps its place.
+  const last = distinct.at(-1);
+  const asked =
+    distinct.length <= MAX_ASKED || last === undefined
+      ? distinct
+      : [...distinct.slice(0, MAX_ASKED - 1), last];
+  return {
+    target: {
+      ...named,
+      decision: "ask",
+      entityId: null,
+      basis: null,
+      p,
+      candidates: asked.map((entityId) => ({ entityId, p })),
+    },
+    flags: [flag("ambiguous_target", TARGET_FIELD)],
+  };
 }
 
 /**
@@ -373,7 +555,7 @@ export function understandTurn(
       mention: linkedMention(proposal.target),
       kinds: TARGET_KINDS[draft.type],
       recent,
-      turnMentions,
+      turnMentions: turnMentionsFor(draft, { ...ctx, turnMentions }),
     });
     recent = withRecentLinks(recent, [proposal]);
   });

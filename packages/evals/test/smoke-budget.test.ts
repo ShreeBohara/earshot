@@ -67,6 +67,11 @@ describe("turnTokens", () => {
   });
 });
 
+/** Equal once rounded to a millionth of a dollar, as estimates are: at most half of one apart. */
+function expectUsd(actual: number, expected: number): void {
+  expect(Math.abs(actual - expected)).toBeLessThanOrEqual(0.5e-6 + 1e-12);
+}
+
 describe("estimateSmokeSpend", () => {
   const two = SET.slice(0, 2);
   /** Each script's recap (Phase 5 WP10): one uncached request, plus gpt-oss's reasoning on Groq. */
@@ -101,13 +106,13 @@ describe("estimateSmokeSpend", () => {
     const estimate = estimateSmokeSpend(two, HAIKU, { promptCache: false });
     expect(estimate.turns).toBe(two.reduce((n, script) => n + script.turns.length, 0));
     expect(estimate.recaps).toBe(2);
-    expect(estimate.recapUsd).toBeCloseTo(recaps, 6);
+    expectUsd(estimate.recapUsd, recaps);
     expect(estimate.cachedInputTokens).toBe(0);
     expect(estimate.cacheWriteTokens).toBe(0);
-    expect(estimate.usd).toBeCloseTo(expected, 6);
-    expect(estimate.totalUsd).toBeCloseTo(expected * 1.25, 6);
+    expectUsd(estimate.usd, expected);
+    expectUsd(estimate.totalUsd, expected * 1.25);
     expect(estimate.uncachedTotalUsd).toBe(estimate.totalUsd);
-    expect(estimate.perCallUsd).toBeCloseTo((expected * 1.25) / (estimate.turns + 2), 6);
+    expectUsd(estimate.perCallUsd, (expected * 1.25) / (estimate.turns + 2));
   });
 
   it("follows the cache plan: the run writes the tool once, each script writes its system prompt once, and the rest is read", () => {
@@ -135,7 +140,7 @@ describe("estimateSmokeSpend", () => {
     expect(estimate.promptCache).toBe(true);
     expect(estimate.cachedInputTokens).toBe(reads);
     expect(estimate.cacheWriteTokens).toBe(writes);
-    expect(estimate.usd).toBeCloseTo(expected, 6);
+    expectUsd(estimate.usd, expected);
     expect(estimate.totalUsd).toBeLessThan(estimate.uncachedTotalUsd);
     expect(estimate.uncachedTotalUsd).toBe(
       estimateSmokeSpend(two, HAIKU, { promptCache: false }).totalUsd,

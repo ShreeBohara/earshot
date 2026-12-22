@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { MAX_MODEL_REJECTIONS, ModelRejection } from "./contracts/events/model-rejection";
 
 /** Transport limits for untrusted, device-reported provider output. */
 const count = z.int().min(0).max(2_000_000);
@@ -19,6 +20,8 @@ const common = {
         u.cachedInputTokens + u.cacheWriteTokens <= u.inputTokens &&
         u.reasoningTokens <= u.outputTokens,
     ),
+  /** Why answers were rejected on the way (a turn's only): fixed codes and field names. */
+  rejections: z.array(ModelRejection).max(MAX_MODEL_REJECTIONS).optional(),
 };
 export const DeviceProviderResult = z.discriminatedUnion("status", [
   z.strictObject({
