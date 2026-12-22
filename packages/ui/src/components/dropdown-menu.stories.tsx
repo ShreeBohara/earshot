@@ -9,8 +9,9 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@earshot/ui/components/dropdown-menu";
+import { expectVisibleHighlight } from "@earshot/ui/lib/story-highlight";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { LogOutIcon, SettingsIcon } from "lucide-react";
+import { LogOutIcon, SettingsIcon, Trash2Icon } from "lucide-react";
 import type { ComponentProps } from "react";
 import { expect, screen, waitFor } from "storybook/test";
 
@@ -48,11 +49,16 @@ function AccountMenu(props: ComponentProps<typeof DropdownMenu>) {
           <LogOutIcon aria-hidden="true" />
           Sign out
         </DropdownMenuItem>
+        <DropdownMenuItem variant="destructive">
+          <Trash2Icon aria-hidden="true" />
+          Delete account
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );
 }
 
+/** The highlighted item shows in both themes, the destructive one included. */
 export const Open: Story = {
   args: { defaultOpen: true },
   parameters: { layout: "padded" },
@@ -61,6 +67,22 @@ export const Open: Story = {
       <AccountMenu {...args} />
     </div>
   ),
+  play: async ({ userEvent }) => {
+    const menu = await screen.findByRole("menu");
+    menu.focus();
+    const seen = new Set<string | null>();
+    for (let press = 0; press < 3; press++) {
+      await userEvent.keyboard("{ArrowDown}");
+      const item = await waitFor(() => {
+        const row = menu.querySelector<HTMLElement>("[data-highlighted]");
+        if (!row || seen.has(row.textContent)) throw new Error("the highlight hasn't moved yet");
+        return row;
+      });
+      seen.add(item.textContent);
+      await expectVisibleHighlight(item, menu);
+    }
+    await expect(seen.size).toBe(3);
+  },
 };
 
 export const OpenDark: Story = {
