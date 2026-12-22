@@ -2,6 +2,7 @@
 // fixed message. The provider's error body, headers, and message are never copied into it, and
 // neither is the SDK error that carried them (some providers quote part of a rejected key back),
 // so an `ExtractionError` is safe to log whole.
+import type { ModelRejection } from "@earshot/core";
 import { APICallError, LoadAPIKeyError } from "ai";
 import { type TokenUsage, ZERO_USAGE } from "./usage";
 
@@ -53,6 +54,8 @@ export interface ExtractionErrorInit {
   readonly usage: TokenUsage;
   /** What those tokens cost, in USD. */
   readonly costUsd: number;
+  /** Why the model's answers were rejected, when any was: fixed codes and field names. */
+  readonly rejections?: readonly ModelRejection[];
 }
 
 export class ExtractionError extends Error implements ExtractionErrorInit {
@@ -66,6 +69,7 @@ export class ExtractionError extends Error implements ExtractionErrorInit {
   readonly latencyMs: number;
   readonly usage: TokenUsage;
   readonly costUsd: number;
+  readonly rejections?: readonly ModelRejection[];
 
   constructor(init: ExtractionErrorInit) {
     super(MESSAGES[init.code]);
@@ -78,6 +82,7 @@ export class ExtractionError extends Error implements ExtractionErrorInit {
     this.latencyMs = init.latencyMs;
     this.usage = init.usage;
     this.costUsd = init.costUsd;
+    if (init.rejections !== undefined) this.rejections = init.rejections;
   }
 }
 
@@ -183,7 +188,13 @@ export function classifyCallError(error: unknown, signal: AbortSignal, nowMs: nu
 /** An `ExtractionError` for a failure, with the attempts, usage, and cost so far. */
 export function extractionError(
   failure: CallFailure,
-  progress: { attempts: number; latencyMs: number; usage?: TokenUsage; costUsd?: number },
+  progress: {
+    attempts: number;
+    latencyMs: number;
+    usage?: TokenUsage;
+    costUsd?: number;
+    rejections?: readonly ModelRejection[];
+  },
 ): ExtractionError {
   return new ExtractionError({
     ...failure,
@@ -191,5 +202,6 @@ export function extractionError(
     latencyMs: Math.round(progress.latencyMs),
     usage: progress.usage ?? ZERO_USAGE,
     costUsd: progress.costUsd ?? 0,
+    ...(progress.rejections ? { rejections: progress.rejections } : {}),
   });
 }

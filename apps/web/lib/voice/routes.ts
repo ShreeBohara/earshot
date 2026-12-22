@@ -24,7 +24,7 @@ import {
 import { loadCrmEntities } from "./crm-rows";
 import { sessionEntities, startEntityBudget } from "./entities";
 import { noStoreJson, readJsonBody, refusal, refuseCrossSite, serverError } from "./http";
-import { accountFamilyCount, rankEntities, sessionKeyterms } from "./keyterms";
+import { accountFamilyCount, rankEntities, STAGE_KEYTERMS, sessionKeyterms } from "./keyterms";
 import { issueTicket, sessionSocketUrl } from "./tickets";
 import type { CreateSessionResponse, SessionKeyterms, SessionTicketResponse } from "./types";
 
@@ -148,7 +148,11 @@ export async function createSessionRoute(
         ticket,
         entities,
         focusEntityId,
-        keyterms: sessionKeyterms(ranked.keytermSources, accountFamilyCount(ranked)),
+        keyterms: sessionKeyterms(
+          ranked.keytermSources,
+          accountFamilyCount(ranked),
+          STAGE_KEYTERMS,
+        ),
         policy: policy ? await signedPolicy(config.ticketSecret, policy, row.id, log) : null,
       };
     }, viewer);

@@ -10,6 +10,7 @@
     "./witness": "./src/witness/index.ts",
     "./normalize": "./src/normalize/index.ts",
     "./faithfulness": "./src/faithfulness.ts",
+    "./stages": "./src/stages.ts",
     "./tiers": "./src/tiers/index.ts",
     "./timeline": "./src/timeline/index.ts",
     "./correct": "./src/correct/index.ts",

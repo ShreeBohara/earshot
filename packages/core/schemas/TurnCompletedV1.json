@@ -43,6 +43,65 @@
       "type": "integer",
       "minimum": 0,
       "maximum": 9007199254740991
+    },
+    "rejections": {
+      "maxItems": 12,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "attempt": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 6
+          },
+          "by": {
+            "type": "string",
+            "enum": [
+              "provider",
+              "earshot"
+            ]
+          },
+          "field": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(?:proposals|type|fields|target(?:\\.(?:quote|kind|company(?:\\.quote)?))?|(?:body|title|dueDate|name|company|email|phone|stage|amount|closeDate|text|counterpart|date|time|attendees)(?:\\.(?:value|quote))?)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rule": {
+            "type": "string",
+            "enum": [
+              "no_call",
+              "not_json",
+              "truncated",
+              "schema_mismatch",
+              "missing",
+              "wrong_type",
+              "unknown_field",
+              "not_allowed",
+              "too_long",
+              "too_many",
+              "bad_date",
+              "bad_time",
+              "bad_number",
+              "other"
+            ]
+          }
+        },
+        "required": [
+          "attempt",
+          "by",
+          "field",
+          "rule"
+        ],
+        "additionalProperties": false,
+        "title": "ModelRejection"
+      }
     }
   },
   "required": [

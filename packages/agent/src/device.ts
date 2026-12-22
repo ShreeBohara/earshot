@@ -99,6 +99,7 @@ export function materializeDeviceTurn(
       proposalIds: proposals.map((p) => p.proposalId),
       attempts: report.attempts,
       llmMs: report.latencyMs,
+      ...(report.rejections?.length ? { rejections: report.rejections } : {}),
     },
     failure,
     error: failure

@@ -16,6 +16,13 @@
 // So the wire schema carries types, literals, enums, and nullability only. Everything else (date
 // and time formats, lengths, limits) is checked by `submitProposalsInput`'s refinement, which runs
 // on every attempt and drives the retry.
+import {
+  MAX_MODEL_REJECTIONS,
+  MODEL_REJECTION_FIELD,
+  type ModelRejection,
+  type ModelRejectionRule,
+} from "@earshot/core";
+import { DEAL_STAGE_LABELS } from "@earshot/understanding/stages";
 import { z } from "zod";
 
 /** The tool's name, as the prompt and the forced tool choice spell it. */
@@ -108,12 +115,19 @@ const Note = z
   })
   .describe("Something worth recording: what was discussed, a concern, how a deal stands.");
 
+/**
+ * The stages, for the model (ADR-0060). It never sees the CRM's records, because it snaps misheard
+ * names to them; the stages are seven fixed phrases it can't write without. It can still snap to
+ * one, so it's told to quote what was transcribed, and a stage the quote doesn't say is a question.
+ */
+const STAGE_DESCRIPTION = `The stage the deal moves to: ${DEAL_STAGE_LABELS.join(", ")}, or another stage in the rep's words. Its quote stays exactly as transcribed, even when it reads differently from the stage.`;
+
 const DealUpdate = z
   .strictObject({
     type: z.literal("deal_update"),
     target: Target,
     fields: z.strictObject({
-      stage: text("The stage the deal moves to, as the rep named it.").nullable(),
+      stage: text(STAGE_DESCRIPTION).nullable(),
       amount: usd("The deal's new amount.").nullable(),
       closeDate: date("The deal's new close date.").nullable(),
     }),
@@ -186,6 +200,9 @@ const IsoDate = z.iso.date();
 /** `HH:MM`, 00:00 to 23:59. Anchored at both ends, so it runs in linear time. */
 const CLOCK_TIME = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
 
+/** What a check below puts beside its message, for `rejectionsOf`. */
+const broke = (rule: ModelRejectionRule) => ({ rule });
+
 /**
  * The tool's input with every check: the wire schema's structure, plus the rules that its JSON
  * Schema can't carry. Issues name the path and the problem, never the value, because they go
@@ -197,6 +214,7 @@ export const submitProposalsInput = SubmitProposalsWire.superRefine((input, ctx)
       code: "custom",
       path: ["proposals"],
       message: `at most ${MAX_PROPOSALS_PER_TURN} proposals per turn`,
+      params: broke("too_many"),
     });
   }
   input.proposals.forEach((proposal, index) => {
@@ -208,6 +226,7 @@ export const submitProposalsInput = SubmitProposalsWire.superRefine((input, ctx)
           code: "custom",
           path: [...at, "target", "quote"],
           message: "quote is too long",
+          params: broke("too_long"),
         });
       }
       if (target.company !== null && target.company.quote.length > MAX_TARGET_CHARS) {
@@ -215,6 +234,7 @@ export const submitProposalsInput = SubmitProposalsWire.superRefine((input, ctx)
           code: "custom",
           path: [...at, "target", "company", "quote"],
           message: "quote is too long",
+          params: broke("too_long"),
         });
       }
     }
@@ -222,16 +242,27 @@ export const submitProposalsInput = SubmitProposalsWire.superRefine((input, ctx)
       if (field === null) continue;
       const path = [...at, "fields", name];
       if (typeof field.value === "string" && field.value.length > MAX_FIELD_CHARS) {
-        ctx.addIssue({ code: "custom", path: [...path, "value"], message: "value is too long" });
+        ctx.addIssue({
+          code: "custom",
+          path: [...path, "value"],
+          message: "value is too long",
+          params: broke("too_long"),
+        });
       }
       if (field.quote.length > MAX_FIELD_CHARS) {
-        ctx.addIssue({ code: "custom", path: [...path, "quote"], message: "quote is too long" });
+        ctx.addIssue({
+          code: "custom",
+          path: [...path, "quote"],
+          message: "quote is too long",
+          params: broke("too_long"),
+        });
       }
       if (typeof field.value === "number" && !(Number.isFinite(field.value) && field.value >= 0)) {
         ctx.addIssue({
           code: "custom",
           path: [...path, "value"],
           message: "expected a non-negative number",
+          params: broke("bad_number"),
         });
       }
       // An empty value counts as not said, like null (`understand`).
@@ -241,6 +272,7 @@ export const submitProposalsInput = SubmitProposalsWire.superRefine((input, ctx)
             code: "custom",
             path: [...path, "value"],
             message: "expected a calendar date as YYYY-MM-DD",
+            params: broke("bad_date"),
           });
         }
         if (TIME_FIELDS.has(name) && !CLOCK_TIME.test(field.value)) {
@@ -248,6 +280,7 @@ export const submitProposalsInput = SubmitProposalsWire.superRefine((input, ctx)
             code: "custom",
             path: [...path, "value"],
             message: "expected a time as HH:MM on a 24-hour clock",
+            params: broke("bad_time"),
           });
         }
       }
@@ -311,4 +344,50 @@ export function describeIssues(error: z.ZodError, limit = 10): string[] {
   });
   if (error.issues.length > limit) lines.push(`and ${error.issues.length - limit} more problems`);
   return lines;
+}
+
+/** The rule an issue broke, from Zod's code or the one a check above put in `params`. */
+function ruleOf(issue: z.core.$ZodIssue): ModelRejectionRule {
+  switch (issue.code) {
+    case "invalid_type":
+      // Zod leaves the input off its issues; its message says when there was none.
+      return issue.message.endsWith("received undefined") ? "missing" : "wrong_type";
+    case "unrecognized_keys":
+      return "unknown_field";
+    case "invalid_value":
+    case "invalid_union":
+      return "not_allowed";
+    case "custom":
+      return (issue.params as Partial<ReturnType<typeof broke>> | undefined)?.rule ?? "other";
+    default:
+      return "other";
+  }
+}
+
+/** `proposals.0.fields.dueDate.value` as `dueDate.value`: the tool's own names, or null. */
+function fieldOf(path: readonly PropertyKey[]): string | null {
+  const names = path.filter((key) => typeof key === "string");
+  const field = names.filter(
+    (key, n) => n === names.length - 1 || (key !== "proposals" && key !== "fields"),
+  );
+  const text = field.join(".");
+  return MODEL_REJECTION_FIELD.test(text) ? text : null;
+}
+
+/** An answer's problems as events keep them (ADR-0060): the field and the rule, never any words. */
+export function rejectionsOf(
+  error: z.ZodError,
+  attempt: number,
+  by: ModelRejection["by"],
+): ModelRejection[] {
+  const seen = new Set<string>();
+  return error.issues
+    .map((issue) => ({ attempt, by, field: fieldOf(issue.path), rule: ruleOf(issue) }))
+    .filter(({ field, rule }) => {
+      const key = `${field} ${rule}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
+    .slice(0, MAX_MODEL_REJECTIONS);
 }

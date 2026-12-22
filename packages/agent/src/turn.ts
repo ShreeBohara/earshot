@@ -3,6 +3,7 @@
 // linker, the normalizers, the faithfulness check), then hand back the events to append, in
 // order: `proposal.created` v2 for each proposal, `usage.recorded`, and `turn.completed`.
 import {
+  type ModelRejection,
   type ProposalCreatedV2,
   type SessionErrorCode,
   type TurnCompletedV1,
@@ -14,7 +15,13 @@ import {
 import { ExtractionError, type ExtractionFailure } from "./errors";
 import type { ProposalExtractor } from "./extractor";
 import { roundUsd } from "./prices";
-import { abortableSleep, DEFAULT_RETRY_POLICY, nextRetryDelay, type RetryPolicy } from "./retry";
+import {
+  abortableSleep,
+  DEFAULT_RETRY_POLICY,
+  nextRetryDelay,
+  type RetryPolicy,
+  withRejections,
+} from "./retry";
 import { type LinkSession, understandTurn } from "./understand";
 import { addUsage, hasTokens, type TokenUsage, ZERO_USAGE } from "./usage";
 import type { ProposalLink } from "./witness";
@@ -130,6 +137,7 @@ export async function runTurn(input: RunTurnInput): Promise<TurnResult> {
   let llmMs = 0;
   let usage: TokenUsage = ZERO_USAGE;
   let costUsd = 0;
+  let rejections: readonly ModelRejection[] = [];
   const settle = (
     outcome: TurnOutcome,
     proposals: readonly ProposalCreatedV2[],
@@ -161,6 +169,7 @@ export async function runTurn(input: RunTurnInput): Promise<TurnResult> {
       proposalIds: proposals.map((proposal) => proposal.proposalId),
       attempts,
       llmMs: Math.round(llmMs),
+      ...(rejections.length > 0 ? { rejections: [...rejections] } : {}),
     },
     error: failure ? sessionErrorFor(failure) : null,
     failure: failure ? { code: failure.code, detail: failure.detail } : null,
@@ -193,6 +202,7 @@ export async function runTurn(input: RunTurnInput): Promise<TurnResult> {
           apiKey: input.apiKey,
           signal: controller.signal,
         });
+        rejections = withRejections(rejections, result.rejections, attempts);
         attempts += result.attempts;
         llmMs += result.latencyMs;
         usage = addUsage(usage, result.usage);
@@ -219,6 +229,7 @@ export async function runTurn(input: RunTurnInput): Promise<TurnResult> {
         );
       } catch (error) {
         if (!(error instanceof ExtractionError)) throw error;
+        rejections = withRejections(rejections, error.rejections, attempts);
         attempts += error.attempts;
         llmMs += error.latencyMs;
         usage = addUsage(usage, error.usage);

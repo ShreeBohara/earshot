@@ -2,6 +2,7 @@
 // "Okafor" isn't heard as "okay for". Also the order the session's entities come in. Pure: the
 // route loads the workspace's CRM rows inside withTenant and passes them in.
 import { containsKeyShape, type EntityKind } from "@earshot/core";
+import { DEAL_STAGE_LABELS } from "@earshot/understanding/stages";
 import type { SessionKeyterms } from "./types";
 
 /** One `crm_entities` row, as the session routes read it. */
@@ -121,12 +122,16 @@ export function estimateKeytermTokens(term: string): number {
  * Ridge Capital": every company after it, alphabetically, was never boosted at all, "Willowbrook
  * Pharma" among them. Now all 60 names fit, and the first 40 aliases. `familyCount` says how many
  * sources are the account's family: the account, its contacts, and its deals; none without one.
+ *
+ * `phrases` come before every name (ADR-0060): the deal stages (`STAGE_KEYTERMS`), which a debrief
+ * is likelier to say than any one company, and which cost the same few terms however big the CRM.
  */
 export function sessionKeyterms(
   sources: readonly Pick<CrmEntity, "name" | "aliases">[],
   familyCount = 0,
+  phrases: readonly string[] = [],
 ): SessionKeyterms {
-  const terms = candidateTerms(sources, familyCount);
+  const terms = candidateTerms(sources, familyCount, phrases);
   const { assemblyai: aai, deepgram: dg } = KEYTERM_LIMITS;
   const assemblyai = terms.filter((term) => term.length <= aai.maxTermChars).slice(0, aai.maxTerms);
   const deepgram: string[] = [];
@@ -142,16 +147,27 @@ export function sessionKeyterms(
 }
 
 /**
- * Every term in order: the first `familyCount` sources' names and aliases together, then the rest's
+ * The deal stages as a rep says them, mid-sentence. In the first real debrief "mark it closed won"
+ * was heard as "market closed to win" by both speech engines, and nothing had told either that
+ * "closed won" is a phrase.
+ */
+export const STAGE_KEYTERMS: readonly string[] = DEAL_STAGE_LABELS.map((label) =>
+  label.toLowerCase(),
+);
+
+/**
+ * Every term in order: the phrases, then the first `familyCount` sources' names and aliases together, then the rest's
  * names, then the rest's aliases.
  */
 function candidateTerms(
   sources: readonly Pick<CrmEntity, "name" | "aliases">[],
   familyCount: number,
+  phrases: readonly string[],
 ): string[] {
   const family = sources.slice(0, familyCount);
   const rest = sources.slice(familyCount);
   const ordered = [
+    ...phrases,
     ...family.flatMap(({ name, aliases }) => [name, ...aliases]),
     ...rest.map(({ name }) => name),
     ...rest.flatMap(({ aliases }) => aliases),

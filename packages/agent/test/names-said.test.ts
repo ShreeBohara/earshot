@@ -1,0 +1,218 @@
+// A proposal whose model named no record (ADR-0060): what the turn's own words may fill in, and,
+// above all, when they must not. The understanding eval has no turn like these, so the risk of a
+// wrong account is tested here.
+import { type EntityRef, ProposalCreatedV2, type UtteranceFinalV2 } from "@earshot/core";
+import { buildLinkIndex } from "@earshot/understanding/link";
+import { describe, expect, it } from "vitest";
+import { namesSaid } from "../src/names-said";
+import type { ToolProposal } from "../src/schema";
+import { understandTurn } from "../src/understand";
+
+const company = (id: string, name: string, aliases: string[] = []): EntityRef => ({
+  id,
+  kind: "company",
+  name,
+  aliases,
+});
+const child = (kind: "contact" | "deal", id: string, name: string, parentId: string) =>
+  ({ id, kind, name, aliases: [], parentId }) satisfies EntityRef;
+
+const INDEX = buildLinkIndex([
+  company("harbor", "Blue Harbor Analytics", ["Blue Harbor"]),
+  company("tidewater", "Tidewater Biotech", ["Tidewater"]),
+  company("beacon", "Beacon"),
+  child("contact", "kathryn", "Kathryn Moore", "harbor"),
+  child("contact", "omar", "Omar Haddad", "harbor"),
+  child("contact", "priya", "Priya Nair", "tidewater"),
+  child("deal", "harbor-deal", "Blue Harbor Analytics - Site rollout", "harbor"),
+  child("deal", "tide-renewal", "Tidewater Biotech - Renewal", "tidewater"),
+  child("deal", "tide-expansion", "Tidewater Biotech - Expansion", "tidewater"),
+]);
+
+const said = (text: string): UtteranceFinalV2 => ({
+  utteranceId: "01a1c6e5-0000-7000-8000-000000000001",
+  text,
+  confidence: 0.95,
+  startMs: 0,
+  endMs: 4_000,
+  witness: "biased",
+});
+
+function targets(text: string, drafts: readonly ToolProposal[], focusEntityId: string | null) {
+  return understandTurn(drafts, {
+    utterances: [said(text)],
+    session: { index: INDEX, focusEntityId, recent: [] },
+    callTime: "2026-12-22T03:34:57.835Z",
+    timeZone: "America/Los_Angeles",
+  }).proposals.map((proposal) =>
+    ProposalCreatedV2.parse({ proposalId: "01a1c6e5-0000-7000-8000-000000000002", ...proposal }),
+  );
+}
+function target(text: string, draft: ToolProposal, focus: string | null = null) {
+  const [proposal] = targets(text, [draft], focus);
+  if (!proposal) throw new Error("expected a proposal");
+  return {
+    ...proposal.target,
+    records: proposal.target.candidates.map(({ entityId }) => entityId),
+    flags: proposal.riskFlags.flatMap(({ kind, field }) => (field === "target" ? [kind] : [])),
+  };
+}
+
+const note = (text: string): ToolProposal => ({
+  type: "note",
+  target: null,
+  fields: { body: { value: text, quote: text } },
+});
+const stage = (quote: string): ToolProposal => ({
+  type: "deal_update",
+  target: null,
+  fields: { stage: { value: "Closed won", quote }, amount: null, closeDate: null },
+});
+const promise = (text: string, counterpart: string): ToolProposal => ({
+  type: "commitment",
+  target: null,
+  fields: {
+    text: { value: text, quote: text },
+    counterpart: { value: counterpart, quote: counterpart },
+    dueDate: null,
+  },
+});
+
+describe("a record named in the turn", () => {
+  it("is used when it's the only one, and always marked", () => {
+    const found = target(
+      "Tidewater Biotech signed off on the pilot",
+      note("signed off on the pilot"),
+    );
+    expect(found).toMatchObject({ decision: "linked", entityId: "tidewater", basis: "context" });
+    expect(found.flags).toEqual(["link_uncertain"]);
+  });
+
+  it("is a question when several fit", () => {
+    const found = target("Kathryn Moore and Priya Nair want a demo", note("want a demo"));
+    expect(found).toMatchObject({ decision: "ask", entityId: null });
+    expect(found.records).toEqual(["kathryn", "priya"]);
+    expect(found.flags).toEqual(["ambiguous_target"]);
+  });
+
+  it("takes the person over their company", () => {
+    const found = target("Blue Harbor: Omar Haddad wants a demo", note("wants a demo"));
+    expect(found).toMatchObject({ decision: "linked", entityId: "omar" });
+  });
+
+  it("gives a deal update the company's only deal, and asks between two", () => {
+    expect(target("Blue Harbor is closed won", stage("closed won"))).toMatchObject({
+      decision: "linked",
+      entityId: "harbor-deal",
+    });
+    const two = target("Tidewater is closed won", stage("closed won"));
+    expect(two.decision).toBe("ask");
+    expect(two.records.sort()).toEqual(["tide-expansion", "tide-renewal"]);
+  });
+
+  it("comes from the turn's other proposals too", () => {
+    const text = "Priya Nair is in. Send the order form.";
+    const [, task] = targets(
+      text,
+      [
+        {
+          type: "note",
+          target: { quote: "Priya Nair", kind: "contact", company: null },
+          fields: { body: { value: "Priya Nair is in", quote: "Priya Nair is in" } },
+        },
+        {
+          type: "task",
+          target: null,
+          fields: {
+            title: { value: "Send the order form", quote: "Send the order form" },
+            dueDate: null,
+          },
+        },
+      ],
+      null,
+    );
+    expect(task?.target).toMatchObject({ decision: "linked", entityId: "priya" });
+  });
+});
+
+describe("with an account open", () => {
+  it("never moves a card to another account silently: it asks", () => {
+    const text = "They're leaving Tidewater Biotech for us";
+    const found = target(text, note(text), "harbor");
+    expect(found.decision).toBe("ask");
+    expect(found.records).toEqual(["tidewater", "harbor"]);
+  });
+
+  it("takes the account's own person over the account", () => {
+    const text = "Kathryn Moore wants a demo";
+    expect(target(text, note(text), "harbor")).toMatchObject({
+      decision: "linked",
+      entityId: "kathryn",
+    });
+  });
+
+  it("keeps the account when two of its people are named", () => {
+    const text = "Kathryn Moore and Omar Haddad want a demo";
+    const found = target(text, note(text), "harbor");
+    expect(found).toMatchObject({ decision: "linked", entityId: "harbor", basis: "focus" });
+    expect(found.flags).toEqual(["implied_target"]);
+  });
+
+  it("still implies the account when nobody is named", () => {
+    for (const text of ["Support tickets have dropped", "the beacon project is on track"]) {
+      expect(target(text, note(text), "harbor")).toMatchObject({
+        entityId: "harbor",
+        basis: "focus",
+      });
+    }
+  });
+});
+
+describe("the name a promise carries", () => {
+  it("wins over the open account, wherever the person works", () => {
+    const text = "I promised Priya Nair a quote";
+    expect(target(text, promise(text, "Priya Nair"), "harbor")).toMatchObject({
+      decision: "linked",
+      entityId: "priya",
+    });
+  });
+
+  it("is found by sound when it's spelled otherwise", () => {
+    const text = "I promised Katherine Moore a quote";
+    expect(target(text, promise(text, "Katherine Moore"))).toMatchObject({
+      decision: "linked",
+      entityId: "kathryn",
+    });
+  });
+
+  it("is ignored when it names nobody: a pronoun, a role, or a stranger", () => {
+    for (const who of ["them", "their CFO", "Zebulon Quist"]) {
+      const text = `I promised ${who} a quote`;
+      expect(target(text, promise(text, who)).decision).toBe("none");
+      expect(target(text, promise(text, who), "harbor")).toMatchObject({
+        entityId: "harbor",
+        basis: "focus",
+      });
+    }
+  });
+});
+
+describe("namesSaid", () => {
+  const names = (text: string) =>
+    namesSaid([said(text)], INDEX).map(({ location, kind }) => [
+      text.slice(location.span[0], location.span[1]),
+      kind,
+    ]);
+
+  it("reads the longest name at each place, through punctuation and possessives", () => {
+    expect(names("Blue Harbor Analytics' rollout; Priya Nair's team, Tidewater.")).toEqual([
+      ["Blue Harbor Analytics", "company"],
+      ["Priya Nair", "contact"],
+      ["Tidewater", "company"],
+    ]);
+  });
+
+  it("takes a one-word name only when it's capitalized", () => {
+    expect(names("a beacon for Beacon")).toEqual([["Beacon", "company"]]);
+  });
+});

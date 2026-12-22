@@ -4,6 +4,7 @@ import {
   DeviceProviderResult,
   deviceInputHash,
   type LlmProvider,
+  type ModelRejection,
   type RecapLensId,
   type UtteranceFinalV2,
 } from "@earshot/core";
@@ -12,7 +13,13 @@ import { ExtractionError } from "./errors";
 import { createProposalExtractor } from "./extractor";
 import { type RecapProposal, recapProposals } from "./recap/prompt";
 import { createRecapper, RECAP_RETRY_POLICY } from "./recap/run";
-import { abortableSleep, DEFAULT_RETRY_POLICY, nextRetryDelay, rateLimitDelay } from "./retry";
+import {
+  abortableSleep,
+  DEFAULT_RETRY_POLICY,
+  nextRetryDelay,
+  rateLimitDelay,
+  withRejections,
+} from "./retry";
 import { addUsage, ZERO_USAGE } from "./usage";
 
 export { recapProposals };
@@ -51,6 +58,8 @@ export async function deviceModelCall(input: DeviceCall): Promise<DeviceProvider
   let usage = ZERO_USAGE;
   let attempts = 0;
   let latencyMs = 0;
+  let rejections: readonly ModelRejection[] = [];
+  const rejected = () => (rejections.length > 0 ? { rejections: [...rejections] } : {});
   try {
     if (signal.aborted)
       return {
@@ -88,12 +97,14 @@ export async function deviceModelCall(input: DeviceCall): Promise<DeviceProvider
       try {
         call = await invoke();
         usage = addUsage(usage, call.usage);
+        if ("drafts" in call) rejections = withRejections(rejections, call.rejections, attempts);
         attempts += call.attempts;
         latencyMs += call.latencyMs;
         break;
       } catch (error) {
         if (!(error instanceof ExtractionError)) throw error;
         usage = addUsage(usage, error.usage);
+        rejections = withRejections(rejections, error.rejections, attempts);
         attempts += error.attempts;
         latencyMs += error.latencyMs;
         if (error.code === "rate_limited") {
@@ -122,7 +133,7 @@ export async function deviceModelCall(input: DeviceCall): Promise<DeviceProvider
       }
     }
     const draftJson = JSON.stringify("drafts" in call ? { proposals: call.drafts } : call.output);
-    const report = { inputHash, attempts, latencyMs, usage };
+    const report = { inputHash, attempts, latencyMs, usage, ...rejected() };
     if (draftJson.includes(apiKey)) return { ...report, status: "error", error: "invalid_output" };
     const result = DeviceProviderResult.safeParse({ ...report, status: "ok", draftJson });
     if (result.success) return result.data;
@@ -141,6 +152,7 @@ export async function deviceModelCall(input: DeviceCall): Promise<DeviceProvider
       attempts,
       usage,
       latencyMs,
+      ...rejected(),
       error: ended.aborted
         ? ended.reason?.name === "TimeoutError"
           ? "timeout"

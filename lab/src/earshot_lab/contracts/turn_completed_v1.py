@@ -27,6 +27,47 @@ class ProposalId(RootModel[UUID]):
     root: UUID
 
 
+class By(StrEnum):
+    provider = 'provider'
+    earshot = 'earshot'
+
+
+class FieldModel(RootModel[str]):
+    root: Annotated[
+        str,
+        Field(
+            pattern='^(?:proposals|type|fields|target(?:\\.(?:quote|kind|company(?:\\.quote)?))?|(?:body|title|dueDate|name|company|email|phone|stage|amount|closeDate|text|counterpart|date|time|attendees)(?:\\.(?:value|quote))?)$'
+        ),
+    ]
+
+
+class Rule(StrEnum):
+    no_call = 'no_call'
+    not_json = 'not_json'
+    truncated = 'truncated'
+    schema_mismatch = 'schema_mismatch'
+    missing = 'missing'
+    wrong_type = 'wrong_type'
+    unknown_field = 'unknown_field'
+    not_allowed = 'not_allowed'
+    too_long = 'too_long'
+    too_many = 'too_many'
+    bad_date = 'bad_date'
+    bad_time = 'bad_time'
+    bad_number = 'bad_number'
+    other = 'other'
+
+
+class Rejection(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    attempt: Annotated[int, Field(ge=1, le=6)]
+    by: By
+    field: FieldModel | None
+    rule: Rule
+
+
 class TurnCompletedV1(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
@@ -37,3 +78,4 @@ class TurnCompletedV1(BaseModel):
     proposalIds: list[ProposalId]
     attempts: Annotated[int, Field(ge=0, le=9007199254740991)]
     llmMs: Annotated[int, Field(ge=0, le=9007199254740991)]
+    rejections: Annotated[list[Rejection] | None, Field(max_length=12)] = None

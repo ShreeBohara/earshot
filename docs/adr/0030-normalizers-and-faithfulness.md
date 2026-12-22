@@ -74,7 +74,7 @@ Three facts shape the design:
 | `date` | dueDate, closeDate, a meeting's date | Among the readings | Unique: replaced. Ambiguous: `ambiguous_value` (and `value_mismatch` if not among them). No reading: `unsupported` |
 | `time` | a meeting's time | Among the readings | As dates |
 | `amount` | amount | Equal to the parsed amount | As dates. A currency other than the field's (USD unless set): `value_mismatch`, never converted |
-| `verbatim` | a deal stage, a job title | Word for word inside the quote | `value_mismatch`, kept |
+| `verbatim` | a deal stage, a job title | Word for word inside the quote | `value_mismatch`, kept; a listed deal stage is a question instead, `ambiguous_value` with two readings ([ADR-0060](0060-names-stages-and-doubt.md)) |
 | `text` | note bodies, task titles, commitments, a meeting's title and attendees | At least 0.5 of the value's content words in the turn (stemmed, number words as digits) | `weak_support` |
 
 - **Decision 12:** a unique, certain reading of a date, time, or amount replaces a disagreeing value. The model's value goes to `norm.llmValue`, with `value_mismatch`. Every reading of an ambiguous quote goes to `norm.readings`, and the model's value stands. `norm.currency` records a currency the words name.
@@ -89,7 +89,7 @@ Phase 3's `risk.ts` raised four flags by pattern: `date`, `number`, `negation`, 
 
 - **`date` and `number` are retired.** They flagged every date field and every quote with a digit or a number word, because nothing checked those values. Now `checkField` reads each date, time, and amount from its own words: a value that agrees passes unflagged; one that disagrees gets `value_mismatch` (replaced, if the reading is unique), `ambiguous_value`, `self_correction`, or `unsupported`. A blanket badge on every right date would only add to the flag rate (WP10's guard is 35% or less). Stored Phase 3 events keep theirs, and the tray still labels them.
 - **`negation`** now comes from the NegEx-style check above, on every field, instead of `risk.ts`'s "a negation word in the quote or the three words before it".
-- **`low_confidence` stays** as Phase 3 had it: evidence below 0.7 (the lowest word's confidence, with word timings). It's about the transcription, which nothing else checks.
+- **`low_confidence` stays** as Phase 3 had it: evidence below 0.7 (the lowest word's confidence, with word timings; since [ADR-0060](0060-names-stages-and-doubt.md), the lowest among the words that carry the value). It's about the transcription, which nothing else checks.
 - **Accepted gap:** a number inside free text (a note's "nine thousand six hundred dollars") is no longer flagged by itself. Free text is checked only for support (`weak_support`); WP10's seeded "model-like" errors will show what that costs.
 
 **`unsupported` means one thing** everywhere (ADR-0027): the words the model cited don't back what it wrote. Phase 3 used it for a quote not found in the transcript (the field is dropped, and the flag names it). The faithfulness check uses it for a date, time, or amount quote with no reading of that kind (the value stays). Spec §4.3 uses it on the target for a name not found (nothing is linked). Each is a case of the one meaning. The contract's documentation, the pipeline, and the tray ("Not backed by what was said") all say so.

@@ -5,6 +5,9 @@ import {
   type SessionProviders,
   uuidv7,
 } from "@earshot/core";
+import { DEMO_STAGES } from "@earshot/crm/demo";
+import { companies } from "@earshot/demo-crm";
+import { DEAL_STAGE_LABELS } from "@earshot/understanding/stages";
 import { describe, expect, it } from "vitest";
 import {
   parentIds,
@@ -20,6 +23,7 @@ import {
   estimateKeytermTokens,
   KEYTERM_LIMITS,
   rankEntities,
+  STAGE_KEYTERMS,
   sessionKeyterms,
 } from "@/lib/voice/keyterms";
 
@@ -157,6 +161,30 @@ describe("sessionKeyterms", () => {
     expect(assemblyai.slice(0, 60)).toEqual(companies.map((company) => company.name).sort());
     expect(assemblyai).toContain("Company 59 Holdings");
     expect(assemblyai.slice(60, 62)).toEqual(["C0", "Co0"]);
+  });
+
+  it("puts the deal stages first, so they're there however many names the CRM has", () => {
+    const rows = companies.map((company) =>
+      row({ kind: "company", name: company.name, aliases: [...company.aliases] }),
+    );
+    const before = sessionKeyterms(rows);
+    const after = sessionKeyterms(rows, 0, STAGE_KEYTERMS);
+    expect(STAGE_KEYTERMS).toContain("closed won");
+    for (const provider of ["assemblyai", "deepgram"] as const) {
+      const limit = KEYTERM_LIMITS[provider].maxTerms;
+      expect(after[provider].slice(0, STAGE_KEYTERMS.length)).toEqual(STAGE_KEYTERMS);
+      // The trade (ADR-0060): each list was full, so the last seven names or aliases drop out.
+      expect(after[provider]).toHaveLength(limit);
+      expect(after[provider].slice(STAGE_KEYTERMS.length)).toEqual(
+        before[provider].slice(0, limit - STAGE_KEYTERMS.length),
+      );
+    }
+    const tokens = STAGE_KEYTERMS.reduce((sum, term) => sum + estimateKeytermTokens(term), 0);
+    expect(tokens).toBeLessThan(KEYTERM_LIMITS.deepgram.maxTokens / 5);
+  });
+
+  it("names the same stages as the demo CRM", () => {
+    expect(DEAL_STAGE_LABELS).toEqual(DEMO_STAGES.map((stage) => stage.label));
   });
 
   it("drops what can't be a keyterm: one character, control characters, anything shaped like a key", () => {

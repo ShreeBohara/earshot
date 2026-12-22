@@ -1,6 +1,12 @@
 import { FollowupAskedV1, FollowupRule, MAX_FOLLOWUP_TEXT_CHARS } from "./followup-asked";
 import { FollowupClosedV1, FollowupOutcome } from "./followup-closed";
 import {
+  MAX_MODEL_REJECTIONS,
+  MODEL_REJECTION_FIELD,
+  ModelRejection,
+  ModelRejectionRule,
+} from "./model-rejection";
+import {
   Evidence,
   FieldNorm,
   MAX_TARGET_CANDIDATES,
@@ -187,6 +193,7 @@ export {
   LikelyEditTier,
   MAX_CRM_URL_CHARS,
   MAX_FOLLOWUP_TEXT_CHARS,
+  MAX_MODEL_REJECTIONS,
   MAX_RECAP_EVIDENCE,
   MAX_RECAP_LENS_FIELDS,
   MAX_RECAP_QUOTE_CHARS,
@@ -195,6 +202,9 @@ export {
   MAX_SYNC_ATTEMPTS,
   MAX_SYNC_WRITES,
   MAX_TARGET_CANDIDATES,
+  MODEL_REJECTION_FIELD,
+  ModelRejection,
+  ModelRejectionRule,
   ProposalCreatedV1,
   ProposalCreatedV2,
   ProposalField,

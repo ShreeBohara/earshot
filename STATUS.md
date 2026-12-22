@@ -59,6 +59,8 @@ The local account timeline can quote an explicit budget approver and a direct â€
 
 Hosted Earshot verification remains pending. Each phase's status note in [ROADMAP.md](ROADMAP.md) says what shipped, what was cut or moved, and what's still to run.
 
+The first debrief on real keys ran on December 21, 2026 (Deepgram and Groq), and none of its three cards was ready to accept. The words now name a card's record when the model doesn't, deal stages reach the speech engine and the model, a doubtful word beside a value no longer marks it, and each rejected model answer's reason is recorded. Only another real debrief can show whether the stages are heard. [Decision](docs/adr/0060-names-stages-and-doubt.md)
+
 ### Phase 6 gate evidence
 
 | Gate | Observed outcome | Evidence |

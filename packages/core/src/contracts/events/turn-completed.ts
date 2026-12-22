@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { MAX_MODEL_REJECTIONS, ModelRejection } from "./model-rejection";
 import { payloadMeta } from "./shared";
 
 /**
@@ -29,6 +30,11 @@ export const TurnCompletedV1 = z
     attempts: z.int().nonnegative(),
     /** Time spent waiting on the LLM, in ms, summed over every attempt. */
     llmMs: z.int().nonnegative(),
+    /**
+     * Why model answers were rejected on the way, in order (ADR-0060). Absent when none was, and in
+     * every event written before 2026-12-21.
+     */
+    rejections: z.array(ModelRejection).max(MAX_MODEL_REJECTIONS).optional(),
   })
   .meta(
     payloadMeta(

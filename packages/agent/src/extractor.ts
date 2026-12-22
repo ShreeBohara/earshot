@@ -9,7 +9,12 @@
 // when the call returns. Nothing in this module keeps a key.
 import { createAnthropic } from "@ai-sdk/anthropic";
 import { createGroq } from "@ai-sdk/groq";
-import type { LlmProvider, UtteranceFinalV2 } from "@earshot/core";
+import type {
+  LlmProvider,
+  ModelRejection,
+  ModelRejectionRule,
+  UtteranceFinalV2,
+} from "@earshot/core";
 import {
   APICallError,
   generateText,
@@ -32,6 +37,7 @@ import {
 import { buildPrompt, withFeedback } from "./prompt";
 import {
   describeIssues,
+  rejectionsOf,
   SUBMIT_PROPOSALS,
   SUBMIT_PROPOSALS_DESCRIPTION,
   SUBMIT_PROPOSALS_JSON_SCHEMA,
@@ -75,6 +81,8 @@ export interface ExtractResult {
   readonly attempts: 1 | 2;
   /** Time spent waiting on the LLM, summed over the calls. */
   readonly latencyMs: number;
+  /** Why the first output was rejected, when it was: the field and the rule, never any words. */
+  readonly rejections?: readonly ModelRejection[];
 }
 
 export interface ProposalExtractor {
@@ -214,6 +222,8 @@ export function createProposalExtractor(options: ExtractorOptions): ProposalExtr
       let costUsd = 0;
       let latencyMs = 0;
       let problems: readonly string[] | undefined;
+      const rejections: ModelRejection[] = [];
+      const soFar = () => (rejections.length > 0 ? { rejections } : {});
       for (const attempt of [1, 2] as const) {
         const started = now();
         // Usage arrives through the callback even when the SDK then throws (a forced tool that
@@ -264,10 +274,17 @@ export function createProposalExtractor(options: ExtractorOptions): ProposalExtr
             latencyMs,
             usage,
             costUsd,
+            ...soFar(),
           });
         }
         if (outcome.kind === "refused") {
-          throw extractionError(REFUSED, { attempts: attempt, latencyMs, usage, costUsd });
+          throw extractionError(REFUSED, {
+            attempts: attempt,
+            latencyMs,
+            usage,
+            costUsd,
+            ...soFar(),
+          });
         }
         if (outcome.kind === "valid") {
           return {
@@ -276,13 +293,15 @@ export function createProposalExtractor(options: ExtractorOptions): ProposalExtr
             costUsd,
             attempts: attempt,
             latencyMs: Math.round(latencyMs),
+            ...soFar(),
           };
         }
         problems = outcome.problems;
+        rejections.push(...outcome.rejections.map((rejection) => ({ ...rejection, attempt })));
       }
       throw extractionError(
         { code: "invalid_output", retryable: false, detail: "validation_failed_twice" },
-        { attempts: 2, latencyMs, usage, costUsd },
+        { attempts: 2, latencyMs, usage, costUsd, ...soFar() },
       );
     },
   };
@@ -290,7 +309,13 @@ export function createProposalExtractor(options: ExtractorOptions): ProposalExtr
 
 type AttemptOutcome =
   | { readonly kind: "valid"; readonly input: SubmitProposalsInput }
-  | { readonly kind: "invalid"; readonly problems: readonly string[] }
+  | {
+      readonly kind: "invalid";
+      /** What the retry tells the model. */
+      readonly problems: readonly string[];
+      /** What the session's events keep; the caller sets `attempt`. */
+      readonly rejections: readonly ModelRejection[];
+    }
   | { readonly kind: "refused" };
 
 const REFUSED: CallFailure = { code: "refused", retryable: false, detail: "content_filter" };
@@ -298,6 +323,21 @@ const UNEXPECTED: CallFailure = { code: "provider_error", retryable: false, deta
 const NO_CALL = `the reply had no ${SUBMIT_PROPOSALS} call; call it, with an empty list if needed`;
 const NOT_JSON = `the ${SUBMIT_PROPOSALS} arguments weren't valid JSON`;
 const TRUNCATED = "the output was cut off at the token limit; submit fewer or shorter proposals";
+
+/** An answer that was wrong as a whole, not at a field. */
+function invalid(
+  problem: string,
+  rule: ModelRejectionRule,
+  by: ModelRejection["by"] = "earshot",
+): AttemptOutcome {
+  return {
+    kind: "invalid",
+    problems: [problem],
+    rejections: [{ attempt: 1, by, field: null, rule }],
+  };
+}
+const truncated = () => invalid(TRUNCATED, "truncated");
+const noCall = () => invalid(NO_CALL, "no_call");
 
 /** The parts of a generateText content part this module reads. */
 interface ContentPartShape {
@@ -317,13 +357,13 @@ function readOutput(content: readonly ContentPartShape[], finishReason: string):
   );
   if (calls.length === 0) {
     if (finishReason === "content-filter") return { kind: "refused" };
-    if (finishReason === "length") return { kind: "invalid", problems: [TRUNCATED] };
-    return { kind: "invalid", problems: [NO_CALL] };
+    if (finishReason === "length") return truncated();
+    return noCall();
   }
   const merged: ToolProposal[] = [];
   for (const call of calls) {
     if (typeof call.input === "string") {
-      return { kind: "invalid", problems: finishReason === "length" ? [TRUNCATED] : [NOT_JSON] };
+      return finishReason === "length" ? truncated() : invalid(NOT_JSON, "not_json");
     }
     const outcome = validate(call.input);
     if (outcome.kind !== "valid") return outcome;
@@ -342,14 +382,18 @@ function readOutput(content: readonly ContentPartShape[], finishReason: string):
 function unansweredToolChoice(error: unknown): AttemptOutcome | undefined {
   if (!ToolChoiceViolationError.isInstance(error)) return undefined;
   if (error.finishReason === "content-filter") return { kind: "refused" };
-  return { kind: "invalid", problems: [error.finishReason === "length" ? TRUNCATED : NO_CALL] };
+  return error.finishReason === "length" ? truncated() : noCall();
 }
 
-function validate(input: unknown): AttemptOutcome {
+function validate(input: unknown, by: ModelRejection["by"] = "earshot"): AttemptOutcome {
   const parsed = submitProposalsInput.safeParse(input);
   return parsed.success
     ? { kind: "valid", input: parsed.data }
-    : { kind: "invalid", problems: describeIssues(parsed.error) };
+    : {
+        kind: "invalid",
+        problems: describeIssues(parsed.error),
+        rejections: rejectionsOf(parsed.error, 1, by),
+      };
 }
 
 /**
@@ -375,12 +419,13 @@ function groqRejectedToolCall(error: unknown): AttemptOutcome | undefined {
   const args = (call as { arguments?: unknown } | null)?.arguments;
   const input = typeof args === "string" ? parseJson(args) : (args ?? call);
   if (input === undefined || input === null || typeof input !== "object") {
-    return {
-      kind: "invalid",
-      problems: [`the ${SUBMIT_PROPOSALS} call didn't match its schema`],
-    };
+    return invalid(
+      `the ${SUBMIT_PROPOSALS} call didn't match its schema`,
+      "schema_mismatch",
+      "provider",
+    );
   }
-  return validate(input);
+  return validate(input, "provider");
 }
 
 function parseJson(text: unknown): unknown {
