@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (2026-12-22), after the third debrief on real providers. It adds to ADR-0038 (follow-up questions), ADR-0035 (the inbox) and ADR-0029 (the second witness).
+Accepted (2026-12-22), after the third debrief on real providers. Amended the same day: a possessive only one witness wrote is no conflict (below). It adds to ADR-0038 (follow-up questions), ADR-0035 (the inbox) and ADR-0029 (the second witness).
 
 ## Context
 
@@ -23,7 +23,22 @@ All three cards of the third debrief were right. Two questions on them were not:
 
 **No percentages where the two witnesses named different records** (`comparableOdds` in `apps/web/lib/capture/copy.ts`). Each number came from its own reading, so side by side they rank nothing. The first-person line already quotes both names. A question from one reading keeps its odds. The pilot page keeps them everywhere, so its participants all see the same cards.
 
-**The second witness's rule doesn't change.** The narrow exception was: don't ask when the live transcript's pick is a contact of the open account, the surname agrees, and the other name matches no record. It was measured first, on the 200 debriefs and on all 600 confusable names:
+**A possessive only one witness wrote is no conflict** (amendment; `onlyPossessive` in `packages/understanding/src/witness/compare.ts`). The live run found it: the witness heard "Priya Nair's" where the card quotes "Priya Nair", and Earshot asked who that was. When the readings conflict and exactly one of them ends in "'s" (straight or curly apostrophe), it is taken off and the two are compared again. If they agree then, nothing is asked. Measured on the same two sets, the same on both providers:
+
+| | Before | After |
+|---|---|---|
+| Right links asked about, debriefs | 19 | 15 |
+| Right links asked about, confusable names | 12 | 12 |
+| Wrong links caught, debriefs | 47 | 47 |
+| Wrong links caught, confusable names | 28 | 28 |
+| Wrong accounts, debriefs | 2 of 635 | 2 of 639 |
+
+- The confusable names contain no apostrophe, so they can't show a gain. With an "'s" added to the second reading of all 600, the rule gives the same 12 and 28; without the rule, 314 right links would be asked about.
+- The readings are compared as heard first, so a record whose own name has the "'s" ("Macy's") is found as before. Two readings that each link their own record ("Macy's" and "Macy") still ask.
+- Names that end in s (James, Harris, Banks) and plurals ("the Nairs") have no apostrophe before the s and are left alone.
+- Only the comparison changes, not how the live words are linked.
+
+**Nothing else in the second witness's rule changes.** The narrow exception was: don't ask when the live transcript's pick is a contact of the open account, the surname agrees, and the other name matches no record. It was measured first, on the 200 debriefs and on all 600 confusable names:
 
 | | Right links asked about | Wrong links caught |
 |---|---|---|
@@ -43,5 +58,6 @@ What it lets through is "Ravi Patel", someone new, whom the live transcript snap
 ## Consequences
 
 - A name like Allen Foster's is still asked about when the second witness mishears it.
-- In 4 of the 19, the second reading ends in a possessive ("Priya Nair's"), and none of the wrong links' does. Dropping the "'s" before comparing could be a safer way to ask less. It wasn't tried here.
+- Loud cards on the 200 debriefs go from 117 to 113 of 751 (15.05%, one card over the 15% budget), so CI's interim ceiling goes from 18% to 17% by its own rule (ADR-0035).
+- **The pilot's set stays as committed,** and it is older than the possessive rule: two of its cards, both in `s09` ("Kathrin Moore's" and "Zoe Perk's"), ask a question the product no longer asks. Its builder compares the readings as heard, so it still rebuilds the set byte for byte.
 - The numbers come from scripted mishearings, not real audio.

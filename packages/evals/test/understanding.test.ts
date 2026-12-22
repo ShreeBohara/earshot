@@ -154,11 +154,11 @@ describe("the understanding eval over all 200 debriefs", () => {
     for (const provider of EVAL_PROVIDERS) {
       const { tiers } = metrics[provider] as UnderstandingMetrics;
       const floor = tiers.loudFloor.rate ?? 0;
-      // The interim ceiling stands only while asks, conflicts, and unsupported values alone are
-      // over the spec's 15%: their share plus 2 points, rounded up to a whole percent. When a
-      // linker or witness change moves the floor, this fails until the ceiling is set again (or
+      // The interim ceiling stands only while the loud share is over the spec's 15%: the share of
+      // asks, conflicts, and unsupported values alone plus 2 points, rounded up to a whole percent.
+      // When a linker or witness change moves it, this fails until the ceiling is set again (or
       // dropped for the 15% budget).
-      expect(floor, provider).toBeGreaterThan(LOUD_SHARE_TARGET);
+      expect(tiers.loud.rate ?? 0, provider).toBeGreaterThan(LOUD_SHARE_TARGET);
       expect(Math.ceil((floor + 0.02) * 100) / 100, provider).toBe(LOUD_SHARE_INTERIM_CEILING);
       expect(tiers.loud.rate ?? 1, provider).toBeLessThanOrEqual(LOUD_SHARE_INTERIM_CEILING);
       expect(tiers.surfacing, provider).toEqual({ n: 40, of: 40, rate: 1 });

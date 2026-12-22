@@ -89,6 +89,8 @@ export interface RunOptions {
   readonly sleep?: (ms: number, signal: AbortSignal) => Promise<void>;
   /** Jitter for the retry backoff: `Math.random` when absent. */
   readonly random?: () => number;
+  /** Compares the witnesses' possessives as heard: the pilot set's builder only (ADR-0039). */
+  readonly witnessAsHeard?: boolean;
   /** Called after each turn, before the next starts: where a caller stops the run early. */
   readonly onTurn?: (turn: TurnRun, turnIndex: number) => void;
 }
@@ -162,6 +164,7 @@ export async function runScriptWith(
       utterances: [utterances.biased],
       unbiased: utterances.unbiased,
       session,
+      ...(options.witnessAsHeard ? { asHeard: true } : {}),
     });
     const turn: TurnRun = {
       drafts: options.drafts?.(index) ?? drafted,
@@ -192,7 +195,7 @@ export function runScript(
   script: DebriefScript,
   cassette: Cassette,
   labels: ErrorLabels,
-  options: { readonly now?: () => number } = {},
+  options: { readonly now?: () => number; readonly witnessAsHeard?: boolean } = {},
 ): Promise<ScriptRun> {
   const fetch = createCassetteFetch(cassette);
   return runScriptWith(script, {
@@ -205,6 +208,7 @@ export function runScript(
     // The cassette's drafts are the ground truth with its seeded errors, by construction.
     drafts: (index) => understandingDrafts(script, index, labels),
     misses: () => fetch.misses.length,
+    ...(options.witnessAsHeard ? { witnessAsHeard: true } : {}),
     sleep: async () => {},
     random: () => 0.5,
   });

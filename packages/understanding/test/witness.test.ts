@@ -470,3 +470,92 @@ describe("comparing the witnesses", () => {
     expect(elsewhere.comparison.outcome).toBe("agree");
   });
 });
+
+// The third debrief and live run: "Priya Nair" against "Priya Nair's" asked about one person
+// (ADR-0064). The CRM here also has names that end in s, and one that really ends in "'s".
+describe("a possessive only one witness wrote", () => {
+  const PEOPLE: readonly LinkEntity[] = [
+    ...ENTITIES,
+    { id: "co_macys", kind: "company", name: "Macy's", aliases: [] },
+    { id: "co_macy", kind: "company", name: "Macy Freight", aliases: ["Macy"] },
+    { id: "ct_nair", kind: "contact", name: "Priya Nair", aliases: [], parentId: "co_atlas" },
+    { id: "ct_james", kind: "contact", name: "Owen James", aliases: [], parentId: "co_atlas" },
+    { id: "ct_harris", kind: "contact", name: "Nora Harris", aliases: [], parentId: "co_atlas" },
+    { id: "ct_banks", kind: "contact", name: "Tyra Banks", aliases: [], parentId: "co_atlas" },
+  ];
+  const ctx: LinkContext = { ...context(), index: buildLinkIndex(PEOPLE) };
+  /** The live words linked, then compared with the second witness's. */
+  function outcome(live: string, heard: string, kind: EntityKind = "contact") {
+    const mention = { text: live, kind, companyText: null };
+    const biased = link(mention, ctx);
+    const { outcome, downgrade } = compareWitnesses(
+      { mention, biased, unbiased: { text: heard } },
+      ctx,
+    );
+    return { record: biased.entityId, outcome, asks: downgrade !== null };
+  }
+
+  it.each(["'", "\u2019", "\u02bc"])("doesn't ask when the witness adds %ss", (mark) => {
+    expect(outcome("Priya Nair", `Priya Nair${mark}s`)).toEqual({
+      record: "ct_nair",
+      outcome: "agree",
+      asks: false,
+    });
+  });
+
+  it("doesn't ask when the live words have it and the witness's don't", () => {
+    // The live decision is taken as it was: only the comparison ignores the possessive.
+    const mention = { text: "Priya Nair's", kind: "contact" as const, companyText: null };
+    const biased = link({ ...mention, text: "Priya Nair" }, ctx);
+    for (const heard of ["Priya Nair", "Priya Nayer"]) {
+      const compared = compareWitnesses({ mention, biased, unbiased: { text: heard } }, ctx);
+      expect(compared.downgrade, heard).toBeNull();
+    }
+  });
+
+  it("still asks when the name under it is another one", () => {
+    expect(outcome("Raj Patel", "Ravi Patel's").asks).toBe(true);
+    expect(outcome("Priya Nair", "Priya Naismith's").asks).toBe(true);
+    expect(outcome("Atmos Industrial", "Atmos Industries'", "company").asks).toBe(true);
+    expect(outcome("Atmos Industrial", "Atmos Industries's", "company").asks).toBe(true);
+  });
+
+  it("leaves names that end in s alone, with or without a possessive", () => {
+    for (const [name, record] of [
+      ["Owen James", "ct_james"],
+      ["Nora Harris", "ct_harris"],
+      ["Tyra Banks", "ct_banks"],
+    ] as const) {
+      for (const heard of [name, `${name}'`, `${name}'s`]) {
+        expect(outcome(name, heard), heard).toEqual({ record, outcome: "agree", asks: false });
+      }
+    }
+    // Their own s isn't a possessive: without it, it's another name, and that still asks.
+    expect(outcome("Tyra Banks", "Tyra Bain's").asks).toBe(true);
+  });
+
+  it("doesn't take a plural for a possessive", () => {
+    expect(outcome("Priya Nair", "Priya Nairs").asks).toBe(true);
+    expect(outcome("Priya Nair", "the Nairs").asks).toBe(true);
+  });
+
+  it("keeps a record's own 's, and asks where it tells two records apart", () => {
+    expect(outcome("Macy's", "Macy\u2019s", "company")).toMatchObject({
+      record: "co_macys",
+      asks: false,
+    });
+    expect(outcome("Macy's", "Macy", "company")).toMatchObject({ record: "co_macys", asks: true });
+    expect(outcome("Macy", "Macy's", "company")).toMatchObject({ record: "co_macy", asks: true });
+  });
+
+  it("compares them as heard when asked to, for the pilot set's older logs", () => {
+    const mention = { text: "Priya Nair", kind: "contact" as const, companyText: null };
+    const input = { mention, biased: link(mention, ctx), unbiased: { text: "Priya Nair's" } };
+    expect(compareWitnesses(input, ctx).downgrade).toBeNull();
+    expect(compareWitnesses({ ...input, asHeard: true }, ctx).downgrade?.decision).toBe("ask");
+  });
+
+  it("does nothing with a reading that is only a possessive", () => {
+    expect(outcome("Priya Nair", "'s").asks).toBe(true);
+  });
+});

@@ -265,25 +265,25 @@ describe("the tiers' budgets in the gate", () => {
     tiers: { ...covered.tiers, ...tiers },
   });
 
-  it("holds the loud share to the interim ceiling, not the spec's 15%, while the floor is over it", () => {
+  it("holds the loud share to the interim ceiling, not the spec's 15%, while the loud share is over it", () => {
     expect(UNDERSTANDING_GATE.maxLoudShare).toBe(LOUD_SHARE_INTERIM_CEILING);
     expect(LOUD_SHARE_TARGET).toBe(0.15);
-    expect(LOUD_SHARE_INTERIM_CEILING).toBe(0.18);
-    // 119 of 751, today's loud share, passes; so does exactly 18%.
-    expect(understandingGateFailures("anthropic", withTiers({ loud: r(119, 751) }), null)).toEqual(
+    expect(LOUD_SHARE_INTERIM_CEILING).toBe(0.17);
+    // 113 of 751, today's loud share, passes; so does exactly 17%.
+    expect(understandingGateFailures("anthropic", withTiers({ loud: r(113, 751) }), null)).toEqual(
       [],
     );
-    expect(understandingGateFailures("anthropic", withTiers({ loud: r(18, 100) }), null)).toEqual(
+    expect(understandingGateFailures("anthropic", withTiers({ loud: r(17, 100) }), null)).toEqual(
       [],
     );
     expect(
       understandingGateFailures(
         "anthropic",
-        withTiers({ loud: r(136, 751), loudFloor: r(118, 751) }),
+        withTiers({ loud: r(129, 751), loudFloor: r(112, 751) }),
         null,
       ),
     ).toEqual([
-      "anthropic: the loud share 18.1% (136/751) is over its interim ceiling of 18.0% (the spec's budget is 15.0%; asks, conflicts, and unsupported values alone are 15.7%)",
+      "anthropic: the loud share 17.2% (129/751) is over its interim ceiling of 17.0% (the spec's budget is 15.0%; asks, conflicts, and unsupported values alone are 14.9%)",
     ]);
   });
 

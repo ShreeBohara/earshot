@@ -7,6 +7,8 @@
 //   candidates merge both readings' choices: the old target first, then the unbiased reading's
 //   choice, then the rest by p, at most 3 records plus "new".
 // - A conflict on an undecided target, or on another field (a contact's `name`), flags it.
+// - A conflict that is only a possessive one witness wrote ("Priya Nair's") is none
+//   (`onlyPossessive`, ADR-0064).
 // - No unbiased reading, or one with no words, is "unavailable": no conflict and no flag.
 //
 // Agreement never raises p in v1.
@@ -64,6 +66,11 @@ export interface WitnessInput {
   readonly biased: LinkResult;
   /** The unbiased reading, or null when the second witness has none. */
   readonly unbiased: UnbiasedMention | null;
+  /**
+   * Compares the readings exactly as heard, a possessive included, as before ADR-0064 was amended.
+   * Only the pilot set's builder asks for it: its committed logs are older than the rule.
+   */
+  readonly asHeard?: boolean;
 }
 
 export interface WitnessComparison {
@@ -133,6 +140,54 @@ export function mergeCandidates(biased: LinkResult, unbiased: LinkResult): Targe
   return out;
 }
 
+/** An "'s" at the end of a name, straight or curly. */
+const POSSESSIVE = /['\u2019\u02bc]s$/iu;
+
+/** The name without a possessive at its end; null when it has none, or is nothing else. */
+function withoutPossessive(text: string): string | null {
+  const trimmed = text.trim();
+  if (!POSSESSIVE.test(trimmed)) return null;
+  const name = trimmed.replace(POSSESSIVE, "");
+  return phrase(name).tokens.length > 0 ? name : null;
+}
+
+/**
+ * Whether a conflict is only a possessive one witness wrote and the other didn't ("Priya Nair's"
+ * and "Priya Nair"): without it, the readings no longer conflict (ADR-0064).
+ *
+ * Only a conflict is reread, and only when one reading alone has the possessive, so a name that
+ * really ends in it ("Macy's") is first compared as heard. Two readings that each link their own
+ * record stay a conflict: there the "'s" may be what tells the records apart.
+ */
+function onlyPossessive(
+  input: WitnessInput,
+  reading: UnbiasedMention,
+  asHeard: LinkResult,
+  ctx: LinkContext,
+): boolean {
+  if (input.biased.decision === "linked" && asHeard.decision === "linked") return false;
+  const biasedName = withoutPossessive(input.mention.text);
+  const unbiasedName = withoutPossessive(reading.text);
+  if ((biasedName === null) === (unbiasedName === null)) return false;
+  const unbiased =
+    unbiasedName === null
+      ? asHeard
+      : link(
+          {
+            text: unbiasedName,
+            kind: input.mention.kind,
+            companyText: reading.companyText ?? input.mention.companyText ?? null,
+          },
+          ctx,
+        );
+  return !witnessConflict(
+    outcomeOf(input.biased),
+    outcomeOf(unbiased),
+    readingDistance(biasedName ?? input.mention.text, unbiasedName ?? reading.text),
+    ctx.params.thresholds.thetaD,
+  );
+}
+
 /**
  * Compares the witnesses at one mention (spec §4.6): links the unbiased reading with the same
  * index and context (`ctx`, the biased link's), measures how differently the two sound, and
@@ -160,12 +215,10 @@ export function compareWitnesses(input: WitnessInput, ctx: LinkContext): Witness
     ctx,
   );
   const distance = readingDistance(input.mention.text, reading.text);
-  const conflict = witnessConflict(
-    outcomeOf(input.biased),
-    outcomeOf(unbiased),
-    distance,
-    ctx.params.thresholds.thetaD,
-  );
+  const { thetaD } = ctx.params.thresholds;
+  const conflict =
+    witnessConflict(outcomeOf(input.biased), outcomeOf(unbiased), distance, thetaD) &&
+    (input.asHeard === true || !onlyPossessive(input, reading, unbiased, ctx));
   if (!conflict) return { field, outcome: "agree", distance, unbiased, flags: [], downgrade: null };
   const downgrade: TargetDowngrade | null =
     field === TARGET_FIELD && isDecision(input.biased.decision)

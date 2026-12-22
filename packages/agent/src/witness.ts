@@ -69,6 +69,8 @@ export interface WitnessTurnInput {
     readonly focusEntityId: string | null;
     readonly params?: LinkerParams;
   };
+  /** Compares possessives as heard: the pilot set's builder only (`WitnessInput.asHeard`). */
+  readonly asHeard?: boolean;
 }
 
 export interface WitnessTurnResult {
@@ -142,6 +144,7 @@ export function witnessTurn(input: WitnessTurnInput): WitnessTurnResult {
         mention,
         biased: linkResultOf(target),
         unbiased: { text: heard.text, companyText: heard.companyText ?? null },
+        ...(input.asHeard ? { asHeard: true } : {}),
       },
       {
         index: session.index,
