@@ -73,6 +73,7 @@ export function createAssemblyAiAdapter(options: AssemblyAiOptions = {}): SttAda
     provider: "assemblyai",
     model,
     limits,
+    punctuates: options.formatTurns ?? false,
     async connect(opts: SttConnectOptions): Promise<SttConnection> {
       const connection = new AssemblyAiConnection(settings, opts, options, model);
       await connection.opened(opts.signal);

@@ -61,6 +61,8 @@ Hosted Earshot verification remains pending. Each phase's status note in [ROADMA
 
 The first debrief on real keys ran on December 21, 2026 (Deepgram and Groq), and none of its three cards was ready to accept. The words now name a card's record when the model doesn't, deal stages reach the speech engine and the model, a doubtful word beside a value no longer marks it, and each rejected model answer's reason is recorded. Only another real debrief can show whether the stages are heard. [Decision](docs/adr/0060-names-stages-and-doubt.md)
 
+The second real debrief, the same day in hands-free, split one line of the script into three turns, because Deepgram's end of turn landed while the rep was already talking again. The engine now keeps a turn open when the rep is talking again or the words read as unfinished. Replayed with that run's timing, the line is one turn; it hasn't been heard on a real microphone yet. [Decision](docs/adr/0061-when-a-hands-free-turn-ends.md)
+
 A rep can also choose the call's account before talking, on the start screen or from the account's page, and give a card without a record one in Capture or the Inbox. Checked with the fake providers only. Decisions: [ADR-0035](docs/adr/0035-the-review-inbox.md), [ADR-0038](docs/adr/0038-corrections-and-follow-up-questions.md)
 
 ### Phase 6 gate evidence

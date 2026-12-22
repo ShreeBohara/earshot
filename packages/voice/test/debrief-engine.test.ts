@@ -4,7 +4,13 @@ import type { VoiceEvent, VoiceEventOf } from "../src/engine";
 import { createDebriefEngine, type DebriefEngineOptions } from "../src/engines/debrief";
 import { VoiceError } from "../src/errors";
 import { FakeCaptureSource } from "../src/testing/fake-capture";
-import { createFakeSttAdapter, type FakeSttOptions, fakeCredential } from "../src/testing/fake-stt";
+import {
+  createFakeSttAdapter,
+  type FakeSttOptions,
+  type FakeSttTurn,
+  fakeCredential,
+  scriptWords,
+} from "../src/testing/fake-stt";
 import type { HandsFreeVadFactory } from "../src/vad/hands-free";
 import { counterIds } from "./support/ids";
 import { ManualClock } from "./support/manual-clock";
@@ -487,7 +493,9 @@ describe("stopping", () => {
 
 describe("hands-free", () => {
   it("streams on arming, lets the provider end turns, and follows the VAD for state", async () => {
-    const h = harness({ fake: { timeline: "absolute", endpointingMs: 600 } });
+    const h = harness({
+      fake: { timeline: "absolute", endpointingMs: 600, punctuates: false },
+    });
     await h.start();
     await h.engine.setHandsFree(true);
     expect(h.vad.calls).toEqual(["load", "start"]);
@@ -612,6 +620,183 @@ describe("hands-free", () => {
     await h.clock.advance(0);
     expect(h.fake.stats().connects).toBe(1);
     expect(h.vad.calls).toEqual(["load", "start"]);
+  });
+});
+
+/** Script d018 as Deepgram heard it in the second live reading, with that reading's timing. */
+const D018: FakeSttTurn[] = [
+  {
+    // One sentence, and two pauses in it that Deepgram took for its end: 650 ms, and 1,100 ms.
+    text: "Coastal Power Systems in Atlanta, Allen Foster, their COO, Counter signed the site rollout this morning. So market closed won. To one.",
+    startMs: 2_400,
+    endMs: 17_610,
+    pauses: [
+      { afterWords: 9, ms: 650 },
+      { afterWords: 20, ms: 1_100 },
+    ],
+  },
+  {
+    text: "The final amount on the Coastal rollout was 81,500 after we dropped the training bundle.",
+    startMs: 25_360,
+    endMs: 33_670,
+  },
+  {
+    text: "I promised Allen Foster on onboarding plan by the end of the week.",
+    startMs: 37_080,
+    endMs: 41_590,
+  },
+  { text: "That's everything.", startMs: 45_860, endMs: 46_740 },
+];
+
+/**
+ * Plays a script hands-free in real time, with the voice detector following its words as Silero
+ * does: speech from a word's start until 1,200 ms after the last one.
+ */
+async function replay(h: Harness, turns: readonly FakeSttTurn[], untilMs: number) {
+  const ends: { at: number; turnId: string }[] = [];
+  const words = turns.flatMap((turn) => scriptWords(turn));
+  let now = 0;
+  h.engine.on((event) => {
+    if (event.type === "turn_end") ends.push({ at: now, turnId: event.turnId });
+  });
+  let speaking = false;
+  for (; now < untilMs; now += 32) {
+    const heard = words.some((word) => word.startMs <= now && now < word.endMs + 1_200);
+    if (heard !== speaking) {
+      speaking = heard;
+      if (heard) h.vad.speechStart();
+      else h.vad.speechEnd();
+    }
+    await h.talk(32, words.some((word) => word.startMs <= now && now < word.endMs) ? 0.3 : 0);
+  }
+  return ends;
+}
+
+/** What each ended turn said, all its finals together, as the model reads it. */
+function turnTexts(h: Harness): string[] {
+  const texts = new Map<string, string[]>();
+  for (const { turnId, utterance } of h.of("final")) {
+    texts.set(turnId, [...(texts.get(turnId) ?? []), utterance.text]);
+  }
+  return h.of("turn_end").map((event) => (texts.get(event.turnId) ?? []).join(" "));
+}
+
+describe("hands-free: when a turn ends (ADR 0061)", () => {
+  // Deepgram's end of turn came at best 1,300 ms after the last word, and about 2 s after "COO,".
+  it.each([1_300, 2_050])(
+    "replays the second live reading as one turn per line, the end of turn %i ms late",
+    async (endpointingMs) => {
+      const h = harness({
+        fake: { script: { turns: D018 }, timeline: "absolute", endpointingMs },
+      });
+      await h.start();
+      await h.engine.setHandsFree(true);
+      await replay(h, D018, 50_000);
+      expect(turnTexts(h)).toEqual(D018.map((turn) => turn.text));
+    },
+  );
+
+  const SENTENCE = (text: string): FakeSttTurn[] => [{ text, startMs: 1_000, endMs: 3_000 }];
+
+  async function endOf(text: string, options: Partial<FakeSttOptions> = {}) {
+    const turns = SENTENCE(text);
+    const h = harness({
+      fake: { script: { turns }, timeline: "absolute", endpointingMs: 1_300, ...options },
+    });
+    await h.start();
+    await h.engine.setHandsFree(true);
+    const [end] = await replay(h, turns, 9_000);
+    return (end?.at ?? Number.NaN) - (h.of("final")[0]?.utterance.endMs ?? Number.NaN);
+  }
+
+  it("adds nothing to a finished sentence, and waits 2.5 s after an unfinished one", async () => {
+    // Times are within a 64 ms message of audio, and the fake counts its 1,300 ms from the turn's
+    // end, up to 118 ms after its last word's.
+    expect(await endOf("Mark the rollout closed won.")).toBeLessThan(1_300 + 220);
+    const unfinished = await endOf("Allen Foster, their COO,");
+    expect(unfinished).toBeGreaterThan(2_500 - 64);
+    expect(unfinished).toBeLessThan(2_500 + 64);
+    expect(await endOf("Allen Foster their COO")).toBeGreaterThan(2_500 - 64);
+  });
+
+  it("ends turns with the provider when its text has no punctuation to read", async () => {
+    expect(await endOf("allen foster their coo", { punctuates: false })).toBeLessThan(1_520);
+  });
+
+  it("ends a finished turn when the detector hears speech but no words come", async () => {
+    const turns = SENTENCE("Mark the rollout closed won.");
+    const h = harness({
+      fake: { script: { turns }, timeline: "absolute", endpointingMs: 1_300 },
+    });
+    await h.start();
+    await h.engine.setHandsFree(true);
+    h.vad.speechStart(); // a television: it never stops
+    await h.talk(6_500);
+    expect(h.of("turn_end")).toHaveLength(0);
+    await h.talk(700);
+    expect(h.of("turn_end")).toHaveLength(1);
+  });
+
+  it("ends a held turn whose new words the provider never finishes", async () => {
+    const turns: FakeSttTurn[] = [
+      { ...(SENTENCE("Allen Foster, their COO,")[0] as FakeSttTurn) },
+      { text: "countersigned", startMs: 4_600, endMs: 5_200 },
+    ];
+    const h = harness({
+      fake: { script: { turns }, timeline: "absolute", endpointingMs: 1_300 },
+    });
+    await h.start();
+    await h.engine.setHandsFree(true);
+    h.vad.speechStart();
+    await h.talk(5_400);
+    h.vad.speechEnd();
+    expect(h.of("partial").at(-1)?.text).toBe("countersigned");
+    expect(h.of("turn_end")).toHaveLength(0);
+    // No more audio, so the fake never ends the new words' turn: only the clock runs.
+    await h.clock.advance(5_000);
+    expect(h.story()).toEqual(["final 1 Allen Foster, their COO,", "turn_end 1 provider_eot"]);
+  });
+
+  it("sends a held turn at once when the rep leaves hands-free or stops", async () => {
+    for (const leave of ["push_to_talk", "stop"] as const) {
+      const turns = SENTENCE("Allen Foster, their COO,");
+      const h = harness({
+        fake: { script: { turns }, timeline: "absolute", endpointingMs: 1_300 },
+      });
+      await h.start();
+      await h.engine.setHandsFree(true);
+      await h.talk(4_500);
+      expect(h.of("final")).toHaveLength(1);
+      expect(h.of("turn_end")).toHaveLength(0);
+      if (leave === "stop") {
+        const stopping = h.engine.stop();
+        await h.clock.advance(1_000);
+        await stopping;
+      } else await h.engine.setHandsFree(false);
+      await h.clock.advance(1_000);
+      expect(h.of("turn_end").map((event) => event.trigger)).toEqual(["manual"]);
+      await h.clock.advance(5_000);
+      expect(h.of("turn_end")).toHaveLength(1);
+    }
+  });
+
+  it("leaves push-to-talk alone: a press that pauses mid-sentence is one turn, ended on release", async () => {
+    const turns: FakeSttTurn[] = [
+      {
+        text: "Allen Foster, their COO, countersigned the rollout",
+        startMs: 0,
+        endMs: 5_000,
+        pauses: [{ afterWords: 4, ms: 2_000 }],
+      },
+    ];
+    const h = harness({ fake: { script: { turns }, endpointingMs: 1_300 } });
+    await h.start();
+    await press(h, 5_100);
+    expect(h.story()).toEqual([
+      "final 1 Allen Foster, their COO,",
+      "final 1 countersigned the rollout",
+      "turn_end 1 ptt_release",
+    ]);
   });
 });
 
@@ -760,7 +945,10 @@ describe("each turn's audio for the second witness (turnAudio)", () => {
   });
 
   it("cuts hands-free turns at each turn end, the next starting where the last one stopped", async () => {
-    const h = harness({ turnAudio: true, fake: { timeline: "absolute", endpointingMs: 600 } });
+    const h = harness({
+      turnAudio: true,
+      fake: { timeline: "absolute", endpointingMs: 600, punctuates: false },
+    });
     await h.start();
     await h.engine.setHandsFree(true);
     h.vad.speechStart();
@@ -786,7 +974,7 @@ describe("each turn's audio for the second witness (turnAudio)", () => {
     // Each end of turn comes 1 s after the turn's last word: turn 1's, 700 ms into turn 2.
     const h = harness({
       turnAudio: true,
-      fake: { script, timeline: "absolute", endpointingMs: 1_000 },
+      fake: { script, timeline: "absolute", endpointingMs: 1_000, punctuates: false },
     });
     const sent = tapSent(h);
     await h.start();

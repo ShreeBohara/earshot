@@ -6,6 +6,7 @@ import {
   FAKE_STT_MARKER,
   type FakeSttOptions,
   fakeCredential,
+  scriptWords,
   spreadWords,
 } from "../src/testing/fake-stt";
 import { counterIds } from "./support/ids";
@@ -269,5 +270,55 @@ describe("determinism and stats", () => {
       source: "client",
     });
     expect(events.at(-1)).toEqual({ type: "closed", code: 1000, expected: true, usage });
+  });
+});
+
+describe("a pause in the middle of a sentence", () => {
+  const script: FakeSttOptions["script"] = {
+    turns: [
+      {
+        text: "Allen Foster, their COO, countersigned the rollout.",
+        startMs: 1_000,
+        endMs: 6_000,
+        pauses: [{ afterWords: 4, ms: 650 }],
+      },
+      { text: "Send the plan.", startMs: 9_000, endMs: 10_000 },
+    ],
+  };
+
+  it("keeps the pause clear of words", () => {
+    const [turn] = script.turns;
+    if (!turn) throw new Error("no turn");
+    const words = scriptWords(turn);
+    const gap = (words[4]?.startMs ?? 0) - (words[3]?.endMs ?? 0);
+    expect(gap).toBeGreaterThanOrEqual(650);
+    expect(words.at(-1)?.endMs).toBeLessThanOrEqual(6_000);
+  });
+
+  it("hands-free: ends a turn at the pause, after the next words have begun", async () => {
+    const { connection, events } = await open({
+      script,
+      timeline: "absolute",
+      endpointingMs: 1_300,
+    });
+    feed(connection, 12_000);
+    expect(texts(events)).toEqual([
+      "Allen Foster, their COO,",
+      "countersigned the rollout.",
+      "Send the plan.",
+    ]);
+    expect(events.filter((event) => event.type === "end_of_turn")).toHaveLength(3);
+    const [first, second] = events.flatMap((e) => (e.type === "final" ? [e.utterance] : []));
+    expect((second?.startMs ?? 0) - (first?.endMs ?? 0)).toBeLessThan(1_300);
+  });
+
+  it("push-to-talk: finalize() sends what's left of the press's line, and the next is the next", async () => {
+    const { connection, events } = await open({ script, endpointingMs: 60_000 });
+    feed(connection, 5_100);
+    connection.finalize();
+    expect(texts(events)).toEqual(["Allen Foster, their COO,", "countersigned the rollout."]);
+    feed(connection, 1_100);
+    connection.finalize();
+    expect(texts(events).at(-1)).toBe("Send the plan.");
   });
 });

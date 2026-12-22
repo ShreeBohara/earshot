@@ -60,6 +60,7 @@ export function createDeepgramFluxAdapter(options: DeepgramFluxOptions = {}): St
     provider: "deepgram",
     model,
     limits,
+    punctuates: true, // always: Flux has no parameter for it
     async connect(opts: SttConnectOptions): Promise<SttConnection> {
       const connection = new FluxConnection(settings, opts, options, model);
       await connection.opened(opts.signal);
