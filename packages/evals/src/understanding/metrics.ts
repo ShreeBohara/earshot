@@ -26,7 +26,6 @@ import {
   type ProposalTypeV2,
   RiskKindV2,
   TARGET_FIELD,
-  type TargetDecision,
 } from "@earshot/core";
 import { foldName } from "@earshot/understanding/names";
 import { clopperPearsonUpper } from "../linking/metrics";
