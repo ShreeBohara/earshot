@@ -86,6 +86,7 @@ import type { DeviceKeySource } from "./keys";
 import { LevelMeter } from "./levels";
 import { TurnMarksRecorder } from "./marks";
 import { type ProviderSelection, providerChoices, type SttOption } from "./providers";
+import { DEFAULT_TALK_MODE } from "./talk-mode";
 import { type WitnessSetting, witnessStatus } from "./witness";
 
 export type CapturePhase = "setup" | "starting" | "live" | "ending" | "ended";
@@ -129,7 +130,10 @@ export interface CaptureUiState {
   readonly problem: StartProblem | null;
   /** WP8's capture machine: idle, asking for the mic, armed, recording, finalizing, errors. */
   readonly capture: Capture;
+  /** How the rep talks, or will in the next debrief: the last way used on this device. */
   readonly mode: CaptureMode;
+  /** `H` is replacing the engine: nothing is heard until the next one runs. */
+  readonly switching: boolean;
   readonly pressed: boolean;
   /** The live partial transcript: on screen only, never sent anywhere. */
   readonly partial: string | null;
@@ -176,7 +180,7 @@ export interface CaptureUiState {
  * A voice engine that says which mode it runs in, for its turns' marks, and where its audio clock
  * ended, so that its replacement can carry the clock on.
  */
-export type CaptureEngine = VoiceEngine & Pick<DebriefEngine, "audioClockMs" | "mode">;
+export type CaptureEngine = VoiceEngine & Pick<DebriefEngine, "audioClockMs" | "mode" | "retry">;
 
 /** Evidence clips on this device (Phase 5 WP9): where each turn's audio is kept, and the player. */
 export interface CaptureClips {
@@ -229,6 +233,14 @@ export interface CaptureDeps {
    * with `end`. Without it, the recap has no lens.
    */
   readonly recapLens?: () => RecapLensId | null;
+  /**
+   * The last way the rep talked on this device (ADR 0065), read as the page mounts and saved as it
+   * changes. Without it, or before a first choice, debriefs start in push-to-talk.
+   */
+  readonly talkMode?: {
+    read(): CaptureMode | null;
+    save(mode: CaptureMode): void;
+  };
   /** Extra SessionClient options; tests pass WP8's fake socket and clock. */
   readonly clientOptions?: Partial<SessionClientOptions>;
   /** Extra engine options; tests pass a scripted capture source and clock. */
@@ -361,7 +373,7 @@ export class CaptureController {
   #generation = 0;
   #live: LiveSession | null = null;
   #sessionReady: Promise<LiveSession | null> = Promise.resolve(null);
-  #engine: VoiceEngine | null = null;
+  #engine: CaptureEngine | null = null;
   #engineState: EngineState = "idle";
   #detachEngine: (() => void) | null = null;
   #detachBridge: (() => void) | null = null;
@@ -413,7 +425,8 @@ export class CaptureController {
       keys: { status: "loading" },
       problem: null,
       capture: initialCapture,
-      mode: "push_to_talk",
+      mode: DEFAULT_TALK_MODE,
+      switching: false,
       pressed: false,
       partial: null,
       paused: false,
@@ -485,7 +498,9 @@ export class CaptureController {
 
   /** The page mounted: read what only the browser knows. */
   mount(): void {
+    const mode = this.#live ? null : this.#deps.talkMode?.read();
     this.#update({
+      ...(mode ? { mode } : {}),
       online: this.#deps.online(),
       speak: { available: this.#deps.speech.available, enabled: this.#deps.speech.enabled },
     });
@@ -500,6 +515,18 @@ export class CaptureController {
     this.#update({
       speak: { available: this.#deps.speech.available, enabled: this.#deps.speech.enabled },
     });
+  }
+
+  /** How the next debrief listens, chosen before it starts. During one, `toggleHandsFree` switches. */
+  setTalkMode(mode: CaptureMode): void {
+    if (this.#state.phase !== "setup" && this.#state.phase !== "ended") return;
+    this.#talkMode(mode);
+  }
+
+  /** Every change of mode comes through here, so the device remembers the last one. */
+  #talkMode(mode: CaptureMode): void {
+    this.#deps.talkMode?.save(mode);
+    this.#update({ mode });
   }
 
   /**
@@ -938,6 +965,7 @@ export class CaptureController {
     this.#detachEngine = null;
     this.#detachBridge = null;
     this.levels.reset();
+    if (this.#state.switching) this.#update({ switching: false });
     if (this.#state.pressed || this.#state.partial !== null) {
       this.#update({ pressed: false, partial: null });
     }
@@ -988,6 +1016,7 @@ export class CaptureController {
         const previous = this.#engineState;
         this.#engineState = event.state;
         if (previous === "recording" && event.state !== "recording") live.marks.speechStopped(at);
+        if (this.#state.switching && event.state !== "starting") this.#update({ switching: false });
         this.#capture({ type: "engine_state", state: event.state });
         this.#watchQuiet();
         this.#silent(live, {
@@ -1199,7 +1228,8 @@ export class CaptureController {
     const mode: CaptureMode = this.#state.mode === "push_to_talk" ? "hands_free" : "push_to_talk";
     const pausedByQuiet = this.#state.suspended && this.#state.allDone !== null;
     this.#quiet.stop();
-    this.#update({ mode, partial: null, allDone: null });
+    this.#talkMode(mode);
+    this.#update({ partial: null, allDone: null });
     this.#log("action", mode === "hands_free" ? "Hands-free on." : "Push-to-talk on.");
     // Hands-free had paused itself: choosing push-to-talk is choosing to go on.
     if (pausedByQuiet) {
@@ -1210,6 +1240,9 @@ export class CaptureController {
     const mic = this.#mic;
     const engine = this.#engine;
     if (!live || !mic || !engine) return;
+    this.#update({ switching: true });
+    // The next engine connects afresh, so the last one's provider error is no longer the case.
+    if (this.#state.capture.state === "provider_unavailable") this.#capture({ type: "retry" });
     this.#speechEnds();
     const audioContext = this.#deps.createAudioContext();
     const generation = this.#generation;
@@ -1261,9 +1294,13 @@ export class CaptureController {
     void this.#arm(this.#generation, audioContext);
   }
 
-  /** "Try again" after a provider error: the next press reconnects too. */
+  /**
+   * "Try again" after a provider error. Hands-free reconnects now, with what was said meanwhile; in
+   * push-to-talk the next press does.
+   */
   retryProvider(): void {
     this.#capture({ type: "retry" });
+    this.#engine?.retry();
   }
 
   /** `P`: pauses and resumes live updates on screen (WCAG 2.2.2). Capture carries on. */

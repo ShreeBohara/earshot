@@ -8,6 +8,7 @@ import {
   type WitnessSetting,
   writeWitnessSetting,
 } from "@/lib/capture/witness";
+import { browserStorage } from "@/lib/evidence/setting";
 
 function subscribe(onChange: () => void): () => void {
   const onStorage = (event: StorageEvent) => {
@@ -21,7 +22,7 @@ function subscribe(onChange: () => void): () => void {
   };
 }
 
-const readClient = () => readWitnessSetting(window.localStorage);
+const readClient = () => readWitnessSetting(browserStorage());
 /** Server rendering knows nothing of the device: as if not asked, which the keys then gate. */
 const readServer = () => null;
 
@@ -32,7 +33,7 @@ export function useWitnessSetting(): readonly [
 ] {
   const setting = useSyncExternalStore(subscribe, readClient, readServer);
   const save = useCallback((next: WitnessSetting) => {
-    writeWitnessSetting(next, { storage: window.localStorage, events: window });
+    writeWitnessSetting(next, { storage: browserStorage() ?? null, events: window });
   }, []);
   return [setting, save] as const;
 }

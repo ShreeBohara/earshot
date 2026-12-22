@@ -39,14 +39,17 @@ export function parseWitnessSetting(value: string | null | undefined): WitnessSe
   return value === "groq" || value === "off" ? value : null;
 }
 
-/** The device's answer, or null before it's been asked (or where storage is unavailable). */
+/** The answer where storage couldn't keep it: it lasts until the page is closed. */
+let unsaved: WitnessSetting | null = null;
+
+/** The device's answer, or null before it's been asked. */
 export function readWitnessSetting(
   storage?: Pick<Storage, "getItem"> | null,
 ): WitnessSetting | null {
   try {
-    return parseWitnessSetting(storage?.getItem(WITNESS_SETTING_KEY));
+    return parseWitnessSetting(storage?.getItem(WITNESS_SETTING_KEY)) ?? unsaved;
   } catch {
-    return null;
+    return unsaved;
   }
 }
 
@@ -55,8 +58,12 @@ export function writeWitnessSetting(
   setting: WitnessSetting,
   target: { storage?: Pick<Storage, "setItem"> | null; events?: EventTarget | null } = {},
 ): void {
+  unsaved = setting;
   try {
-    target.storage?.setItem(WITNESS_SETTING_KEY, setting);
+    if (target.storage) {
+      target.storage.setItem(WITNESS_SETTING_KEY, setting);
+      unsaved = null;
+    }
   } catch {
     // Storage full or blocked: the answer lasts for this page only.
   }

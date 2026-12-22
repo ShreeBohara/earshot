@@ -16,7 +16,7 @@ const meta = {
     proposalCount: 3,
     mode: "push_to_talk",
     pressed: false,
-    canTalk: true,
+    listening: "ready",
     suspended: false,
     fixed: false,
     onPress: fn(),
@@ -58,7 +58,7 @@ export const Listening: Story = { args: { pressed: true, status: "Listening" } }
 
 /** iOS home-screen app after navigating: WebKit stopped the mic, so the bar offers Resume. */
 export const PausedByNavigation: Story = {
-  args: { suspended: true, status: "Paused", canTalk: false },
+  args: { suspended: true, status: "Paused", listening: "off" },
 };
 
 /** Hands-free went quiet and stopped listening: End is the main button, Resume beside it. */
@@ -66,7 +66,7 @@ export const AllDone: Story = {
   args: {
     allDone: true,
     suspended: true,
-    canTalk: false,
+    listening: "off",
     mode: "hands_free",
     status: "Not listening",
     lastLine: "That's everything.",

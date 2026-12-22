@@ -20,7 +20,7 @@ Find somewhere quiet. Any day works. Earshot opens in your default browser: Chro
 
 3. **Open Capture** (top right). The page should show Deepgram Nova-3 and Groq. When it asks about a second witness, keep **Yes** and click **Save choice**. Under "Which account was this call with?", choose **Coastal Power Systems**. Then click **Start debrief** and allow the microphone.
 
-4. **Read the four parts.** For each one, hold the space bar, read it in your normal voice, and let go. Look over its card before the next. There's no need to wait longer: in the first run the parts were 10 to 24 seconds apart, and Groq's free plan never slowed it down. **Hands-free** works too: switch to it and pause after each part. Everything it hears then counts, so save "hello, is this on?" for another time. After part 4 it asks "All done?", and it stops listening if you say nothing for 10 seconds.
+4. **Read the four parts.** For each one, hold the space bar, read it in your normal voice, and let go. Look over its card before the next. There's no need to wait longer: in the first run the parts were 10 to 24 seconds apart, and Groq's free plan never slowed it down. **Hands-free** works too: choose it under "How do you want to talk?" before you start, and pause after each part. Earshot starts the next debrief the same way. Everything it hears then counts, so save "hello, is this on?" for another time. After part 4 it asks "All done?", and it stops listening if you say nothing for 10 seconds.
 
    > 1. Coastal Power Systems in Atlanta. Allen Foster, their COO, countersigned the site rollout this morning, so mark it closed won.
    > 2. The final amount on the Coastal rollout was eighty-one thousand five hundred after we dropped the training bundle.

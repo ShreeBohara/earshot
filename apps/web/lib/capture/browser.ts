@@ -11,11 +11,13 @@ import {
 } from "@earshot/voice";
 import { createSessionClient, isIosPlatform } from "@earshot/voice/session";
 import { browserClips } from "../evidence/browser";
+import { browserStorage } from "../evidence/setting";
 import { readRecapLens } from "../recap/setting";
 import { playChime, SpokenConfirmations } from "./audio-out";
 import { CaptureController } from "./controller";
 import { browserDeviceKeys } from "./keys";
 import type { SttOption } from "./providers";
+import { readTalkMode, writeTalkMode } from "./talk-mode";
 import { readWitnessSetting } from "./witness";
 
 function adapterFor(option: SttOption) {
@@ -52,14 +54,19 @@ export function createBrowserCaptureController(): CaptureController {
     ios: browser && isIosPlatform(navigator),
     speech: new SpokenConfirmations(browser ? window.speechSynthesis : undefined),
     chime: playChime,
+    // How the rep talked last on this device (ADR 0065): the next debrief starts that way.
+    talkMode: {
+      read: () => readTalkMode(browserStorage()),
+      save: (mode) => writeTalkMode(mode, browserStorage()),
+    },
     // The second witness: the device's answer, read as each debrief starts, and Groq Whisper on
     // the device's Groq key, decrypted for each request (Phase 4 WP9).
-    witnessSetting: () => (browser ? readWitnessSetting(window.localStorage) : null),
+    witnessSetting: () => readWitnessSetting(browserStorage()),
     createWitness: (key) => createGroqWitness({ key }),
     // Evidence clips (Phase 5 WP9): each turn's audio, encrypted on this device for 24 hours.
     clips: browserClips(),
     // The recap's lens (Phase 5 WP10): the device's choice, read as each debrief ends.
-    recapLens: () => (browser ? readRecapLens(window.localStorage) : null),
+    recapLens: () => readRecapLens(browserStorage()),
   });
 }
 

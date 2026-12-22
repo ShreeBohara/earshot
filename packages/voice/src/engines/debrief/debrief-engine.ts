@@ -358,6 +358,16 @@ export class DebriefEngine implements VoiceEngine {
     else this.#release();
   }
 
+  /**
+   * Tries the speech provider again after the engine gave up on it. Hands-free reconnects now and
+   * sends what it kept since the last final; push-to-talk reconnects on its next press.
+   */
+  retry(): void {
+    if (!RUNNING.has(this.#state)) return;
+    this.#suspended = false;
+    this.#syncWant();
+  }
+
   async setKeyterms(terms: readonly string[]): Promise<void> {
     this.#keyterms = [...terms];
     const connection = this.#connection;
@@ -740,7 +750,7 @@ export class DebriefEngine implements VoiceEngine {
     this.#suspended = false;
     this.#clearTimer("silence");
     if (!this.#streaming) this.#wake(true);
-    else this.#updateState();
+    else this.#syncWant(); // after giving up, talking tries the provider again
     this.#settleHeldTurn();
   }
 
