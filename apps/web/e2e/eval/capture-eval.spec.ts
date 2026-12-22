@@ -11,6 +11,7 @@
 import { pairName } from "@earshot/evals";
 import { expect, test } from "@playwright/test";
 import {
+  accountFor,
   addKeys,
   beforeModelCall,
   beforeStreamOpens,
@@ -85,7 +86,7 @@ for (const { script, pair, title } of runs) {
       await signInWithDemoCrm(page);
       if (pair) {
         await addKeys(page, pair);
-        await openLiveCapture(page, pair, script.callTime);
+        await openLiveCapture(page, pair, script);
         // A refusal's status says what a failed turn can't: 429 and 413 are Groq's limits.
         page.on("response", (response) => {
           const { hostname } = new URL(response.url());
@@ -110,6 +111,13 @@ for (const { script, pair, title } of runs) {
       failure = error;
     }
     const providers = providersOf(tap);
+    // What the session was told, not what was clicked: a debrief on another account, or on none,
+    // scores differently and must not pass for this one.
+    const focus = tap.focus();
+    const account = focus === null ? null : focus?.name;
+    if (pair && !failure && account !== accountFor(script)) {
+      failure = new Error(`ran with ${account ?? "no account"} open, not ${accountFor(script)}`);
+    }
     const result = scriptResult(fx, {
       mode: pair ? "live" : "ci",
       // A rehearsal's numbers must never pass for a provider's.
@@ -121,6 +129,7 @@ for (const { script, pair, title } of runs) {
       events: tap.events(),
       entities: tap.entities(),
       witness: Boolean(pair) && WITNESS,
+      ...(pair && account !== undefined ? { account } : {}),
       problems: [
         ...(failure
           ? [failure instanceof Error ? (failure.message.split("\n")[0] ?? "") : String(failure)]

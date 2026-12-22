@@ -11,6 +11,7 @@
 // own overhead, not the latency a rep feels: that's the live run's (G1b).
 import { TurnOutcome } from "@earshot/core";
 import { z } from "zod";
+import { TUNED_SCRIPTS } from "./live";
 
 export const EVAL_REPORT_VERSION = 1;
 export const BASELINE_VERSION = 1;
@@ -111,8 +112,10 @@ export const EvalScriptResult = z.strictObject({
   peakRms: z.number().nonnegative().nullable(),
   retry: z.int().nonnegative(),
   turns: z.array(EvalTurnResult),
-  /** Whether the second witness listened too. Absent, like the two below, in older reports. */
+  /** Whether the second witness listened too. Absent, like the three below, in older reports. */
   witness: z.boolean().optional(),
+  /** Live runs: the account open during the debrief, by name, or null for none. */
+  account: z.string().nullable().optional(),
   score: EvalScore.optional(),
   usage: EvalUsage.optional(),
   /** Problems with the run as a whole (the page, the audio), apart from any turn's. */
@@ -304,6 +307,39 @@ function cell(text: string): string {
 const usd = (amount: number) => `$${amount.toFixed(4)}`;
 const share = (n: number, of: number) => (of === 0 ? "–" : `${((100 * n) / of).toFixed(1)}%`);
 
+/** Whether a live run chose an account before Start, for the heading; "" when no result says. */
+function accountHeading(results: readonly EvalScriptResult[]): string {
+  const known = results.filter((result) => result.account !== undefined);
+  if (known.length === 0) return "";
+  const chosen = known.filter((result) => result.account !== null).length;
+  if (chosen === 0) return ", no account chosen";
+  if (chosen === results.length) return ", account chosen before Start";
+  return `, account chosen before Start in ${chosen} of ${results.length}`;
+}
+
+/**
+ * The live total that counts, per pair: without the scripts Earshot was tuned on. Nothing when a run
+ * has none of those, or nothing else.
+ */
+function untunedLines(results: readonly EvalScriptResult[]): string[] {
+  const lines: string[] = [];
+  const live = results.filter((result) => result.mode === "live" && result.score);
+  const pairs = new Set(live.map(pairOf));
+  for (const pair of pairs) {
+    const group = live.filter((result) => pairOf(result) === pair);
+    const rest = group.filter((result) => !TUNED_SCRIPTS.includes(result.script));
+    if (rest.length === group.length || rest.length === 0) continue;
+    const tuned = TUNED_SCRIPTS.filter((id) => group.some((result) => result.script === id));
+    const total = (key: keyof z.infer<typeof EvalScore>) =>
+      rest.reduce((sum, result) => sum + (result.score?.[key] ?? 0), 0);
+    lines.push(
+      `**Without ${tuned.join(", ")}, which Earshot was tuned on: ${total("right")} of ${total("expected")} suggestions right, ${total("asked")} asked, ${total("wrong")} wrong, ${total("missed")} missed**${pairs.size > 1 ? ` (${pair})` : ""}.`,
+      "",
+    );
+  }
+  return lines;
+}
+
 /** What only a run on real providers can say, per pair: suggestions, accounts, words, and cost. */
 function liveLines(results: readonly EvalScriptResult[]): string[] {
   const groups = new Map<string, EvalScriptResult[]>();
@@ -345,8 +381,12 @@ export interface ReportMarkdownOptions {
 export function reportMarkdown(report: EvalReport, options: ReportMarkdownOptions): string {
   const { results } = report;
   const passed = results.filter(scriptPassed).length;
-  const lines = [`### ${options.title}: ${passed} of ${results.length} scripts as scripted`, ""];
+  const lines = [
+    `### ${options.title}${accountHeading(results)}: ${passed} of ${results.length} scripts as scripted`,
+    "",
+  ];
   if (results.length === 0) return [...lines, "No results.", ""].join("\n");
+  lines.push(...untunedLines(results));
 
   const turns = results.flatMap((result) => result.turns);
   const okTurns = turns.filter((turn) => turn.problems.length === 0).length;
@@ -394,8 +434,8 @@ export function reportMarkdown(report: EvalReport, options: ReportMarkdownOption
       ? `The first turn's speech reached the page a median ${fmtMs(percentile(onsets, 50))} ms after timing.json's start (counting from getUserMedia; ${onsets.length} runs).`
       : "The first turn's speech was never heard on the page.",
     "",
-    "| Script | Pair | Turns as scripted | Max end of speech → card, ms | Latest press, ms | Problems |",
-    "|---|---|---|---|---|---|",
+    "| Script | Pair | Right | Asked | Wrong | Missed | Turns as scripted | Max end of speech → card, ms | Latest press, ms | Problems |",
+    "|---|---|---|---|---|---|---|---|---|---|",
   );
   for (const result of results) {
     const ok = result.turns.filter((turn) => turn.problems.length === 0).length;
@@ -407,8 +447,12 @@ export function reportMarkdown(report: EvalReport, options: ReportMarkdownOption
         turn.problems.map((problem) => `turn ${turn.index + 1} ${problem}`),
       ),
     ];
+    const { score } = result;
+    const scored = score
+      ? `${score.right} of ${score.expected} | ${score.asked} | ${score.wrong} | ${score.missed}`
+      : "– | – | – | –";
     lines.push(
-      `| ${result.script} | ${cell(pairOf(result))} | ${ok} of ${result.turns.length} | ${fmtMs(
+      `| ${result.script} | ${cell(pairOf(result))} | ${scored} | ${ok} of ${result.turns.length} | ${fmtMs(
         totals.length > 0 ? Math.max(...totals) : null,
       )} | ${fmtMs(late)} | ${cell(problems.slice(0, 3).join("; ") || "–")}${
         problems.length > 3 ? ` (+${problems.length - 3} more)` : ""

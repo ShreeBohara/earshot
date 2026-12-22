@@ -31,6 +31,7 @@
     "cassettes:gen": "tsx scripts/gen-cassettes.ts",
     "debriefs:gen": "tsx scripts/gen-debriefs.ts",
     "eval:budget": "tsx scripts/eval-live-budget.ts",
+    "eval:check-upload": "tsx scripts/check-upload.ts",
     "eval:linking": "tsx scripts/eval-linking.ts",
     "eval:memory": "tsx scripts/eval-memory.ts",
     "eval:memory-model": "tsx scripts/eval-memory-model.ts",

@@ -19,6 +19,7 @@ import {
   llmGapMs,
   parseLiveScripts,
   parsePairs,
+  scriptAccount,
   streamDelayMs,
 } from "@earshot/evals";
 import { expect, type Page } from "@playwright/test";
@@ -30,6 +31,15 @@ export const LIVE = process.env.EARSHOT_EVAL_MODE === "live";
 
 /** EVAL_LIVE_WITNESS=1: the second witness listens too, on the same Groq key. */
 export const WITNESS = process.env.EVAL_LIVE_WITNESS === "1";
+
+/**
+ * A rep chooses the account before Start, and the scripts assume theirs is open, so a run chooses it
+ * too. EVAL_LIVE_ACCOUNT=0 runs without one, as when a rep skips the question.
+ */
+export const ACCOUNT = process.env.EVAL_LIVE_ACCOUNT !== "0";
+
+/** The account a run of `script` chooses, by name; null for none. */
+export const accountFor = (script: DebriefScript) => (ACCOUNT ? scriptAccount(script) : null);
 
 /** EARSHOT_EVAL_SCRIPTS, or the set that fits a day of Groq's free plan. */
 export function liveScripts(): DebriefScript[] {
@@ -80,8 +90,15 @@ export async function addKeys(page: Page, pair: LivePair): Promise<void> {
   }
 }
 
-/** Opens the capture screen at the script's call time, on the pair's providers. */
-export async function openLiveCapture(page: Page, pair: LivePair, callTime: string): Promise<void> {
+/**
+ * Opens the capture screen at the script's call time, on the pair's providers, with the script's
+ * account chosen.
+ */
+export async function openLiveCapture(
+  page: Page,
+  pair: LivePair,
+  script: DebriefScript,
+): Promise<void> {
   const stt = STT_OPTIONS[`${pair.stt.provider}/${pair.stt.model}`];
   const llm = LLM_OPTIONS[`${pair.llm.provider}/${pair.llm.model}`];
   if (!stt || !llm) throw new Error("the capture screen offers no such provider pair");
@@ -90,12 +107,36 @@ export async function openLiveCapture(page: Page, pair: LivePair, callTime: stri
     WITNESS_SETTING_KEY,
     WITNESS ? "groq" : "off",
   ] as const);
-  await page.clock.setFixedTime(new Date(callTime));
+  await page.clock.setFixedTime(new Date(script.callTime));
   await page.goto("/capture");
   await expect(page.getByRole("heading", { level: 1, name: "Debrief" })).toBeVisible();
   await page.getByLabel("Speech-to-text").selectOption(`${stt}:${KEY_LABEL}`);
   await page.getByLabel("Model").selectOption(`${llm}:${KEY_LABEL}`);
+  const account = accountFor(script);
+  if (account) await chooseAccount(page, account);
   await expect(page.getByRole("button", { name: "Start debrief" })).toBeEnabled();
+  await compileStart(page);
+}
+
+/**
+ * Has `next dev` compile the route Start calls, with a request it refuses. The microphone's file
+ * plays from the moment Start opens it, so a compile then would lose the first debrief's first line
+ * (CI's eval has its smoke test to do this).
+ */
+async function compileStart(page: Page): Promise<void> {
+  const response = await page.request.post("/api/sessions", { data: {}, timeout: 180_000 });
+  if (response.ok()) throw new Error("POST /api/sessions took a request with nothing in it");
+}
+
+/** Chooses an account as a rep does: its name in the start screen's search, then the match. */
+async function chooseAccount(page: Page, name: string): Promise<void> {
+  await page.getByRole("combobox", { name: "Which account was this call with?" }).fill(name);
+  await page
+    .getByRole("option")
+    .filter({ has: page.getByText(name, { exact: true }) })
+    // The first search under `next dev` waits for its route to compile.
+    .click({ timeout: 120_000 });
+  await expect(page.getByRole("button", { name: `Remove ${name}`, exact: true })).toBeVisible();
 }
 
 const streamsOpened: number[] = [];

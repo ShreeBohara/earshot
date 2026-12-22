@@ -67,24 +67,30 @@ Find somewhere quiet. Any day works. Earshot opens in your default browser: Chro
 **Once, to set it up,** in the repository on GitHub:
 
 1. **Settings → Environments → New environment,** named exactly `eval-live`.
-2. In that environment, **Add environment secret** twice: `EVAL_DEEPGRAM_KEY` and `EVAL_GROQ_KEY`. The keys go here and nowhere else.
-3. **Settings → Secrets and variables → Actions → Variables → New repository variable:** `EVAL_LIVE_ENABLED`, with the value `true`. This only allows runs. Nothing starts by itself.
+2. In that environment, under **Deployment branches and tags**, choose **Selected branches and tags**, then **Add deployment branch or tag rule**, and enter `main`. Do this before adding a key: without it, a workflow on any branch could read them.
+3. In the same environment, **Add environment secret** twice: `EVAL_DEEPGRAM_KEY` and `EVAL_GROQ_KEY`. The keys go here and nowhere else.
+4. **Settings → Secrets and variables → Actions → Variables → New repository variable:** `EVAL_LIVE_ENABLED`, with the value `true`. This only allows runs. Nothing starts by itself.
 
-**Each time:** **Actions → eval-live → Run workflow.** Leave the boxes empty for the usual run: 8 scripts on Deepgram and Groq. Tick **Second witness on** to see how many wrong accounts it catches; the report then counts them before and after it.
+**Each time:** **Actions → eval-live → Run workflow,** on `main`. Leave the boxes empty for the usual run: 8 scripts on Deepgram and Groq. Tick **Second witness on** to see how many wrong accounts it catches; the report then counts them before and after it. Leave **Choose each script's account before Start** ticked, since that's what a rep does. Untick it to see how Earshot does when they skip the question. The report's heading says which it was.
 
-The report is at the bottom of the run's page. It gives p50 and p95 (the usual time, and the slow one in twenty) from the end of speech to the words and to the card, suggestions right, asked, wrong and missed, wrong accounts, words misheard, and the cost per debrief. A wrong suggestion doesn't fail the run. A red run means a debrief broke or a provider refused it, and the last table says why.
+The report is at the bottom of the run's page. It gives p50 and p95 (the usual time, and the slow one in twenty) from the end of speech to the words and to the card, suggestions right, asked, wrong and missed, wrong accounts, words misheard, and the cost per debrief. The last table has the same four counts for each script. A wrong suggestion doesn't fail the run. A red run means a debrief broke or a provider refused it, and the last table says why.
+
+**Quote the bold line at the top,** the total without `d018`. That's Run A's script, and Earshot's prompt was tuned on how it was misheard, so its own score proves little.
+
+**Your keys stay out of the report.** Before anything is uploaded or shown on the page, the run reads all of it for the keys. If it finds one, the run fails, uploads nothing, and names the file but not the key. Replace that key at its provider.
 
 On a paid Groq key, set the variable `EVAL_LIVE_GROQ_TPM` to your tokens-a-minute limit and the run stops waiting between turns.
 
 ## Reading the numbers
 
-- **Asked** isn't wrong. Earshot found the right record and wanted you to confirm it. Run B chooses no account, so even a perfect run asks about some of the suggestions.
+- **Asked** isn't wrong. Earshot found the right record and wanted you to confirm it. In Run B, with each account chosen, a perfect run gets all 27 suggestions right and asks about none. With the second witness on, it asks about one, in `d021`: the witness hears "Priya Nair's" where Earshot quoted "Priya Nair", and counts that as a different name. Without an account, even a perfect run asks about some.
 - **Cost and limits** (checked 2026-12-21):
 
   | | Run A | Run B |
   |---|---|---|
   | Cost at list price | About half a cent | About 7 cents at most |
   | Groq's free day (100 requests, 200,000 tokens) | 5 requests | 39 requests, at most 152,000 tokens |
+  | The second witness's own free day (100 requests) | 4 requests | 31 requests |
   | How many a day | About 10, on a day without Run B | One, with room for a few of Run A |
 
   Deepgram's free $200 credit covers all of it. Run B refuses to start if it might cost over $1.

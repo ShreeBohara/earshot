@@ -4,6 +4,8 @@
 // above `EVAL_LIVE_BUDGET_USD`. While it runs, it leaves enough time between model calls for
 // Groq's free plan, and opens at most 5 new AssemblyAI streams a minute, the free tier's limit.
 import { priceLlm, priceStt } from "@earshot/voice/prices";
+import type { DebriefScript } from "./schema";
+import { demoCompanyOf, demoEntity } from "./session";
 
 export interface ProviderModel {
   readonly provider: string;
@@ -48,6 +50,21 @@ export const LIVE_SCRIPTS: readonly string[] = [
   "d021",
   "d023",
 ];
+
+/**
+ * Scripts Earshot was tuned on, so a good score on them proves less: the extraction prompt's rule 9
+ * quotes how d018 was misheard (ADR-0063). The report leads with the total without them.
+ */
+export const TUNED_SCRIPTS: readonly string[] = ["d018"];
+
+/**
+ * The account a script assumes is open in Earshot, by name: its `focusEntityId`, or that contact's or
+ * deal's company. Null for a script with none.
+ */
+export function scriptAccount(script: Pick<DebriefScript, "focusEntityId">): string | null {
+  const company = script.focusEntityId ? demoCompanyOf(script.focusEntityId) : undefined;
+  return company ? demoEntity(company).name : null;
+}
 
 /** Script ids from `EARSHOT_EVAL_SCRIPTS`, comma-separated; empty means `LIVE_SCRIPTS`. */
 export function parseLiveScripts(text: string | undefined): string[] {
@@ -113,6 +130,8 @@ export interface PairEstimate {
   readonly pair: LivePair;
   readonly sttUsd: number;
   readonly llmUsd: number;
+  /** The second witness, when it listens too. */
+  readonly witnessUsd: number;
   readonly totalUsd: number;
 }
 
@@ -131,15 +150,40 @@ function estimatedTokens(turns: number): { inputTokens: number; outputTokens: nu
   };
 }
 
+/** Whether the second witness listens too: one Groq Whisper request a turn, whatever the pair. */
+export interface EstimateOptions {
+  readonly witness?: boolean;
+}
+
+/** Groq bills a Whisper request for at least this much audio. */
+const WITNESS_MIN_MS = 10_000;
+
+/**
+ * The most audio the second witness can be billed for in a script, however its length is split
+ * between turns: one turn holds all of it, and every other is billed the minimum.
+ */
+const witnessBilledMs = ({ durationMs, turns }: LiveFixture) =>
+  turns < 1 ? 0 : Math.max(WITNESS_MIN_MS, durationMs) + (turns - 1) * WITNESS_MIN_MS;
+
+function witnessUsd(fixture: LiveFixture): number {
+  const audioMs = witnessBilledMs(fixture);
+  if (audioMs === 0) return 0;
+  const price = priceStt({ ...WITNESS_MODEL, audioMs, socketMs: 0 });
+  if (!price.ok) throw new Error(`no price for ${WITNESS_MODEL.provider}/${WITNESS_MODEL.model}`);
+  return price.costUsd;
+}
+
 /** What a live run of every fixture on every pair should cost at most, from the price table. */
 export function estimateLiveSpend(
   fixtures: readonly LiveFixture[],
   pairs: readonly LivePair[],
+  { witness = false }: EstimateOptions = {},
 ): SpendEstimate {
   const { socketTailMs, safetyFactor } = LIVE_ESTIMATE;
   const estimates = pairs.map((pair) => {
     let stt = 0;
     let llm = 0;
+    let second = 0;
     for (const fixture of fixtures) {
       const sttPrice = priceStt({
         provider: pair.stt.provider,
@@ -156,10 +200,18 @@ export function estimateLiveSpend(
       if (!llmPrice.ok) throw new Error(`no price for ${pair.llm.provider}/${pair.llm.model}`);
       stt += sttPrice.costUsd;
       llm += llmPrice.costUsd;
+      if (witness) second += witnessUsd(fixture);
     }
     const sttUsd = cents(stt * safetyFactor);
     const llmUsd = cents(llm * safetyFactor);
-    return { pair, sttUsd, llmUsd, totalUsd: cents(sttUsd + llmUsd) };
+    const witnessed = cents(second * safetyFactor);
+    return {
+      pair,
+      sttUsd,
+      llmUsd,
+      witnessUsd: witnessed,
+      totalUsd: cents(sttUsd + llmUsd + witnessed),
+    };
   });
   return {
     pairs: estimates,
@@ -187,6 +239,28 @@ export const GROQ_FREE_PLAN = {
   tokensPerMinute: 8_000,
   tokensPerDay: 200_000,
 } as const;
+
+/** The second witness (packages/voice's `WITNESS_MODEL`), which every pair shares. */
+const WITNESS_MODEL: ProviderModel = { provider: "groq", model: "whisper-large-v3-turbo" };
+
+/** The free plan's day for the second witness's model, which is counted apart from the LLM's. */
+export const GROQ_FREE_WITNESS = { requestsPerDay: 100, audioSecondsPerDay: 7_200 } as const;
+
+/** What the second witness asks of Groq in a run: a request a turn, and the audio they carry. */
+export function estimateWitnessDay(
+  fixtures: readonly LiveFixture[],
+  pairs: readonly LivePair[],
+): { readonly requests: number; readonly audioSeconds: number; readonly fits: boolean } {
+  const sum = (of: (fixture: LiveFixture) => number) =>
+    fixtures.reduce((total, fixture) => total + of(fixture), 0) * pairs.length;
+  const requests = sum(({ turns }) => turns);
+  // Counted as it's billed, which can only overstate the day.
+  const audioSeconds = Math.ceil(sum(witnessBilledMs) / 1_000);
+  const fits =
+    requests <= GROQ_FREE_WITNESS.requestsPerDay &&
+    audioSeconds <= GROQ_FREE_WITNESS.audioSecondsPerDay;
+  return { requests, audioSeconds, fits };
+}
 
 /**
  * Groq holds a request's whole output allowance against the minute, not what the answer uses: the

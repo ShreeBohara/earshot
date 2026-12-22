@@ -204,6 +204,13 @@ Harness v1 (ADR-0031) builds on this harness rather than replacing it:
 - **A rehearsal** (`EARSHOT_EVAL_REHEARSAL=1`) answers for the providers in the browser, at $0. It checks the plumbing, never the models.
 - **A run by hand** has its own commands, `scripts/live start` and `scripts/live score` ([docs/live-run.md](../live-run.md)).
 
+## Amendment: what a live run measures, and what leaves it (2026-12-22)
+
+- **The account is chosen first.** A rep picks it before Start, and the scripts assume theirs is open. So each run chooses its script's account in the same picker, and fails if the session didn't get it. `EVAL_LIVE_ACCOUNT=0`, or the workflow's box, runs without one. The report's heading says which it was.
+- **The headline leaves out what Earshot was tuned on** (`TUNED_SCRIPTS`: `d018`, whose misheard words are an example in the prompt, ADR-0063). Add a script there when a prompt, rule or threshold is changed to fit it.
+- **Nothing leaves the runner unread.** The repository is public, and GitHub hides secrets in logs but not in files. Everything to upload goes into one folder, the job summary included. `eval:check-upload` reads all of it for every `EVAL_*_KEY`, and only then is the summary published and the folder uploaded. A hit fails the run. It finds a key as it was typed, not one that was encoded or cut short.
+- **The estimate counts the second witness,** in dollars and against Groq's free day for Whisper.
+
 ## More information
 
 - Phase 3 build spec, WP11. Research notes: `capture_llm_eval.md` §5 (local TTS) and §6 (Chrome's fake microphone).

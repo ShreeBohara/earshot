@@ -32,9 +32,12 @@ export { DEBRIEF_FILES, DEBRIEFS, debrief, debriefAt } from "./debriefs";
 export {
   ANTHROPIC_LIVE_PAIR,
   ASSEMBLYAI_STREAMS_PER_MINUTE,
+  type EstimateOptions,
   estimateGroqDay,
   estimateLiveSpend,
+  estimateWitnessDay,
   GROQ_FREE_PLAN,
+  GROQ_FREE_WITNESS,
   LIVE_ESTIMATE,
   LIVE_PAIRS,
   LIVE_SCRIPTS,
@@ -48,7 +51,9 @@ export {
   parseLiveScripts,
   parsePairs,
   type SpendEstimate,
+  scriptAccount,
   streamDelayMs,
+  TUNED_SCRIPTS,
 } from "./live";
 export {
   BASELINE_VERSION,
