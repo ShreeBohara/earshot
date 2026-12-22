@@ -61,6 +61,7 @@ export function createDeepgramNova3Adapter(options: DeepgramNova3Options = {}): 
     provider: "deepgram",
     model,
     limits,
+    punctuates: options.smartFormat ?? true,
     async connect(opts: SttConnectOptions): Promise<SttConnection> {
       const connection = new Nova3Connection(settings, opts, options, model);
       await connection.opened(opts.signal);

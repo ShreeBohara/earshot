@@ -56,6 +56,11 @@ export interface SttAdapter {
   readonly provider: string;
   readonly model: string;
   readonly limits: SttLimits;
+  /**
+   * Its finals carry punctuation, so a turn that ends without any reads as unfinished. When false,
+   * the text can't say, and a hands-free turn ends when the provider ends it.
+   */
+  readonly punctuates: boolean;
   /** Resolves once the socket is open. Rejects with an `SttConnectError`. */
   connect(opts: SttConnectOptions): Promise<SttConnection>;
 }

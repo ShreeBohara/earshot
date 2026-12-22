@@ -63,6 +63,8 @@ The first debrief on real keys ran on December 21, 2026 (Deepgram and Groq), and
 
 The second real debrief heard "closed won" and lost it in a note, and asked about a deal of the open account. A stage the rep says is now asked about when no card carries it, and such a deal links, marked "matched in context". Tested on those sentences offline; whether the model follows the new instructions needs another real debrief. [Decision](docs/adr/0063-spoken-stages-and-the-open-accounts-deal.md)
 
+The second real debrief, the same day in hands-free, split one line of the script into three turns, because Deepgram's end of turn landed while the rep was already talking again. The engine now keeps a turn open when the rep is talking again or the words read as unfinished. Replayed with that run's timing, the line is one turn; it hasn't been heard on a real microphone yet. [Decision](docs/adr/0061-when-a-hands-free-turn-ends.md)
+
 A rep can also choose the call's account before talking, on the start screen or from the account's page, and give a card without a record one in Capture or the Inbox. Checked with the fake providers only. Decisions: [ADR-0035](docs/adr/0035-the-review-inbox.md), [ADR-0038](docs/adr/0038-corrections-and-follow-up-questions.md)
 
 ### Phase 6 gate evidence

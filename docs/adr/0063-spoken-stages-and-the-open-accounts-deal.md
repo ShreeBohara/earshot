@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (2026-12-21), after the second debrief on real providers. 0061 and 0062 are taken by a branch that isn't merged yet. It adds to ADR-0060 (deal stages) and ADR-0028 (the linker).
+Accepted (2026-12-21), after the second debrief on real providers. 0062 is taken by a branch that isn't merged yet. It adds to ADR-0060 (deal stages) and ADR-0028 (the linker).
 
 ## Context
 

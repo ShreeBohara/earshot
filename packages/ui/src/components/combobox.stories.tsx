@@ -6,6 +6,7 @@ import {
   ComboboxList,
   ComboboxStatus,
 } from "@earshot/ui/components/combobox";
+import { expectVisibleHighlight } from "@earshot/ui/lib/story-highlight";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, screen } from "storybook/test";
 
@@ -57,10 +58,18 @@ export const Playground: Story = {
   },
 };
 
+/** The arrow keys' row shows in both themes: Enter takes it, so it mustn't be a guess. */
 export const Open: Story = {
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("combobox", { name: "Account" }));
-    await expect(await screen.findAllByRole("option")).toHaveLength(4);
+    const options = await screen.findAllByRole("option");
+    await expect(options).toHaveLength(4);
+    await userEvent.keyboard("{ArrowDown}");
+    const row = options[0] as HTMLElement;
+    await expectVisibleHighlight(
+      row,
+      row.closest<HTMLElement>("[data-slot=combobox-content]") as HTMLElement,
+    );
   },
 };
 

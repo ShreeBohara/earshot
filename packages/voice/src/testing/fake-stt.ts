@@ -58,6 +58,19 @@ export interface FakeSttTurn {
   readonly endMs: number;
   /** Word timings in script time. Without them, the turn's time is spread over its words. */
   readonly words?: readonly FakeSttWord[];
+  /**
+   * Pauses in the middle of the turn that the provider takes for its end, as Deepgram does: the
+   * words up to each become a final and an end of turn, sent once `endpointingMs` has passed since
+   * the last of them, even if the next words have begun by then.
+   */
+  readonly pauses?: readonly FakeSttPause[];
+}
+
+export interface FakeSttPause {
+  /** The pause follows this many of the turn's words. */
+  readonly afterWords: number;
+  /** How long it lasts, out of the turn's own time. Ignored with `words`, whose timings say. */
+  readonly ms: number;
 }
 
 export interface FakeSttScript {
@@ -95,6 +108,8 @@ export interface FakeSttOptions {
   readonly createId?: () => string;
   readonly faults?: FakeSttFaults;
   readonly limits?: Partial<SttLimits>;
+  /** Whether the script's text is punctuated (`SttAdapter.punctuates`). On by default. */
+  readonly punctuates?: boolean;
 }
 
 export interface FakeSttStats {
@@ -159,6 +174,48 @@ export function spreadWords(
   return out;
 }
 
+/** What the fake ends as one provider turn: a script turn, or the part of one between pauses. */
+interface Piece {
+  readonly text: string;
+  readonly words: readonly FakeSttWord[];
+  readonly endMs: number;
+  /** Where its script turn starts, in script time. */
+  readonly turnStartMs: number;
+  /** The last piece of its script turn. */
+  readonly last: boolean;
+}
+
+/** A turn's words in script time: its own, or `spreadWords` with its pauses kept clear of words. */
+export function scriptWords(turn: FakeSttTurn): readonly FakeSttWord[] {
+  if (turn.words) return turn.words;
+  const pauses = turn.pauses ?? [];
+  const paused = pauses.reduce((sum, pause) => sum + pause.ms, 0);
+  return spreadWords(turn.text, turn.startMs, turn.endMs - paused).map((word, index) => {
+    const shift = pauses.reduce((sum, p) => (index >= p.afterWords ? sum + p.ms : sum), 0);
+    return { ...word, startMs: word.startMs + shift, endMs: word.endMs + shift };
+  });
+}
+
+function pieces(turn: FakeSttTurn): Piece[] {
+  const pauses = turn.pauses ?? [];
+  const words = scriptWords(turn);
+  const cuts = pauses
+    .map((pause) => pause.afterWords)
+    .filter((count) => count > 0 && count < words.length)
+    .sort((a, b) => a - b);
+  return [...cuts, words.length].map((to, index) => {
+    const part = words.slice(cuts[index - 1] ?? 0, to);
+    const last = to === words.length;
+    return {
+      text: cuts.length === 0 ? turn.text : part.map((word) => word.w).join(" "),
+      words: part,
+      endMs: last ? turn.endMs : (part.at(-1)?.endMs ?? turn.endMs),
+      turnStartMs: turn.startMs,
+      last,
+    };
+  });
+}
+
 interface Interval {
   from: number;
   to: number;
@@ -169,7 +226,7 @@ class FakeStt {
   readonly options: FakeSttOptions;
   readonly clock: Clock;
   readonly createId: () => string;
-  readonly turns: readonly { turn: FakeSttTurn; words: readonly FakeSttWord[] }[];
+  readonly turns: readonly Piece[];
   readonly endpointingSamples: number;
   /** Stream sample ranges heard so far, merged and sorted. */
   heard: Interval[] = [];
@@ -200,10 +257,7 @@ class FakeStt {
     this.clock = options.clock ?? systemClock;
     this.createId = options.createId ?? uuidv7;
     this.endpointingSamples = (options.endpointingMs ?? 800) * SAMPLES_PER_MS;
-    this.turns = options.script.turns.map((turn) => ({
-      turn,
-      words: turn.words ?? spreadWords(turn.text, turn.startMs, turn.endMs),
-    }));
+    this.turns = options.script.turns.flatMap(pieces);
   }
 
   get current() {
@@ -216,7 +270,7 @@ class FakeStt {
     if (!entry) return undefined;
     if (this.options.timeline === "absolute") return scriptMs * SAMPLES_PER_MS;
     if (this.segmentStart === undefined) return undefined;
-    return this.segmentStart + (scriptMs - entry.turn.startMs) * SAMPLES_PER_MS;
+    return this.segmentStart + (scriptMs - entry.turnStartMs) * SAMPLES_PER_MS;
   }
 
   covered(from: number, to: number): boolean {
@@ -272,7 +326,7 @@ class FakeStt {
         })),
         {
           toSessionMs: (ms) => ms,
-          text: whole ? entry.turn.text : words.map((word) => word.w).join(" "),
+          text: whole ? entry.text : words.map((word) => word.w).join(" "),
           createId: this.createId,
         },
       );
@@ -280,6 +334,17 @@ class FakeStt {
     }
     this.turnIndex += 1;
     this.partialWords = 0;
+    return utterances;
+  }
+
+  /** `endTurn` for the rest of the script turn: every piece of it heard so far. */
+  endScriptTurn(): UtteranceFinalV2[] {
+    const utterances: UtteranceFinalV2[] = [];
+    let last: boolean;
+    do {
+      last = this.current?.last ?? true;
+      utterances.push(...this.endTurn());
+    } while (!last);
     return utterances;
   }
 }
@@ -297,6 +362,7 @@ export function createFakeSttAdapter(options: FakeSttOptions): FakeSttAdapter {
     provider: "fake",
     model: "fake",
     limits,
+    punctuates: options.punctuates ?? true,
     async connect(opts: SttConnectOptions): Promise<SttConnection> {
       if (opts.signal?.aborted) throw opts.signal.reason;
       const refuse = options.faults?.refuseConnects;
@@ -385,9 +451,9 @@ class FakeSttConnection implements SttConnection {
     state.stats.finalizes += 1;
     const events: SttEvent[] = [];
     if (state.options.timeline === "absolute") {
-      if (state.heardWords().length > 0) events.push(...finals(state.endTurn()));
+      if (state.heardWords().length > 0) events.push(...finals(state.endScriptTurn()));
     } else if (!state.endedInSegment) {
-      events.push(...finals(state.endTurn()));
+      events.push(...finals(state.endScriptTurn()));
     }
     events.push({ type: "end_of_turn" });
     if (state.options.timeline !== "absolute") {
@@ -443,7 +509,7 @@ class FakeSttConnection implements SttConnection {
           endMs: Math.round(words.at(-1)?.endMs ?? 0),
         });
       }
-      const end = state.streamSample(entry.turn.endMs);
+      const end = state.streamSample(entry.endMs);
       if (end === undefined || clock < end + state.endpointingSamples) return;
       if (words.length === 0) {
         if (state.options.timeline !== "absolute") return; // a press with no words: finalize ends it
@@ -452,7 +518,7 @@ class FakeSttConnection implements SttConnection {
         continue;
       }
       this.#emitTurn([...finals(state.endTurn()), { type: "end_of_turn" }]);
-      if (state.options.timeline !== "absolute") {
+      if (state.options.timeline !== "absolute" && entry.last) {
         state.endedInSegment = true;
         return;
       }

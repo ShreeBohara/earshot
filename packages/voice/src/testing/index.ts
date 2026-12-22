@@ -19,11 +19,13 @@ export {
   type FakeSttAdapter,
   type FakeSttFaults,
   type FakeSttOptions,
+  type FakeSttPause,
   type FakeSttScript,
   type FakeSttStats,
   type FakeSttTurn,
   type FakeSttWord,
   fakeCredential,
+  scriptWords,
   spreadWords,
 } from "./fake-stt";
 export {
