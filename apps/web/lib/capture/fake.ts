@@ -5,7 +5,7 @@
 // the Worker bundle check fails if it ever reaches a bundle (scripts/check-worker-bundle.mjs).
 import type { Cassette } from "@earshot/agent/testing/device";
 import type { EntityRef, LlmProvider, SessionProviders } from "@earshot/core";
-import type { SttAdapter, TempCredential, WitnessRunner } from "@earshot/voice";
+import type { CaptureMode, SttAdapter, TempCredential, WitnessRunner } from "@earshot/voice";
 
 /**
  * The e2e scenario that `wrangler dev src/e2e.ts` serves (apps/edge/src/e2e.ts): a scripted
@@ -34,6 +34,13 @@ export type FakeVoiceSetup =
   | { readonly status: "ready"; readonly scenario: FakeScenario }
   | { readonly status: "unavailable"; readonly scenarioUrl: string };
 
+/** Where a fake engine picks the script up: the next line, and the session's audio clock. */
+export interface FakeLineStart {
+  readonly turn: number;
+  readonly mode: CaptureMode;
+  readonly audioClockMs: number;
+}
+
 /** The pieces a fake session runs on, built in the browser by ./dev/fake-voice.ts. */
 export interface FakeVoice {
   readonly scenario: FakeScenario;
@@ -41,8 +48,11 @@ export interface FakeVoice {
   /** Not a key: a well-formed placeholder for `turn_end`, which the cassettes never read. */
   readonly turnKey: string;
   readonly modelFetch?: (operation: "turn" | "recap") => typeof fetch;
-  /** A fake adapter that says the scenario's lines from `fromTurn` on, one per press. */
-  createAdapter(fromTurn: number): SttAdapter;
+  /**
+   * A fake adapter that says the scenario's lines from `turn` on: one per press, or in hands-free
+   * one after another, with a pause between them.
+   */
+  createAdapter(from: FakeLineStart): SttAdapter;
   credential(): TempCredential;
   /** How long to hold push-to-talk for a whole line to be heard. */
   readonly holdMs: number;

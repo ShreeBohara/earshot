@@ -24,6 +24,11 @@ import {
 /** Each scripted line is spread over this much audio from the start of its press. */
 const LINE_MS = 1_200;
 
+/** Hands-free: the quiet between lines, longer than any wait for the rest of a sentence. */
+const HANDS_FREE_GAP_MS = 3_500;
+/** Hands-free: the quiet after a line that ends it, as Deepgram's default is set. */
+const HANDS_FREE_ENDPOINTING_MS = 1_300;
+
 const normalize = (text: string) => text.replace(/\s+/g, " ").trim();
 
 /**
@@ -88,12 +93,26 @@ export function createFakeVoice(scenario: FakeScenario): FakeVoice {
     providers: { speechToText: { provider: "fake", model: "fake" }, llm: scenario.llm },
     turnKey: `${FAKE_STT_MARKER}.placeholder-turn-key`,
     holdMs: longest + 400,
-    createAdapter: (fromTurn) => {
-      const adapter = createFakeSttAdapter({
-        script: { turns: turns.slice(fromTurn) },
-        // Push-to-talk ends each line on release; the fake never ends one by itself.
-        endpointingMs: 10 * 60 * 1000,
-      });
+    createAdapter: ({ turn: fromTurn, mode, audioClockMs }) => {
+      const left = turns.slice(fromTurn);
+      const adapter = createFakeSttAdapter(
+        mode === "hands_free"
+          ? {
+              script: {
+                turns: left.map(({ text }, index) => {
+                  const startMs = audioClockMs + index * (LINE_MS + HANDS_FREE_GAP_MS);
+                  return { text, startMs, endMs: startMs + LINE_MS };
+                }),
+              },
+              timeline: "absolute",
+              endpointingMs: HANDS_FREE_ENDPOINTING_MS,
+            }
+          : {
+              script: { turns: left },
+              // Push-to-talk ends each line on release; the fake never ends one by itself.
+              endpointingMs: 10 * 60 * 1000,
+            },
+      );
       adapters.push(adapter);
       return adapter;
     },

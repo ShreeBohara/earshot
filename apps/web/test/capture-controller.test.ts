@@ -1092,6 +1092,159 @@ describe("CaptureController with evidence clips (Phase 5 WP9)", () => {
   });
 });
 
+describe("CaptureController when a hands-free debrief goes quiet (ADR 0062)", () => {
+  const FINISHED: FakeScenario = {
+    ...SCENARIO,
+    turns: [{ text: "Met Dana Lee at Acme Corp." }, { text: "That's everything." }],
+  };
+
+  /** A hands-free debrief that has said the scenario's first `lines` lines. */
+  async function handsFree(scenario: FakeScenario, lines: number) {
+    const t = setup();
+    t.controller.toggleHandsFree();
+    t.controller.start({ selection: null, fake: createFakeVoice(scenario) });
+    await settle(100);
+    await t.clock.advance(200);
+    // A line is 1.2 s and ends 1.3 s later; the next begins 3.5 s after it.
+    for (let line = 0; line < lines; line++) await speak(t, line === 0 ? 2_600 : 4_700);
+    await settle(100);
+    expect(t.controller.getState().turnsSent).toBe(lines);
+    return t;
+  }
+  const view = (t: ReturnType<typeof setup>) => {
+    const { allDone, suspended, phase } = t.controller.getState();
+    return { allDone, suspended, phase, mic: t.micOpen() };
+  };
+
+  it("asks as soon as the rep says that's everything, then stops listening, and never ends the debrief", async () => {
+    const t = await handsFree(FINISHED, 2);
+    expect(view(t)).toEqual({ allDone: "said", suspended: false, phase: "live", mic: true });
+    await t.clock.advance(10_000);
+    await settle(100);
+    expect(view(t)).toEqual({ allDone: "said", suspended: true, phase: "live", mic: false });
+    await t.clock.advance(10 * 60_000);
+    await settle(100);
+    expect(view(t)).toEqual({ allDone: "said", suspended: true, phase: "live", mic: false });
+    expect(t.server.received.filter((m) => m.t === "end")).toHaveLength(0);
+    t.controller.dispose();
+  });
+
+  it("asks after half a minute of quiet, and stops listening after a minute", async () => {
+    const t = await handsFree(FINISHED, 1);
+    await t.clock.advance(26_000);
+    expect(view(t)).toMatchObject({ allDone: null, suspended: false });
+    await t.clock.advance(4_000);
+    expect(view(t)).toMatchObject({ allDone: "quiet", suspended: false, mic: true });
+    await t.clock.advance(30_000);
+    await settle(100);
+    expect(view(t)).toMatchObject({ allDone: "quiet", suspended: true, mic: false });
+    t.controller.dispose();
+  });
+
+  it("listens again on Space, on the same session and its audio clock, and hears the next line", async () => {
+    const t = await handsFree(FINISHED, 1);
+    await t.clock.advance(61_000);
+    await settle(100);
+    expect(view(t)).toMatchObject({ allDone: "quiet", suspended: true });
+    t.controller.press(); // what Space calls
+    t.controller.release();
+    await settle(100);
+    await t.clock.advance(200);
+    expect(view(t)).toEqual({ allDone: null, suspended: false, phase: "live", mic: true });
+    expect(t.controller.getState()).toMatchObject({ mode: "hands_free", pressed: false });
+    await speak(t, 2_600);
+    await settle(100);
+    const utterances = t.controller.getState().store?.getState().projections.utterances ?? [];
+    expect(utterances.map((u) => u.text)).toEqual(FINISHED.turns.map((turn) => turn.text));
+    expect(utterances[1]?.startMs).toBeGreaterThan(utterances[0]?.endMs ?? Infinity);
+    expect(t.routes.filter((route) => route.url === "/api/sessions")).toHaveLength(1);
+    t.controller.dispose();
+  });
+
+  it("drops the question when the rep says not yet, or talks on, and asks again after more quiet", async () => {
+    const t = await handsFree(
+      {
+        ...FINISHED,
+        turns: [{ text: "That's it." }, { text: "And Dana wants a deck by Friday." }],
+      },
+      1,
+    );
+    expect(view(t).allDone).toBe("said");
+    t.controller.keepListening();
+    expect(view(t)).toMatchObject({ allDone: null, suspended: false, mic: true });
+    await t.clock.advance(1_000);
+    await speak(t, 3_600); // into the next line
+    expect(t.controller.getState().partial).not.toBeNull();
+    expect(view(t).allDone).toBeNull();
+    await speak(t, 1_200);
+    await t.clock.advance(31_000);
+    expect(view(t)).toMatchObject({ allDone: "quiet", suspended: false });
+    t.controller.dispose();
+  });
+
+  it("takes the question away when words come after it", async () => {
+    const t = await handsFree(
+      {
+        ...FINISHED,
+        turns: [{ text: "That's it." }, { text: "And Dana wants a deck by Friday." }],
+      },
+      1,
+    );
+    expect(view(t).allDone).toBe("said");
+    await speak(t, 3_000);
+    expect(view(t)).toMatchObject({ allDone: null, suspended: false });
+    t.controller.dispose();
+  });
+
+  it("stops listening when nothing is ever said, without asking first", async () => {
+    const t = await handsFree(FINISHED, 0);
+    await t.clock.advance(45_000);
+    expect(view(t)).toMatchObject({ allDone: null, suspended: false });
+    await t.clock.advance(16_000);
+    await settle(100);
+    expect(view(t)).toMatchObject({ allDone: "quiet", suspended: true, mic: false });
+    t.controller.dispose();
+  });
+
+  it("goes on in push-to-talk when the rep switches after the pause, and ends when they say so", async () => {
+    const t = await handsFree(FINISHED, 1);
+    await t.clock.advance(61_000);
+    await settle(100);
+    t.controller.toggleHandsFree();
+    await settle(100);
+    await t.clock.advance(200);
+    expect(t.controller.getState()).toMatchObject({
+      mode: "push_to_talk",
+      allDone: null,
+      suspended: false,
+      capture: { state: "armed" },
+    });
+    t.controller.dispose();
+  });
+
+  it("never asks in push-to-talk", async () => {
+    const t = setup();
+    const fake = createFakeVoice({ ...FINISHED, turns: [{ text: "That's everything." }] });
+    t.controller.start({ selection: null, fake });
+    await settle(100);
+    await t.clock.advance(200);
+    await talk(t, fake.holdMs);
+    await t.clock.advance(5 * 60_000);
+    expect(view(t)).toEqual({ allDone: null, suspended: false, phase: "live", mic: true });
+    t.controller.dispose();
+  });
+
+  it("leaves a pause the rep's device made alone: that one asks nothing", async () => {
+    const t = await handsFree(FINISHED, 2);
+    t.controller.pauseCapture();
+    await settle(100);
+    expect(view(t)).toMatchObject({ allDone: null, suspended: true });
+    await t.clock.advance(5 * 60_000);
+    expect(view(t)).toMatchObject({ allDone: null, suspended: true });
+    t.controller.dispose();
+  });
+});
+
 describe("CaptureController's spoken corrections (Phase 5 WP13)", () => {
   async function liveWithCard(t: ReturnType<typeof setup>) {
     const fake = createFakeVoice(SCENARIO);

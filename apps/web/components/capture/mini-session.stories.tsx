@@ -1,7 +1,7 @@
 import { staticLevels } from "@earshot/ui/components/orb";
 import { bothThemes, bothThemesParameters, themePanel } from "@earshot/ui/lib/story-themes";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, within } from "storybook/test";
+import { expect, fn, userEvent, within } from "storybook/test";
 import { MiniSession } from "./mini-session";
 
 const meta = {
@@ -59,6 +59,26 @@ export const Listening: Story = { args: { pressed: true, status: "Listening" } }
 /** iOS home-screen app after navigating: WebKit stopped the mic, so the bar offers Resume. */
 export const PausedByNavigation: Story = {
   args: { suspended: true, status: "Paused", canTalk: false },
+};
+
+/** Hands-free went quiet and stopped listening: End is the main button, Resume beside it. */
+export const AllDone: Story = {
+  args: {
+    allDone: true,
+    suspended: true,
+    canTalk: false,
+    mode: "hands_free",
+    status: "Not listening",
+    lastLine: "That's everything.",
+  },
+  play: async ({ args, canvasElement }) => {
+    const bar = within(themePanel(canvasElement));
+    await expect(bar.getByText("All done? · Not listening")).toBeVisible();
+    await userEvent.click(bar.getByRole("button", { name: "Resume" }));
+    await expect(args.onResume).toHaveBeenCalledTimes(1);
+    await userEvent.click(bar.getByRole("button", { name: "End" }));
+    await expect(args.onEnd).toHaveBeenCalledTimes(1);
+  },
 };
 
 export const NothingSaidYet: Story = { args: { lastLine: null, proposalCount: 0 } };
