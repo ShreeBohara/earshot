@@ -176,6 +176,13 @@
       "when": 1795641390578,
       "tag": "0024_provider_connections",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1795641391578,
+      "tag": "0025_commitment_ledger",
+      "breakpoints": true
     }
   ]
 }

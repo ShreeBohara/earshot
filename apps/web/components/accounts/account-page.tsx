@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ACCOUNT_COPY } from "@/lib/accounts/copy";
 import type { AccountView, TimelineItem, TimelinePage } from "@/lib/accounts/types";
+import type { AccountCommitmentsView } from "@/lib/commitments/types";
 import { AccountCommitments, AccountPeople } from "./account-aside";
 import { AccountAsk } from "./account-ask";
 import { AccountHeader } from "./account-header";
@@ -30,11 +31,20 @@ async function olderPage(accountId: string, cursor: string): Promise<TimelinePag
 
 /**
  * An account page (Phase 7 WP3), in the page: the header, the reader, the timeline with "Load
- * older", and the people and commitments beside them. A citation shows its turn: older pages load
+ * older", and the people and open commitments (WP4) beside them. A citation shows its turn: older pages load
  * until the turn is on the page, then it scrolls into view (at once under reduced motion), takes
  * focus, and stays highlighted until another citation is shown.
  */
-export function AccountPage({ view, scripted }: { view: AccountView; scripted: boolean }) {
+export function AccountPage({
+  view,
+  commitments,
+  scripted,
+}: {
+  view: AccountView;
+  /** The account's open commitments (Phase 7 WP4). */
+  commitments: AccountCommitmentsView | null;
+  scripted: boolean;
+}) {
   const accountId = view.account.id;
   const [items, setItems] = useState(view.timeline.items);
   const [older, setOlder] = useState(view.timeline.older);
@@ -126,7 +136,7 @@ export function AccountPage({ view, scripted }: { view: AccountView; scripted: b
         </div>
         <aside aria-label="About this account" className="flex min-w-0 flex-col gap-10">
           <AccountPeople people={view.people} />
-          <AccountCommitments />
+          <AccountCommitments accountId={accountId} view={commitments} />
         </aside>
       </div>
     </div>

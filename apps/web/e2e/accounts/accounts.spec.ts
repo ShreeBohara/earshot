@@ -152,8 +152,9 @@ test("lists, searches, and opens an account, with where its values came from and
   await expect(people).toContainText("Dana LeeGeneral Manager");
   await expect(people).toContainText("acme-dynamics.example");
   await expect(people).not.toContainText("@");
+  // Nothing accepted yet, so nothing open (Phase 7 WP4 fills this; e2e/commitments/ covers it).
   await expect(page.locator("[data-slot=account-commitments]")).toContainText(
-    "will be listed here",
+    "Nothing open on this account.",
   );
 
   // In the inbox: approve the Feb 23 debrief's deal update (stage and amount) and let it sync,

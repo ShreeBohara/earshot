@@ -30,6 +30,25 @@ export {
 } from "./audit-chain";
 export { createHttpDb, createPoolDb, type HttpDb, type PoolDb } from "./client";
 export {
+  ACCEPTED_STATUSES,
+  type CommitmentChange,
+  type CommitmentEvidence,
+  type CommitmentOwner,
+  type CommitmentOwnerSource,
+  type CommitmentState,
+  type CommitmentStatus,
+  type CommitmentUpdateOutcome,
+  type CommitmentValues,
+  commitmentValues,
+  daysBefore,
+  isoDate,
+  KEPT_RATE_DAYS,
+  KEPT_RATE_MIN,
+  type KeptRate,
+  keptRates,
+  updateCommitment,
+} from "./commitments";
+export {
   type CorrectionReadInput,
   type CorrectionUtteranceV3,
   type CorrectionWords,

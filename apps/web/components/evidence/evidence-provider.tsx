@@ -13,7 +13,12 @@ import { browserEvidence, claimBrowserClips } from "@/lib/evidence/browser";
 import type { EvidenceHub } from "@/lib/evidence/hub";
 import { CLIPS_OWNER_KEY, clipsOwner } from "@/lib/evidence/owner";
 import { browserStorage } from "@/lib/evidence/setting";
-import { type CardEvidence, cardEvidence, type EvidenceSession } from "@/lib/evidence/state";
+import {
+  type CardEvidence,
+  cardEvidence,
+  type EvidenceInputs,
+  type EvidenceSession,
+} from "@/lib/evidence/state";
 import type { InboxProposal } from "@/lib/inbox/types";
 import { useClipsSetting } from "./use-clips-setting";
 
@@ -97,15 +102,12 @@ export function useEvidenceHub(): EvidenceHub | null {
 }
 
 /**
- * What a card can play, and why the rest can't, kept current: the session's clips as read, this
- * device's setting, and the cards' clock. Null where clips don't exist, or before the hub has read
- * anything, so the card renders as it would without clips.
+ * What a span of a debrief's words can do on this device, kept current: the session's clips as
+ * read, this device's setting, and the cards' clock. Null where clips don't exist, or before the
+ * hub has read anything, so whatever uses it renders as it would without clips. The inbox's cards
+ * read it through `useCardEvidence`; the commitment ledger's rows (Phase 7 WP4) read it directly.
  */
-export function useCardEvidence(
-  session: EvidenceSession,
-  proposal: Pick<InboxProposal, "proposalId" | "target" | "fields">,
-  targetShown: boolean,
-): CardEvidence | null {
+export function useEvidenceInputs(session: EvidenceSession): EvidenceInputs | null {
   const hub = useEvidenceHub();
   const [setting] = useClipsSetting();
   const { sessionId, startedAt, endedAt, recordedHere } = session;
@@ -127,12 +129,25 @@ export function useCardEvidence(
   return useMemo(
     () =>
       hub && index
-        ? cardEvidence(
-            { setting, index, session: { sessionId, startedAt, endedAt, recordedHere }, now },
-            proposal,
-            targetShown,
-          )
+        ? { setting, index, session: { sessionId, startedAt, endedAt, recordedHere }, now }
         : null,
-    [hub, index, setting, sessionId, startedAt, endedAt, recordedHere, now, proposal, targetShown],
+    [hub, index, setting, sessionId, startedAt, endedAt, recordedHere, now],
+  );
+}
+
+/**
+ * What a card can play, and why the rest can't, kept current (`useEvidenceInputs`). Null where
+ * clips don't exist, or before the hub has read anything, so the card renders as it would without
+ * clips.
+ */
+export function useCardEvidence(
+  session: EvidenceSession,
+  proposal: Pick<InboxProposal, "proposalId" | "target" | "fields">,
+  targetShown: boolean,
+): CardEvidence | null {
+  const inputs = useEvidenceInputs(session);
+  return useMemo(
+    () => (inputs ? cardEvidence(inputs, proposal, targetShown) : null),
+    [inputs, proposal, targetShown],
   );
 }

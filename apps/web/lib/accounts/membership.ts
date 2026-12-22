@@ -16,7 +16,11 @@
 // proposal another replaced (`superseded`) targets nothing, and neither does one the rep rejected:
 // a rejection says the proposal is wrong, and a wrong account is the commonest reason. A debrief
 // belongs to the account when any of its turns does, and shows only those turns.
-import type { ProposalStatus } from "@earshot/events";
+import { type ProposalStatus, proposalTarget } from "@earshot/events";
+
+// The target rule itself lives in @earshot/events, which the commitment ledger's projection reads
+// too (docs/adr/0059): one rule for an account's turns and its commitments.
+export { proposalTarget, recordTarget } from "@earshot/events";
 
 /** What the rule reads of a proposal: its status, its targets, and its evidence. */
 export interface MemberProposal {
@@ -34,23 +38,6 @@ export interface MemberProposal {
   readonly fields: Readonly<
     Record<string, { readonly evidence: { readonly utteranceId: string } }>
   >;
-}
-
-/**
- * The record a proposal is about: the reviewer's choice, else the linker's; null for a new record
- * or none. In lower case. Its status doesn't matter here.
- */
-export function recordTarget(proposal: Pick<MemberProposal, "target" | "review">): string | null {
-  const chosen = proposal.review?.target;
-  const id = chosen ? chosen.entityId : proposal.target.entityId;
-  return id === null ? null : id.toLowerCase();
-}
-
-/** The record a proposal targets, by the rule; null for none. Ids compare in lower case. */
-export function proposalTarget(proposal: Pick<MemberProposal, "status" | "target" | "review">) {
-  if (proposal.status === "superseded" || proposal.status === "rejected") return null;
-  const company = proposal.target.company?.entityId ?? null;
-  return recordTarget(proposal) ?? (company === null ? null : company.toLowerCase());
 }
 
 /** The turns that made a proposal: every utterance its evidence quotes, in lower case. */

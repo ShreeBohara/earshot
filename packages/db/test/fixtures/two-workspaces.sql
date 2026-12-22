@@ -79,12 +79,6 @@ insert into proposals (id, workspace_id, session_id, type, target_entity_id, fie
    'b0000000-0000-4000-8000-000000000004', 'note', 'b0000000-0000-4000-8000-000000000003',
    '{"body": {"value": "Called Sam.", "evidence": []}}');
 
-insert into commitments (id, workspace_id, owner, counterpart, text, due_at) values
-  ('a0000000-0000-4000-8000-000000000009', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
-   'rep', 'Dana Lee', 'Send the security questionnaire', '2026-11-19T17:00:00Z'),
-  ('b0000000-0000-4000-8000-000000000009', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
-   'prospect', 'Sam Ortiz', 'Share the budget', null);
-
 insert into facts (id, workspace_id, entity_id, key, value, valid_from) values
   ('a0000000-0000-4000-8000-000000000010', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
    'a0000000-0000-4000-8000-000000000003', 'champion', '"Dana Lee"', '2026-10-03T00:00:00Z'),
@@ -147,3 +141,15 @@ insert into crm_demo_activities (id, workspace_id, kind, entity_id, write_id, bo
   ('b0000000-0000-4000-8000-000000000015', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'note',
    'b0000000-0000-4000-8000-000000000003', 'es_bbbbbbbbbbbbbbbbbbbb',
    E'Called Sam.\n\nvia Earshot · ref es_bbbbbbbbbbbbbbbbbbbb', '2026-11-15T18:10:00Z');
+
+-- Each commitment comes from its session's proposal. Last too: its session and proposal columns
+-- are migration 0025's.
+insert into commitments (id, workspace_id, session_id, proposal_id, owner, owner_source,
+                         counterpart, text, due_date, said_at) values
+  ('a0000000-0000-4000-8000-000000000009', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+   'a0000000-0000-4000-8000-000000000004', 'a0000000-0000-4000-8000-000000000007',
+   'rep', 'said', 'Dana Lee', 'Send the security questionnaire', '2026-11-19',
+   '2026-11-10T19:05:00Z'),
+  ('b0000000-0000-4000-8000-000000000009', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+   'b0000000-0000-4000-8000-000000000004', 'b0000000-0000-4000-8000-000000000007',
+   'prospect', 'said', 'Sam Ortiz', 'Share the budget', null, '2026-11-12T15:20:00Z');
