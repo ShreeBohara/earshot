@@ -211,6 +211,13 @@ Harness v1 (ADR-0031) builds on this harness rather than replacing it:
 - **Nothing leaves the runner unread.** The repository is public, and GitHub hides secrets in logs but not in files. Everything to upload goes into one folder, the job summary included. `eval:check-upload` reads all of it for every `EVAL_*_KEY`, and only then is the summary published and the folder uploaded. A hit fails the run. It finds a key as it was typed, not one that was encoded or cut short.
 - **The estimate counts the second witness,** in dollars and against Groq's free day for Whisper.
 
+## Amendment: a quick check, as text (2026-12-22)
+
+- **The same score without the audio.** Run B takes 35 minutes and half of Groq's free day, too much to try each fix. `eval:quick` sends its 8 scripts as text through the smoke eval's runner (ADR-0031) and scores them with the live eval's own functions. It's a second job in `eval-live`, under the same switch, environment, budget and key check.
+- **Run B is the "before".** The words are the ones Deepgram heard then, from the report committed as `baselines/live-2026-12-22.report.json`, so hearing can't move the score. A script that run didn't play is sent in its own words, and the report marks it.
+- **Paced by use, not by the clock.** The fixed 54 s wait protects the latency a live run measures. This one measures none, so it waits only until the minute has room, by what each answer used. It sits out a 429 before the extractor sees it.
+- **A bigger model, for the test only.** `openai/gpt-oss-120b` has the same free limits and strict schemas as the product's `openai/gpt-oss-20b`, at about twice the price. The check swaps the model's name in the request, so `LLM_MODELS` and the extractor still allow only the product's.
+
 ## More information
 
 - Phase 3 build spec, WP11. Research notes: `capture_llm_eval.md` §5 (local TTS) and §6 (Chrome's fake microphone).

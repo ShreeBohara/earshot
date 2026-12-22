@@ -18,6 +18,9 @@ name: eval-live
 # - it's paced for Groq's free plan (8,000 tokens a minute), and the default scripts fit in one day
 #   of it (200,000 tokens). EVAL_LIVE_GROQ_TPM (a repository variable) speeds it up on a paid key.
 #
+# Ticking "quick" runs the quick check instead (the `quick` job): the same debriefs as text on Groq
+# alone, in minutes, under every guard above (packages/evals/src/quick.ts).
+#
 # It runs against `next dev` and the production edge entry (`wrangler dev src/index.ts`): the
 # production build G1b asks for needs a deployed stack (spec §6). Its report and a draft
 # baselines/live-<date>.json are artifacts to review before committing.
@@ -41,6 +44,17 @@ on:
         description: Choose each script's account before Start, as a rep does
         type: boolean
         default: true
+      quick:
+        description: Quick check instead, text only on Groq (about 10 minutes; ignores pairs, witness and account)
+        type: boolean
+        default: false
+      model:
+        description: The quick check's model (the product uses gpt-oss-20b)
+        type: choice
+        options:
+          - openai/gpt-oss-20b
+          - openai/gpt-oss-120b
+        default: openai/gpt-oss-20b
 
 permissions:
   contents: read
@@ -55,7 +69,7 @@ env:
 
 jobs:
   live:
-    if: vars.EVAL_LIVE_ENABLED == 'true'
+    if: vars.EVAL_LIVE_ENABLED == 'true' && !inputs.quick
     runs-on: ubuntu-latest
     timeout-minutes: 180
     environment: eval-live
@@ -143,6 +157,58 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: eval-live
+          path: ${{ runner.temp }}/eval
+          retention-days: 30
+          if-no-files-found: ignore
+
+  quick:
+    if: vars.EVAL_LIVE_ENABLED == 'true' && inputs.quick
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: eval-live
+    env:
+      BUDGET: ${{ vars.EVAL_LIVE_BUDGET_USD || '1.00' }}
+      MODEL: ${{ inputs.model }}
+      SCRIPTS: ${{ inputs.scripts }}
+      EVAL_LIVE_GROQ_TPM: ${{ vars.EVAL_LIVE_GROQ_TPM }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Budget guard (refuses to start above EVAL_LIVE_BUDGET_USD)
+        run: >-
+          pnpm --filter @earshot/evals eval:quick --estimate --budget "$BUDGET" --model "$MODEL"
+          --scripts "$SCRIPTS" --summary "$GITHUB_STEP_SUMMARY"
+      - name: Quick check (text only, on Groq)
+        id: live
+        env:
+          OUT: ${{ runner.temp }}/eval
+          EVAL_GROQ_KEY: ${{ secrets.EVAL_GROQ_KEY }}
+        # Without the job summary's path: this step has the key, and nothing checks what it writes there.
+        run: >-
+          env -u GITHUB_STEP_SUMMARY
+          pnpm --filter @earshot/evals eval:quick --budget "$BUDGET" --model "$MODEL"
+          --scripts "$SCRIPTS" --out "$OUT"
+      - name: Check the folder for the key, then publish the summary
+        id: keycheck
+        if: ${{ !cancelled() && steps.live.outcome != 'skipped' }}
+        env:
+          OUT: ${{ runner.temp }}/eval
+          EVAL_GROQ_KEY: ${{ secrets.EVAL_GROQ_KEY }}
+        run: >-
+          mkdir -p "$OUT" && pnpm --filter @earshot/evals eval:check-upload "$OUT"
+          --publish "$OUT/summary.md" --summary "$GITHUB_STEP_SUMMARY"
+      - name: Upload the report
+        if: ${{ !cancelled() && steps.keycheck.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: eval-quick
           path: ${{ runner.temp }}/eval
           retention-days: 30
           if-no-files-found: ignore
