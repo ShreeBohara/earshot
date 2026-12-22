@@ -83,7 +83,9 @@ export async function rehearse(context: BrowserContext, script: DebriefScript): 
     await route.fulfill({ headers, json: { text, words: timed(text, 0, 3) } });
   });
 
-  // Deepgram Nova-3: one line of the script per Finalize that follows some audio.
+  // Deepgram Nova-3: one line of the script per Finalize that follows some audio, and its first word
+  // while the audio comes in. Without that interim word the engine takes the provider's turn for
+  // closed, and ends a turn after 600 ms instead of 1.5 s.
   let heard = 0;
   await context.routeWebSocket(/^wss:\/\//, (socket) => {
     if (new URL(socket.url()).hostname !== "api.deepgram.com") {
@@ -92,9 +94,23 @@ export async function rehearse(context: BrowserContext, script: DebriefScript): 
     }
     let bytes = 0;
     let finalized = 0;
+    let begun = false;
     socket.onMessage(async (message) => {
       if (typeof message !== "string") {
         bytes += message.byteLength;
+        const line = script.turns[heard];
+        if (begun || !line || bytes - finalized < BYTES_PER_SECOND / 2) return;
+        begun = true;
+        const start = finalized / BYTES_PER_SECOND;
+        const words = timed(turnTranscript(line).split(/\s+/)[0] ?? "", start, 0.5);
+        const transcript = words[0]?.word ?? "";
+        socket.send(
+          JSON.stringify({
+            type: "Results",
+            is_final: false,
+            channel: { alternatives: [{ transcript, words }] },
+          }),
+        );
         return;
       }
       const { type } = JSON.parse(message) as { type?: string };
@@ -103,6 +119,7 @@ export async function rehearse(context: BrowserContext, script: DebriefScript): 
         const start = finalized / BYTES_PER_SECOND;
         const seconds = (bytes - finalized) / BYTES_PER_SECOND;
         finalized = bytes;
+        begun = false;
         const line = seconds > 0 ? script.turns[heard] : undefined;
         if (line) heard++;
         const transcript = line ? turnTranscript(line) : "";
