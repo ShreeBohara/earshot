@@ -1,11 +1,16 @@
 import { Toaster } from "@earshot/ui/components/toast";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, screen, userEvent, waitFor, within } from "storybook/test";
+import type { CorrectionSink } from "@/lib/inbox/corrections";
+import { localRecordSource } from "@/lib/inbox/records";
 import type { ReviewSink } from "@/lib/inbox/sinks";
+import type { InboxData } from "@/lib/inbox/types";
 import {
   AUTO_APPROVED,
   EMPTY_INBOX,
+  ENTITY_IDS,
   INBOX,
+  NO_RECORD,
   PLAIN,
   POLICY_INBOX,
   QUESTION,
@@ -281,4 +286,44 @@ export const ApprovedByPolicyDark: Story = {
   ...ApprovedByPolicy,
   name: "Approved by policy (dark)",
   globals: { theme: "dark" },
+};
+
+/** An inbox whose first card has no record, beside one about Sean Murphy. */
+const RECORDLESS: InboxData = {
+  ...POLICY_INBOX,
+  sessions: POLICY_INBOX.sessions.map((session) => ({
+    ...session,
+    proposals: [NO_RECORD, PLAIN],
+  })),
+};
+const picked: Parameters<CorrectionSink["correct"]>[0][] = [];
+
+/**
+ * A card with no record: Accept moves to the choices instead of only refusing, and 1 sets the
+ * likeliest record, by its id.
+ */
+export const SetRecord: Story = {
+  args: {
+    initial: RECORDLESS,
+    records: localRecordSource(RECORDLESS.entities, null),
+    corrections: {
+      correct: async (correction) => {
+        picked.push(correction);
+        return { ok: true };
+      },
+      skip: async () => ({ ok: true }),
+    },
+  },
+  play: async ({ canvas }) => {
+    const card = canvas.getAllByRole("article")[0] as HTMLElement;
+    card.focus();
+    await userEvent.keyboard("a");
+    const first = within(card).getByRole("button", { name: /Sean Murphy/ });
+    await waitFor(() => expect(first).toHaveFocus());
+    await expect(within(card).getByText("Choose a record first, then accept.")).toBeVisible();
+    await userEvent.keyboard("1");
+    await waitFor(() =>
+      expect(picked.at(-1)).toMatchObject({ field: "target", entityId: ENTITY_IDS.sean }),
+    );
+  },
 };

@@ -158,10 +158,10 @@ describe("SessionClient.sendCorrection", () => {
     const route = vi.fn<CorrectionRoute>(async () => ({ proposalId: "p2" }));
     const { server, client } = await harness({ route });
     const entityId = "0000000e-0000-7000-8000-0000000000aa";
+    const { questionId: _question, ...unasked } = correction;
     const picked = {
-      ...correction,
+      ...unasked,
       field: "target",
-      questionId: null,
       typed: { ...correction.typed, text: "Allen Foster" },
       entityId,
     };

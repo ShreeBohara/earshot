@@ -10,6 +10,7 @@ import {
   CONFLICT,
   CRM_CHANGED,
   ENTITIES,
+  ENTITY_IDS,
   NAME_NOTE,
   NO_RECORD,
   PLAIN,
@@ -181,6 +182,69 @@ export const NoRecord: Story = {
     await expect(panel.getByRole("button", { name: "Accept" })).toHaveAccessibleDescription(
       "There's no record to add this to. Reject it, or correct it with C.",
     );
+  },
+};
+
+const RECORDS = [
+  { id: ENTITY_IDS.acme, name: "Acme Corp", detail: "Account" },
+  { id: ENTITY_IDS.sean, name: "Sean Murphy", detail: "Contact · Acme Corp" },
+];
+
+/**
+ * No record, where one can be given: the likeliest few to press, a search over the rest, and Accept
+ * stepping back until there's a record.
+ */
+export const ChooseRecord: Story = {
+  args: {
+    proposal: NO_RECORD,
+    record: {
+      suggestions: RECORDS,
+      search: async () => RECORDS,
+      busy: false,
+      error: null,
+      pick: fn(),
+    },
+  },
+  play: async ({ args, canvasElement }) => {
+    const panel = within(themePanel(canvasElement));
+    const chooser = within(panel.getByRole("group", { name: "Which record?" }));
+    await userEvent.click(chooser.getByRole("button", { name: /Sean Murphy/ }));
+    await expect(args.record?.pick).toHaveBeenCalledWith(RECORDS[1]);
+    await expect(chooser.getByRole("combobox", { name: "Search for a record" })).toBeVisible();
+  },
+};
+
+/** The pick didn't go through: the chooser stays, and says why. */
+export const ChooseRecordFailed: Story = {
+  args: {
+    proposal: NO_RECORD,
+    record: {
+      suggestions: [],
+      search: async () => RECORDS,
+      busy: false,
+      error: "That record changed in the CRM. Reload and choose again.",
+      pick: fn(),
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const panel = within(themePanel(canvasElement));
+    await expect(panel.getByRole("alert")).toHaveTextContent(/^That record changed/);
+  },
+};
+
+/** The linker asked about one record alone: a plain question, with no odds to read as doubt. */
+export const OneCandidate: Story = {
+  args: {
+    proposal: {
+      ...QUESTION,
+      target: { ...QUESTION.target, candidates: [{ entityId: ENTITY_IDS.dana, p: 0.21 }] },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const panel = within(themePanel(canvasElement));
+    await expect(panel.getByText("Is this about Dana Lee?")).toBeVisible();
+    await expect(panel.getByRole("radiogroup", { name: "Is it this one?" })).toBeVisible();
+    await expect(panel.queryByText(/%/)).toBeNull();
   },
 };
 

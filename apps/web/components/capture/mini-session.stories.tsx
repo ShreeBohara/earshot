@@ -44,6 +44,16 @@ export const Docked: Story = {
   },
 };
 
+/** Started with an account chosen: its name beside the status. */
+export const WithAccount: Story = {
+  args: { account: "Coastal Power Systems" },
+  play: async ({ canvasElement }) => {
+    await expect(
+      within(themePanel(canvasElement)).getByText("Ready: hold to talk · Coastal Power Systems"),
+    ).toBeVisible();
+  },
+};
+
 export const Listening: Story = { args: { pressed: true, status: "Listening" } };
 
 /** iOS home-screen app after navigating: WebKit stopped the mic, so the bar offers Resume. */

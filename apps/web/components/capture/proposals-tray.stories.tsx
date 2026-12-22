@@ -136,6 +136,54 @@ export const Reviewing: Story = {
   },
 };
 
+/**
+ * A card with no record in the tray: the debrief's own records to choose from, and the pick goes
+ * over the session socket with the record's id.
+ */
+const sendCorrection = fn(async () => ({ ok: true as const, via: "socket" as const }));
+const [, dealCard] = PROPOSALS;
+export const SetRecord: Story = {
+  args: {
+    proposals: dealCard
+      ? [
+          {
+            ...dealCard,
+            targetEntityId: null,
+            target: {
+              ...dealCard.target,
+              decision: "none",
+              entityId: null,
+              basis: null,
+              p: null,
+              candidates: [],
+            },
+          },
+        ]
+      : [],
+    focusEntityId: ENTITIES[0]?.id ?? null,
+    review: {
+      writer,
+      startedAt: "2026-11-20T14:14:00.000Z",
+      endedAt: null,
+      sealedAt: null,
+      corrections: {
+        sendCorrection,
+        sendFollowupSkip: async () => ({ ok: true, via: "socket" }),
+      },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const panel = within(themePanel(canvasElement));
+    const chooser = within(panel.getByRole("group", { name: "Which record?" }));
+    await userEvent.click(chooser.getByRole("button", { name: /Acme Corp - Security Platform/ }));
+    await waitFor(() =>
+      expect(sendCorrection).toHaveBeenCalledWith(
+        expect.objectContaining({ field: "target", entityId: ENTITIES[1]?.id }),
+      ),
+    );
+  },
+};
+
 /** Sealed: the tray says the debrief is done and links to the inbox, and keeps working. */
 export const HandedOver: Story = {
   args: {
