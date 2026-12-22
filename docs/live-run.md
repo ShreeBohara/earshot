@@ -55,6 +55,7 @@ Find somewhere quiet. Any day works. Earshot opens in your default browser: Chro
 | "Something is already running on port…" | If Earshot is open in another Terminal, press Ctrl+C there and start again. If another program has the port, do what the message says, and use the same port each time: the browser keeps your keys per port. |
 | "Earshot needs Node 26" | Run `nvm install 26`, then start again. |
 | The browser didn't open, or it asks for your email | Press Enter in Terminal for a new sign-in link. Each works once, for 5 minutes. No email is ever sent. |
+| "Next.js's saved build files are damaged", or every page hangs | Press Ctrl+C, run `rm -rf apps/web/.next/dev`, and start again. The first pages take a minute or two to rebuild. Your debriefs and keys stay. |
 | A key says **Rejected** | Copy it again, all of it. If it still fails, make a new key. |
 | No words appear | Check that the browser may use the microphone (the icon beside the address), and that the right one is picked in the Mac's Sound settings. |
 | "The model provider is limiting requests" | Groq's free limit. Earshot waits it out and carries on, so leave it a minute. A part that still gets no card counts as missed. |

@@ -57,8 +57,29 @@ let stopping = false;
 function stop(code: number): void {
   if (stopping) return;
   stopping = true;
+  // Let them finish: Next.js saves its build files as it closes, and a half-saved set can crash the
+  // next start.
+  const closed = servers
+    .filter((server) => server.exitCode === null && server.signalCode === null)
+    .map((server) => new Promise((resolve) => server.once("exit", resolve)));
   for (const server of servers) server.kill("SIGINT");
-  setTimeout(() => process.exit(code), 1_500);
+  setTimeout(() => process.exit(code), 15_000);
+  void Promise.all(closed).then(() => process.exit(code));
+}
+
+let ready = false;
+let damaged = false;
+
+/** Says once that Next.js's saved build files are damaged, and stops if no page can open yet. */
+function noticeDamage(line: string): void {
+  if (stopping || damaged) return;
+  if (!/missing in memory or persistent storage|Node\.js process exited with signal/.test(line))
+    return;
+  damaged = true;
+  console.error(
+    `\nNext.js's saved build files are damaged. ${ready ? "Press Ctrl+C, run" : "Run"} "rm -rf apps/web/.next/dev", then start again. Your debriefs and keys stay.\n`,
+  );
+  if (!ready) stop(1);
 }
 
 function start(command: string, args: string[], env: Record<string, string> = {}): ChildProcess {
@@ -66,6 +87,9 @@ function start(command: string, args: string[], env: Record<string, string> = {}
     cwd: WEB,
     env: { ...process.env, ...env },
     stdio: ["ignore", "pipe", "pipe"],
+    // Its own process group: Ctrl+C or a closed window would otherwise also kill the bundler's
+    // helpers mid-build, and Next.js saves that crash and repeats it on the next start.
+    detached: true,
   });
   servers.push(child);
   child.on("exit", (code) => {
@@ -135,10 +159,12 @@ async function main(): Promise<void> {
     printed += chunk.toString("utf8");
     const lines = printed.split("\n");
     printed = lines.pop() ?? "";
+    lines.forEach(noticeDamage);
     links.push(...lines.filter((line) => line.startsWith(`${origin}/api/auth/magic-link/verify?`)));
   });
   // Quiet unless something goes wrong: the servers' errors, and nothing else.
   next.stderr?.pipe(process.stderr);
+  if (next.stderr) createInterface({ input: next.stderr }).on("line", noticeDamage);
   worker.stderr?.pipe(process.stderr);
   worker.stdout?.resume();
   await Promise.all([until(`${origin}/sign-in`), until(`${edge}/health`)]);
@@ -180,6 +206,7 @@ async function main(): Promise<void> {
       `\n${open ? "Your browser is opening Earshot. If it isn't, open this link" : "Open this link"} (it works once, for 5 minutes):\n${url}\n`,
     );
   };
+  ready = true;
   console.log("\nEarshot is ready.");
   await signIn();
   console.log(

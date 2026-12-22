@@ -26,28 +26,53 @@ function fit(expected: ExpectedProposal, actual: Pick<ComparableProposal, "field
 }
 
 /**
- * Each expected proposal's matched actual proposal index, or -1: the best fit of its type by key
- * fields, and in order where they fit equally. The record plays no part, so that a card linked to
- * the wrong one is never paired away from sight.
+ * Each expected proposal's matched actual proposal index, or -1: within a type, as many pairs as
+ * there can be, chosen so their key fields fit best together, and in order where they fit equally.
+ * The record plays no part, so that a card linked to the wrong one is never paired away from sight.
  */
 export function matchTurn(
   expected: readonly ExpectedProposal[],
   actual: readonly Pick<ComparableProposal, "type" | "fields">[],
 ): number[] {
   const matches = expected.map(() => -1);
-  const taken = new Set<number>();
-  const pairs = expected.flatMap((proposal, index) =>
-    actual.flatMap((candidate, at) =>
-      candidate.type === proposal.type ? [{ index, at, fit: fit(proposal, candidate) }] : [],
-    ),
-  );
-  // The sort is stable, so equal fits stay in order.
-  for (const { index, at } of pairs.sort((a, b) => b.fit - a.fit)) {
-    if (matches[index] !== -1 || taken.has(at)) continue;
-    matches[index] = at;
-    taken.add(at);
+  for (const type of new Set(expected.map((proposal) => proposal.type))) {
+    const wanted = expected.flatMap((proposal, index) => (proposal.type === type ? [index] : []));
+    const cards = actual.flatMap((candidate, at) => (candidate.type === type ? [at] : []));
+    const fits = wanted.map((index) =>
+      cards.map((at) =>
+        fit(expected[index] as ExpectedProposal, actual[at] as (typeof actual)[number]),
+      ),
+    );
+    best(fits).forEach((card, row) => {
+      matches[wanted[row] as number] = cards[card] ?? -1;
+    });
   }
   return matches;
+}
+
+/** The column for each row, or -1, that pairs the most rows and then adds up to the most. */
+function best(fits: readonly (readonly number[])[]): number[] {
+  // More than any sum of fits, so a pair always beats leaving a row out.
+  const pair = 1_000;
+  const seen = new Map<string, { sum: number; columns: number[] }>();
+  const from = (row: number, taken: readonly number[]): { sum: number; columns: number[] } => {
+    const line = fits[row];
+    if (!line) return { sum: 0, columns: [] };
+    const key = `${row}:${[...taken].sort((a, b) => a - b)}`;
+    const known = seen.get(key);
+    if (known) return known;
+    let found = { sum: Number.NEGATIVE_INFINITY, columns: [] as number[] };
+    // Only a strictly better sum replaces an earlier column, so ties stay in order.
+    for (const column of [...line.keys(), -1]) {
+      if (taken.includes(column)) continue;
+      const rest = from(row + 1, column < 0 ? taken : [...taken, column]);
+      const sum = rest.sum + (column < 0 ? 0 : pair + (line[column] ?? 0));
+      if (sum > found.sum) found = { sum, columns: [column, ...rest.columns] };
+    }
+    seen.set(key, found);
+    return found;
+  };
+  return from(0, []).columns;
 }
 
 /** Whether a final target is the expected one: the record, for a link; offered, for an ask. */

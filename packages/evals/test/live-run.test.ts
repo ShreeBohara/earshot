@@ -6,6 +6,7 @@ import {
   DEBRIEFS,
   type DebriefScript,
   debrief,
+  type ExpectedProposal,
   expectedDecision,
   turnTranscript,
   usageFromEvents,
@@ -126,6 +127,27 @@ describe("matchTurn", () => {
     expect(matchTurn(updates, [amount])).toEqual([-1, 0]);
     expect(matchTurn(updates, [amount, stage])).toEqual([1, 0]);
     expect(matchTurn(updates, [other, amount])).toEqual([0, 1]);
+  });
+
+  it("weighs the pairs together, not one at a time", () => {
+    const [closing, sum] = updates.map((update, index) => ({
+      ...update,
+      fields: index === 0 ? { closeDate: { value: "2026-12-24" } } : { amount: { value: 81_500 } },
+    })) as [ExpectedProposal, ExpectedProposal];
+    const wrongDate = {
+      type: "deal_update",
+      fields: { closeDate: { value: "2026-12-01" } },
+    } as const;
+    const rightDate = {
+      type: "deal_update",
+      fields: {
+        closeDate: { value: "2026-12-24" },
+        amount: { value: 1 },
+        stage: { value: "closed won" },
+      },
+    } as const;
+    // Alone, the closing date fits both cards equally. Only one order gets it right.
+    expect(matchTurn([closing, sum], [wrongDate, rightDate])).toEqual([1, 0]);
   });
 
   it("keeps to the order when cards fit equally", () => {
