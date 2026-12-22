@@ -59,7 +59,9 @@ The local account timeline can quote an explicit budget approver and a direct â€
 
 Hosted Earshot verification remains pending. Each phase's status note in [ROADMAP.md](ROADMAP.md) says what shipped, what was cut or moved, and what's still to run.
 
-The first debrief on real keys ran on December 21, 2026 (Deepgram and Groq), and none of its three cards was ready to accept. The words now name a card's record when the model doesn't, deal stages reach the speech engine and the model, a doubtful word beside a value no longer marks it, and each rejected model answer's reason is recorded. Only another real debrief can show whether the stages are heard. [Decision](docs/adr/0060-names-stages-and-doubt.md)
+The first debrief on real keys ran on December 21, 2026 (Deepgram and Groq), and none of its three cards was ready to accept. The words now name a card's record when the model doesn't, deal stages reach the speech engine and the model, a doubtful word beside a value no longer marks it, and each rejected model answer's reason is recorded. [Decision](docs/adr/0060-names-stages-and-doubt.md)
+
+The second real debrief heard "closed won" and lost it in a note, and asked about a deal of the open account. A stage the rep says is now asked about when no card carries it, and such a deal links, marked "matched in context". Tested on those sentences offline; whether the model follows the new instructions needs another real debrief. [Decision](docs/adr/0063-spoken-stages-and-the-open-accounts-deal.md)
 
 The second real debrief, the same day in hands-free, split one line of the script into three turns, because Deepgram's end of turn landed while the rep was already talking again. The engine now keeps a turn open when the rep is talking again or the words read as unfinished. Replayed with that run's timing, the line is one turn; it hasn't been heard on a real microphone yet. [Decision](docs/adr/0061-when-a-hands-free-turn-ends.md) Hands-free also asks "All done?" when the rep says so or goes quiet, and stops listening after a little more quiet; only the rep ends a debrief. [Decision](docs/adr/0062-all-done-and-quiet-listening.md)
 

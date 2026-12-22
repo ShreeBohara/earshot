@@ -70,10 +70,14 @@ export function materializeDeviceTurn(
   const utterances = input.utterances.filter((u) => u.witness !== "unbiased");
   const parsed = submitProposalsInput.safeParse(decoded(report));
   const failure = deviceFailure(report, parsed.success);
-  const understood = understandTurn(
-    !failure && parsed.success && utterances.length ? parsed.data.proposals : [],
-    { utterances, session: input.session, callTime: input.callTime, timeZone: input.timeZone },
-  );
+  // A failed turn proposes nothing, not even a question about a stage it says.
+  const answered = !failure && parsed.success;
+  const understood = understandTurn(answered ? parsed.data.proposals : [], {
+    utterances: answered ? utterances : [],
+    session: input.session,
+    callTime: input.callTime,
+    timeZone: input.timeZone,
+  });
   const proposals = understood.proposals.map((draft) => ({ proposalId: uuidv7(), ...draft }));
   const outcome =
     utterances.length === 0

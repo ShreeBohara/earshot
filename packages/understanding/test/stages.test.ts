@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { carryingSpans, checkField, type FieldKind } from "../src/faithfulness";
-import { stageReadings } from "../src/stages";
+import { DEAL_STAGE_LABELS, spokenStages, stageReadings } from "../src/stages";
 
 const context = {
   turnText: "",
@@ -78,5 +78,67 @@ describe("carryingSpans", () => {
       "thousand",
       "quote",
     ]);
+  });
+});
+
+describe("spokenStages", () => {
+  const stages = (text: string) => spokenStages(text).map(({ stage }) => stage);
+
+  it("hears every listed stage, whatever its case or hyphens", () => {
+    for (const label of DEAL_STAGE_LABELS) {
+      expect(stages(`Move it to ${label.toLowerCase()} today.`)).toEqual([label]);
+      expect(stages(`it's ${label.toUpperCase().replaceAll(" ", "-")}`)).toEqual([label]);
+    }
+  });
+
+  it.each([
+    ["Counter signed the site rollout this morning. So market closed won.", ["Closed won"]],
+    ["When I called they'd signed, so mark it closed won.", ["Closed won"]],
+    ["Once they saw the price they signed, so it's closed won.", ["Closed won"]],
+    ["Don't forget to mark it closed won.", ["Closed won"]],
+    ["It's not closed lost, it's closed won.", ["Closed won"]],
+    ["It went from contract sent to closed won.", ["Closed won"]],
+    ["Still, call it closed won.", ["Closed won"]],
+    ["It was $1.5 million, closed won.", ["Closed won"]],
+    ["Closed won. Not bad.", ["Closed won"]],
+  ])("counts a move: %s", (text, expected) => {
+    expect(stages(text)).toEqual(expected);
+  });
+
+  it.each([
+    "It isn't closed won yet.",
+    "It's not closed won.",
+    "Closed won? Not yet.",
+    "The closed won isn't official.",
+    "Once it's closed won, I'll send the kit.",
+    "Once legal signs, it's closed won.",
+    "I'll call them when it's closed won.",
+    "Mark it closed won once legal signs.",
+    "It's closed won if they agree to the terms.",
+    "Keep the Harborview Marine renewal at contract sent, but the close date slips to January 20th.",
+    "It's still at contract sent.",
+    "We closed it and we won.",
+    "They enclosed won tons.",
+    "",
+  ])("doesn't count: %s", (text) => {
+    expect(stages(text)).toEqual([]);
+  });
+
+  it("gives the sentence, and the reason a “so” points back to", () => {
+    expect(spokenStages("We met. They signed. So mark it closed won. Bye.")).toEqual([
+      {
+        stage: "Closed won",
+        sentence: "So mark it closed won.",
+        said: "They signed. So mark it closed won.",
+      },
+    ]);
+    expect(spokenStages("They signed. Mark it closed won")[0]?.said).toBe("Mark it closed won");
+  });
+
+  it("reads a long turn without a stall", () => {
+    const started = performance.now();
+    spokenStages("once closed won ".repeat(1500));
+    spokenStages("a.b".repeat(10_000));
+    expect(performance.now() - started).toBeLessThan(2000);
   });
 });

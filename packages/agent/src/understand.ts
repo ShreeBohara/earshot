@@ -27,6 +27,9 @@
 // - A deal named only by its company resolves to that company's only deal (the linker's
 //   "context" basis); with several deals, the linker asks.
 //
+// A deal stage said in the turn that no deal update carries becomes a question of its own
+// (`withSpokenStage`, ADR-0063), after the model's answer and whatever it was.
+//
 // `unsupported` means one thing everywhere (ADR-0027): the words the model cited don't support
 // what it wrote. A field whose quote isn't in the turn is dropped, and the flag names it; a date,
 // time, or amount whose quote holds no such value keeps its value, flagged; a target whose quote
@@ -48,6 +51,7 @@ import {
 import {
   carryingSpans,
   checkField,
+  contentWords,
   type FieldCheck,
   type FieldInput,
   fieldKind,
@@ -62,7 +66,8 @@ import {
   link,
   type MentionInput,
 } from "@earshot/understanding/link";
-import { normalizeName } from "@earshot/understanding/names";
+import { foldName, normalizeName } from "@earshot/understanding/names";
+import { DEAL_STAGE_LABELS, type SpokenStage, spokenStages } from "@earshot/understanding/stages";
 import { evidenceFor, locateQuote, type QuoteLocation, spanText } from "./evidence";
 import { linkedMention, linkerMention, TARGET_KINDS, withRecentLinks } from "./link-context";
 import { companiesSaid, type NameSaid, namesSaid, within } from "./names-said";
@@ -520,7 +525,10 @@ export interface LinkDraft {
 }
 
 export interface TurnUnderstanding {
-  /** The turn's proposals, in the order the model drafted them, without the ones dropped. */
+  /**
+   * The turn's proposals, in the order the model drafted them, without the ones dropped, and then
+   * the question about a stage it left out, if any.
+   */
   readonly proposals: readonly ProposalDraft[];
   /** For each proposal, in the same order: what its target's linker read. */
   readonly links: readonly LinkDraft[];
@@ -528,14 +536,125 @@ export interface TurnUnderstanding {
   readonly recent: readonly string[];
 }
 
+/** A turn's drafts once its spoken stages are looked at, and the stage question among them. */
+interface StagedDrafts {
+  readonly drafts: readonly ToolProposal[];
+  readonly question: { readonly draft: ToolProposal; readonly readings: string[] } | null;
+}
+
+/** The most readings a field offers: `FieldNorm`'s limit. */
+const MAX_READINGS = 3;
+
 /**
- * Understands a turn's drafts in order. Each proposal sees the others' named records as said in
+ * A stage the rep said is never lost (ADR-0063). When no deal update carries the last stage the
+ * turn says, a deal update asks about it: "Move … to Closed won?". The last one, because an
+ * earlier one is often history or taken back ("contract sent, no, closed won"). A note that says
+ * nothing beyond the words that moved the deal goes, since the deal's card quotes them.
+ */
+function withSpokenStage(
+  drafts: readonly ToolProposal[],
+  { utterances, session }: Pick<UnderstandContext, "utterances" | "session">,
+): StagedDrafts {
+  const spoken = spokenStages(utterances.map((utterance) => utterance.text).join("\n"));
+  const last = spoken.at(-1);
+  if (last === undefined) return { drafts, question: null };
+  const kept = drafts.filter((draft) => !repeats(draft, spoken));
+  const open = spoken
+    .map(({ stage }) => stage)
+    .filter((stage) => !drafts.some((draft) => carriesStage(draft, stage, utterances)));
+  if (!open.includes(last.stage)) return { drafts: kept, question: null };
+  const quote = locateQuote(last.said, utterances) ? last.said : last.sentence;
+  const draft: ToolProposal = {
+    type: "deal_update",
+    target: stageTarget(quote, drafts, utterances, session.index),
+    fields: { stage: { value: last.stage, quote }, amount: null, closeDate: null },
+  };
+  const readings = [...new Set(open.reverse())].slice(0, MAX_READINGS);
+  return { drafts: [...kept, draft], question: { draft, readings } };
+}
+
+/** Whether a deal update proposes a stage, with a quote that's in the turn. */
+function carriesStage(
+  draft: ToolProposal,
+  stage: string,
+  utterances: readonly UtteranceFinalV2[],
+): boolean {
+  const field = draft.type === "deal_update" ? draft.fields.stage : null;
+  if (field === null || locateQuote(field.quote, utterances) === null) return false;
+  const value = foldName(String(field.value));
+  if (value === "") return false;
+  const listed = DEAL_STAGE_LABELS.some((label) => foldName(label) === value);
+  // "Won", from "closed won": the model's own word for the stage it quotes.
+  return listed ? value === foldName(stage) : foldName(field.quote).includes(foldName(stage));
+}
+
+/**
+ * The record a spoken stage is about: the one named in the words that say it, by the model for
+ * another proposal or as the CRM holds it. Null when they name none or several, so the rest of
+ * the turn decides, as for any card without a target; another deal's update never lends its own.
+ */
+function stageTarget(
+  quote: string,
+  drafts: readonly ToolProposal[],
+  utterances: readonly UtteranceFinalV2[],
+  index: LinkIndex,
+): Extract<ToolProposal, { type: "deal_update" }>["target"] {
+  const words = locateQuote(quote, utterances);
+  if (words === null) return null;
+  const targets = drafts.flatMap((draft) => {
+    const target = toolTarget(draft);
+    return target !== null && target.kind !== "contact" ? [target] : [];
+  });
+  const quoted = targets.map(({ quote: text, kind }) => ({ text, kind, companyText: null }));
+  const named = namesSaid(utterances, index, quoted).filter(
+    (name) => within(name, words) && name.kinds.some((kind) => kind !== "contact"),
+  );
+  const [only, ...others] = named;
+  if (only === undefined || others.length > 0) return null;
+  const text = spanText(only.location);
+  const company = targets.find((target) => target.quote === text)?.company ?? null;
+  // A deal is often named by its company (spec §4.3), and only a deal has a stage.
+  return { quote: text, kind: "deal", company };
+}
+
+/** Whether a note says a stage and nothing beyond the words that said it, and their reason. */
+function repeats(note: ToolProposal, spoken: readonly SpokenStage[]): boolean {
+  if (note.type !== "note") return false;
+  const words = contentWords(String(note.fields.body.value));
+  return spoken.some(({ stage, said }) => {
+    const heard = new Set(contentWords(said));
+    return (
+      contentWords(stage).every((word) => words.includes(word)) &&
+      words.every((word) => heard.has(word))
+    );
+  });
+}
+
+/** The proposal as a question about its stage: loud, so nothing accepts it without a look. */
+function asStageQuestion(proposal: ProposalDraft, readings: string[]): ProposalDraft {
+  const { stage } = proposal.fields;
+  if (stage === undefined) return proposal;
+  const asked = proposal.riskFlags.some(
+    ({ kind, field }) => kind === "ambiguous_value" && field === "stage",
+  );
+  return {
+    ...proposal,
+    fields: { ...proposal.fields, stage: { ...stage, norm: { ...stage.norm, readings } } },
+    riskFlags: asked
+      ? proposal.riskFlags
+      : [flag("ambiguous_value", "stage"), ...proposal.riskFlags],
+  };
+}
+
+/**
+ * Understands a turn's drafts in order, with a question for a stage nobody proposed. Each proposal sees the others' named records as said in
  * the turn, and the records the turn's earlier proposals linked as earlier links.
  */
 export function understandTurn(
-  drafts: readonly ToolProposal[],
+  modelDrafts: readonly ToolProposal[],
   ctx: Omit<UnderstandContext, "turnMentions">,
 ): TurnUnderstanding {
+  const { drafts, question } = withSpokenStage(modelDrafts, ctx);
   const mentions = drafts.map((draft) => draftMention(draft, ctx.utterances));
   let recent = [...ctx.session.recent];
   const proposals: ProposalDraft[] = [];
@@ -550,7 +669,9 @@ export function understandTurn(
       turnMentions,
     });
     if (proposal === null) return;
-    proposals.push(proposal);
+    proposals.push(
+      question?.draft === draft ? asStageQuestion(proposal, question.readings) : proposal,
+    );
     links.push({
       mention: linkedMention(proposal.target),
       kinds: TARGET_KINDS[draft.type],

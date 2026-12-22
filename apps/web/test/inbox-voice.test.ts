@@ -165,6 +165,21 @@ describe("the first-person lines", () => {
       "I heard “next Friday”. Did you mean the 27th or the 4th?",
     ],
     [
+      "a stage the rep said and nobody proposed",
+      proposal(
+        [{ kind: "ambiguous_value", field: "stage" }],
+        {},
+        {
+          stage: {
+            value: "Closed won",
+            evidence: evidence("Dana Lee"),
+            norm: { readings: ["Closed won"] },
+          },
+        },
+      ),
+      "Move Acme Dynamics to Closed won?",
+    ],
+    [
       "a value the rep took back, which the model kept",
       proposal(
         [

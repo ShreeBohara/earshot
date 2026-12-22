@@ -113,7 +113,9 @@ const Note = z
       body: text("What to record, in a sentence or two."),
     }),
   })
-  .describe("Something worth recording: what was discussed, a concern, how a deal stands.");
+  .describe(
+    "Something worth recording that no other proposal says: what was discussed, or a concern. A deal's stage is a deal_update.",
+  );
 
 /**
  * The stages, for the model (ADR-0060). It never sees the CRM's records, because it snaps misheard
