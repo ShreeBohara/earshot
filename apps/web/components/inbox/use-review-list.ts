@@ -300,8 +300,6 @@ export function useReviewList(options: ReviewListOptions): ReviewList {
   const { entities, quotes, surface } = options;
   const preview = useWritePreview();
   const reviewable = options.reviewable ?? isSealed;
-  // The pilot's cards stay as its participants have seen them (ADR-0064).
-  const mergedOdds = surface === "pilot";
   const [shortcuts] = useShortcutsSetting();
   const [helpOpen, setHelpOpen] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
@@ -390,10 +388,10 @@ export function useReviewList(options: ReviewListOptions): ReviewList {
     const map = new Map<string, CardModel>();
     for (const id of order.flat()) {
       const entry = found.get(id);
-      if (entry) map.set(id, cardModel(entry.proposal, entities, quotes, now, { mergedOdds }));
+      if (entry) map.set(id, cardModel(entry.proposal, entities, quotes, now));
     }
     return map;
-  }, [order, found, entities, quotes, now, mergedOdds]);
+  }, [order, found, entities, quotes, now]);
   // Recomputed as changes leave and land: a card with a change on its way waits out of a batch.
   const plans = useMemo(() => {
     const map = new Map<string, BatchPlan>();

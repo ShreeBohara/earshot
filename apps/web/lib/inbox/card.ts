@@ -211,7 +211,6 @@ function chooserOf(
   tier: Tier,
   entities: Entities,
   heard: (utteranceId: string, span: readonly [number, number]) => string | null,
-  mergedOdds: boolean,
 ): { chooser: Chooser | null; choosesRecord: boolean } {
   const { target } = proposal;
   for (const reason of tier.reasons) {
@@ -232,10 +231,9 @@ function chooserOf(
       }
       if (options.length > 0) {
         // Two witnesses' records have odds from two readings: side by side they'd read as a ranking.
-        const shown =
-          mergedOdds || comparableOdds(proposal)
-            ? options
-            : options.map((option) => ({ ...option, detail: "" }));
+        const shown = comparableOdds(proposal)
+          ? options
+          : options.map((option) => ({ ...option, detail: "" }));
         return { chooser: { label: "Which record?", options: shown }, choosesRecord: true };
       }
     }
@@ -340,14 +338,13 @@ function relinkChooser(proposal: InboxProposal, entityId: string, entities: Enti
 /**
  * Everything a card shows, from its proposal and the records and words the page loaded. `now` is
  * the page's clock, which says how long ago a CRM value moved (WP12); without it, the card doesn't
- * say. `mergedOdds` keeps the odds on a question the two witnesses' names made: the pilot's alone.
+ * say.
  */
 export function cardModel(
   proposal: InboxProposal,
   entities: Entities,
   quotes: Quotes,
   now?: number,
-  { mergedOdds = false }: { readonly mergedOdds?: boolean } = {},
 ): CardModel {
   const nameOf = nameFinder(entities);
   const heardSpan = (utteranceId: string, span: readonly [number, number]) =>
@@ -463,7 +460,7 @@ export function cardModel(
   const { chooser, choosesRecord } =
     relinked !== null
       ? { chooser: relinkChooser(proposal, relinked, entities), choosesRecord: true }
-      : chooserOf(proposal, tier, entities, heardSpan, mergedOdds);
+      : chooserOf(proposal, tier, entities, heardSpan);
   const current = target.decision === "linked" ? target.entityId : null;
   const correction = choosesRecord
     ? []

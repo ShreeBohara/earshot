@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useSyncExternalStore } from "react";
+import { browserStorage } from "@/lib/evidence/setting";
 import {
   readShortcutsSetting,
   SHORTCUTS_SETTING_EVENT,
@@ -20,7 +21,7 @@ function subscribe(onChange: () => void): () => void {
   };
 }
 
-const readClient = () => readShortcutsSetting(window.localStorage);
+const readClient = () => readShortcutsSetting(browserStorage());
 /** Server rendering knows nothing of the device: the default, on. */
 const readServer = () => true;
 
@@ -31,7 +32,7 @@ const readServer = () => true;
 export function useShortcutsSetting(): readonly [boolean, (on: boolean) => void] {
   const on = useSyncExternalStore(subscribe, readClient, readServer);
   const save = useCallback((next: boolean) => {
-    writeShortcutsSetting(next, { storage: window.localStorage, events: window });
+    writeShortcutsSetting(next, { storage: browserStorage() ?? null, events: window });
   }, []);
   return [on, save] as const;
 }

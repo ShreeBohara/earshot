@@ -21,7 +21,7 @@ All three cards of the third debrief were right. Two questions on them were not:
 - Only the amount works this way, because it belongs to the deal. A due date belongs to one task, and another task's date doesn't answer it.
 - A question whose answer box is open stays until the box closes. One that leaves while it has focus hands focus to its card.
 
-**No percentages where the two witnesses named different records** (`comparableOdds` in `apps/web/lib/capture/copy.ts`). Each number came from its own reading, so side by side they rank nothing. The first-person line already quotes both names. A question from one reading keeps its odds. The pilot page keeps them everywhere, so its participants all see the same cards.
+**No percentages where the two witnesses named different records** (`comparableOdds` in `apps/web/lib/capture/copy.ts`). Each number came from its own reading, so side by side they rank nothing. The first-person line already quotes both names. A question from one reading keeps its odds. The pilot page shows the same: it kept them at first, but nobody had taken the pilot yet, and it should test the cards the product has.
 
 **A possessive only one witness wrote is no conflict** (amendment; `onlyPossessive` in `packages/understanding/src/witness/compare.ts`). The live run found it: the witness heard "Priya Nair's" where the card quotes "Priya Nair", and Earshot asked who that was. When the readings conflict and exactly one of them ends in "'s" (straight or curly apostrophe), it is taken off and the two are compared again. If they agree then, nothing is asked. Measured on the same two sets, the same on both providers:
 
