@@ -155,6 +155,7 @@ export function reviewedState(
       mode: review.mode,
       batchId: review.batchId,
       undoes: review.undoes,
+      ...(review.editDiff ? { editDiff: review.editDiff } : {}),
       syncEligibleAt: decides ? new Date(now.getTime() + undoWindowMs).toISOString() : null,
       ts: now.toISOString(),
     },

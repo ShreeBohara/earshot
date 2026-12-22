@@ -17,8 +17,14 @@ function recordOf(proposal: InboxProposal): string | null {
   return proposal.target.decision === "linked" ? proposal.target.entityId : null;
 }
 
+/** Whether a card gives the field a value, after the reviewer's edit: one can clear it. */
 function carries(proposal: InboxProposal, field: string): boolean {
-  const value = Object.hasOwn(proposal.fields, field) ? proposal.fields[field]?.value : undefined;
+  const edits = proposal.review?.editDiff ?? {};
+  const value = Object.hasOwn(edits, field)
+    ? edits[field]?.after
+    : Object.hasOwn(proposal.fields, field)
+      ? proposal.fields[field]?.value
+      : undefined;
   if (value === undefined || value === null) return false;
   return typeof value !== "string" || value.trim() !== "";
 }

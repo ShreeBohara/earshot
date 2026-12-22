@@ -16,7 +16,7 @@ All three cards of the third debrief were right. Two questions on them were not:
 **A question another card answers isn't shown** (`openFollowups` in `apps/web/lib/inbox/followups.ts`). "What's the amount?" goes when another deal update of the same debrief, for the same CRM deal, carries an amount and is waiting or accepted. The order doesn't matter.
 
 - It is worked out from the cards each time they're shown, on the debrief page and in the Inbox. The log keeps the question as asked, so there is no new event, and debriefs already recorded are right too.
-- **If the card that answered is rejected, the question comes back,** since the amount is missing again. Undoing the rejection hides it.
+- **If the card that answered is rejected, the question comes back,** since the amount is missing again. Undoing the rejection hides it. The same goes for a card accepted with its amount cleared.
 - A card that still asks which deal it is about answers nothing until a deal is chosen.
 - Only the amount works this way, because it belongs to the deal. A due date belongs to one task, and another task's date doesn't answer it.
 - A question whose answer box is open stays until the box closes. One that leaves while it has focus hands focus to its card.

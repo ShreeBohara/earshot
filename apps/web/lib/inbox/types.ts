@@ -19,6 +19,8 @@ export type InboxReview = Pick<
    * review, the page's own included.
    */
   readonly policy?: ReviewView["policy"];
+  /** What an accepting edit changed, with each value before and after; null or absent for none. */
+  readonly editDiff?: ReviewView["editDiff"];
   /**
    * The review event's seq in the session's log, when known. The tray's cards come from the
    * session's own events, which carry it. The `proposals` row doesn't keep it, and the page's own

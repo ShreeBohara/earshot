@@ -226,7 +226,13 @@ describe("the inbox's loader", () => {
     expect(await questions()).toEqual([]);
 
     await db.delete(sessions).where(eq(sessions.id, sessionId));
-    await sessionWithLog(viewer, log([draft(9, reviewV2(3, "rejected"))]));
+    const rejectedId = await sessionWithLog(viewer, log([draft(9, reviewV2(3, "rejected"))]));
+    expect(await questions()).toEqual(["What's the amount?"]);
+
+    // Accepted with the amount cleared, the card no longer gives one.
+    await db.delete(sessions).where(eq(sessions.id, rejectedId));
+    const editDiff = { amount: { before: 81_500, after: null } };
+    await sessionWithLog(viewer, log([draft(9, reviewV2(3, "edited", { editDiff }))]));
     expect(await questions()).toEqual(["What's the amount?"]);
   });
 

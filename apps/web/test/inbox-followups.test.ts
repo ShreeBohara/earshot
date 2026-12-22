@@ -3,6 +3,7 @@
 import { followupsFor } from "@earshot/understanding/followups";
 import { describe, expect, it } from "vitest";
 import { openFollowups } from "@/lib/inbox/followups";
+import { decisionReview, reviewedState } from "@/lib/inbox/review";
 import type { InboxProposal } from "@/lib/inbox/types";
 
 const DEAL = "deal_rollout";
@@ -129,6 +130,25 @@ describe("a deal's amount, asked for and given on another card", () => {
     expect(asked([stage, { ...chosen, review: review("approved", null) }])).toEqual([
       "What's the amount?",
     ]);
+  });
+
+  it("reads the amount as the reviewer edited it: one cleared is missing again", () => {
+    const stage = card({ stage: "closed won" });
+    const amount = card({ amount: 81_500, closeDate: "2027-01-15" });
+    const edited = (after: number | null) => {
+      const sent = decisionReview({
+        proposal: amount,
+        entities: {},
+        decision: "edited",
+        editDiff: { amount: { before: 81_500, after } },
+        timing: { decisionMs: 900, handlingMs: 900 },
+        input: "keyboard",
+        surface: "inbox",
+      });
+      return { ...amount, ...reviewedState(sent, new Date(), 30_000) };
+    };
+    expect(asked([stage, edited(80_000)])).toEqual([]);
+    expect(asked([stage, edited(null)])).toEqual(["What's the amount?"]);
   });
 
   it("isn't answered by a card without an amount", () => {

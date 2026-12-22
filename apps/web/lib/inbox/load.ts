@@ -101,6 +101,7 @@ function reviewOf(row: ProposalRow): InboxReview | null {
     mode: stored.mode ?? "single",
     batchId: stored.batchId ?? null,
     policy: stored.policy ?? null,
+    ...(row.editDiff ? { editDiff: row.editDiff as ReviewView["editDiff"] } : {}),
     undoes: stored.undoes ?? null,
     syncEligibleAt: stored.syncEligibleAt ?? null,
     ts: (row.reviewedAt ?? row.updatedAt).toISOString(),
