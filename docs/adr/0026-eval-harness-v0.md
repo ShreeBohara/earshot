@@ -218,6 +218,12 @@ Harness v1 (ADR-0031) builds on this harness rather than replacing it:
 - **Paced by use, not by the clock.** The fixed 54 s wait protects the latency a live run measures. This one measures none, so it waits only until the minute has room, by what each answer used. It sits out a 429 before the extractor sees it.
 - **A bigger model, for the test only.** `openai/gpt-oss-120b` has the same free limits and strict schemas as the product's `openai/gpt-oss-20b`, at about twice the price. The check swaps the model's name in the request, so `LLM_MODELS` and the extractor still allow only the product's.
 
+## Amendment: the first live baseline, and a stage compared as the CRM reads it (2026-12-22)
+
+- **A stage's capitals don't count.** The CRM's mapping compares stages by `normalizeName`, so "Presentation scheduled" finds the same stage as "presentation scheduled", and both now score as right. Every other key field must still match exactly.
+- **Run B is the first live baseline** (run 51183487123, on `36d3ee7`): `baselines/live-2026-12-22.json` for its latency and `live-2026-12-22.report.json` for its suggestions and words. The report is scored with this comparison. It changed one answer, `d001`'s second turn, so without `d018` the run went from 12 of 24 right and 9 wrong to 13 and 8. The next run shows both beside its own.
+- **The report hides nothing.** It prints every problem, and for each answer refused on the way, who refused it, the field and the rule (`turn.completed`'s `rejections`), never the model's words. Run B's own report was saved without those.
+
 ## More information
 
 - Phase 3 build spec, WP11. Research notes: `capture_llm_eval.md` §5 (local TTS) and §6 (Chrome's fake microphone).

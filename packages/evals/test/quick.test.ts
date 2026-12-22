@@ -84,8 +84,12 @@ describe("the quick check", () => {
     expect([sum("asked"), sum("wrong"), sum("missed")]).toEqual([0, 0, 0]);
     const markdown = quickMarkdown(report, "Run B");
     expect(markdown).toContain("a rehearsal, not a model's score");
-    expect(markdown).toContain("**Without d018: 24 of 24 right, 0 asked, 0 wrong, 0 missed.**");
-    expect(markdown).toContain("Before (Run B): 12 of 24 right, 1 asked, 9 wrong, 6 missed.");
+    expect(markdown).toContain(
+      "**Without d018: 24 of 24 suggestions right, 0 asked, 0 wrong, 0 missed.**",
+    );
+    expect(markdown).toContain(
+      "Before (Run B): 13 of 24 suggestions right, 1 asked, 8 wrong, 6 missed.",
+    );
   });
 
   it("asks the model chosen, in the words Run B heard, and prices it as that model", async () => {
@@ -193,6 +197,14 @@ describe("tokenPacedFetch", () => {
     // 8,000 a minute is 133 a second, and a request needs room for 7,072.
     expect((await starts(() => answer(2_400), 3)).at).toEqual([0, 11, 29]);
     expect((await starts(() => answer(1_000, 1_400), 3)).at).toEqual([0, 1, 8]);
+  });
+
+  it("won't start with a cap that one request could pass", () => {
+    const pace = (tokensPerMinute: number) => () =>
+      tokenPacedFetch(globalThis.fetch, { tokensPerMinute, ...fakeClock() });
+    expect(pace(1_000)).toThrow(/EVAL_LIVE_GROQ_TPM must be at least \d+/);
+    expect(pace(Number.NaN)).toThrow(/EVAL_LIVE_GROQ_TPM/);
+    expect(pace(8_000)).not.toThrow();
   });
 
   it("takes Groq's word when it says there's more room", async () => {

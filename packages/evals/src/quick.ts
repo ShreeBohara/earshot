@@ -14,7 +14,7 @@ import { priceLlm } from "@earshot/voice/prices";
 import { type ActualTurn, actualProposal, turnProblems } from "./check";
 import { evalResponse, toolProposal } from "./generate";
 import { GROQ_FREE_PLAN, LIVE_ESTIMATE, TUNED_SCRIPTS } from "./live";
-import type { EvalReport } from "./report";
+import { cell, type EvalReport, rejectionText, scoreCells, scoreTotals } from "./report";
 import type { DebriefScript } from "./schema";
 import { turnTranscript } from "./session";
 import type { SmokeRun, SmokeStop } from "./smoke";
@@ -164,7 +164,13 @@ export function tokenPacedFetch(
   fetch: typeof globalThis.fetch,
   { tokensPerMinute, now = Date.now, sleep }: TokenPaceOptions,
 ): typeof globalThis.fetch {
-  const held = Math.min(TOKENS_HELD, tokensPerMinute);
+  const held = TOKENS_HELD;
+  // Groq refuses a request that could pass the minute's whole limit, however long it waits.
+  if (!(tokensPerMinute >= held)) {
+    throw new Error(
+      `EVAL_LIVE_GROQ_TPM must be at least ${held}, what one request can use, not ${tokensPerMinute}`,
+    );
+  }
   const perMs = tokensPerMinute / 60_000;
   let left = tokensPerMinute;
   let asOf = now();
@@ -253,6 +259,7 @@ function actualTurn(turn: TurnRun): ActualTurn {
     outcome: turn.outcome ?? "cancelled",
     proposals: turn.biased.map((proposal) => actualProposal({ ...proposal })),
     latency: null,
+    rejections: turn.completed?.rejections ?? [],
   };
 }
 
@@ -279,7 +286,7 @@ export function quickReport(run: SmokeRun, options: QuickReportOptions): QuickRe
         outcome: actual[index]?.outcome ?? null,
         proposals: actual[index]?.proposals.length ?? 0,
         problems: turnProblems(turn, actual[index], { exactTranscript: false, measured: false }),
-        rejections: turns[index]?.completed?.rejections ?? [],
+        rejections: actual[index]?.rejections ?? [],
       })),
       score: scoreDebrief(script.turns, actual).score,
       before: ownWords ? null : (earlier?.score ?? null),
@@ -302,20 +309,7 @@ export function quickReport(run: SmokeRun, options: QuickReportOptions): QuickRe
   };
 }
 
-/** `field: rule`, with who refused it: Groq before Earshot saw it, or Earshot's own checks. */
-export function rejectionText({ by, field, rule }: ModelRejection): string {
-  return `${by === "provider" ? "Groq" : "Earshot"} refused ${field ?? "the answer"} (${rule})`;
-}
-
-const COUNTS = ["right", "asked", "wrong", "missed"] as const;
 const count = (n: number) => n.toLocaleString("en-US");
-const cell = (text: string) =>
-  text.replace(/\\/g, "\\\\").replace(/\|/g, "\\|").replace(/\s+/g, " ");
-
-function totals(scores: readonly DebriefScore[]): string {
-  const sum = (key: keyof DebriefScore) => scores.reduce((total, score) => total + score[key], 0);
-  return `${sum("right")} of ${sum("expected")} right, ${sum("asked")} asked, ${sum("wrong")} wrong, ${sum("missed")} missed`;
-}
 
 export function quickMarkdown(report: QuickReport, beforeName: string): string {
   const untuned = report.results.filter((result) => !TUNED_SCRIPTS.includes(result.script));
@@ -323,9 +317,9 @@ export function quickMarkdown(report: QuickReport, beforeName: string): string {
   const lines = [
     `### Quick check on ${report.model}${report.rehearsal ? ": a rehearsal, not a model's score" : ""}`,
     "",
-    `**Without ${TUNED_SCRIPTS.join(", ")}: ${totals(untuned.map((result) => result.score))}.**`,
+    `**Without ${TUNED_SCRIPTS.join(", ")}: ${scoreTotals(untuned.map((result) => result.score))}.**`,
     ...(compared.length > 0 && compared.length === untuned.length
-      ? [`Before (${beforeName}): ${totals(compared)}.`]
+      ? [`Before (${beforeName}): ${scoreTotals(compared)}.`]
       : []),
     "",
     ...(report.complete
@@ -340,16 +334,12 @@ export function quickMarkdown(report: QuickReport, beforeName: string): string {
     "|---|---|---|---|---|---|---|",
   ];
   for (const { script, words, turns, score, before } of report.results) {
-    const counts = COUNTS.map((key) => {
-      const now = key === "right" ? `${score.right} of ${score.expected}` : `${score[key]}`;
-      return before ? `${now} (${before[key]})` : now;
-    });
     const each = (of: (turn: QuickTurn) => readonly string[]) =>
       turns
         .flatMap((turn) => of(turn).map((text) => `turn ${turn.index + 1}: ${text}`))
         .join("; ") || "–";
     lines.push(
-      `| ${script}${words === "script" ? " (its own words)" : ""} | ${counts.join(" | ")} | ${cell(each((turn) => turn.problems))} | ${cell(each((turn) => turn.rejections.map(rejectionText)))} |`,
+      `| ${script}${words === "script" ? " (its own words)" : ""} | ${scoreCells(score, before)} | ${cell(each((turn) => turn.problems))} | ${cell(each((turn) => turn.rejections.map(rejectionText)))} |`,
     );
   }
   const { usage } = report;

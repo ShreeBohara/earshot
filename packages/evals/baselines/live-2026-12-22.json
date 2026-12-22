@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "kind": "live",
+  "recordedAt": "2026-12-22T22:49:20.887Z",
+  "commit": "36d3ee7444ee165fc91269bd266a322293be9be8",
+  "run": "https://github.com/ShreeBohara/earshot/actions/runs/51183487123",
+  "pairs": [
+    {
+      "stt": "deepgram/nova-3",
+      "llm": "groq/openai/gpt-oss-20b",
+      "scripts": 8,
+      "scriptsPassed": 1,
+      "turnsMeasured": 23,
+      "stages": {
+        "totalMs": {
+          "turns": 23,
+          "p50": 803,
+          "p95": 22610,
+          "max": 40605
+        },
+        "speechEndToFinalMs": {
+          "turns": 23,
+          "p50": 94,
+          "p95": 136,
+          "max": 179
+        },
+        "finalToProposalMs": {
+          "turns": 23,
+          "p50": 672,
+          "p95": 22442,
+          "max": 40403
+        },
+        "proposalToPaintMs": {
+          "turns": 23,
+          "p50": 67,
+          "p95": 97,
+          "max": 103
+        }
+      }
+    }
+  ]
+}

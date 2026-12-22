@@ -47,9 +47,7 @@
             "finalToProposalMs": 672,
             "proposalToPaintMs": 70
           },
-          "problems": [
-            "proposal 1 stage is \"Presentation scheduled\", not \"presentation scheduled\""
-          ]
+          "problems": []
         },
         {
           "index": 2,
@@ -81,9 +79,9 @@
       "account": "Acme Dynamics",
       "score": {
         "expected": 3,
-        "right": 1,
+        "right": 2,
         "asked": 0,
-        "wrong": 3,
+        "wrong": 2,
         "missed": 0,
         "wrongAccounts": 1,
         "wrongAccountsBeforeWitness": 1,

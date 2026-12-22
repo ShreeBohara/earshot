@@ -9,7 +9,7 @@
 // baseline:update <report.json>` takes a whole, passing run on Kokoro WAVs and refuses anything
 // else. Its numbers come from `next dev` with fakes and cassettes, so they track the pipeline's
 // own overhead, not the latency a rep feels: that's the live run's (G1b).
-import { TurnOutcome } from "@earshot/core";
+import { ModelRejection, TurnOutcome } from "@earshot/core";
 import { z } from "zod";
 import { TUNED_SCRIPTS } from "./live";
 
@@ -52,6 +52,8 @@ export const EvalTurnResult = z.strictObject({
   /** How long after its scheduled time the press went down: the engine wasn't ready, say. */
   pressLateMs: z.number(),
   latency: TurnLatencySchema.nullable(),
+  /** Why answers were refused on the way. Absent in older reports, Run B's included. */
+  rejections: z.array(ModelRejection).optional(),
   problems: z.array(z.string()),
 });
 export type EvalTurnResult = z.infer<typeof EvalTurnResult>;
@@ -78,6 +80,7 @@ export const EvalScore = z.strictObject({
   words: Count,
   wordErrors: Count,
 });
+export type EvalScore = z.infer<typeof EvalScore>;
 
 /** `usageFromEvents`' totals (check.ts). */
 export const EvalUsage = z.strictObject({
@@ -299,9 +302,30 @@ function delta(now: number | null, then: number | undefined): string {
   return ` (${diff >= 0 ? "+" : ""}${diff})`;
 }
 
-function cell(text: string): string {
+export function cell(text: string): string {
   // Backslashes first, so an escaped pipe can't be undone by a backslash already in the text.
   return text.replace(/\\/g, "\\\\").replace(/\|/g, "\\|").replace(/\s+/g, " ");
+}
+
+/** Who refused an answer (Groq, before Earshot saw it, or Earshot's own checks), where, and why. */
+export function rejectionText({ by, field, rule }: ModelRejection): string {
+  return `${by === "provider" ? "Groq" : "Earshot"} refused ${field ?? "the answer"} (${rule})`;
+}
+
+/** Scores added up, as a sentence's end: "12 of 24 suggestions right, 1 asked, 9 wrong, 6 missed". */
+export function scoreTotals(scores: readonly EvalScore[]): string {
+  const sum = (key: keyof EvalScore) => scores.reduce((total, score) => total + score[key], 0);
+  return `${sum("right")} of ${sum("expected")} suggestions right, ${sum("asked")} asked, ${sum("wrong")} wrong, ${sum("missed")} missed`;
+}
+
+/** Right, asked, wrong and missed as table cells, each with an earlier run's in brackets. */
+export function scoreCells(score: EvalScore, before?: EvalScore | null): string {
+  return (["right", "asked", "wrong", "missed"] as const)
+    .map((key) => {
+      const now = key === "right" ? `${score.right} of ${score.expected}` : `${score[key]}`;
+      return before ? `${now} (${before[key]})` : now;
+    })
+    .join(" | ");
 }
 
 const usd = (amount: number) => `$${amount.toFixed(4)}`;
@@ -321,23 +345,36 @@ function accountHeading(results: readonly EvalScriptResult[]): string {
  * The live total that counts, per pair: without the scripts Earshot was tuned on. Nothing when a run
  * has none of those, or nothing else.
  */
-function untunedLines(results: readonly EvalScriptResult[]): string[] {
+function untunedLines(results: readonly EvalScriptResult[], before: EvalReport | null): string[] {
   const lines: string[] = [];
   const live = results.filter((result) => result.mode === "live" && result.score);
   const pairs = new Set(live.map(pairOf));
+  const scores = (group: readonly EvalScriptResult[]) =>
+    group.flatMap((result) => (result.score ? [result.score] : []));
   for (const pair of pairs) {
     const group = live.filter((result) => pairOf(result) === pair);
     const rest = group.filter((result) => !TUNED_SCRIPTS.includes(result.script));
     if (rest.length === group.length || rest.length === 0) continue;
     const tuned = TUNED_SCRIPTS.filter((id) => group.some((result) => result.script === id));
-    const total = (key: keyof z.infer<typeof EvalScore>) =>
-      rest.reduce((sum, result) => sum + (result.score?.[key] ?? 0), 0);
+    const earlier = rest.flatMap((result) => earlierScore(before, result) ?? []);
     lines.push(
-      `**Without ${tuned.join(", ")}, which Earshot was tuned on: ${total("right")} of ${total("expected")} suggestions right, ${total("asked")} asked, ${total("wrong")} wrong, ${total("missed")} missed**${pairs.size > 1 ? ` (${pair})` : ""}.`,
+      `**Without ${tuned.join(", ")}, which Earshot was tuned on: ${scoreTotals(scores(rest))}**${pairs.size > 1 ? ` (${pair})` : ""}.`,
       "",
+      // Only like with like: an earlier run that lacks one of these scripts has no such total.
+      ...(before && earlier.length === rest.length
+        ? [`Before (${before.createdAt.slice(0, 10)}): ${scoreTotals(earlier)}.`, ""]
+        : []),
     );
   }
   return lines;
+}
+
+/** The same script's score, on the same pair, in an earlier run. */
+function earlierScore(before: EvalReport | null, result: EvalScriptResult): EvalScore | null {
+  const same = before?.results.find(
+    (earlier) => earlier.script === result.script && pairOf(earlier) === pairOf(result),
+  );
+  return same?.score ?? null;
 }
 
 /** What only a run on real providers can say, per pair: suggestions, accounts, words, and cost. */
@@ -375,6 +412,8 @@ export interface ReportMarkdownOptions {
   readonly title: string;
   /** Compared stage by stage, when there's one for the same pair. */
   readonly baseline?: EvalBaseline | null;
+  /** An earlier live run, to show its suggestions beside this one's. */
+  readonly before?: EvalReport | null;
 }
 
 /** The report as Markdown, for a GitHub job summary. */
@@ -386,7 +425,8 @@ export function reportMarkdown(report: EvalReport, options: ReportMarkdownOption
     "",
   ];
   if (results.length === 0) return [...lines, "No results.", ""].join("\n");
-  lines.push(...untunedLines(results));
+  const before = options.before ?? null;
+  lines.push(...untunedLines(results, before));
 
   const turns = results.flatMap((result) => result.turns);
   const okTurns = turns.filter((turn) => turn.problems.length === 0).length;
@@ -434,8 +474,8 @@ export function reportMarkdown(report: EvalReport, options: ReportMarkdownOption
       ? `The first turn's speech reached the page a median ${fmtMs(percentile(onsets, 50))} ms after timing.json's start (counting from getUserMedia; ${onsets.length} runs).`
       : "The first turn's speech was never heard on the page.",
     "",
-    "| Script | Pair | Right | Asked | Wrong | Missed | Turns as scripted | Max end of speech → card, ms | Latest press, ms | Problems |",
-    "|---|---|---|---|---|---|---|---|---|---|",
+    `| Script | Pair | ${["Right", "Asked", "Wrong", "Missed"].map((name) => (before ? `${name} (before)` : name)).join(" | ")} | Turns as scripted | Max end of speech → card, ms | Latest press, ms | Problems | Answers refused on the way |`,
+    "|---|---|---|---|---|---|---|---|---|---|---|",
   );
   for (const result of results) {
     const ok = result.turns.filter((turn) => turn.problems.length === 0).length;
@@ -448,15 +488,16 @@ export function reportMarkdown(report: EvalReport, options: ReportMarkdownOption
       ),
     ];
     const { score } = result;
-    const scored = score
-      ? `${score.right} of ${score.expected} | ${score.asked} | ${score.wrong} | ${score.missed}`
-      : "– | – | – | –";
+    const scored = score ? scoreCells(score, earlierScore(before, result)) : "– | – | – | –";
+    // An older report can't say that nothing was refused.
+    const unrefused = result.turns.some((turn) => !turn.rejections) ? "not recorded" : "–";
+    const refused = result.turns.flatMap((turn) =>
+      (turn.rejections ?? []).map((why) => `turn ${turn.index + 1}: ${rejectionText(why)}`),
+    );
     lines.push(
       `| ${result.script} | ${cell(pairOf(result))} | ${scored} | ${ok} of ${result.turns.length} | ${fmtMs(
         totals.length > 0 ? Math.max(...totals) : null,
-      )} | ${fmtMs(late)} | ${cell(problems.slice(0, 3).join("; ") || "–")}${
-        problems.length > 3 ? ` (+${problems.length - 3} more)` : ""
-      } |`,
+      )} | ${fmtMs(late)} | ${cell(problems.join("; ") || "–")} | ${cell(refused.join("; ") || unrefused)} |`,
     );
   }
   lines.push("");
