@@ -422,6 +422,7 @@ export function scriptResult(fx: Fixture, facts: RunFacts): EvalScriptResult {
         transcript: actual?.transcript ?? null,
         pressLateMs: facts.playback?.pressLateMs[index] ?? 0,
         latency: actual?.latency ?? null,
+        rejections: [...(actual?.rejections ?? [])],
         problems: turnProblems(turn, actual, {
           exactTranscript: facts.mode === "ci",
           targetIds,

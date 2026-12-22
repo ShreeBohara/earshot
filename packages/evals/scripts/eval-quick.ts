@@ -81,7 +81,6 @@ async function main(): Promise<void> {
   const tokensPerMinute = Number(
     process.env.EVAL_LIVE_GROQ_TPM?.trim() || GROQ_FREE_PLAN.tokensPerMinute,
   );
-  if (!(tokensPerMinute > 0)) throw new Error("EVAL_LIVE_GROQ_TPM must be a positive number");
   // A rehearsal keeps its waits on a clock of its own, and says how long they'd have been.
   let clock = 0;
   const now = offline ? () => clock : Date.now;

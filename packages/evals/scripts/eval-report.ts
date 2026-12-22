@@ -3,10 +3,12 @@
 //
 //   pnpm --filter @earshot/evals eval:report <report.json>... [--out merged.json]
 //     [--summary "$GITHUB_STEP_SUMMARY"] [--baseline packages/evals/baselines/ci.json]
+//     [--before packages/evals/baselines/live-2026-12-22.report.json]
 //     [--title "Fake-mic eval"] [--expect all | d001,d010] [--check]
 //
 // `--check` exits 1 unless every expected script ran and went as scripted; CI's eval job uses it
-// so a shard that ran nothing can't pass. A missing baseline file is fine: the summary says so.
+// so a shard that ran nothing can't pass. `--before` shows an earlier live run's suggestions beside
+// this one's. A missing baseline file is fine: the summary says so.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { DEBRIEFS } from "../src/debriefs";
 import { EvalBaseline, mergeReports, reportMarkdown, scriptPassed } from "../src/report";
@@ -22,9 +24,11 @@ run(() => {
     baselineFile && existsSync(userPath(baselineFile))
       ? EvalBaseline.parse(JSON.parse(readFileSync(userPath(baselineFile), "utf8")))
       : null;
+  const beforeFile = flag(args, "before");
   const markdown = reportMarkdown(merged, {
     title: flag(args, "title") ?? "Fake-mic eval",
     baseline,
+    before: beforeFile ? readReport(beforeFile) : null,
   });
   console.log(markdown);
   appendSummary(flag(args, "summary"), markdown);

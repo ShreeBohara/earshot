@@ -12,6 +12,7 @@ import {
   turnsFromEvents,
   turnTranscript,
 } from "../src";
+import { sameKeyField } from "../src/understanding/match";
 
 const SESSION = "01900000-0000-7000-8000-000000000000";
 let seq = 0;
@@ -28,6 +29,8 @@ function event(type: string, payload: Record<string, unknown>, id = uuid(++seq))
     payload,
   } as EventEnvelope;
 }
+
+const refused = { attempt: 1, by: "provider", field: "proposals.target", rule: "schema_mismatch" };
 
 describe("turnsFromEvents", () => {
   it("folds a session's events into one result per completed turn, in order", () => {
@@ -61,6 +64,7 @@ describe("turnsFromEvents", () => {
         utteranceIds: [uuid(101), uuid(102)],
         outcome: "proposals",
         proposalIds: [uuid(201)],
+        rejections: [refused],
       }),
       event("turn.measured", {
         turnId: turn1,
@@ -101,6 +105,7 @@ describe("turnsFromEvents", () => {
           finalToProposalMs: 300,
           proposalToPaintMs: 16,
         },
+        rejections: [refused],
       },
       {
         turnId: turn2,
@@ -108,6 +113,7 @@ describe("turnsFromEvents", () => {
         outcome: "nothing_to_propose",
         proposals: [],
         latency: null,
+        rejections: [],
       },
     ]);
   });
@@ -246,6 +252,26 @@ describe("turnProblems", () => {
       proposals: note.proposals.map((p) => ({ ...p, fields: { body: { value: "Other words." } } })),
     };
     expect(turnProblems(first, reworded, exact)).toEqual([]);
+  });
+
+  it("compares a stage as the CRM's mapping does, and nothing else more loosely", () => {
+    const actual = asScripted(second);
+    const deal = actual.proposals[0];
+    if (!deal) throw new Error("d001 turn 2 expects a deal update");
+    const problems = (fields: Record<string, { value: unknown }>) =>
+      turnProblems(
+        second,
+        { ...actual, proposals: [{ ...deal, fields: { ...deal.fields, ...fields } }] },
+        exact,
+      );
+    expect(problems({ stage: { value: "Presentation scheduled" } })).toEqual([]);
+    expect(problems({ stage: { value: "Presentation" } })).toEqual([
+      'proposal 1 stage is "Presentation", not "presentation scheduled"',
+    ]);
+    expect(problems({ amount: { value: "42000" } })).toHaveLength(1);
+    expect(sameKeyField("stage", "closed won", "Closed Won")).toBe(true);
+    expect(sameKeyField("stage", "closed won", undefined)).toBe(false);
+    expect(sameKeyField("title", "controller", "Controller")).toBe(false);
   });
 
   it("names the wrong type, target, count, outcome, transcript, and a missing measurement", () => {

@@ -23,7 +23,8 @@ name: eval-live
 #
 # It runs against `next dev` and the production edge entry (`wrangler dev src/index.ts`): the
 # production build G1b asks for needs a deployed stack (spec §6). Its report and a draft
-# baselines/live-<date>.json are artifacts to review before committing.
+# baselines/live-<date>.json are artifacts to review before committing. The report step compares
+# each run with the first one's, live-2026-12-22.
 
 on:
   workflow_dispatch:
@@ -137,9 +138,12 @@ jobs:
             echo "No live report: the run stopped before any debrief finished." | tee "$OUT/summary.md"
             exit 0
           fi
-          pnpm --filter @earshot/evals eval:report "$OUT/live-report.json" --title "Live eval" --summary "$OUT/summary.md"
+          pnpm --filter @earshot/evals eval:report "$OUT/live-report.json" --title "Live eval" --summary "$OUT/summary.md" \
+            --baseline packages/evals/baselines/live-2026-12-22.json \
+            --before packages/evals/baselines/live-2026-12-22.report.json
           pnpm --filter @earshot/evals baseline:update "$OUT/live-report.json" --live --run "$RUN_URL"
-          cp packages/evals/baselines/live-*.json "$OUT/"
+          # Only the one just written: earlier runs' are committed beside it.
+          find packages/evals/baselines -name 'live-*.json' -newer "$OUT/live-report.json" -exec cp {} "$OUT/" ';'
       - name: Check the folder for keys, then publish the summary
         id: keycheck
         if: ${{ !cancelled() && steps.live.outcome != 'skipped' }}

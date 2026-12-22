@@ -1,6 +1,7 @@
 // How a proposal is compared with the one a script expects, for the understanding report and the live
 // runs' scores. Apart from metrics.ts, whose imports reach the whole offline pipeline.
 import type { ProposalTypeV2, TargetDecision } from "@earshot/core";
+import { normalizeName } from "@earshot/understanding/names";
 import { type ExpectedProposal, KEY_FIELDS } from "../schema";
 
 /** What scoring reads of a proposal: a `FinalProposal`, or one read back from a session's events. */
@@ -88,7 +89,17 @@ export function targetMatches(
   return true;
 }
 
-/** Each key field the script expects, and whether the proposal has it exactly. */
+/**
+ * Whether a key field came out as expected: exactly, but for a stage. A stage is the rep's words, and
+ * the CRM's mapping finds the stage they name whatever their capitals (`mapStage`, packages/crm).
+ */
+export function sameKeyField(name: string, want: unknown, got: unknown): boolean {
+  if (got === want) return true;
+  if (name !== "stage" || typeof want !== "string" || typeof got !== "string") return false;
+  return normalizeName(got) === normalizeName(want);
+}
+
+/** Each key field the script expects, and whether the proposal has it (`sameKeyField`). */
 export function keyFieldResults(
   expected: ExpectedProposal,
   actual: Pick<ComparableProposal, "fields"> | undefined,
@@ -99,6 +110,6 @@ export function keyFieldResults(
   return KEY_FIELDS[expected.type].flatMap((name) => {
     const want = fields[name];
     if (want === undefined) return [];
-    return [{ name, ok: actual?.fields[name]?.value === want.value }];
+    return [{ name, ok: sameKeyField(name, want.value, actual?.fields[name]?.value) }];
   });
 }

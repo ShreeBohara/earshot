@@ -73,7 +73,7 @@ Find somewhere quiet. Any day works. Earshot opens in your default browser: Chro
 
 **Each time:** **Actions → eval-live → Run workflow,** on `main`. Leave the boxes empty for the usual run: 8 scripts on Deepgram and Groq. Tick **Second witness on** to see how many wrong accounts it catches; the report then counts them before and after it. Leave **Choose each script's account before Start** ticked, since that's what a rep does. Untick it to see how Earshot does when they skip the question. The report's heading says which it was.
 
-The report is at the bottom of the run's page. It gives p50 and p95 (the usual time, and the slow one in twenty) from the end of speech to the words and to the card, suggestions right, asked, wrong and missed, wrong accounts, words misheard, and the cost per debrief. The last table has the same four counts for each script. A wrong suggestion doesn't fail the run. A red run means a debrief broke or a provider refused it, and the last table says why.
+The report is at the bottom of the run's page. It gives p50 and p95 (the usual time, and the slow one in twenty) from the end of speech to the words and to the card, suggestions right, asked, wrong and missed, wrong accounts, words misheard, and the cost per debrief. The last table has the same four counts for each script, with the first run's in brackets, then every problem and why any answer was refused. A wrong suggestion doesn't fail the run. A red run means a debrief broke or a provider refused it, and the last table says why.
 
 **Quote the bold line at the top,** the total without `d018`. That's Run A's script, and Earshot's prompt was tuned on how it was misheard, so its own score proves little.
 
@@ -96,6 +96,7 @@ A model can answer the same words differently, so a change of one or two suggest
 
 ## Reading the numbers
 
+- **The first run** (2026-12-22): without `d018`, 13 of 24 right, 1 asked, 8 wrong and 6 missed. It was first reported as 12 right and 9 wrong, before a stage's capitals stopped counting. Every later run is shown beside it.
 - **Asked** isn't wrong. Earshot found the right record and wanted you to confirm it. In Run B, with each account chosen, a perfect run gets all 27 suggestions right and asks about none, with the second witness on or off. Without an account, even a perfect run asks about some.
 - **Cost and limits** (checked 2026-12-21):
 

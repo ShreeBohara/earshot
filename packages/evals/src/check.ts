@@ -3,7 +3,8 @@
 // folds them into one result per push-to-talk press, and checks each against the script:
 //
 // - the outcome: `proposals`, or `nothing_to_propose` for a turn that expects none;
-// - each proposal, in order: its type, its target, and its `KEY_FIELDS`, exactly.
+// - each proposal, in order: its type, its target, and its `KEY_FIELDS`, exactly (a stage, as the
+//   CRM's mapping reads one).
 //
 // The target is the linker's decision (Phase 4, WP8): linked to the script's demo CRM record,
 // asked about with that record among the candidates, a new record, or none, as `expectedDecision`
@@ -14,12 +15,14 @@
 import type {
   EntityRef,
   EventEnvelope,
+  ModelRejection,
   ProposalTypeV2,
   TargetDecision,
   TurnOutcome,
 } from "@earshot/core";
 import { type DebriefTurn, type ExpectedField, expectedDecision, KEY_FIELDS } from "./schema";
 import { DEMO_SESSION_ENTITIES, turnTranscript } from "./session";
+import { sameKeyField } from "./understanding/match";
 
 /** The parts of a `proposal.created` payload an eval compares. */
 export interface ActualProposal {
@@ -55,6 +58,8 @@ export interface ActualTurn {
   readonly proposals: readonly ActualProposal[];
   /** Null for a turn with no proposal card, which sends no marks. */
   readonly latency: TurnLatency | null;
+  /** Why the model's answers were refused on the way: fixed codes and field names, never its words. */
+  readonly rejections?: readonly ModelRejection[];
 }
 
 type Payload = Record<string, unknown>;
@@ -130,6 +135,7 @@ export function turnsFromEvents(events: Iterable<EventEnvelope>): ActualTurn[] {
         .map((id) => proposals.get(id))
         .filter((proposal): proposal is ActualProposal => proposal !== undefined),
       latency: latencies.get(turnId) ?? null,
+      rejections: (payload.rejections as ModelRejection[] | undefined) ?? [],
     };
   });
 }
@@ -312,7 +318,8 @@ export function turnProblems(
     for (const name of KEY_FIELDS[expected.type]) {
       const want = fields[name]?.value;
       const value = got.fields[name]?.value;
-      if (value !== want) problems.push(`${where} ${name} is ${show(value)}, not ${show(want)}`);
+      if (!sameKeyField(name, want, value))
+        problems.push(`${where} ${name} is ${show(value)}, not ${show(want)}`);
     }
   });
   if (options.measured !== false && actual.outcome === "proposals" && actual.latency === null) {

@@ -253,12 +253,63 @@ describe("reportMarkdown", () => {
     const row = (id: string) => markdown.split("\n").find((line) => line.startsWith(`| ${id} `));
     expect(row("d001")).toContain("| 1 of 3 | 0 | 2 | 1 | 1 of 1 |");
     expect(row("d018")).toContain("| 3 of 3 | 0 | 0 | 0 | 1 of 1 |");
+    expect(row("d001")).toMatch(/not recorded \|$/);
     // Nothing to leave out, nothing else to count, or an older report with no scores.
     for (const others of [[live("d001")], [live("d018")], [result("d001", [1])]]) {
       expect(reportMarkdown(report(others), { title: "x" })).not.toContain("tuned on");
     }
     expect(reportMarkdown(report([result("d001", [1])]), { title: "x" })).toContain(
       "| – | – | – | – | 1 of 1 |",
+    );
+  });
+
+  it("shows an earlier run beside this one, script by script, and only like with like", () => {
+    const earlier = {
+      ...report([live("d001", { score: { ...score, right: 0, wrong: 2 } }), live("d018")]),
+      createdAt: "2026-12-22T22:49:20.887Z",
+    };
+    const of = (...runs: EvalScriptResult[]) =>
+      reportMarkdown(report(runs), { title: "x", before: earlier });
+    const both = of(live("d001"), live("d018"));
+    expect(both).toContain(
+      "Before (2026-12-22): 0 of 3 suggestions right, 1 asked, 2 wrong, 0 missed.",
+    );
+    expect(both).toContain(
+      "| Right (before) | Asked (before) | Wrong (before) | Missed (before) |",
+    );
+    expect(both).toContain("| 2 of 3 (0) | 1 (1) | 0 (2) | 0 (0) |");
+    // A script the earlier run lacks, or another model's, has nothing to stand beside.
+    const more = of(live("d001"), live("d002"), live("d018"));
+    expect(more).not.toContain("Before (2026-12-22)");
+    expect(more).toContain("| 2 of 3 | 1 | 0 | 0 |");
+    expect(of(live("d001", { llm: "groq/other" }), live("d018"))).toContain("| 2 of 3 | 1 | 0 |");
+  });
+
+  it("prints every problem, and why each answer was refused", () => {
+    const run = live("d001");
+    const [turn] = run.turns;
+    if (!turn) throw new Error("a result has a turn");
+    const markdown = reportMarkdown(
+      report([
+        {
+          ...run,
+          problems: ["api.groq.com answered 400"],
+          turns: [
+            {
+              ...turn,
+              problems: ["one", "two", "three", "four"],
+              rejections: [
+                { attempt: 1, by: "provider", field: "proposals.target", rule: "schema_mismatch" },
+                { attempt: 2, by: "earshot", field: null, rule: "truncated" },
+              ],
+            },
+          ],
+        },
+      ]),
+      { title: "x" },
+    );
+    expect(markdown).toContain(
+      "| api.groq.com answered 400; turn 1 one; turn 1 two; turn 1 three; turn 1 four | turn 1: Groq refused proposals.target (schema_mismatch); turn 1: Earshot refused the answer (truncated) |",
     );
   });
 
