@@ -1,7 +1,9 @@
 import { deviceInputHash } from "@earshot/core";
 import { describe, expect, it, vi } from "vitest";
 import { deviceModelCall } from "../src/browser";
+import { retryAfterFromMessage } from "../src/errors";
 import { LLM_MODELS } from "../src/extractor";
+import { RATE_LIMIT_WAIT } from "../src/retry";
 import {
   anthropicToolUse,
   DEMO_CALL_TIME,
@@ -117,5 +119,90 @@ describe("fixed device destinations", () => {
     });
     expect(result).toMatchObject({ status: "error", error: "provider_error" });
     expect(JSON.stringify(result)).not.toContain(secret);
+  });
+});
+
+describe("a provider's rate limit", () => {
+  const llm = { provider: "groq" as const, model: LLM_MODELS.groq };
+  /** Groq's 429, whose Retry-After a browser can't read: the wait is only in the message. */
+  const limited = (message: string) => () =>
+    Response.json({ error: { message, code: "rate_limit_exceeded" } }, { status: 429 });
+  const answered = () =>
+    Response.json(groqToolCall({ proposals: [] }, { input: 40, output: 8 }).body);
+  const run = async (answers: (() => Response)[], over: Partial<typeof input> = {}) => {
+    const waits: (number | null)[] = [];
+    const slept: number[] = [];
+    let call = 0;
+    const fetch = vi.fn<typeof globalThis.fetch>(async () => {
+      const answer = answers[Math.min(call++, answers.length - 1)];
+      if (!answer) throw new Error("no answer");
+      return answer();
+    });
+    const result = await deviceModelCall({
+      ...input,
+      ...over,
+      llm,
+      fetch,
+      onRateLimit: (ms) => waits.push(ms),
+      sleep: async (ms) => {
+        slept.push(ms);
+      },
+    });
+    return { result, waits, slept, fetch };
+  };
+
+  it("is waited out for as long as the message says, and the turn keeps its answer", async () => {
+    const { result, waits, slept, fetch } = await run([
+      limited("Rate limit reached on tokens per minute (TPM). Please try again in 41.2s."),
+      answered,
+    ]);
+    expect(result).toMatchObject({ status: "ok", attempts: 2 });
+    expect(slept).toEqual([41_200 + RATE_LIMIT_WAIT.marginMs]);
+    expect(waits).toEqual([slept[0], null]);
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it("is waited out when nothing says how long", async () => {
+    const { result, slept } = await run([limited("Slow down."), answered]);
+    expect(result).toMatchObject({ status: "ok" });
+    expect(slept).toEqual([RATE_LIMIT_WAIT.unknownMs + RATE_LIMIT_WAIT.marginMs]);
+  });
+
+  it("isn't waited for past the total: a daily limit fails at once", async () => {
+    const { result, slept, waits } = await run([limited("Please try again in 1h12m3.5s.")]);
+    expect(result).toMatchObject({ status: "error", error: "rate_limited", attempts: 1 });
+    expect(slept).toEqual([]);
+    expect(waits).toEqual([]);
+  });
+
+  it("stops within the report's six attempts and the total wait", async () => {
+    const { result, slept } = await run([limited("Please try again in 30s.")]);
+    expect(result).toMatchObject({ status: "error", error: "rate_limited" });
+    expect(result.attempts).toBeLessThanOrEqual(6);
+    expect(slept.reduce((sum, ms) => sum + ms, 0)).toBeLessThanOrEqual(RATE_LIMIT_WAIT.totalMs);
+  });
+
+  it("ends when the debrief is cancelled mid-wait, and clears the notice", async () => {
+    const controller = new AbortController();
+    const waits: (number | null)[] = [];
+    const result = await deviceModelCall({
+      ...input,
+      llm,
+      signal: controller.signal,
+      fetch: async () => limited("Please try again in 40s.")(),
+      onRateLimit: (ms) => {
+        waits.push(ms);
+        if (ms !== null) controller.abort();
+      },
+    });
+    expect(result).toMatchObject({ status: "error", error: "cancelled" });
+    expect(waits.at(-1)).toBeNull();
+  });
+
+  it("reads only a duration from the message", () => {
+    expect(retryAfterFromMessage("Please try again in 1m26.4s. Need more?")).toBe(86_400);
+    expect(retryAfterFromMessage("Please try again in 820ms.")).toBe(820);
+    expect(retryAfterFromMessage("Please try again later.")).toBeUndefined();
+    expect(retryAfterFromMessage(undefined)).toBeUndefined();
   });
 });

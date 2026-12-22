@@ -77,7 +77,7 @@ export const Statuses: Story = {
     for (const word of ["Checked", "Not checked", "Checking…", "Rejected"]) {
       await expect(canvas.getAllByText(word, { exact: true }).length).toBeGreaterThan(0);
     }
-    await expect(canvas.getByText(/Anthropic declined the check/)).toBeVisible();
+    await expect(canvas.getByText(/Anthropic refused this key/)).toBeVisible();
     await expect(canvas.getByText(/Try again in 7 minutes/)).toBeVisible();
     // Only the last four characters, read out as such.
     await expect(list).toHaveTextContent("ending in ••••s5Hg");
@@ -121,6 +121,29 @@ export const RemoveWithConfirmation: Story = {
         expect.objectContaining({ id: "openai:work" }),
       );
     });
+  },
+};
+
+/** A key saved for a provider debriefs don't run on: still listed, still removable, with the reason. */
+export const NotUsed: Story = {
+  args: {
+    items: [
+      {
+        id: "assemblyai:default",
+        providerName: "AssemblyAI",
+        label: "default",
+        last4: "k3Wd",
+        meta: "Added Nov 12, 2026",
+        status: { kind: "checked", at: "2026-11-15T12:00:00Z" },
+        note: "Not used: AssemblyAI doesn’t let a browser start live transcription. Debriefs use Deepgram.",
+      },
+    ],
+  },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText(/^Not used: AssemblyAI/)).toBeVisible();
+    await expect(
+      canvas.getByRole("button", { name: "Remove the AssemblyAI key “default”" }),
+    ).toBeEnabled();
   },
 };
 

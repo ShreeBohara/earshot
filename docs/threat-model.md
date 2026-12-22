@@ -20,7 +20,7 @@ Phase 6 adds a second destination for a reviewed debrief. The selected AI provid
 - Account export and deletion.
 - **New in v1.1:**
   - browser capture: microphone access, push-to-talk, and hands-free voice detection (ADR-0022);
-  - speech-to-text over direct browser connections to AssemblyAI or Deepgram;
+  - speech-to-text over a direct browser connection to Deepgram (AssemblyAI refuses browsers, ADR-0048);
   - the session socket: a signed, single-use ticket opens a WebSocket to the edge Worker's `SessionDO` (ADR-0023, ADR-0024);
   - the Queue that flushes each session's log to Postgres (ADR-0024);
   - LLM proposal extraction on the device and evidence validation in the session Worker;
@@ -64,7 +64,7 @@ Phase 6 adds a second destination for a reviewed debrief. The selected AI provid
 | The audit chain (new in v1.3) | `audit_log`'s rows chained per workspace by SHA-256 (`chain_seq`, `prev_hash`, `entry_hash`), and `audit_checkpoints`: an Ed25519 signature over the chain's head per review request, flush with reviews, policy change, and export. Copied into each account export, with the public keys |
 | Magic-link tokens | Only a hash is stored, and a token is valid for 5 minutes |
 | Session tickets | Signed with `EARSHOT_SESSION_TICKET_SECRET` (both Workers), valid 60 s, usable once; they travel in `Sec-WebSocket-Protocol`. From v1.3 they carry how and when the viewer signed in (`am`, `sat`) |
-| Speech credentials | The page requests an AssemblyAI streaming token from AssemblyAI. Deepgram receives the user’s key on its fixed speech socket. |
+| Speech credentials | Deepgram receives the user’s key on its fixed speech socket, and once when Settings checks it. |
 | Turn and recap reports | The page sends bounded tool arguments or a fixed failure code with an input fingerprint and usage counters. The session Worker derives the events and meter estimate. |
 | Live session logs | Each `SessionDO`'s SQLite holds its session's events until Postgres confirms a log that ends in `session.sealed`, then for 24 hours |
 | Queue messages | Batches of session events (transcript text included, and from v1.3 reviews, recaps, and typed corrections) on their way to Postgres; the dead-letter queue holds refused batches |
@@ -345,8 +345,7 @@ The deploy workflow requires environment opt-in. Its offline preflight validates
 - **Queue messages carry transcripts.** Batches of events, transcript text included, and from v1.3 reviews with what the reviewer saw, recaps, and typed corrections, sit in the Queue until they're written, and refused batches sit in the dead-letter queue (24-hour retention on Workers Free, up to 14 days on Paid). Shorter retention, or encrypting batches, is a Phase 10 item.
 - **The provider spike (Phase 3 WP1) hasn't run.** It needs the user's keys. Until then these are unverified:
   - Deepgram’s direct browser socket with the configured key;
-  - AssemblyAI's exact token request and close codes;
-  - whether Deepgram keeps keyterms in usage records unless `redact_usage` is set.
+  - that Deepgram keeps keyterms out of its usage records, as documented, now that every socket sets `redact_usage`.
 - **The second witness's live check (Phase 4 WP9) hasn't run** (new in v1.2). It needs the user's approval: ten turns, under $0.01. Until then, Groq's CORS on a real request, its confidence fields, and its latency are as documented, not observed.
 - **The recap's live check (Phase 5 WP10) hasn't run** (new in v1.3). It needs the user's approval: one recap on each provider, under $0.01. Until then, whether Haiku 5.5 makes the forced call at its default effort, the recap's cost and drop rate on a real model, and both models' latency against the 15 s deadline are as documented, not observed.
 - **Speech-to-text providers, and Groq when the second witness is on, see the audio** under their own terms. Earshot doesn't use Gemini's free tier, which trains on submitted data.

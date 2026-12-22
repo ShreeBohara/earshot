@@ -14,6 +14,7 @@ import {
 } from "react";
 import { createBrowserCaptureController, isIosHomeScreenApp } from "@/lib/capture/browser";
 import type { CaptureController, CaptureUiState } from "@/lib/capture/controller";
+import { MODEL_PROVIDER_NAMES } from "@/lib/capture/copy";
 import { CaptureLinkContext } from "./link";
 import { MiniSession } from "./mini-session";
 import { useCaptureShortcuts } from "./use-capture-shortcuts";
@@ -49,6 +50,20 @@ export function CaptureSessionProvider({ children }: { children: ReactNode }) {
       });
     };
   }, [controller]);
+
+  // A turn or the recap waiting out the model provider's rate limit exists only in this tab, so
+  // the browser asks before closing it.
+  const waiting = useSyncExternalStore(
+    controller.subscribe,
+    () => controller.getState().modelWait !== null,
+    () => false,
+  );
+  useEffect(() => {
+    if (!waiting) return;
+    const onBeforeUnload = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => window.removeEventListener("beforeunload", onBeforeUnload);
+  }, [waiting]);
 
   // An iOS home-screen app loses the microphone on route changes (WebKit 212040 and 215884), so
   // capture pauses there; the rep resumes with a tap.
@@ -90,7 +105,11 @@ export function useSessionState(store: SessionStore | null): SessionState | null
 /** What the rep is doing, in a word or two, for the docked bar and the screen's status. */
 export function captureStatus(ui: CaptureUiState): string {
   if (ui.phase === "starting") return "Starting…";
-  if (ui.phase === "ending") return "Ending…";
+  if (ui.phase === "ending") {
+    return ui.modelWait
+      ? `Ending: waiting for ${MODEL_PROVIDER_NAMES[ui.modelWait.provider]}…`
+      : "Ending…";
+  }
   if (ui.suspended) return "Paused";
   switch (ui.capture.state) {
     case "requesting_permission":

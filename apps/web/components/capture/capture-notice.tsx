@@ -2,6 +2,7 @@ import { cn } from "@earshot/ui/lib/utils";
 import type { VoiceErrorCode } from "@earshot/voice";
 import {
   CircleAlertIcon,
+  HourglassIcon,
   InfoIcon,
   KeyRoundIcon,
   type LucideIcon,
@@ -9,9 +10,11 @@ import {
   WifiOffIcon,
 } from "lucide-react";
 import type { ReactNode } from "react";
+import { GetKeyLinks } from "@/components/keys/debrief-needs";
 import { linkButton } from "@/components/link-button";
-import type { StartProblem } from "@/lib/capture/controller";
-import { VOICE_ERROR_COPY } from "@/lib/capture/copy";
+import type { ModelWait, StartProblem } from "@/lib/capture/controller";
+import { MODEL_PROVIDER_NAMES, VOICE_ERROR_COPY } from "@/lib/capture/copy";
+import { KEY_NEEDS } from "@/lib/keys/needs";
 import type { VoiceRouteError } from "@/lib/voice/types";
 import { CaptureLink } from "./link";
 
@@ -68,20 +71,23 @@ const KEYS_LINK = (
 
 /** No key on this device for speech-to-text, the LLM, or both. */
 export function NoKeyNotice({ missing }: { missing: "stt" | "llm" | "both" }) {
-  const what =
-    missing === "both"
-      ? "a speech-to-text key and a model key"
-      : missing === "stt"
-        ? "a speech-to-text key (AssemblyAI or Deepgram)"
-        : "a model key (Groq or Anthropic)";
+  const needs = KEY_NEEDS.filter(({ need }) => missing === "both" || missing === need);
   return (
     <CaptureNotice
       tone="info"
       icon={KeyRoundIcon}
-      title="Add your keys to start"
+      title={missing === "both" ? "Add your keys to start" : "Add one more key to start"}
       action={KEYS_LINK}
     >
-      A debrief runs on your own keys, kept on this device. This device needs {what}.
+      <p>A debrief runs on your own keys, kept on this device. This device still needs:</p>
+      <ul className="mt-2 flex flex-col gap-2">
+        {needs.map(({ need, title, body }) => (
+          <li key={need}>
+            <span className="font-medium">{title}.</span> {body}
+            <GetKeyLinks need={need} className="mt-1" />
+          </li>
+        ))}
+      </ul>
     </CaptureNotice>
   );
 }
@@ -159,6 +165,19 @@ export function VoiceNotice({ code }: { code: VoiceErrorCode }) {
   );
 }
 
+/** The model provider's rate limit is holding up a turn or the recap; it carries on by itself. */
+export function ModelWaitNotice({ wait, ending }: { wait: ModelWait; ending: boolean }) {
+  const name = MODEL_PROVIDER_NAMES[wait.provider];
+  return (
+    <CaptureNotice alert tone="warning" icon={HourglassIcon} title={`${name} is limiting requests`}>
+      {ending
+        ? `Your words are saved. The debrief finishes once ${name} answers again, in about ${wait.seconds} s.`
+        : `Your words are saved, and you can keep talking. Suggestions carry on once ${name} answers again, in about ${wait.seconds} s.`}{" "}
+      Keep this tab open until then.
+    </CaptureNotice>
+  );
+}
+
 export function OfflineNotice({ live }: { live: boolean }) {
   return (
     <CaptureNotice alert={live} tone="warning" icon={WifiOffIcon} title="You’re offline">
@@ -181,7 +200,7 @@ const SESSION_COPY: Partial<Record<VoiceRouteError | "network", string>> = {
 export function StartProblemNotice({ problem }: { problem: StartProblem }) {
   switch (problem.kind) {
     case "missing_key":
-      return <NoKeyNotice missing="both" />;
+      return <NoKeyNotice missing={problem.missing} />;
     case "keys_unavailable":
       return (
         <CaptureNotice tone="warning" icon={KeyRoundIcon} title="This browser can’t open its keys">

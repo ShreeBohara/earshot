@@ -150,7 +150,11 @@ export const ADAPTERS: Readonly<Record<LlmProvider, Adapter>> = {
     strict: false,
     // gpt-oss always reasons; "low" is the least @ai-sdk/groq offers it (sent as reasoning_effort).
     providerOptions: { groq: { reasoningEffort: "low" } },
-    maxOutputTokens: 8_192,
+    // Groq counts this whole allowance against the tokens a minute, and refuses (413) a request
+    // whose prompt and allowance pass them: 8,000 on the free plan. A turn's prompt is 600 to
+    // 3,700 tokens, by how Groq renders the tool. A proposal is about 70 tokens, so this has room
+    // for more than a turn's worth, and the reasoning.
+    maxOutputTokens: 3_072,
   },
 };
 

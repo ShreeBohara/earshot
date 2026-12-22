@@ -17,10 +17,17 @@ export interface Provider {
   readonly name: string;
   /** What the key unlocks, for the Settings → Keys screen. */
   readonly use: "llm" | "stt" | "llm+speech";
-  /** A cheap authenticated GET that succeeds only with a valid key. */
+  /** A cheap authenticated request that only a valid key gets past. */
   readonly validate: {
     readonly url: string;
     readonly headers: (key: string) => Readonly<Record<string, string>>;
+    /** GET when absent. */
+    readonly method?: "POST";
+    /**
+     * The request is deliberately incomplete, so any refusal that isn't about the key or the
+     * account means the key got past the provider's authentication.
+     */
+    readonly incomplete?: true;
   };
 }
 
@@ -66,8 +73,13 @@ export const PROVIDERS: Readonly<Record<ProviderId, Provider>> = {
     name: "Deepgram",
     use: "stt",
     validate: {
-      url: "https://api.deepgram.com/v1/projects",
-      headers: (key) => ({ authorization: `Token ${key}` }),
+      // Deepgram's management API refuses browsers (no CORS, checked 2026-12-21), so this asks its
+      // transcription endpoint, which allows them, to transcribe nothing: a refused key is a
+      // readable 401, and an accepted one a complaint about the missing audio, which costs nothing.
+      url: "https://api.deepgram.com/v1/listen?model=nova-3",
+      method: "POST",
+      incomplete: true,
+      headers: (key) => ({ authorization: `Token ${key}`, "content-type": "audio/wav" }),
     },
   },
   assemblyai: {
@@ -127,10 +139,10 @@ export async function validateKey(
   secret: string,
   fetchImpl: FetchLike = fetch,
 ): Promise<ValidationResult> {
-  const { url, headers } = PROVIDERS[provider].validate;
+  const { url, headers, method = "GET", incomplete = false } = PROVIDERS[provider].validate;
   let response: Response;
   try {
-    response = await fetchImpl(url, { method: "GET", headers: headers(secret.trim()) });
+    response = await fetchImpl(url, { method, headers: headers(secret.trim()) });
   } catch {
     return {
       ok: false,
@@ -152,6 +164,10 @@ export async function validateKey(
       code: "rate_limited",
       reason: "The provider is limiting requests. Wait a minute and retry.",
     };
+  }
+  // 402 is an account out of credit, and 404 an address that moved: neither says the key works.
+  if (incomplete && status >= 400 && status < 500 && status !== 402 && status !== 404) {
+    return { ok: true, status };
   }
   return { ok: false, status, code: "upstream_error", reason: `The provider answered ${status}.` };
 }

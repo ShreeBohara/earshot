@@ -96,7 +96,7 @@ export type KeysView =
 /** Why a debrief couldn't start. */
 export type StartProblem =
   /** The device lacks a key for the speech-to-text provider or the LLM picked (or any). */
-  | { readonly kind: "missing_key" }
+  | { readonly kind: "missing_key"; readonly missing: "stt" | "llm" | "both" }
   /** This browser can't store keys (no IndexedDB, as in some private windows). */
   | { readonly kind: "keys_unavailable" }
   | { readonly kind: "offline" }
@@ -112,6 +112,13 @@ export interface WitnessView {
   readonly status: "on" | "off" | "no_key";
   /** `groq` on the device's key, or the development-only scripted fake. */
   readonly source: "groq" | "fake";
+}
+
+/** A model call held up by its provider's rate limit. */
+export interface ModelWait {
+  readonly provider: LlmProvider;
+  /** How long the wait is, in whole seconds from when it began. */
+  readonly seconds: number;
 }
 
 export interface CaptureUiState {
@@ -150,6 +157,8 @@ export interface CaptureUiState {
   readonly reviews: (ReviewWriter & CorrectionWriter) | null;
   /** SessionDO sealed the session: the inbox has it from here on (the tray hands over). */
   readonly sealed: boolean;
+  /** The model provider is limiting requests: a turn or the recap waits here, then carries on. */
+  readonly modelWait: ModelWait | null;
 }
 
 /**
@@ -387,6 +396,7 @@ export class CaptureController {
       witness: null,
       reviews: null,
       sealed: false,
+      modelWait: null,
     };
   }
 
@@ -523,14 +533,16 @@ export class CaptureController {
     const choices = providerChoices(keys);
     const stt = choices.stt.find((choice) => choice.value === input.selection?.stt);
     const llm = choices.llm.find((choice) => choice.value === input.selection?.llm);
-    if (!stt || !llm) return { kind: "missing_key" };
+    if (!stt || !llm) {
+      return { kind: "missing_key", missing: stt ? "llm" : llm ? "stt" : "both" };
+    }
     let turnKey: string | undefined;
     try {
       turnKey = await this.#deps.keys.reveal(llm.option.keyProvider, llm.keyLabel);
     } catch {
       return { kind: "keys_unavailable" };
     }
-    if (!turnKey) return { kind: "missing_key" };
+    if (!turnKey) return { kind: "missing_key", missing: "llm" };
     const sttKey: { provider: ProviderId; label: string } = {
       provider: stt.option.keyProvider,
       label: stt.keyLabel,
@@ -815,7 +827,8 @@ export class CaptureController {
               openAccount: begin.entities.find((e) => e.id === begin.focusEntityId)?.name ?? null,
               key: plan.getModelKey,
               fetch: live.modelFetch.turn,
-              signal: AbortSignal.any([live.modelAbort.signal, AbortSignal.timeout(15_000)]),
+              signal: live.modelAbort.signal,
+              onRateLimit: (waitMs) => this.#modelWaits(live, waitMs),
             });
             if (this.#live === live && !live.modelAbort.signal.aborted) deliver(result);
           })
@@ -1170,6 +1183,17 @@ export class CaptureController {
     this.#awaitSeal(live);
   }
 
+  /** Shows a rate limit's wait while it lasts. One too short to read isn't worth a notice. */
+  #modelWaits(live: LiveSession, waitMs: number | null): void {
+    if (this.#live !== live) return;
+    this.#update({
+      modelWait:
+        waitMs === null || waitMs < 1_000
+          ? null
+          : { provider: live.plan.llm.provider, seconds: Math.ceil(waitMs / 1_000) },
+    });
+  }
+
   #modelFetch(plan: SessionPlan, operation: "turn" | "recap"): typeof fetch {
     if (plan.fake)
       return (
@@ -1221,7 +1245,8 @@ export class CaptureController {
       proposals,
       key: live.plan.getModelKey,
       fetch: live.modelFetch.recap,
-      signal: AbortSignal.any([live.modelAbort.signal, AbortSignal.timeout(15_000)]),
+      signal: live.modelAbort.signal,
+      onRateLimit: (waitMs) => this.#modelWaits(live, waitMs),
     });
     return { llm, result, ...(lens ? { lens } : {}) };
   }
@@ -1345,6 +1370,7 @@ export class CaptureController {
     const live = this.#live;
     if (!live) return;
     this.#live = null;
+    if (this.#state.modelWait) this.#update({ modelWait: null });
     live.unsubscribe();
     live.modelAbort.abort();
     live.witness?.dispose();

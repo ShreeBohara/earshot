@@ -67,14 +67,14 @@ describe("connecting", () => {
     expect(params.get("endpointing")).toBe("500");
     expect(params.get("utterance_end_ms")).toBe("1300");
     expect(params.getAll("keyterm")).toEqual(["Acme Corp", "Initech"]);
-    expect(params.has("redact_usage")).toBe(false);
+    expect(params.get("redact_usage")).toBe("true"); // keyterms name CRM records
   });
 
-  it("cuts keyterms to 50, and sets redact_usage only when asked", async () => {
+  it("cuts keyterms to 50, and leaves redact_usage out only when asked", async () => {
     const terms = Array.from({ length: 70 }, (_, i) => `Co ${i}`);
-    const { socket } = await connect({ redactUsage: true }, { keyterms: terms });
+    const { socket } = await connect({ redactUsage: false }, { keyterms: terms });
     expect(socket.url.searchParams.getAll("keyterm")).toHaveLength(50);
-    expect(socket.url.searchParams.get("redact_usage")).toBe("true");
+    expect(socket.url.searchParams.has("redact_usage")).toBe(false);
   });
 
   it("treats a failed handshake (a refused JWT looks the same) as connection_failed", async () => {
@@ -124,6 +124,24 @@ describe("control messages", () => {
       fatal: false,
     });
     expect(socket.isOpen).toBe(true);
+  });
+
+  it("sends one Configure at a time, and only the newest list that waited", async () => {
+    // Deepgram refuses a second one before it answers the first (CONFIGURE_ALREADY_PENDING).
+    const { connection, socket } = await connect();
+    const configures = () =>
+      socket.json.filter((message) => (message as { type?: string }).type === "Configure");
+    const first = connection.updateKeyterms(["A1"]);
+    const replaced = connection.updateKeyterms(["B2"]);
+    const newest = connection.updateKeyterms(["C3"]);
+    expect(configures()).toEqual([{ type: "Configure", keyterms: ["A1"] }]);
+    await expect(replaced).resolves.toBeUndefined();
+    socket.sendJson(nova3.configureSuccess);
+    await expect(first).resolves.toBeUndefined();
+    expect(configures().at(-1)).toEqual({ type: "Configure", keyterms: ["C3"] });
+    expect(configures()).toHaveLength(2);
+    socket.sendJson(nova3.configureSuccess);
+    await expect(newest).resolves.toBeUndefined();
   });
 
   it("counts an unanswered update as applied after a grace period, pairing later replies in order", async () => {

@@ -3,7 +3,6 @@
 import {
   DeviceKeyStore,
   isProviderId,
-  PROVIDER_IDS,
   PROVIDERS,
   type Provider,
   type ProviderId,
@@ -21,6 +20,7 @@ import {
 import { formatDate, formatRelative } from "@/lib/format";
 import { checkKey } from "@/lib/keys/client";
 import { requestPersistenceOnce } from "@/lib/keys/device-storage";
+import { nextProvider, OFFERED_PROVIDERS, unusedKeyNote } from "@/lib/keys/needs";
 import { describeProblem } from "@/lib/keys/reasons";
 import type { KeyProblem } from "@/lib/keys/types";
 import {
@@ -29,6 +29,7 @@ import {
   type AddKeyValues,
   type ProviderOption,
 } from "./add-key-form";
+import { DebriefNeeds } from "./debrief-needs";
 import { KeyList, type KeyListItem } from "./key-list";
 import type { KeyStatus } from "./key-status";
 
@@ -38,8 +39,8 @@ const USES: Record<Provider["use"], string> = {
   "llm+speech": "models and speech",
 };
 
-/** Every provider Earshot supports, for the add forms. */
-export const PROVIDER_OPTIONS: readonly ProviderOption[] = PROVIDER_IDS.map((id) => ({
+/** The providers a debrief can run on, for the add form. */
+export const PROVIDER_OPTIONS: readonly ProviderOption[] = OFFERED_PROVIDERS.map(({ id }) => ({
   id,
   name: PROVIDERS[id].name,
   use: USES[PROVIDERS[id].use],
@@ -164,7 +165,7 @@ function metaLine(addedAt: string, checkedAt: string | undefined, now: Date): st
 /** The keys in this browser: list, check again, remove, and add (checked first, then saved). */
 export function DeviceKeysPanel() {
   const device = useDeviceKeys();
-  const [unreachable, setUnreachable] = useState<string | null>(null);
+  const [uncheckable, setUncheckable] = useState<string | null>(null);
   const [statuses, setStatuses] = useState<Record<string, KeyStatus>>({});
   const [busyId, setBusyId] = useState<string | null>(null);
   const [announcement, setAnnouncement] = useState("");
@@ -185,8 +186,10 @@ export function DeviceKeysPanel() {
   const keys = device.state.keys;
   const items: KeyListItem[] = keys.map((key) => {
     const id = slotId(key.provider, key.label);
+    const note = unusedKeyNote(key.provider);
     return {
       id,
+      ...(note ? { note } : {}),
       providerName: providerName(key.provider),
       label: key.label,
       last4: key.last4,
@@ -256,19 +259,23 @@ export function DeviceKeysPanel() {
     if (!isProviderId(provider))
       return { ok: false, message: problemMessage("unknown_provider", name) };
     const result = await checkKey(provider, values.key);
-    const unavailable = !result.ok && result.problem === "unreachable";
+    // Neither says anything about the key, so the rep may keep it unchecked.
+    const unavailable =
+      !result.ok && (result.problem === "unreachable" || result.problem === "upstream_error");
     const allowUnchecked =
-      unavailable && unreachable === provider && form.get("allow-unchecked") === "on";
+      unavailable && uncheckable === provider && form.get("allow-unchecked") === "on";
     if (!result.ok && !allowUnchecked) {
-      setUnreachable(unavailable ? provider : null);
+      setUncheckable(unavailable ? provider : null);
       return { ok: false, message: problemMessage(result.problem, name, result.retryAfterSeconds) };
     }
     if (!(await device.save(provider, label, values.key, result.ok)))
       return { ok: false, message: problemMessage("storage", name) };
-    setUnreachable(null);
+    setUncheckable(null);
     setStatus(slotId(provider, label), undefined);
+    const next = nextProvider([...keys, { provider }]);
     return {
       ok: true,
+      ...(next ? { next } : {}),
       message: result.ok
         ? `Saved on this device: your ${name} key ending in ${result.last4}.`
         : `Saved your ${name} key on this device as unchecked.`,
@@ -277,6 +284,7 @@ export function DeviceKeysPanel() {
 
   return (
     <div className="flex flex-col gap-6">
+      <DebriefNeeds keys={keys} />
       <KeyList
         items={items}
         label="Keys on this device"
@@ -292,6 +300,7 @@ export function DeviceKeysPanel() {
         <h3 className="font-medium text-sm">Add a key to this device</h3>
         <AddKeyForm
           providers={PROVIDER_OPTIONS}
+          initialProvider={nextProvider(keys) ?? undefined}
           submitLabel="Check and save"
           replaceLabel="Check and replace"
           workingLabel={(name) => `Checking the key with ${name}…`}
@@ -299,11 +308,11 @@ export function DeviceKeysPanel() {
             `Earshot checks it with ${name} once, then encrypts it in this browser. It isn't shown again.`
           }
           extraFields={
-            unreachable && (
+            uncheckable && (
               <label className="flex items-start gap-2 text-sm">
                 <input type="checkbox" name="allow-unchecked" className="mt-1" />
-                If {providerName(unreachable)} still cannot be reached, save its key on this device
-                as unchecked. Paste the key again to continue.
+                If the check with {providerName(uncheckable)} still can’t be done, save its key on
+                this device as unchecked. Paste the key again to continue.
               </label>
             )
           }

@@ -3,13 +3,12 @@
 // `usage.recorded.priceTable`, so an old cost can always be traced to the prices it used. Pure,
 // with no DOM types: the edge Worker imports it, and test/no-dom.test.ts checks that.
 //
-// Prices are list prices in US dollars from spec Appendix A, checked 2026-11-15. Deepgram's are
-// promotional, with no end date shown. Phase 4 (WP9) added the second witness's row, Groq
-// Whisper, from the Phase 4 spec's Appendix A, checked 2026-11-20. Refresh the table, and its
-// date, before Phase 8.
+// Prices are list prices in US dollars. Deepgram's, Groq's, and Anthropic's were read from the
+// providers' own pages on 2026-12-21; AssemblyAI's, which new debriefs don't use, on 2026-11-15.
+// Deepgram's are promotional, with no end date shown.
 
 /** The date of this table, `usage.recorded.priceTable`. */
-export const PRICE_TABLE_DATE = "2026-11-20";
+export const PRICE_TABLE_DATE = "2026-12-21";
 
 /** What a speech-to-text provider bills: the time its socket is open, or the audio sent. */
 export type BillingBasis = "socket" | "audio";
@@ -79,12 +78,12 @@ export const STT_PRICES: readonly SttPrice[] = [
     model: "nova-3",
     usdPerHour: 0.288,
     keytermUsdPerHour: 0.078,
-    billedOn: "socket",
-    checkedAt: "2026-11-15",
+    billedOn: "audio",
+    checkedAt: "2026-12-21",
     source: "deepgram.com/pricing",
     note:
-      "Promotional PAYG: $0.0048/min (was $0.0077), keyterms $0.0013/min. Deepgram doesn't say " +
-      "whether it bills socket or audio time, so this prices socket time, the upper bound, until WP1 settles it.",
+      "Promotional PAYG: $0.0048/min (was $0.0077), keyterms $0.0013/min. Billed per second of " +
+      "audio processed, with no minimum.",
   },
   {
     kind: "stt",
@@ -92,12 +91,12 @@ export const STT_PRICES: readonly SttPrice[] = [
     model: "flux-general-en",
     usdPerHour: 0.39,
     keytermUsdPerHour: 0.078,
-    billedOn: "socket",
-    checkedAt: "2026-11-15",
+    billedOn: "audio",
+    checkedAt: "2026-12-21",
     source: "deepgram.com/pricing",
     note:
-      "Promotional: $0.0065/min (was $0.0077). Whether the keyterm add-on applies to Flux, and " +
-      "whether Deepgram bills socket or audio time, aren't stated; both are priced at the upper bound.",
+      "Promotional: $0.0065/min (was $0.0077), billed per second of audio processed. Whether the " +
+      "keyterm add-on applies to Flux isn't stated, so it's priced in.",
   },
   {
     kind: "stt",
@@ -107,8 +106,8 @@ export const STT_PRICES: readonly SttPrice[] = [
     keytermUsdPerHour: 0,
     billedOn: "audio",
     minBilledMsPerRequest: 10_000,
-    checkedAt: "2026-11-20",
-    source: "console.groq.com/docs/speech-to-text (Phase 4 spec Appendix A)",
+    checkedAt: "2026-12-21",
+    source: "console.groq.com/docs/model/whisper-large-v3-turbo",
     note:
       "The second witness (Phase 4 WP9): one batch request per turn, billed on the audio sent with " +
       "a 10 s minimum per request. No keyterms: the witness is the unbiased one.",
@@ -135,28 +134,30 @@ export const LLM_PRICES: readonly LlmPrice[] = [
     outputUsdPerMTok: 0.5,
     cachedInputUsdPerMTok: 0.01,
     cacheWriteUsdPerMTok: 0.125,
-    checkedAt: "2026-11-15",
-    source: "spec Appendix A (research note capture_llm_eval.md §4)",
+    checkedAt: "2026-12-21",
+    source: "platform.claude.com/docs/en/about-claude/pricing",
     note: "For prompts up to 100k tokens.",
   },
   {
     kind: "llm",
     provider: "groq",
     model: "openai/gpt-oss-20b",
-    inputUsdPerMTok: 0.075,
-    outputUsdPerMTok: 0.3,
-    checkedAt: "2026-11-15",
-    source: "spec Appendix A (research note capture_llm_eval.md §4)",
+    inputUsdPerMTok: 0.17,
+    outputUsdPerMTok: 0.36,
+    cachedInputUsdPerMTok: 0.09,
+    checkedAt: "2026-12-21",
+    source: "console.groq.com/docs/model/openai/gpt-oss-20b",
     note: "A reasoning model: hidden reasoning tokens bill as output.",
   },
   {
     kind: "llm",
     provider: "groq",
     model: "openai/gpt-oss-120b",
-    inputUsdPerMTok: 0.15,
-    outputUsdPerMTok: 0.6,
-    checkedAt: "2026-11-15",
-    source: "spec Appendix A (research note capture_llm_eval.md §4)",
+    inputUsdPerMTok: 0.33,
+    outputUsdPerMTok: 0.71,
+    cachedInputUsdPerMTok: 0.17,
+    checkedAt: "2026-12-21",
+    source: "console.groq.com/docs/models",
   },
 ];
 

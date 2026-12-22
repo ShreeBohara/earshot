@@ -26,7 +26,7 @@ describe("speech-to-text prices", () => {
       audioMs: 1 * MINUTE,
       socketMs: 2.5 * MINUTE,
     });
-    expect(result).toEqual({ ok: true, costUsd: 0.007916667, priceTable: "2026-11-20" });
+    expect(result).toEqual({ ok: true, costUsd: 0.007916667, priceTable: PRICE_TABLE_DATE });
   });
 
   it("drops the keyterm add-on when no keyterms were sent", () => {
@@ -40,22 +40,22 @@ describe("speech-to-text prices", () => {
     expect(result).toMatchObject({ ok: true, costUsd: 0.15 });
   });
 
-  it("prices Deepgram at the promo $0.0048/min plus $0.0013/min keyterms, on socket time until WP1 says", () => {
+  it("prices Deepgram at the promo $0.0048/min plus $0.0013/min keyterms, on the audio it processed", () => {
     const nova3 = priceStt({
       provider: "deepgram",
       model: "nova-3",
       audioMs: 1 * MINUTE,
       socketMs: 2 * MINUTE,
     });
-    expect(nova3).toMatchObject({ ok: true, costUsd: 0.0122 });
+    expect(nova3).toMatchObject({ ok: true, costUsd: 0.0061 });
     const flux = priceStt({
       provider: "deepgram",
       model: "flux-general-en",
-      audioMs: 0,
-      socketMs: 1 * MINUTE,
+      audioMs: 1 * MINUTE,
+      socketMs: 2 * MINUTE,
     });
     expect(flux).toMatchObject({ ok: true, costUsd: 0.0078 });
-    expect(findSttPrice("deepgram", "nova-3")?.billedOn).toBe("socket");
+    expect(findSttPrice("deepgram", "nova-3")?.billedOn).toBe("audio");
   });
 
   it("prices the second witness, Groq Whisper turbo, at $0.04/hr of audio with 10 s billed at least per request", () => {
@@ -130,17 +130,17 @@ describe("LLM prices", () => {
     expect(result).toEqual({ ok: true, costUsd: 0.0003, priceTable: PRICE_TABLE_DATE });
   });
 
-  it("prices gpt-oss-20b on Groq at $0.075/$0.30 (spec ≈ $0.00020)", () => {
+  it("prices gpt-oss-20b on Groq at $0.17/$0.36", () => {
     const result = priceLlm({
       provider: "groq",
       model: "openai/gpt-oss-20b",
       inputTokens: 1_500,
       outputTokens: 300,
     });
-    expect(result).toMatchObject({ ok: true, costUsd: 0.0002025 });
+    expect(result).toMatchObject({ ok: true, costUsd: 0.000363 });
   });
 
-  it("prices cache hits and writes separately where the provider does, and as input elsewhere", () => {
+  it("prices cache hits and writes separately where the provider does", () => {
     const haiku = priceLlm({
       provider: "anthropic",
       model: "claude-haiku-5-5",
@@ -161,7 +161,7 @@ describe("LLM prices", () => {
       cachedInputTokens: 1_000,
       outputTokens: 0,
     });
-    expect(groq).toMatchObject({ ok: true, costUsd: 0.000075 });
+    expect(groq).toMatchObject({ ok: true, costUsd: 0.00009 });
   });
 
   it("caps cached tokens at the input count", () => {
@@ -245,7 +245,7 @@ describe("refusals and records", () => {
       expect(keys.has(key)).toBe(false);
       keys.add(key);
     }
-    expect(findLlmPrice("groq", "openai/gpt-oss-120b")?.outputUsdPerMTok).toBe(0.6);
+    expect(findLlmPrice("groq", "openai/gpt-oss-120b")?.outputUsdPerMTok).toBe(0.71);
   });
 });
 

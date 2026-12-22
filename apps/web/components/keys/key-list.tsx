@@ -18,6 +18,8 @@ export type KeyListItem = {
   /** A line of dates, for example "Added Nov 15, 2026 · last passed a check 3 minutes ago". */
   meta: string;
   status: KeyStatus;
+  /** One line under the dates, for example why Earshot doesn't use this key. */
+  note?: string;
 };
 
 /**
@@ -119,6 +121,7 @@ export function KeyList({
               <p suppressHydrationWarning className="text-muted-foreground text-xs">
                 {item.meta}
               </p>
+              {item.note && <p className="mt-1 text-pretty text-sm">{item.note}</p>}
               {problem && (
                 <p
                   className={cn(

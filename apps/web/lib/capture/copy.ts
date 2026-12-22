@@ -3,6 +3,7 @@
 import type {
   Evidence,
   FieldValue,
+  LlmProvider,
   ProposalFieldV2,
   ProposalTypeV2,
   RiskFlagV2,
@@ -12,9 +13,16 @@ import type {
   TargetV2,
   TurnOutcome,
 } from "@earshot/core";
+import type { ProposalStatus } from "@earshot/events";
 import type { NameNote, QuietReason, QuietReasonKind } from "@earshot/understanding/tiers";
 import type { VoiceErrorCode } from "@earshot/voice";
 import type { ClientIssueCode } from "@earshot/voice/session";
+
+/** The model providers a debrief runs on, by name. */
+export const MODEL_PROVIDER_NAMES: Readonly<Record<LlmProvider, string>> = {
+  anthropic: "Anthropic",
+  groq: "Groq",
+};
 
 export interface Notice {
   readonly title: string;
@@ -57,7 +65,7 @@ export const VOICE_ERROR_COPY: Readonly<Record<VoiceErrorCode, Notice>> = {
   },
   rate_limited: {
     title: "The speech provider is limiting new connections",
-    body: "AssemblyAI’s free tier allows 5 new streams a minute. Wait a moment, then press again.",
+    body: "Too many speech streams opened in the last minute. Wait a moment, then press again.",
   },
   keyterms_rejected: {
     title: "CRM names weren’t accepted",
@@ -81,7 +89,8 @@ export const SESSION_ISSUE_COPY: Readonly<Record<SessionErrorCode | ClientIssueC
   turn_limit: "This session reached its limit on turns. End it and start another.",
   duration_limit: "This session reached its time limit. End it and start another.",
   llm_key_rejected: "The model provider refused your key. Check it in Settings → Keys.",
-  llm_rate_limited: "The model provider is limiting requests, so that turn got no proposals.",
+  llm_rate_limited:
+    "The model provider is limiting requests, so that turn got no proposals. Its words are in the transcript.",
   llm_unavailable: "The model provider couldn’t be reached, so that turn got no proposals.",
   internal: "Something went wrong on Earshot’s side with that turn.",
   missing_key: "No model key on this device, so that turn wasn’t sent. Add one in Settings → Keys.",
@@ -118,6 +127,26 @@ export function listProposals(types: readonly ProposalTypeV2[]): string {
   return `${phrases.slice(0, -1).join(", ")}, and ${phrases.at(-1)}`;
 }
 
+/**
+ * What an ended debrief has done to the CRM. Approvals made on the capture screen sync once the
+ * session is sealed, so "nothing was written" holds only while nothing is approved. This screen
+ * doesn't know whether a CRM is connected, and an approval without one goes nowhere.
+ */
+export function crmOutcomeText(
+  proposals: readonly { readonly status: ProposalStatus }[],
+  sealed: boolean,
+): string {
+  const approved = proposals.filter(({ status }) =>
+    ["approved", "edited", "synced", "failed"].includes(status),
+  ).length;
+  if (approved === 0) return "Nothing has been written to your CRM.";
+  const one = approved === 1;
+  const go = `${one ? "approved change goes" : `${approved} approved changes go`} to your CRM if one is connected.`;
+  return sealed
+    ? `The ${go} The inbox shows where ${one ? "it stands" : "each one stands"}.`
+    : `Once it’s saved, the ${go}`;
+}
+
 /** What a finished turn did, for the activity feed and spoken confirmations. */
 export function turnOutcomeText(outcome: TurnOutcome, types: readonly ProposalTypeV2[]): string {
   switch (outcome) {
@@ -128,7 +157,7 @@ export function turnOutcomeText(outcome: TurnOutcome, types: readonly ProposalTy
     case "invalid_output":
       return "The model’s answer didn’t hold up against the transcript, so nothing was proposed.";
     case "rate_limited":
-      return "The model provider was limiting requests, so that turn got no proposals.";
+      return "The model provider was limiting requests, so that turn got no proposals. Its words are in the transcript.";
     case "provider_error":
       return "The model provider failed, so that turn got no proposals.";
     case "cancelled":

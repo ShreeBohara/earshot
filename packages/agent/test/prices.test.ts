@@ -20,13 +20,13 @@ describe("llmCostUsd", () => {
     );
   });
 
-  it("prices gpt-oss-20b at $0.075 in and $0.30 out, reasoning inside output", () => {
+  it("prices gpt-oss-20b at $0.17 in and $0.36 out, reasoning inside output", () => {
     expect(
       llmCostUsd(
         usage({ inputTokens: 1500, outputTokens: 300, reasoningTokens: 120 }),
         row("groq"),
       ),
-    ).toBe(0.0002025);
+    ).toBe(0.000363);
   });
 
   it("prices cache reads and writes separately from uncached input", () => {
@@ -46,10 +46,11 @@ describe("llmCostUsd", () => {
     ).toBe(0.0003875);
   });
 
-  it("prices cached tokens as input when the row has no cache price (Groq)", () => {
+  it("prices Groq's cached tokens at $0.09, and as input for a row with no cache price", () => {
     const withCache = usage({ inputTokens: 1500, cachedInputTokens: 1000, outputTokens: 300 });
-    const without = usage({ inputTokens: 1500, outputTokens: 300 });
-    expect(llmCostUsd(withCache, row("groq"))).toBe(llmCostUsd(without, row("groq")));
+    expect(llmCostUsd(withCache, row("groq"))).toBe(0.000283);
+    const { cacheReadUsdPerMTok: _none, ...uncached } = row("groq");
+    expect(llmCostUsd(withCache, uncached)).toBe(0.000363);
   });
 
   it("switches Haiku to its long-prompt rates above 100k input tokens, per call", () => {

@@ -20,8 +20,9 @@ export default async function KeysSettingsPage() {
       <header className="flex flex-col gap-2">
         <h1 className="font-serif text-4xl tracking-tight">Keys</h1>
         <p className="max-w-prose text-pretty text-muted-foreground">
-          Earshot runs on your own speech-to-text and model keys. This browser checks each key
-          directly with its provider. Only its last four characters are shown.
+          Earshot runs on your own keys: one that turns speech into text, and one for the model that
+          suggests CRM changes. This browser checks each key directly with its provider. Only its
+          last four characters are shown.
         </p>
       </header>
 

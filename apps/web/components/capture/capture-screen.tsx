@@ -8,6 +8,7 @@ import { FlaskConicalIcon, PauseIcon } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { linkButton } from "@/components/link-button";
 import { canSpeakCorrections, type WitnessView } from "@/lib/capture/controller";
+import { crmOutcomeText } from "@/lib/capture/copy";
 import type { FakeVoice, FakeVoiceSetup } from "@/lib/capture/fake";
 import { defaultSelection, type ProviderSelection, providerChoices } from "@/lib/capture/providers";
 import { WITNESS_COPY, witnessPromptDue } from "@/lib/capture/witness";
@@ -17,6 +18,7 @@ import {
   CaptureNotice,
   FakeEdgeNotice,
   MicrophoneNotice,
+  ModelWaitNotice,
   NoKeyNotice,
   OfflineNotice,
   ProviderNotice,
@@ -356,6 +358,9 @@ export function CaptureScreen({ fake: fakeSetup }: { fake: FakeVoiceSetup | null
           {error && errorKind === "provider" ? (
             <ProviderNotice code={error} onRetry={() => controller.retryProvider()} />
           ) : null}
+          {ui.modelWait ? (
+            <ModelWaitNotice wait={ui.modelWait} ending={ui.phase === "ending"} />
+          ) : null}
           {ui.capture.context.notice ? <VoiceNotice code={ui.capture.context.notice} /> : null}
           {ui.paused ? (
             <p className="text-muted-foreground text-sm">
@@ -385,8 +390,9 @@ export function CaptureScreen({ fake: fakeSetup }: { fake: FakeVoiceSetup | null
               {state ? <CostMeter costUsd={state.meter.costUsd} final /> : null}
               <p className="max-w-prose text-pretty text-muted-foreground text-sm">
                 {ui.sealed
-                  ? "Earshot has saved this debrief, and the inbox has whatever you haven't reviewed. Nothing has been written to your CRM."
-                  : "Review the proposals here while Earshot finishes saving the debrief; anything you leave waits in the inbox. Nothing has been written to your CRM."}
+                  ? "Earshot has saved this debrief, and the inbox has whatever you haven't reviewed."
+                  : "Review the proposals here while Earshot finishes saving the debrief; anything you leave waits in the inbox."}{" "}
+                {crmOutcomeText(state?.projections.proposals ?? [], ui.sealed)}
               </p>
               {state ? <CaptureRecap state={state} sealed={ui.sealed} /> : null}
               <div className="flex flex-wrap gap-2">

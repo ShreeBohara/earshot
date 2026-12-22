@@ -89,7 +89,7 @@ One turn, from the rep's words to a `proposal.created` event. The browser calls 
 flowchart LR
   subgraph Browser
     Mic["Microphone"]
-    STT["Speech-to-text stream<br/>(AssemblyAI or Deepgram, rep's key,<br/>CRM names as keyterms)"]
+    STT["Speech-to-text stream<br/>(Deepgram, rep's key,<br/>CRM names as keyterms)"]
     Buf["The turn's audio<br/>(press to release + 200 ms, up to 120 s)"]
     Groq["Groq Whisper, no keyterms<br/>(opt-in, rep's Groq key)"]
     Ext["Device calls Claude or Groq for a quoted draft"]

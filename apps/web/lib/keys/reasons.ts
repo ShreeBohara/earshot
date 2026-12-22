@@ -31,7 +31,7 @@ export function describeProblem(
     case "rejected":
       return {
         pill: "Rejected",
-        message: `${provider} declined the check. Verify the key and whether your provider account permits browser requests.`,
+        message: `${provider} refused this key. Check that you copied all of it and that it still exists${provider === "Anthropic" ? ", and that your organization allows requests from browsers" : ""}.`,
         state: "failed",
       };
     case "rate_limited":
@@ -49,7 +49,7 @@ export function describeProblem(
     case "unreachable":
       return {
         pill: "Not checked",
-        message: `This browser couldn’t reach ${provider === "The provider" ? "the provider" : provider} directly. Check your connection and whether the provider allows browser requests.`,
+        message: `This browser couldn’t reach ${provider === "The provider" ? "the provider" : provider}, so the key wasn’t checked. Your connection, a firewall or an ad blocker could be in the way.`,
         state: "conflict",
       };
     case "too_many_requests":

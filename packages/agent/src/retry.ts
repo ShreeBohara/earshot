@@ -24,6 +24,27 @@ export const DEFAULT_RETRY_POLICY: RetryPolicy = Object.freeze({
   maxDelayMs: 2_000,
 });
 
+/**
+ * How long the device waits out a provider's rate limit, apart from the deadline above: that
+ * bounds a slow provider, and a rate limit says when it ends. Groq's free plan allows 8,000 tokens
+ * a minute, so a debrief's later turns can wait most of a minute. A longer wait is an hourly or
+ * daily limit, which no debrief can sit out.
+ */
+export const RATE_LIMIT_WAIT = Object.freeze({
+  /** The most a turn or a recap waits in all. */
+  totalMs: 90_000,
+  /** The wait when the provider doesn't say how long. */
+  unknownMs: 20_000,
+  /** Added to the provider's own figure, so the next request doesn't land just before it. */
+  marginMs: 250,
+});
+
+/** A rate limit's wait before the next request, or null when it would pass the total. */
+export function rateLimitDelay(retryAfterMs: number | undefined, waitedMs: number): number | null {
+  const delay = (retryAfterMs ?? RATE_LIMIT_WAIT.unknownMs) + RATE_LIMIT_WAIT.marginMs;
+  return waitedMs + delay <= RATE_LIMIT_WAIT.totalMs ? delay : null;
+}
+
 export interface RetryInput {
   /** Extractions made so far, this failed one included. */
   readonly attempt: number;

@@ -72,6 +72,8 @@ function setup(
     recapLens?: RecapLensId | null;
     /** How the fake SessionDO reads a correction (Phase 5 WP13); absent, it changes nothing. */
     correct?: FakeSessionServerOptions["correct"];
+    /** Runs before the fake model answers a turn, with what the controller asked it. */
+    beforeModel?: (call: Parameters<NonNullable<CaptureDeps["modelCall"]>>[0]) => Promise<void>;
   } = {},
 ) {
   const clock = new ManualClock();
@@ -163,20 +165,23 @@ function setup(
   const chimes: number[] = [];
   const deps: CaptureDeps = {
     fetch: fetchStub,
-    modelCall: async () => ({
-      status: "ok",
-      inputHash: "1".repeat(64),
-      attempts: 1,
-      latencyMs: 1,
-      usage: {
-        inputTokens: 1,
-        outputTokens: 1,
-        cachedInputTokens: 0,
-        cacheWriteTokens: 0,
-        reasoningTokens: 0,
-      },
-      draftJson: '{"proposals":[]}',
-    }),
+    modelCall: async (call) => {
+      await options.beforeModel?.(call);
+      return {
+        status: "ok",
+        inputHash: "1".repeat(64),
+        attempts: 1,
+        latencyMs: 1,
+        usage: {
+          inputTokens: 1,
+          outputTokens: 1,
+          cachedInputTokens: 0,
+          cacheWriteTokens: 0,
+          reasoningTokens: 0,
+        },
+        draftJson: '{"proposals":[]}',
+      };
+    },
     keys: {
       list: async () => options.keys ?? [],
       reveal: async () => options.revealed,
@@ -650,26 +655,111 @@ describe("CaptureController's tray after `end` (Phase 5 WP6)", () => {
   }, 120_000);
 });
 
+describe("CaptureController while the model provider limits requests", () => {
+  /** A model call held at its rate limit until `release()`. */
+  function limited(waitMs: number) {
+    let release = () => {};
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    return {
+      release,
+      beforeModel: async (call: { onRateLimit?: (ms: number | null) => void }) => {
+        call.onRateLimit?.(waitMs);
+        await gate;
+        call.onRateLimit?.(null);
+      },
+    };
+  }
+
+  it("shows the wait, keeps the words and the turn, and clears it once the model answers", async () => {
+    const model = limited(38_250);
+    const t = setup({ beforeModel: model.beforeModel });
+    const fake = createFakeVoice(SCENARIO);
+    t.controller.start({ selection: null, fake });
+    await settle(100);
+    await t.clock.advance(200);
+    await talk(t, fake.holdMs);
+    expect(t.controller.getState().modelWait).toEqual({
+      provider: SCENARIO.llm.provider,
+      seconds: 39,
+    });
+    // SessionDO has the words already; only the turn's suggestions wait.
+    const session = () => t.controller.getState().store?.getState();
+    expect(session()?.projections.utterances.map((u) => u.text)).toEqual([
+      "Met Dana Lee at Acme Corp",
+    ]);
+    expect(t.server.received.filter((m) => m.t === "turn_end")).toHaveLength(0);
+
+    model.release();
+    await settle(100);
+    await t.clock.advance(300);
+    expect(t.controller.getState().modelWait).toBeNull();
+    expect(session()?.projections.proposals.map((p) => p.type)).toEqual(["contact"]);
+    t.controller.dispose();
+  });
+
+  it("holds `end` until the waiting turn is in, and says so meanwhile", async () => {
+    const model = limited(20_000);
+    const t = setup({ beforeModel: model.beforeModel });
+    const fake = createFakeVoice(SCENARIO);
+    t.controller.start({ selection: null, fake });
+    await settle(100);
+    await t.clock.advance(200);
+    await talk(t, fake.holdMs);
+    const ending = t.controller.end();
+    await settle(100);
+    await t.clock.advance(16_000); // past the 15 s a model call used to get
+    expect(t.controller.getState()).toMatchObject({ phase: "ending", modelWait: { seconds: 20 } });
+    expect(t.server.received.some((m) => m.t === "end")).toBe(false);
+
+    model.release();
+    await settle(100);
+    await t.clock.advance(1_000);
+    await ending;
+    expect(t.controller.getState()).toMatchObject({ phase: "ended", modelWait: null });
+    const kinds = t.server.received.map((m) => m.t);
+    expect(kinds.indexOf("turn_end")).toBeGreaterThan(-1);
+    expect(kinds.indexOf("turn_end")).toBeLessThan(kinds.indexOf("end"));
+    t.controller.dispose();
+  });
+
+  it("doesn't show a wait too short to read, or one a closed debrief leaves behind", async () => {
+    const model = limited(400);
+    const t = setup({ beforeModel: model.beforeModel });
+    const fake = createFakeVoice(SCENARIO);
+    t.controller.start({ selection: null, fake });
+    await settle(100);
+    await t.clock.advance(200);
+    await talk(t, fake.holdMs);
+    expect(t.controller.getState().modelWait).toBeNull();
+    t.controller.dispose();
+    model.release();
+    await settle(50);
+    expect(t.controller.getState().modelWait).toBeNull();
+  });
+});
+
 describe("CaptureController before a session", () => {
   it("needs a speech-to-text key and a model key on this device", async () => {
     const t = setup({ keys: [] });
-    t.controller.start({ selection: { stt: "assemblyai:default", llm: "groq:default" } });
+    t.controller.start({ selection: { stt: "deepgram-nova3:default", llm: "groq:default" } });
     await settle(100);
     await t.clock.advance(100);
     const state = t.controller.getState();
     expect(state.phase).toBe("setup");
-    expect(state.problem).toEqual({ kind: "missing_key" });
+    expect(state.problem).toEqual({ kind: "missing_key", missing: "both" });
     expect(t.micOpen()).toBe(false);
     expect(t.routes).toEqual([]);
   });
 
   it("says why the session route refused, and releases the microphone", async () => {
     const keys: StoredKeyMeta[] = [
-      { provider: "assemblyai", label: "default", last4: "abcd", addedAt: "2026-11-19T00:00:00Z" },
+      { provider: "deepgram", label: "default", last4: "abcd", addedAt: "2026-11-19T00:00:00Z" },
       { provider: "groq", label: "default", last4: "wxyz", addedAt: "2026-11-19T00:00:00Z" },
     ];
     const t = setup({ keys, revealed: "gsk_canary0123456789abcdefghijklmnop", sessionStatus: 429 });
-    t.controller.start({ selection: { stt: "assemblyai:default", llm: "groq:default" } });
+    t.controller.start({ selection: { stt: "deepgram-nova3:default", llm: "groq:default" } });
     await settle(100);
     await t.clock.advance(100);
     expect(t.controller.getState().problem).toEqual({
@@ -686,11 +776,11 @@ describe("CaptureController before a session", () => {
 
 describe("CaptureController with the second witness", () => {
   const KEYS: StoredKeyMeta[] = [
-    { provider: "assemblyai", label: "default", last4: "abcd", addedAt: "2026-11-19T00:00:00Z" },
+    { provider: "deepgram", label: "default", last4: "abcd", addedAt: "2026-11-19T00:00:00Z" },
     { provider: "anthropic", label: "default", last4: "efgh", addedAt: "2026-11-19T00:00:00Z" },
     { provider: "groq", label: "default", last4: "wxyz", addedAt: "2026-11-19T00:00:00Z" },
   ];
-  const SELECTION = { stt: "assemblyai:default", llm: "anthropic:default" };
+  const SELECTION = { stt: "deepgram-nova3:default", llm: "anthropic:default" };
   const KEY = "gsk_witnesscanary0123456789abcdefghijklmn";
   const realAdapter = () =>
     createFakeSttAdapter({

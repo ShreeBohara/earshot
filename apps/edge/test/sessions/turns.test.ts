@@ -1,5 +1,6 @@
 // Keyless device reports through the real session socket and deterministic server checks.
 import { evictDurableObject } from "cloudflare:test";
+import { LLM_PRICES } from "@earshot/agent";
 import {
   DEMO_COMPANY_ID,
   DEMO_DEAL_ID,
@@ -81,7 +82,7 @@ describe("a turn", () => {
       kind: "llm",
       provider: "anthropic",
       model: "claude-haiku-5-5",
-      priceTable: "2026-11-15",
+      priceTable: LLM_PRICES.date,
     });
     expect(TurnCompletedV1.parse(completed)).toMatchObject({
       turnId,

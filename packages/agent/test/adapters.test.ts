@@ -3,6 +3,7 @@
 // demo session runs with Acme Corp open, so turns that name no record target it.
 import type { LlmProvider, RiskFlagV2, TargetDecision } from "@earshot/core";
 import { describe, expect, it } from "vitest";
+import { LLM_PRICES } from "../src/prices";
 import { DEMO_COMPANY_ID, DEMO_DEAL_ID, DEMO_UTTERANCES } from "../src/testing";
 import { expectValidPayloads, replay } from "./helpers";
 
@@ -119,7 +120,7 @@ describe.each(PROVIDERS)("%s adapter", (provider) => {
           proposalIds: result.proposals.map((proposal) => proposal.proposalId),
           attempts: 1,
         });
-        expect(result.usage).toMatchObject({ kind: "llm", provider, priceTable: "2026-11-15" });
+        expect(result.usage).toMatchObject({ kind: "llm", provider, priceTable: LLM_PRICES.date });
         expect(result.error).toBeNull();
         expect(working).toEqual([{ state: "thinking" }]);
         expect(sleeps).toEqual([]);

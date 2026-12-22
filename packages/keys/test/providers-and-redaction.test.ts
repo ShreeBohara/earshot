@@ -84,6 +84,43 @@ describe("redaction", () => {
   });
 });
 
+describe("Deepgram's check, which asks it to transcribe nothing", () => {
+  const answer = (status: number) => vi.fn(async () => new Response("{}", { status }));
+
+  it("posts no audio to the one endpoint that allows browsers", async () => {
+    const fetchImpl = answer(400);
+    await validateKey("deepgram", CANARY, fetchImpl);
+    expect(fetchImpl).toHaveBeenCalledExactlyOnceWith(
+      "https://api.deepgram.com/v1/listen?model=nova-3",
+      {
+        method: "POST",
+        headers: { authorization: `Token ${CANARY}`, "content-type": "audio/wav" },
+      },
+    );
+  });
+
+  it("takes a complaint about the audio as an accepted key, and nothing else", async () => {
+    for (const status of [200, 400, 411, 415, 422]) {
+      expect(await validateKey("deepgram", CANARY, answer(status))).toEqual({ ok: true, status });
+    }
+    for (const [status, code] of [
+      [401, "rejected"],
+      [403, "rejected"],
+      [429, "rate_limited"],
+      [402, "upstream_error"],
+      [404, "upstream_error"],
+      [500, "upstream_error"],
+    ] as const) {
+      expect(await validateKey("deepgram", CANARY, answer(status))).toMatchObject({
+        ok: false,
+        code,
+      });
+    }
+    // Any other provider's 400 is still no answer about the key.
+    expect(await validateKey("groq", CANARY, answer(400))).toMatchObject({ ok: false });
+  });
+});
+
 describe("validateKey failures", () => {
   it("classify with fixed codes", async () => {
     const answer = (status: number) => async () => new Response(`echo ${CANARY}`, { status });

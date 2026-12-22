@@ -117,12 +117,13 @@ describe("the Groq witness's request", () => {
       "model",
       "response_format",
       "timestamp_granularities[]",
+      "timestamp_granularities[]",
       "language",
       "temperature",
     ]);
     expect(form.get("model")).toBe("whisper-large-v3-turbo");
     expect(form.get("response_format")).toBe("verbose_json");
-    expect(form.getAll("timestamp_granularities[]")).toEqual(["word"]);
+    expect(form.getAll("timestamp_granularities[]")).toEqual(["word", "segment"]);
     expect(form.get("language")).toBe("en");
     expect(form.get("temperature")).toBe("0");
     expect(form.has("prompt")).toBe(false); // nothing biases this witness
