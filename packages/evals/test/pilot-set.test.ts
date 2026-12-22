@@ -1,5 +1,5 @@
 // The pilot set, pilot.v1 (Phase 5 spec WP7 step 1; ADR-0039): the builder reproduces the
-// committed logs byte for byte, and the manifest but for the cassette it was built from, the set holds exactly 4 flagged and 4 silent wrong accounts as the
+// committed logs byte for byte, and the manifest but for its sources' hashes, the set holds exactly 4 flagged and 4 silent wrong accounts as the
 // spec writes them (each silent error's right record among its candidates, second), no silent error
 // touches its session's open account on either side, the silent errors spread over as many
 // confusable groups as the eligible sessions allow, `tierOf` makes every flagged one loud and gives
@@ -92,10 +92,11 @@ describe("the pilot set's builder", () => {
   }, 120_000); // a second or two here; CI's runners under turbo are far slower
 
   // A cassette is keyed by its request, so a prompt change gives the cassette file a new hash with
-  // the same answers in it (ADR-0060). That hash sits in the manifest, and so in the set's own
-  // hash, and `pilot:gen` must never run once the pilot has begun. So those two lines alone may
-  // differ; every log, seeded error, right answer, order, and tier must still rebuild the same.
-  it("reproduces the committed pilot/pilot.v1 byte for byte, but for the cassette's hash", () => {
+  // the same answers in it (ADR-0060), and the scripts' hash covers all 200, so a change to one the
+  // pilot doesn't use gives that a new value too (d008, ADR-0063). Both sit in the manifest, and so
+  // in the set's own hash, and `pilot:gen` must never run once the pilot has begun. So those three
+  // lines alone may differ; every log, seeded error, right answer, order, and tier must still rebuild the same.
+  it("reproduces the committed pilot/pilot.v1 byte for byte, but for its sources' hashes", () => {
     expect([...built.files.keys()].sort()).toEqual(readdirSync(DIR).sort());
     for (const [name, text] of built.files) {
       if (name !== "manifest.json") expect(text, name).toBe(read(name));
@@ -105,7 +106,11 @@ describe("the pilot set's builder", () => {
       manifestText({
         ...rebuilt,
         sha256: manifest.sha256,
-        source: { ...rebuilt.source, cassetteSha256: manifest.source.cassetteSha256 },
+        source: {
+          ...rebuilt.source,
+          cassetteSha256: manifest.source.cassetteSha256,
+          scriptsSha256: manifest.source.scriptsSha256,
+        },
       }),
     ).toBe(read("manifest.json"));
   });

@@ -3,7 +3,7 @@
   "set": "accounts.v1",
   "provider": "anthropic",
   "built": {
-    "scriptsSha256": "3d2888f6147e715293ed7bef772027fbe007bd89278f550b866105e57d1fa020",
+    "scriptsSha256": "201b47dc9f44c37d28589906c4c5b37f9adc95d7619950afe40125fdb947704d",
     "understandingCassetteSha256": "5d49394b35ade50bdd9fa4bb8914b5be181162fb59cd4c4eff0c27c577de2cd3",
     "recapCassetteSha256": "1a7725ae82e5e0c90f185048b78d509318ecd91ca06ad98f3d47ca45120d488b"
   },
@@ -354,5 +354,5 @@
       }
     }
   ],
-  "sha256": "24f9fdc93453a94565954209bf44773a83bdc6a1e79e2adbf16bb0f1d7c893be"
+  "sha256": "1eaaaed41278a2d230a454b26b9228b24549d0fcebb58e33b653b1fcfea8a690"
 }

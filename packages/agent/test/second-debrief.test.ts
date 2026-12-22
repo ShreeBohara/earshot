@@ -36,6 +36,7 @@ const INDEX = buildLinkIndex(ENTITIES);
 const CALL = { callTime: "2026-12-22T03:34:57.835Z", timeZone: "America/Los_Angeles" };
 const COASTAL = "co_054";
 const SITE_ROLLOUT = "deal_027";
+const PIER_EXPANSION = "deal_037";
 /** Akme Dynamics, which has a "Site rollout" of its own. */
 const AKME = "co_044";
 
@@ -146,6 +147,33 @@ describe('"Counter signed the site rollout this morning. So market closed won."'
     expect(turn([update({ stage })], CLOSED)).toMatchObject([
       { fields: { stage: { norm: { readings: ["Closed won"] } } } },
     ]);
+  });
+
+  it("asks when the model proposed only a stage the rep took back", () => {
+    const said = "The site rollout is contract sent, no, closed won.";
+    const stage = { value: "Contract sent", quote: "contract sent" };
+    const [, question, ...rest] = turn([update({ stage })], said);
+    expect(rest).toEqual([]);
+    expect(question?.fields.stage).toMatchObject({
+      value: "Closed won",
+      norm: { readings: ["Closed won"] },
+    });
+  });
+
+  it("asks nothing about an earlier stage when the last one is proposed", () => {
+    const said = "The contract sent last week came back signed, so market closed won.";
+    const stage = { value: "Closed Won", quote: "closed won" };
+    expect(turn([update({ stage })], said)).toHaveLength(1);
+  });
+
+  it("never lends the question another deal's record", () => {
+    const amount = { value: 81_500, quote: "81,500" };
+    const target = { quote: "Coastal rollout", kind: "deal" as const, company: null };
+    const other = { ...update({ amount }), target } as ToolProposal;
+    const said = "The Coastal rollout came in at 81,500. Pier Logistics is closed won.";
+    const [, question] = turn([other], said);
+    expect(question?.target).toMatchObject({ mention: { quote: "Pier Logistics" } });
+    expect(question?.target.entityId).toBe(PIER_EXPANSION);
   });
 
   it("offers each stage said, the last one first", () => {

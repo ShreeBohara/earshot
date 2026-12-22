@@ -120,7 +120,7 @@ Phase 3's scripts named each target by id, and the cassettes drafted the target 
 
 **What linker v1 decides** on the scripts' 100 proposals, through both adapters' cassettes: 96 as written (91 linked, 5 new contacts) and 4 asks, each offering the scripted record:
 
-- **d008 turn 2,** "Blue Harbor site rollout": a deal named with a word dropped from its company ("Blue Harbor" for Blue Harbor Analytics), p 0.71 against τ_link's 0.72. `confusable.v1`'s deal mentions only ever drop words from the end.
+- **d008 turn 2,** "Blue Harbor site rollout": a deal named with a word dropped from its company ("Blue Harbor" for Blue Harbor Analytics), p 0.71 against τ_link's 0.72. `confusable.v1`'s deal mentions only ever drop words from the end. Since [ADR-0063](0063-spoken-stages-and-the-open-accounts-deal.md) it links, because that account is open.
 - **d009 turn 3, d026 turns 1 and 2:** a company named while its own deal is in play ("Summit Ridge Medical" after its starter plan was linked; "Granite State Builders" beside, and "Granite" after, its analytics add-on). The company and the deal named by the company both score near 1, and the linker's normalization splits them about 50/50. The model's kind ("company") is a feature, not a filter (spec §4.4), so it doesn't settle them.
 
 Each is a safe outcome, a question rather than a wrong account, and each is input for linker v2 (WP10's 200 debriefs measure how often they happen). The scripts record them as `decision: "ask"`, since the fake-microphone eval checks each turn's decision exactly.

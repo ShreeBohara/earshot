@@ -209,21 +209,21 @@ describe("turnProblems", () => {
   });
 
   it("wants a scripted question to offer the scripted record", () => {
-    // d008's second turn names "Blue Harbor site rollout", a deal linker v1 asks about.
-    const scripted = debrief("d008").turns[1];
-    if (!scripted) throw new Error("d008 changed shape");
+    // d026's second turn names "Granite" while its deal is in play, so linker v1 asks.
+    const scripted = debrief("d026").turns[1];
+    if (!scripted) throw new Error("d026 changed shape");
     expect(expectedDecision(scripted.expect[0] as ExpectedProposal)).toBe("ask");
     const actual = asScripted(scripted);
     expect(turnProblems(scripted, actual, exact)).toEqual([]);
     const proposal = actual.proposals[0];
-    if (!proposal) throw new Error("d008 turn 2 expects a deal update");
+    if (!proposal) throw new Error("d026 turn 2 expects a note");
     expect(
       turnProblems(
         scripted,
         { ...actual, proposals: [{ ...proposal, candidates: ["deal_027"] }] },
         exact,
       ),
-    ).toEqual(["proposal 1 asks without offering deal_010"]);
+    ).toEqual(["proposal 1 asks without offering co_059"]);
   });
 
   it("compares key fields exactly, and free text not at all", () => {

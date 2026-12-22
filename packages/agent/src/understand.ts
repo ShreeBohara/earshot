@@ -66,8 +66,8 @@ import {
   link,
   type MentionInput,
 } from "@earshot/understanding/link";
-import { normalizeName } from "@earshot/understanding/names";
-import { type SpokenStage, spokenStages } from "@earshot/understanding/stages";
+import { foldName, normalizeName } from "@earshot/understanding/names";
+import { DEAL_STAGE_LABELS, type SpokenStage, spokenStages } from "@earshot/understanding/stages";
 import { evidenceFor, locateQuote, type QuoteLocation, spanText } from "./evidence";
 import { linkedMention, linkerMention, TARGET_KINDS, withRecentLinks } from "./link-context";
 import { companiesSaid, type NameSaid, namesSaid, within } from "./names-said";
@@ -546,45 +546,75 @@ interface StagedDrafts {
 const MAX_READINGS = 3;
 
 /**
- * A stage the rep said is never lost (ADR-0063). When the turn says one and no deal update carries
- * a stage, a deal update asks about it: "Move … to Closed won?". A note that says nothing beyond
- * the words that moved the deal goes, since the deal's card quotes them.
+ * A stage the rep said is never lost (ADR-0063). When no deal update carries the last stage the
+ * turn says, a deal update asks about it: "Move … to Closed won?". The last one, because an
+ * earlier one is often history or taken back ("contract sent, no, closed won"). A note that says
+ * nothing beyond the words that moved the deal goes, since the deal's card quotes them.
  */
 function withSpokenStage(
   drafts: readonly ToolProposal[],
-  utterances: readonly UtteranceFinalV2[],
+  { utterances, session }: Pick<UnderstandContext, "utterances" | "session">,
 ): StagedDrafts {
   const spoken = spokenStages(utterances.map((utterance) => utterance.text).join("\n"));
   const last = spoken.at(-1);
   if (last === undefined) return { drafts, question: null };
-  const updates = drafts.filter((draft) => draft.type === "deal_update");
-  const notes = drafts.filter((draft) => draft.type === "note" && repeats(draft, spoken));
-  const kept = drafts.filter((draft) => !notes.includes(draft));
-  const carried = updates.some(({ fields: { stage } }) => {
-    if (stage === null || cleanValue(stage) === "") return false;
-    return locateQuote(stage.quote, utterances) !== null;
-  });
-  if (carried) return { drafts: kept, question: null };
-  // The record the model gave the turn's one deal update, or its note about the same words.
-  const named = [...updates, ...notes].flatMap((draft) => {
+  const kept = drafts.filter((draft) => !repeats(draft, spoken));
+  const open = spoken
+    .map(({ stage }) => stage)
+    .filter((stage) => !drafts.some((draft) => carriesStage(draft, stage, utterances)));
+  if (!open.includes(last.stage)) return { drafts: kept, question: null };
+  const quote = locateQuote(last.said, utterances) ? last.said : last.sentence;
+  const draft: ToolProposal = {
+    type: "deal_update",
+    target: stageTarget(quote, drafts, utterances, session.index),
+    fields: { stage: { value: last.stage, quote }, amount: null, closeDate: null },
+  };
+  const readings = [...new Set(open.reverse())].slice(0, MAX_READINGS);
+  return { drafts: [...kept, draft], question: { draft, readings } };
+}
+
+/** Whether a deal update proposes a stage, with a quote that's in the turn. */
+function carriesStage(
+  draft: ToolProposal,
+  stage: string,
+  utterances: readonly UtteranceFinalV2[],
+): boolean {
+  const field = draft.type === "deal_update" ? draft.fields.stage : null;
+  if (field === null || locateQuote(field.quote, utterances) === null) return false;
+  const value = foldName(String(field.value));
+  if (value === "") return false;
+  const listed = DEAL_STAGE_LABELS.some((label) => foldName(label) === value);
+  // "Won", from "closed won": the model's own word for the stage it quotes.
+  return listed ? value === foldName(stage) : foldName(field.quote).includes(foldName(stage));
+}
+
+/**
+ * The record a spoken stage is about: the one named in the words that say it, by the model for
+ * another proposal or as the CRM holds it. Null when they name none or several, so the rest of
+ * the turn decides, as for any card without a target; another deal's update never lends its own.
+ */
+function stageTarget(
+  quote: string,
+  drafts: readonly ToolProposal[],
+  utterances: readonly UtteranceFinalV2[],
+  index: LinkIndex,
+): Extract<ToolProposal, { type: "deal_update" }>["target"] {
+  const words = locateQuote(quote, utterances);
+  if (words === null) return null;
+  const targets = drafts.flatMap((draft) => {
     const target = toolTarget(draft);
     return target !== null && target.kind !== "contact" ? [target] : [];
   });
-  const draft: ToolProposal = {
-    type: "deal_update",
-    target: updates.length > 1 ? null : (named[0] ?? null),
-    fields: {
-      stage: {
-        value: last.stage,
-        quote: locateQuote(last.said, utterances) ? last.said : last.sentence,
-      },
-      amount: null,
-      closeDate: null,
-    },
-  };
-  // The last one said is the likeliest: "contract sent, no, closed won".
-  const readings = [...new Set(spoken.map(({ stage }) => stage).reverse())].slice(0, MAX_READINGS);
-  return { drafts: [...kept, draft], question: { draft, readings } };
+  const quoted = targets.map(({ quote: text, kind }) => ({ text, kind, companyText: null }));
+  const named = namesSaid(utterances, index, quoted).filter(
+    (name) => within(name, words) && name.kinds.some((kind) => kind !== "contact"),
+  );
+  const [only, ...others] = named;
+  if (only === undefined || others.length > 0) return null;
+  const text = spanText(only.location);
+  const company = targets.find((target) => target.quote === text)?.company ?? null;
+  // A deal is often named by its company (spec §4.3), and only a deal has a stage.
+  return { quote: text, kind: "deal", company };
 }
 
 /** Whether a note says a stage and nothing beyond the words that said it, and their reason. */
@@ -624,7 +654,7 @@ export function understandTurn(
   modelDrafts: readonly ToolProposal[],
   ctx: Omit<UnderstandContext, "turnMentions">,
 ): TurnUnderstanding {
-  const { drafts, question } = withSpokenStage(modelDrafts, ctx.utterances);
+  const { drafts, question } = withSpokenStage(modelDrafts, ctx);
   const mentions = drafts.map((draft) => draftMention(draft, ctx.utterances));
   let recent = [...ctx.session.recent];
   const proposals: ProposalDraft[] = [];
