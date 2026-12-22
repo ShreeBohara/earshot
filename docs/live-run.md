@@ -83,7 +83,7 @@ On a paid Groq key, set the variable `EVAL_LIVE_GROQ_TPM` to your tokens-a-minut
 
 ## Reading the numbers
 
-- **Asked** isn't wrong. Earshot found the right record and wanted you to confirm it. In Run B, with each account chosen, a perfect run gets all 27 suggestions right and asks about none. Without one, even a perfect run asks about some.
+- **Asked** isn't wrong. Earshot found the right record and wanted you to confirm it. In Run B, with each account chosen, a perfect run gets all 27 suggestions right and asks about none. With the second witness on, it asks about one, in `d021`: the witness hears "Priya Nair's" where Earshot quoted "Priya Nair", and counts that as a different name. Without an account, even a perfect run asks about some.
 - **Cost and limits** (checked 2026-12-21):
 
   | | Run A | Run B |

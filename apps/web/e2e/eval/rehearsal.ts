@@ -62,6 +62,8 @@ export async function rehearse(context: BrowserContext, script: DebriefScript): 
     await route.fulfill(body ? { headers, json: body } : { headers, status: 500, json: {} });
   };
   let witnessed = 0;
+  /** How long each line's audio was. Both witnesses time its words over it, or they'd disagree. */
+  const lineSeconds: number[] = [];
   // The last route added is asked first, so the refusal comes before the stand-ins here.
   await context.route(
     (url) => url.protocol.startsWith("http") && url.hostname !== "localhost",
@@ -81,10 +83,11 @@ export async function rehearse(context: BrowserContext, script: DebriefScript): 
   await context.route("https://api.groq.com/openai/v1/chat/completions", llm("groq"));
   await context.route("https://api.anthropic.com/v1/messages", llm("anthropic"));
   await context.route("https://api.groq.com/openai/v1/audio/transcriptions", async (route) => {
-    const turn = script.turns[witnessed++];
+    const n = witnessed++;
+    const turn = script.turns[n];
     const text = turn ? turnTranscript(turn) : "";
     await sleep(REHEARSAL_STT_MS);
-    await route.fulfill({ headers, json: { text, words: timed(text, 0, 3) } });
+    await route.fulfill({ headers, json: { text, words: timed(text, 0, lineSeconds[n] ?? 3) } });
   });
 
   // Deepgram Nova-3: one line of the script per Finalize that follows some audio, and its first word
@@ -125,7 +128,7 @@ export async function rehearse(context: BrowserContext, script: DebriefScript): 
         finalized = bytes;
         begun = false;
         const line = seconds > 0 ? script.turns[heard] : undefined;
-        if (line) heard++;
+        if (line) lineSeconds[heard++] = seconds;
         const transcript = line ? turnTranscript(line) : "";
         const words = line
           ? timed(transcript, start, seconds).map((word) => ({
