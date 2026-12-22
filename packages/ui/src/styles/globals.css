@@ -83,6 +83,17 @@
   outline-offset: 2px;
 }
 
+/*
+ * The highlighted row of a menu or a list (`data-highlighted:row-highlight`): the same ring, drawn
+ * inside the row so its neighbours and the popup's edge can't cover it, over the subtle fill. The
+ * ring is what shows it (3:1 on the popup and the fill); the fill alone is near the popup's colour.
+ */
+@utility row-highlight {
+  background-color: var(--accent);
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
