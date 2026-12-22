@@ -103,7 +103,9 @@ const Task = z
       dueDate: date("When it's due.").nullable(),
     }),
   })
-  .describe("Something the rep has to do.");
+  .describe(
+    "Something the rep has to do, including setting up a call or meeting someone only wants.",
+  );
 
 const Note = z
   .strictObject({
@@ -114,7 +116,7 @@ const Note = z
     }),
   })
   .describe(
-    "Something worth recording that no other proposal says: what was discussed, or a concern. A deal's stage is a deal_update.",
+    "Something worth recording that no other proposal says: what was discussed, or a concern. A deal's stage, amount, or close date is a deal_update.",
   );
 
 /**
@@ -146,7 +148,9 @@ const Commitment = z
       dueDate: date("When it's due.").nullable(),
     }),
   })
-  .describe("A promise the rep or the customer made.");
+  .describe(
+    "A promise the rep or the customer made, such as what the rep told a customer they'd do.",
+  );
 
 const Meeting = z
   .strictObject({
@@ -159,7 +163,7 @@ const Meeting = z
       attendees: text("Who will be there, as said.").nullable(),
     }),
   })
-  .describe("A meeting the rep set up or agreed to.");
+  .describe("A meeting that's set up or agreed to.");
 
 /** One proposal as the model drafts it: a type, the words that named its record, quoted fields. */
 const ToolProposalSchema = z.discriminatedUnion("type", [

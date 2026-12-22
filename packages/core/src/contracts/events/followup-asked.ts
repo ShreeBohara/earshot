@@ -6,9 +6,10 @@ import { FieldName, payloadMeta } from "./shared";
  * for a value a proposal needs and doesn't have:
  * - `due_date`: a task or a commitment with no due date;
  * - `meeting_date`: a meeting with no date;
- * - `deal_amount`: a deal update that moves the stage but names no amount.
+ * - `deal_amount`: a deal update that moves the stage but names no amount;
+ * - `contact_email`: a contact whose email was said but didn't come through as one.
  */
-export const FollowupRule = z.enum(["due_date", "meeting_date", "deal_amount"]);
+export const FollowupRule = z.enum(["due_date", "meeting_date", "deal_amount", "contact_email"]);
 export type FollowupRule = z.infer<typeof FollowupRule>;
 
 /** The longest question a follow-up asks, in UTF-16 code units (target). */

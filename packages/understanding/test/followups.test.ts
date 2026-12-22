@@ -60,6 +60,18 @@ describe("followupRuleFor", () => {
 });
 
 describe("followupsFor", () => {
+  it("asks for an email that didn't come through, though its card is loud", () => {
+    const unread = { kind: "unsupported", field: "email" } as const;
+    const card = (extra: object) => proposal("p", "contact", { name: "Dana Lee" }, extra);
+    expect(followupsFor([card({ riskFlags: [unread] })])).toEqual([
+      { proposalId: "p", field: "email", rule: "contact_email", text: "What's the email address?" },
+    ]);
+    // Anything else to check on the card comes first, as for every question.
+    const other = { kind: "unsupported", field: "phone" } as const;
+    expect(followupsFor([card({ riskFlags: [unread, other] })])).toEqual([]);
+    expect(followupsFor([card({})])).toEqual([]);
+  });
+
   it("asks each rule's question, in the turn's order", () => {
     expect(
       followupsFor([

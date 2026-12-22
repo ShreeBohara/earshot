@@ -319,18 +319,35 @@ function trimTrailing(text: string): string {
  * acme dot com" is "dana.lee@acme.com") and no spaces or closing punctuation.
  */
 export function normalizeEmail(text: string): string {
+  return trimTrailing(writtenOut(text).replaceAll(" ", ""));
+}
+
+/** One "@", and a domain with a dot in it. */
+const ADDRESS = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/u;
+
+/**
+ * A value as the email address it says, or null when it says none ("Lena Ortiz at Northgate"). A
+ * spoken one is written out, but words left standing apart aren't run together: where a dot or a
+ * dash goes between them is a guess.
+ */
+export function emailAddress(text: string): string | null {
+  const said = trimTrailing(text.trim());
+  if (ADDRESS.test(said)) return said;
+  const written = trimTrailing(writtenOut(said).trim());
+  return ADDRESS.test(written) ? written : null;
+}
+
+function writtenOut(text: string): string {
   // Whitespace runs collapse first, in one linear pass, and the spoken forms then match single
   // spaces. `/\s+at\s+/` retried from every position of a long whitespace run: quadratic time
   // (CodeQL's js/polynomial-redos).
-  const spoken = ` ${text.normalize("NFKC").toLowerCase().trim()} `
+  return ` ${text.normalize("NFKC").toLowerCase().trim()} `
     .replace(/\s+/gu, " ")
     .replace(/^ mailto:/u, " ")
     .replaceAll(" at ", "@")
     .replaceAll(" dot ", ".")
     .replaceAll(" underscore ", "_")
-    .replace(/ (?:dash|hyphen) /gu, "-")
-    .replaceAll(" ", "");
-  return trimTrailing(spoken);
+    .replace(/ (?:dash|hyphen) /gu, "-");
 }
 
 const PHONE_DIGITS: Readonly<Record<string, string>> = {

@@ -69,6 +69,8 @@ The third real debrief's three cards were all right. A question about a deal's a
 
 The first eight scripts on real providers (December 22, 2026) lost four turns to Groq: three to answers it refused for a left-out field, one to its rate limit. Groq is now asked for strict structured output, an answer that only leaves out empty fields is filled in, and a turn remembers across a rate limit why its last answer was refused. No key has tried the strict request yet; if Groq refuses it, the old request is used. [Decision](docs/adr/0066-strict-answers-from-groq.md)
 
+The same run made some cards of the wrong kind: a price and a promise in notes, one debt as two cards, a wanted call as a meeting. The model now has a rule for each close call, and code settles the ones the words alone decide. Tested on the sentences as they were heard, offline; whether the model follows the rules needs another live run. [Decision](docs/adr/0067-the-right-kind-of-card.md)
+
 A rep can also choose the call's account before talking, on the start screen or from the account's page, and give a card without a record one in Capture or the Inbox. Checked with the fake providers only. Decisions: [ADR-0035](docs/adr/0035-the-review-inbox.md), [ADR-0038](docs/adr/0038-corrections-and-follow-up-questions.md)
 
 ### Phase 6 gate evidence
