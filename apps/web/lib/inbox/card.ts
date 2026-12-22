@@ -57,7 +57,7 @@ export type ChoiceOption =
       readonly entityId: string | null;
       /** "Dana Li, Akme Dynamics" or "A new record". */
       readonly label: string;
-      /** "48%", or "48%, the current record". */
+      /** "48%", "48%, the current record", or "" for a question about one record alone. */
       readonly detail: string;
     }
   | {
@@ -220,6 +220,14 @@ function chooserOf(
       const options = askCandidates(target)
         .slice(0, MAX_CHOICES)
         .map((candidate) => recordOption(candidate.entityId, candidate.p, entities, null));
+      const [only] = options;
+      if (only && options.length === 1) {
+        // Odds weigh records against each other: beside one alone, "21%" only reads as doubt.
+        return {
+          chooser: { label: "Is it this one?", options: [{ ...only, detail: "" }] },
+          choosesRecord: true,
+        };
+      }
       if (options.length > 0) {
         return { chooser: { label: "Which record?", options }, choosesRecord: true };
       }

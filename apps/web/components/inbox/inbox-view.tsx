@@ -10,6 +10,7 @@ import { type CorrectionSink, routeCorrectionSink } from "@/lib/inbox/correction
 import { publishInboxCount } from "@/lib/inbox/count-store";
 import { needsSyncRead } from "@/lib/inbox/delivery";
 import { readPageOf, withFirstPage, withOlderPage, withSessionsRead } from "@/lib/inbox/pages";
+import { fetchRecords, type RecordSource } from "@/lib/inbox/records";
 import { type ReviewSink, routeSink } from "@/lib/inbox/sinks";
 import type { InboxData } from "@/lib/inbox/types";
 import { wordsFrom } from "@/lib/recap/view";
@@ -61,6 +62,8 @@ export interface InboxViewProps {
   readonly sink?: ReviewSink;
   /** Where corrections and follow-up skips go (WP13): the web route, unless a story passes another. */
   readonly corrections?: CorrectionSink;
+  /** Finds a record for a card with none: `GET /api/inbox/records`, unless a story passes another. */
+  readonly records?: RecordSource;
   /** Reads the inbox again: `GET /api/inbox`, unless a story passes another. */
   readonly reload?: (before?: string) => Promise<InboxData | null>;
   /** The demo controls' actions (WP12); without them, no card offers a demo control. */
@@ -79,6 +82,7 @@ export function InboxView({
   initial,
   sink,
   corrections,
+  records = fetchRecords,
   reload = fetchInbox,
   demoActions,
 }: InboxViewProps) {
@@ -107,6 +111,7 @@ export function InboxView({
     loadedAt: initial.loadedAt,
     ...(demoActions ? { demo: { ...demo, demoCrm: data.demoCrm === true } } : {}),
     corrections: correctionSink,
+    records,
     onCorrected: (sessionId) => readAgain.current(sessionId),
   });
   const { sections, store, refreshNow, batch, shortcuts } = list;

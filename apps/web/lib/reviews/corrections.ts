@@ -18,6 +18,8 @@
 //   as the inbox re-links (lib/inbox/relink.ts): the link index from the mirror's rows, the focus
 //   account from `sessions.focus_entity_id`, the session's earlier links, the kinds the proposal's
 //   type allows, the call's start, and the rep's time zone, which the request names.
+// - A record picked on a card names its `entityId`: the words are its name, read over that record
+//   alone, so it's the one linked. A record outside the mirror's rows is 409 `stale`.
 // - Words with no value of the field's kind are 422 `unreadable`, and nothing is written; the page
 //   says what it couldn't read from its own copy of the words.
 // - No audit row and no signing key: a correction decides nothing, it makes a proposal to review.
@@ -48,7 +50,8 @@ import {
   writeSessionCorrection,
 } from "@earshot/db";
 import { CORRECTION_LIMITS, type CorrectionRefusal } from "@earshot/events";
-import { correctProposal } from "@earshot/understanding/correct";
+import { type CorrectionResult, correctProposal } from "@earshot/understanding/correct";
+import { buildLinkIndex } from "@earshot/understanding/link";
 import { and, eq } from "drizzle-orm";
 import { consumeRateLimit } from "../auth/throttle";
 import type { TenantTx, withViewerTenant } from "../auth/viewer";
@@ -156,6 +159,11 @@ function wordsOf(
   return unstorable ? null : { input: "speech", utterances };
 }
 
+/** The record a card named isn't one its proposal can be linked to now: gone, or renamed. */
+class PickedRecordGone extends Error {
+  override readonly name = "PickedRecordGone";
+}
+
 /**
  * Reads the words over the workspace's mirror (spec WP13 step 5): the link index from the mirror's
  * rows (the 250 most recent of each kind, and the focus account with its contacts and deals), the
@@ -166,17 +174,26 @@ function mirrorReader(
   workspaceId: string,
   focusEntityId: string | null,
   timeZone: string,
+  picked: string | null,
 ) {
-  return async (input: CorrectionReadInput) => {
-    const index = mirrorIndex(await loadCrmEntities(tx, workspaceId, focusEntityId));
-    return correctProposal(input.original, input.field, input.utterances, {
+  return async (input: CorrectionReadInput): Promise<CorrectionResult> => {
+    const kinds = TARGET_KINDS[input.original.type];
+    let index = mirrorIndex(await loadCrmEntities(tx, workspaceId, focusEntityId));
+    if (picked !== null) {
+      const record = index.byId.get(picked)?.entity;
+      if (!record || !kinds.includes(record.kind)) throw new PickedRecordGone();
+      index = buildLinkIndex([record]);
+    }
+    const result = correctProposal(input.original, input.field, input.utterances, {
       index,
       focusEntityId,
       recent: earlierLinks(input.original, input.proposals),
-      kinds: TARGET_KINDS[input.original.type],
+      kinds,
       callTime: input.session.startedAt,
       timeZone,
     });
+    if (picked !== null && result.ok && result.value !== picked) throw new PickedRecordGone();
+    return result;
   };
 }
 
@@ -233,6 +250,14 @@ export async function sessionCorrectionsRoute(
       log.warn("correction refused", { reason: "unstorable_text" });
       return invalid();
     }
+    if (
+      body.t === "correct" &&
+      body.entityId !== undefined &&
+      (body.field !== "target" || body.said.input !== "typed")
+    ) {
+      log.warn("correction refused", { reason: "record_without_name" });
+      return invalid();
+    }
     if (deps.rateLimit) {
       // Per viewer and session, so nobody else's requests can use up a session's allowance.
       const decision = await consumeRateLimit(
@@ -287,7 +312,13 @@ export async function sessionCorrectionsRoute(
           now,
           newId: uuidv7,
           proposalIdFor: correctionProposalId,
-          read: mirrorReader(tx, viewer.workspaceId, row.focusEntityId, body.timeZone ?? "UTC"),
+          read: mirrorReader(
+            tx,
+            viewer.workspaceId,
+            row.focusEntityId,
+            body.timeZone ?? "UTC",
+            body.entityId?.toLowerCase() ?? null,
+          ),
         },
       );
       return { kind: "correction", outcome };
@@ -363,6 +394,10 @@ export async function sessionCorrectionsRoute(
     });
     return noStoreJson(200, answer);
   } catch (error) {
+    if (error instanceof PickedRecordGone) {
+      log.warn("correction refused", { reason: "unknown_record" });
+      return refusal(409, "stale", "That record changed in the CRM. Reload and choose again.");
+    }
     log.error("correction failed", { error });
     return refusal(500, "server_error", "Something went wrong on our side. Try again later.");
   }

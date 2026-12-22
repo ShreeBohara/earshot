@@ -40,7 +40,7 @@ export function ChoiceList({
         aria-labelledby={labelId}
         value={value === null ? null : String(value)}
         onValueChange={(next) => onSelect(Number(next))}
-        className="grid gap-1.5 sm:grid-cols-2"
+        className={cn("grid gap-1.5", options.length > 1 && "sm:grid-cols-2")}
       >
         {options.map((option, index) => (
           <label
@@ -50,9 +50,11 @@ export function ChoiceList({
             <RadioGroupItem value={String(index)} />
             {shortcuts ? <Kbd className="shrink-0">{index + 1}</Kbd> : null}
             <span className="min-w-0 flex-1 text-pretty">{option.label}</span>
-            <span className="shrink-0 font-mono text-muted-foreground text-xs tabular-nums">
-              {option.detail}
-            </span>
+            {option.detail ? (
+              <span className="shrink-0 font-mono text-muted-foreground text-xs tabular-nums">
+                {option.detail}
+              </span>
+            ) : null}
           </label>
         ))}
       </RadioGroup>

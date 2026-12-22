@@ -496,6 +496,25 @@ describe("what a card shows", () => {
     ]);
   });
 
+  it("asks about one record alone without its odds, and still needs an answer", () => {
+    const [first] = ASK.candidates;
+    if (!first) throw new Error("the question has no candidates");
+    const model = cardModel(
+      proposal({
+        target: { ...ASK, candidates: [{ ...first, p: 0.21 }] },
+        riskFlags: [{ kind: "ambiguous_target", field: "target" }],
+      }),
+      ENTITIES,
+      QUOTES,
+    );
+    expect(model.chooser?.label).toBe("Is it this one?");
+    expect(model.chooser?.options).toEqual([
+      expect.objectContaining({ entityId: first.entityId, detail: "" }),
+    ]);
+    expect(model.firstPerson?.text).toMatch(/^Is this about .+\?$/);
+    expect(model.acceptable).toBe("choose");
+  });
+
   it("shows an update's CRM value as before, and can't accept a card with no record", () => {
     const update = proposal({
       type: "deal_update",

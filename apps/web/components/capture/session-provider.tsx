@@ -159,6 +159,7 @@ export function DockedSession() {
       <MiniSession
         levels={controller.levels}
         status={captureStatus(ui)}
+        account={ui.account?.name ?? null}
         lastLine={ui.partial ?? utterances.at(-1)?.text ?? null}
         proposalCount={state?.projections.proposals.length ?? 0}
         mode={ui.mode}

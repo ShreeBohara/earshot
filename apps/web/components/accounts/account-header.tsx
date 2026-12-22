@@ -6,9 +6,10 @@ import {
   CollapsibleTrigger,
 } from "@earshot/ui/components/collapsible";
 import { StatePill } from "@earshot/ui/components/state-pill";
-import { ArrowLeftIcon, ChevronRightIcon } from "lucide-react";
+import { ArrowLeftIcon, ChevronRightIcon, MicIcon } from "lucide-react";
 import { useId } from "react";
 import { CaptureLink as Link } from "@/components/capture/link";
+import { linkButton } from "@/components/link-button";
 import {
   ACCOUNT_COPY,
   fieldWords,
@@ -24,6 +25,7 @@ import type {
   FieldChangeView,
   Provenance,
 } from "@/lib/accounts/types";
+import { captureWithAccount } from "@/lib/capture/accounts";
 import { LocalTime } from "./local-time";
 
 /** "from your debrief on Feb 23, 2027", "changed in the CRM on Dec 19, 2026", "from the CRM". */
@@ -157,7 +159,13 @@ export function AccountHeader({ account }: { account: AccountHeaderData }) {
           <ArrowLeftIcon aria-hidden="true" className="size-4" />
           Accounts
         </Link>
-        <h1 className="break-words font-serif text-4xl tracking-tight">{account.name}</h1>
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+          <h1 className="min-w-0 break-words font-serif text-4xl tracking-tight">{account.name}</h1>
+          <Link href={captureWithAccount(account.id)} className={linkButton()}>
+            <MicIcon aria-hidden="true" data-icon="inline-start" />
+            Start a debrief
+          </Link>
+        </div>
         {facts.length > 0 ? (
           <dl
             className="flex flex-wrap items-center gap-x-2 gap-y-1 text-muted-foreground"

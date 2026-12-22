@@ -3,6 +3,7 @@
 import {
   type FieldEdit,
   type FieldValue,
+  MAX_CORRECTION_TEXT_CHARS,
   PROPOSAL_TYPE_FIELDS,
   type ReviewSurface,
   UNDO_WINDOW_MS,
@@ -65,6 +66,7 @@ import {
 } from "@/lib/inbox/groups";
 import { type InputEventLike, inputOf } from "@/lib/inbox/input";
 import type { InboxKeyAction } from "@/lib/inbox/keys";
+import { type RecordOption, type RecordSource, suggestedRecords } from "@/lib/inbox/records";
 import { decisionReview, reviewedState, snoozeOf, undoReview } from "@/lib/inbox/review";
 import {
   type Change,
@@ -80,6 +82,7 @@ import {
 import { type SnoozeOption, snoozeUntil, whenWords } from "@/lib/inbox/time";
 import type { InboxEntity, InboxProposal, InboxSession } from "@/lib/inbox/types";
 import type { CardActions, CardDemo } from "./proposal-card";
+import type { RecordBinding } from "./record-chooser";
 import { type PreviewBinding, useWritePreview } from "./write-preview";
 
 export { followupStopId } from "@/lib/inbox/focus";
@@ -182,6 +185,8 @@ export interface CardBinding {
   readonly demo?: CardDemo;
   /** The correction panel's field picker and text box (WP13), where corrections can be written. */
   readonly correction?: CorrectionBinding;
+  /** The record chooser, on a card with no record where one can be set. */
+  readonly record?: RecordBinding;
 }
 
 /**
@@ -233,6 +238,11 @@ export interface ReviewListOptions {
    * tray. The pilot passes none: its panel keeps only the candidates, and it shows no questions.
    */
   readonly corrections?: CorrectionSink;
+  /**
+   * Where a card with no record looks for one: the tray's own records, or the inbox's route. Only
+   * with `corrections`, which writes the pick. The pilot passes none.
+   */
+  readonly records?: RecordSource;
   /**
    * After a correction lands, so its card arrives: the inbox reads again the page holding the
    * debrief (`sessionId`), wherever "Load older" put it. The tray needs none: the session's events
@@ -574,7 +584,9 @@ export function useReviewList(options: ReviewListOptions): ReviewList {
     );
     const radio =
       card?.querySelector<HTMLElement>('[role="radio"][aria-checked="true"]') ??
-      card?.querySelector<HTMLElement>('[role="radio"]');
+      card?.querySelector<HTMLElement>('[role="radio"]') ??
+      card?.querySelector<HTMLElement>("[data-record-choice]") ??
+      card?.querySelector<HTMLElement>('[data-slot="record-chooser"] input');
     radio?.focus();
   }
 
@@ -683,13 +695,28 @@ export function useReviewList(options: ReviewListOptions): ReviewList {
     }
   }
 
+  /** Whether a card with no record can be given one here. */
+  const setsRecords = sink !== undefined && options.records !== undefined;
+
+  /** Accept or Edit on a card with no record: to its chooser, or a line saying it can't be. */
+  function needsRecord(proposalId: string) {
+    if (!setsRecords) {
+      hint(proposalId, noRecordHint(shortcuts));
+      return;
+    }
+    hint(proposalId, KEY_HINTS.setRecord);
+    if (correcting === proposalId) setCorrecting(null);
+    // After the render that puts the chooser back, when the correction panel was open over it.
+    window.setTimeout(() => focusChooser(proposalId), 0);
+  }
+
   function accept(proposalId: string, event: InputEventLike) {
     const model = models.get(proposalId);
     const entry = found.get(proposalId);
     if (!model || !entry) return;
     clock.decide(proposalId);
     if (model.acceptable === "no_record") {
-      hint(proposalId, noRecordHint(shortcuts));
+      needsRecord(proposalId);
       return;
     }
     const picked = choices[proposalId];
@@ -698,7 +725,7 @@ export function useReviewList(options: ReviewListOptions): ReviewList {
       return;
     }
     if (model.acceptable === "choose") {
-      hint(proposalId, chooseHint(shortcuts));
+      hint(proposalId, chooseHint(shortcuts, model.chooser?.options.length ?? 0));
       focusChooser(proposalId);
       return;
     }
@@ -757,11 +784,11 @@ export function useReviewList(options: ReviewListOptions): ReviewList {
     if (!model) return;
     clock.decide(proposalId);
     if (model.acceptable === "no_record") {
-      hint(proposalId, noRecordHint(shortcuts));
+      needsRecord(proposalId);
       return;
     }
     if (model.acceptable === "choose" && choices[proposalId] === undefined) {
-      hint(proposalId, chooseHint(shortcuts));
+      hint(proposalId, chooseHint(shortcuts, model.chooser?.options.length ?? 0));
       focusChooser(proposalId);
       return;
     }
@@ -907,6 +934,7 @@ export function useReviewList(options: ReviewListOptions): ReviewList {
     words: string | null,
     outcome: CorrectionOutcome,
     sessionId: string | null,
+    message = `Corrected: ${cardWords(proposal, nameOf)}. Its corrected card is back for review.`,
   ) {
     setCorrectionBusy(null);
     if (!outcome.ok) {
@@ -921,7 +949,7 @@ export function useReviewList(options: ReviewListOptions): ReviewList {
     setAnswering(null);
     setKeyed(setCorrectionTexts, stop, null);
     setKeyed(setCorrectionErrors, stop, null);
-    announce(`Corrected: ${cardWords(proposal, nameOf)}. Its corrected card is back for review.`);
+    announce(message);
     if (sessionId !== null) await options.onCorrected?.(sessionId);
   }
 
@@ -945,6 +973,38 @@ export function useReviewList(options: ReviewListOptions): ReviewList {
       text: words,
     });
     await settleCorrection(stop, proposal, field, words, outcome, sessionId);
+  }
+
+  /**
+   * Links a card with no record to the one picked: a correction of its record that carries the
+   * record's id, so another of the same name can't be linked instead (ADR-0038). Focus waits on
+   * the card, which the linked one then replaces.
+   */
+  async function setRecord(proposal: InboxProposal, sessionId: string, record: RecordOption) {
+    const { proposalId } = proposal;
+    if (!sink || correctionBusy !== null) return;
+    clock.decide(proposalId);
+    hint(proposalId, null);
+    setCorrectionBusy(proposalId);
+    setKeyed(setCorrectionErrors, proposalId, null);
+    roving.focus({ kind: "card", id: proposalId });
+    const outcome = await sink.correct({
+      sessionId,
+      proposalId,
+      field: "target",
+      questionId: null,
+      text: record.name.slice(0, MAX_CORRECTION_TEXT_CHARS),
+      entityId: record.id,
+    });
+    await settleCorrection(
+      proposalId,
+      proposal,
+      "target",
+      record.name,
+      outcome,
+      sessionId,
+      `Record set: ${record.name}. The card is ready to review.`,
+    );
   }
 
   /** The microphone: arms the next turn as the correction's words, or stops listening. */
@@ -1319,6 +1379,13 @@ export function useReviewList(options: ReviewListOptions): ReviewList {
         if (!model) return false;
         // The correction panel's records while it's open; otherwise the card's own choices. A
         // linked card has none, so a stray digit never changes its record.
+        const record = correcting === cardId ? undefined : card(cardId)?.record;
+        if (record) {
+          const suggestion = record.suggestions[action.index];
+          if (!suggestion) return false;
+          record.pick(suggestion);
+          return true;
+        }
         const options = correcting === cardId ? model.correction : (model.chooser?.options ?? []);
         // A 3-way card with no choices of its own (WP12): 1 keeps the rep's value, 2 the CRM's.
         if (options.length === 0 && correcting !== cardId && model.keepCrm) {
@@ -1373,6 +1440,25 @@ export function useReviewList(options: ReviewListOptions): ReviewList {
     };
   }
 
+  /** The record chooser of a card with none (absent where corrections can't be written). */
+  function recordOf(
+    proposal: InboxProposal,
+    sessionId: string,
+    model: CardModel,
+  ): RecordBinding | undefined {
+    const { records } = options;
+    const session = sessions.find((candidate) => candidate.sessionId === sessionId);
+    if (!setsRecords || !records || !session || model.acceptable !== "no_record") return undefined;
+    const { proposalId, type } = proposal;
+    return {
+      suggestions: suggestedRecords(proposal, session, entities),
+      search: (query, signal) => records({ sessionId, type, query }, signal),
+      busy: correctionBusy === proposalId,
+      error: correctionErrors[proposalId] ?? null,
+      pick: (record) => void setRecord(proposal, sessionId, record),
+    };
+  }
+
   function card(proposalId: string): CardBinding | null {
     const entry = found.get(proposalId);
     const model = models.get(proposalId);
@@ -1380,6 +1466,7 @@ export function useReviewList(options: ReviewListOptions): ReviewList {
     const demo = demoOf(entry.proposal, entry.sessionId);
     const { proposal, sessionId } = entry;
     const field = correctionFields[proposalId] ?? defaultField(proposal);
+    const record = recordOf(proposal, sessionId, model);
     const correction: CorrectionBinding | undefined = sink
       ? {
           fields: correctableFields(proposal),
@@ -1434,6 +1521,7 @@ export function useReviewList(options: ReviewListOptions): ReviewList {
       cardRef: cardRef(proposalId),
       ...(demo ? { demo } : {}),
       ...(correction ? { correction } : {}),
+      ...(record ? { record } : {}),
     };
   }
 

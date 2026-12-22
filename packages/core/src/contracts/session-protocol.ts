@@ -369,7 +369,8 @@ const Snooze = z.strictObject({
  * `questionId` it answers that follow-up question. Taken from `start` until the seal, like
  * `review`, within the correction limits; idempotent by `msgId`, and a repeated `correctionId`
  * gets the first one's answer. Words with no value of the field's kind are refused with
- * `unreadable`, and nothing is written.
+ * `unreadable`, and nothing is written. A record picked from a list, not typed, also names its
+ * `entityId`: `typed` is then the record's name, and only that record can be linked.
  */
 const Correct = z.strictObject({
   t: z.literal("correct"),
@@ -388,6 +389,8 @@ const Correct = z.strictObject({
       text: z.string().min(1).max(MAX_CORRECTION_TEXT_CHARS),
     })
     .optional(),
+  /** The record picked on the card, one of `start`'s: only with `field: "target"` and `typed`. */
+  entityId: z.uuid().optional(),
 });
 
 /** A follow-up question skipped (Phase 5 spec §4.2, WP13): `SessionDO` closes it. */

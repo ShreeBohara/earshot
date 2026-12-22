@@ -148,6 +148,8 @@ export interface SendCorrectionInput {
   readonly questionId?: string;
   /** A typed correction's words, with their utterance's id; absent for a spoken one. */
   readonly typed?: { readonly utteranceId: string; readonly text: string };
+  /** The record picked on the card, whose name `typed` then is. */
+  readonly entityId?: string;
 }
 
 /** The web route a sealed session's typed correction or skip goes to. */
@@ -160,6 +162,7 @@ export type CorrectionRoute = (
         readonly field: string;
         readonly questionId?: string;
         readonly text: string;
+        readonly entityId?: string;
       }
     | { readonly t: "skip"; readonly questionId: string },
 ) => Promise<{ readonly proposalId: string | null }>;
@@ -525,6 +528,7 @@ export class SessionClient {
             field: input.field,
             ...(input.questionId ? { questionId: input.questionId } : {}),
             text: typed.text,
+            ...(input.entityId ? { entityId: input.entityId } : {}),
           })
       : null;
     return this.#sendCorrectionMessage(
@@ -537,6 +541,7 @@ export class SessionClient {
         field: input.field,
         ...(input.questionId ? { questionId: input.questionId } : {}),
         ...(typed ? { typed: { utteranceId: typed.utteranceId, text: typed.text } } : {}),
+        ...(input.entityId ? { entityId: input.entityId } : {}),
       },
       toRoute,
     );

@@ -36,6 +36,7 @@ import {
   socketCorrectionSink,
 } from "@/lib/inbox/corrections";
 import { needsSyncRead } from "@/lib/inbox/delivery";
+import { localRecordSource } from "@/lib/inbox/records";
 import { type ReviewWriter, socketSink } from "@/lib/inbox/sinks";
 import type { InboxData, InboxEntity, InboxSession } from "@/lib/inbox/types";
 import { EvidenceCard } from "../evidence/evidence-card";
@@ -70,6 +71,8 @@ export interface ProposalsTrayProps {
   proposals: readonly ProposalView[];
   /** The session's CRM records, to name each proposal's target. */
   entities: readonly EntityRef[];
+  /** The account the session was started with, one of `entities`. */
+  focusEntityId?: string | null;
   /** Utterance texts by id, to quote each field's evidence. */
   quotes?: ReadonlyMap<string, string>;
   /** Replays show each proposal's review status; the live screen shows them all as proposed. */
@@ -166,10 +169,14 @@ function TargetDetails({
               key={candidate.entityId ?? "new"}
               className="rounded-md border px-2 py-0.5 text-foreground"
             >
-              {candidate.entityId === null ? "A new record" : nameOf(candidate.entityId)}{" "}
-              <span className="font-mono text-muted-foreground tabular-nums">
-                {percent(candidate.p)}
-              </span>
+              {candidate.entityId === null ? "A new record" : nameOf(candidate.entityId)}
+              {/* Odds compare records: one alone is asked about plainly, as on the inbox's card. */}
+              {candidates.length > 1 ? (
+                <span className="font-mono text-muted-foreground tabular-nums">
+                  {" "}
+                  {percent(candidate.p)}
+                </span>
+              ) : null}
             </li>
           ))}
         </ul>
@@ -362,6 +369,7 @@ const ALWAYS = () => true;
 function LiveTray({
   proposals,
   entities,
+  focusEntityId = null,
   quotes,
   review,
   onHighlight,
@@ -388,11 +396,18 @@ function LiveTray({
         startedAt: review.startedAt,
         endedAt: review.endedAt,
         sealedAt: review.sealedAt,
-        focusEntityId: null,
+        focusEntityId,
         proposals: shown,
       },
     ],
-    [review.writer.sessionId, review.startedAt, review.endedAt, review.sealedAt, shown],
+    [
+      review.writer.sessionId,
+      review.startedAt,
+      review.endedAt,
+      review.sealedAt,
+      focusEntityId,
+      shown,
+    ],
   );
   const [snapshot, setSnapshot] = useState<InboxData | null>(null);
   const server =
@@ -402,6 +417,12 @@ function LiveTray({
   const records = server?.entities ?? liveRecords;
   const words = server?.quotes ?? liveWords;
   const sessions = server?.sessions ?? liveSessions;
+  // A pick links only a record the session carries, so the search is over those, even once the
+  // sealed debrief's snapshot, which holds only the records its cards name, takes over.
+  const findRecords = useMemo(
+    () => localRecordSource(liveRecords, focusEntityId),
+    [liveRecords, focusEntityId],
+  );
   const list = useReviewList({
     sessions,
     entities: records,
@@ -411,7 +432,7 @@ function LiveTray({
     ...(review.sealedAt ? { onCorrected: (id: string) => syncRefresh(id) } : {}),
     reviewable: ALWAYS,
     loadedAt,
-    ...(corrections ? { corrections } : {}),
+    ...(corrections ? { corrections, records: findRecords } : {}),
   });
   const { store, sections, sending } = list;
   const preserveSyncFocus = useSyncFocus();

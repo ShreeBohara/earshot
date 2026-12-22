@@ -376,6 +376,58 @@ describe("CaptureController in fake mode", () => {
     t.controller.dispose();
   });
 
+  it("sends the account the rep chose, starts on its records, and shows it until the next debrief", async () => {
+    const prompts: (string | null)[] = [];
+    const t = setup({
+      beforeModel: async (call) => {
+        prompts.push(call.openAccount);
+      },
+    });
+    const fake = createFakeVoice({
+      ...SCENARIO,
+      entities: [
+        ...SCENARIO.entities,
+        { id: "co_2", kind: "company", name: "Real CRM Co", aliases: [] },
+      ],
+    });
+    const account = { id: "crm-1", name: "Real CRM Co" };
+    t.controller.start({ selection: null, fake, account });
+    expect(t.controller.getState().account).toEqual(account);
+    await settle(100);
+    await t.clock.advance(200);
+    expect(t.routes[0]?.body).toMatchObject({ selectedAccountId: "crm-1" });
+    // The scenario's own record of that name, whose id its other records point at.
+    expect(t.server.received.find((m) => m.t === "start")).toMatchObject({ focusEntityId: "co_2" });
+    expect(t.controller.getState()).toMatchObject({ account, focusEntityId: "co_2" });
+    // The prompt stays the one the cassettes were recorded with.
+    await talk(t, fake.holdMs);
+    expect(prompts).toEqual(["Acme Corp"]);
+    const ending = t.controller.end();
+    await settle(100);
+    await t.clock.advance(1_000);
+    await ending;
+    expect(t.controller.getState().account).toEqual(account);
+    t.controller.reset();
+    expect(t.controller.getState()).toMatchObject({ account: null, focusEntityId: null });
+    t.controller.dispose();
+  });
+
+  it("shows no account, and says why, when the CRM no longer holds the one chosen", async () => {
+    const t = setup();
+    t.controller.start({
+      selection: null,
+      fake: createFakeVoice(SCENARIO),
+      account: { id: "crm-gone", name: "Gone Co" },
+    });
+    await settle(100);
+    await t.clock.advance(200);
+    expect(t.controller.getState()).toMatchObject({ phase: "live", account: null });
+    expect(t.controller.getState().activity).toContainEqual(
+      expect.objectContaining({ text: expect.stringContaining("Gone Co isn't in your CRM now") }),
+    );
+    t.controller.dispose();
+  });
+
   it("asks for the recap with the session's LLM, its key, and the device's lens, and folds it in (Phase 5 WP10)", async () => {
     const t = setup({ recapLens: "spiced" });
     const fake = createFakeVoice(SCENARIO);

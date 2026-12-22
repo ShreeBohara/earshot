@@ -1623,23 +1623,37 @@ export class SessionRuntime extends DurableObject<Env> {
         }
       : null;
     const recent = readRecent(store.get("link_recent"));
+    const kinds = TARGET_KINDS[check.proposal.type];
+    let index = this.#index();
+    const { entityId } = message;
+    if (entityId !== undefined) {
+      // A record picked on the card: the linker reads its name over that record alone.
+      const picked = index.byId.get(entityId)?.entity;
+      if (message.field !== "target" || !typed || !picked || !kinds.includes(picked.kind)) {
+        return refuse("unknown_record");
+      }
+      index = buildLinkIndex([picked]);
+    }
     const result = correctProposal(
       { ...check.proposal, linker: linkers.get(check.proposal.proposalId) ?? null },
       message.field,
       typedUtterance ? [typedUtterance] : said,
       {
-        index: this.#index(),
+        index,
         focusEntityId: store.get("focus_entity_id") ?? null,
         recent,
-        kinds: TARGET_KINDS[check.proposal.type],
+        kinds,
         callTime: store.get("call_time") ?? new Date(startedMs).toISOString(),
         timeZone: store.get("time_zone") ?? "UTC",
       },
     );
-    if (!result.ok) {
+    if (!result.ok || (entityId !== undefined && result.value !== entityId)) {
       // Nothing appended, the typed words included, and the card stays as it was: refused, so the
       // client hears it, and a resend is read again to the same answer. Codes only.
-      this.#log.info("correction unreadable", { reason: result.reason, kind: result.kind });
+      this.#log.info("correction unreadable", {
+        reason: result.ok ? "other_record" : result.reason,
+        kind: result.ok ? "record" : result.kind,
+      });
       this.#refuse(message.msgId, "unreadable", false);
       return;
     }

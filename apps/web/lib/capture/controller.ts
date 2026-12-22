@@ -75,6 +75,7 @@ import {
 } from "../inbox/corrections";
 import type { ReviewWriter } from "../inbox/sinks";
 import type { CreateSessionResponse, VoiceRouteError } from "../voice/types";
+import type { CaptureAccount } from "./accounts";
 import type { ActivityKind, ActivityRow } from "./activity";
 import { createSession, mintCredential } from "./api";
 import type { SpokenConfirmations } from "./audio-out";
@@ -143,6 +144,10 @@ export interface CaptureUiState {
   readonly store: SessionStore | null;
   readonly sessionId: string | null;
   readonly entities: readonly EntityRef[];
+  /** The account the debrief was started with, for the screen; null when none was chosen. */
+  readonly account: CaptureAccount | null;
+  /** The session's open account, one of `entities`: what its cards are matched against first. */
+  readonly focusEntityId: string | null;
   readonly providers: SessionProviders | null;
   /** Turns sent so far (each `turn_end`). */
   readonly turnsSent: number;
@@ -229,6 +234,8 @@ export interface StartInput {
   readonly selection: ProviderSelection | null;
   /** Development only: run on the fake adapter and the e2e Worker's cassettes. */
   readonly fake?: FakeVoice | null;
+  /** The account the call was with, when the rep said. */
+  readonly account?: CaptureAccount | null;
 }
 
 /** How one session runs: its providers, its adapter, its credentials, and its `start`. */
@@ -249,6 +256,11 @@ interface SessionPlan {
     readonly policy: CreateSessionResponse["policy"];
   };
   readonly fake: FakeVoice | null;
+  /**
+   * Fake mode only: the open account each turn's prompt names, the one the cassettes were recorded
+   * with, whichever the rep chose. Absent, the prompt names `start`'s.
+   */
+  readonly promptAccount?: string | null;
   /** The second witness this session runs, or why it runs none; null: no witness messages. */
   readonly witness: { readonly setup: WitnessSetup; readonly view: WitnessView } | null;
 }
@@ -390,6 +402,8 @@ export class CaptureController {
       store: null,
       sessionId: null,
       entities: [],
+      account: null,
+      focusEntityId: null,
       providers: null,
       turnsSent: 0,
       fake: null,
@@ -485,6 +499,8 @@ export class CaptureController {
       store: null,
       sessionId: null,
       entities: [],
+      account: input.account ?? null,
+      focusEntityId: null,
       providers: null,
       turnsSent: 0,
       fake: input.fake
@@ -502,6 +518,15 @@ export class CaptureController {
     const { fake } = input;
     if (fake) {
       const { scenario } = fake;
+      const recorded = scenario.focusEntityId ?? null;
+      const nameOf = (id: string | null) =>
+        scenario.entities.find((entity) => entity.id === id)?.name ?? null;
+      // The scenario's records carry ids of their own: the chosen account is the one of its name.
+      const chosen = input.account
+        ? scenario.entities.find(
+            (entity) => entity.kind === "company" && entity.name === input.account?.name,
+          )
+        : undefined;
       return {
         providers: fake.providers,
         llm: scenario.llm,
@@ -515,10 +540,11 @@ export class CaptureController {
           entities: scenario.entities,
           startedAt: scenario.startedAt,
           timeZone: scenario.timeZone,
-          focusEntityId: scenario.focusEntityId ?? null,
+          focusEntityId: input.account ? (chosen?.id ?? null) : recorded,
           policy: created.policy ?? null,
         }),
         fake,
+        promptAccount: nameOf(recorded),
         witness: this.#fakeWitness(fake),
       };
     }
@@ -615,7 +641,11 @@ export class CaptureController {
       const plan = await this.#plan(input);
       if (generation !== this.#generation) return null;
       if ("kind" in plan) return this.#fail(generation, plan);
-      const created = await createSession(this.#deps.fetch, plan.providers);
+      const created = await createSession(
+        this.#deps.fetch,
+        plan.providers,
+        input.account?.id ?? null,
+      );
       if (generation !== this.#generation) return null;
       if (!created.ok) {
         return this.#fail(generation, {
@@ -683,11 +713,20 @@ export class CaptureController {
       this.#live = live;
       client.start();
       client.sendStart({ providers: plan.providers, ...begin });
+      // The route ignores an account the CRM no longer holds: then the debrief has none, and says so.
+      const picked = input.account ?? null;
+      const account =
+        picked && created.focusEntityId?.toLowerCase() === picked.id.toLowerCase() ? picked : null;
+      if (picked && !account) {
+        this.#log("error", `${picked.name} isn't in your CRM now, so this debrief has no account.`);
+      }
       this.#update({
         phase: "live",
         store,
         sessionId: created.sessionId,
         entities: begin.entities,
+        account,
+        focusEntityId: begin.focusEntityId,
         providers: plan.providers,
         witness: plan.witness?.view ?? null,
         reviews: client,
@@ -704,7 +743,7 @@ export class CaptureController {
       this.#capture({ type: "reset" });
       void this.#releaseCapture();
       this.#teardownSession();
-      this.#update({ phase: "setup", problem, store: null, sessionId: null });
+      this.#update({ phase: "setup", problem, store: null, sessionId: null, account: null });
     }
     return null;
   }
@@ -824,7 +863,10 @@ export class CaptureController {
               llm: plan.llm,
               callTime: begin.startedAt,
               timeZone: begin.timeZone,
-              openAccount: begin.entities.find((e) => e.id === begin.focusEntityId)?.name ?? null,
+              openAccount:
+                plan.promptAccount !== undefined
+                  ? plan.promptAccount
+                  : (begin.entities.find((e) => e.id === begin.focusEntityId)?.name ?? null),
               key: plan.getModelKey,
               fetch: live.modelFetch.turn,
               signal: live.modelAbort.signal,
@@ -1332,6 +1374,8 @@ export class CaptureController {
       store: null,
       sessionId: null,
       entities: [],
+      account: null,
+      focusEntityId: null,
       providers: null,
       activity: [],
       partial: null,
