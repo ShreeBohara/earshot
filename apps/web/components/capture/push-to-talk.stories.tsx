@@ -31,22 +31,53 @@ export const Ready: Story = {
 
 export const Held: Story = { args: { pressed: true } };
 
-/** Before capture is armed, or after a microphone error. */
-export const Disabled: Story = {
-  args: { disabled: true },
+/** After the debrief, or with the microphone blocked: it doesn't offer a press that does nothing. */
+export const Off: Story = {
+  args: { listening: "off" },
   play: async ({ args, canvasElement }) => {
     const button = within(themePanel(canvasElement)).getByRole("button", { name: "Push to talk" });
     await expect(button).toHaveAttribute("aria-disabled", "true");
+    await expect(button).toHaveAccessibleDescription("Not listening");
     await userEvent.pointer({ keys: "[MouseLeft]", target: button });
     await expect(args.onPress).not.toHaveBeenCalled();
   },
 };
 
-export const HandsFree: Story = { args: { mode: "hands_free" } };
+export const HandsFree: Story = {
+  args: { mode: "hands_free" },
+  play: async ({ canvasElement }) => {
+    const button = within(themePanel(canvasElement)).getByRole("button", { name: "Microphone" });
+    await expect(button).toHaveAccessibleDescription(
+      "Hands-free: listening. Press H for push-to-talk.",
+    );
+  },
+};
+
+/** After a hands-free debrief the microphone is off, and the words say so. */
+export const HandsFreeOff: Story = {
+  args: { mode: "hands_free", listening: "off" },
+  play: async ({ canvasElement }) => {
+    const button = within(themePanel(canvasElement)).getByRole("button", { name: "Microphone" });
+    await expect(button).toHaveAccessibleDescription("Not listening");
+  },
+};
+
+/** The microphone is still starting, or `H` is switching modes. */
+export const HandsFreeStarting: Story = { args: { mode: "hands_free", listening: "starting" } };
+
+/** The speech connection dropped: what's said is kept and sent once it's back. */
+export const HandsFreeReconnecting: Story = {
+  args: { mode: "hands_free", listening: "reconnecting" },
+};
+
+/** The speech provider gave up. */
+export const HandsFreeUnreachable: Story = {
+  args: { mode: "hands_free", listening: "unreachable" },
+};
 
 /** Hands-free stopped listening after a quiet spell: one click starts it again. */
 export const HandsFreePaused: Story = {
-  args: { mode: "hands_free", disabled: true, onResume: fn() },
+  args: { mode: "hands_free", listening: "off", onResume: fn() },
   play: async ({ args, canvasElement }) => {
     const button = within(themePanel(canvasElement)).getByRole("button", { name: "Listen again" });
     await expect(button).not.toHaveAttribute("aria-disabled");
@@ -58,7 +89,7 @@ export const HandsFreePaused: Story = {
 
 /** Push-to-talk while capture is paused: the button is off, and resuming is the notice's job. */
 export const PushToTalkPaused: Story = {
-  args: { disabled: true, onResume: fn() },
+  args: { listening: "off", onResume: fn() },
   play: async ({ args, canvasElement }) => {
     const button = within(themePanel(canvasElement)).getByRole("button", { name: "Push to talk" });
     await expect(button).toHaveAttribute("aria-disabled", "true");

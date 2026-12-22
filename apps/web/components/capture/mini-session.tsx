@@ -4,6 +4,7 @@ import { type LevelSource, Orb } from "@earshot/ui/components/orb";
 import { cn } from "@earshot/ui/lib/utils";
 import type { CaptureMode } from "@earshot/voice";
 import { linkButton } from "@/components/link-button";
+import type { Listening } from "@/lib/capture/talk-mode";
 import { CaptureLink } from "./link";
 import { PushToTalkButton } from "./push-to-talk";
 
@@ -18,8 +19,8 @@ export interface MiniSessionProps {
   proposalCount: number;
   mode: CaptureMode;
   pressed: boolean;
-  /** Capture is running, so push-to-talk works. */
-  canTalk: boolean;
+  /** What the microphone does right now, for the button and its words. */
+  listening: Listening;
   /** Capture stopped without ending the session (iOS stops the mic on navigation). */
   suspended: boolean;
   /** The debrief looks finished: ending it is the main button. */
@@ -46,7 +47,7 @@ export function MiniSession({
   proposalCount,
   mode,
   pressed,
-  canTalk,
+  listening,
   suspended,
   allDone = false,
   onPress,
@@ -92,7 +93,7 @@ export function MiniSession({
             hideCaption
             mode={mode}
             pressed={pressed}
-            disabled={!canTalk}
+            listening={listening}
             onPress={onPress}
             onRelease={onRelease}
           />

@@ -5,11 +5,13 @@ import type { CaptureMode } from "@earshot/voice";
 import { MicIcon, MicOffIcon, RadioIcon } from "lucide-react";
 import { type PointerEvent, useId, useRef } from "react";
 import { measurePressFeedback } from "@/lib/capture/feedback";
+import { canTalk, type Listening, talkCaption } from "@/lib/capture/talk-mode";
 
 export interface PushToTalkButtonProps {
   pressed: boolean;
   mode: CaptureMode;
-  disabled?: boolean;
+  /** What the microphone does right now. The words, and whether a press works, follow from it. */
+  listening?: Listening;
   /** `lg` on the capture screen (96 px), `sm` in the docked bar (44 px): both above 24×24. */
   size?: "lg" | "sm";
   /** With the DOM event's timestamp, on the page's clock. */
@@ -25,13 +27,13 @@ export interface PushToTalkButtonProps {
 /**
  * Hold to talk. Pointer capture keeps the press when a finger slides off the button, and a lost
  * capture or a cancelled pointer releases it. Space works too: the capture shortcuts handle it
- * page-wide, this button included. In hands-free mode the button only shows that Earshot is
+ * page-wide, this button included. In hands-free mode the button only shows whether Earshot is
  * listening, unless `onResume` is given: then listening is paused, and a click starts it again.
  */
 export function PushToTalkButton({
   pressed,
   mode,
-  disabled = false,
+  listening = "ready",
   size = "lg",
   onPress,
   onRelease,
@@ -42,8 +44,9 @@ export function PushToTalkButton({
   const hintId = useId();
   const holding = useRef(false);
   const handsFree = mode === "hands_free";
+  const running = canTalk(listening);
   const stopped = handsFree && onResume !== undefined;
-  const inactive = !stopped && (disabled || handsFree);
+  const inactive = !stopped && (!running || handsFree);
 
   const down = (event: PointerEvent<HTMLButtonElement>) => {
     if (inactive || stopped || event.button !== 0) return;
@@ -63,13 +66,17 @@ export function PushToTalkButton({
     onRelease(event.timeStamp);
   };
 
-  const caption = stopped
-    ? "Not listening"
-    : handsFree
-      ? "Hands-free: listening"
-      : pressed
-        ? "Listening… release to send"
-        : "Hold to talk";
+  const caption = talkCaption(mode, stopped ? "off" : listening, pressed);
+  // Only keys that work here: the docked bar, which hides the caption, has no `H`.
+  const hint = stopped
+    ? ". Press Space to listen again."
+    : !running
+      ? ""
+      : !handsFree
+        ? ". Hold the button, or hold Space, while you speak."
+        : hideCaption
+          ? ""
+          : ". Press H for push-to-talk.";
 
   return (
     <div className={cn("flex flex-col items-center gap-2", className)}>
@@ -81,7 +88,7 @@ export function PushToTalkButton({
         aria-disabled={inactive || undefined}
         aria-keyshortcuts="Space"
         aria-describedby={hintId}
-        aria-label={stopped ? "Listen again" : handsFree ? "Hands-free is on" : "Push to talk"}
+        aria-label={stopped ? "Listen again" : handsFree ? "Microphone" : "Push to talk"}
         onClick={stopped ? onResume : undefined}
         onPointerDown={down}
         onPointerUp={up}
@@ -98,7 +105,7 @@ export function PushToTalkButton({
             "scale-95 border-state-proposed bg-state-proposed-bg text-state-proposed-text motion-reduce:scale-100",
         )}
       >
-        {stopped ? (
+        {stopped || listening === "off" ? (
           <MicOffIcon aria-hidden="true" className={size === "lg" ? "size-8" : "size-5"} />
         ) : handsFree ? (
           <RadioIcon aria-hidden="true" className={size === "lg" ? "size-8" : "size-5"} />
@@ -111,13 +118,7 @@ export function PushToTalkButton({
         className={cn("text-center text-muted-foreground text-xs", hideCaption && "sr-only")}
       >
         {caption}
-        <span className="sr-only">
-          {stopped
-            ? ". Press Space to listen again."
-            : handsFree
-              ? ". Press H for push-to-talk."
-              : ". Hold the button, or hold Space, while you speak."}
-        </span>
+        <span className="sr-only">{hint}</span>
       </p>
     </div>
   );

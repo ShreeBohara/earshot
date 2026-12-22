@@ -96,6 +96,16 @@ export function useEvidenceHub(): EvidenceHub | null {
   return use(EvidenceContext);
 }
 
+/** Whether a clip is playing on this page. Hands-free ignores the microphone meanwhile. */
+export function useClipPlaying(): boolean {
+  const hub = useEvidenceHub();
+  return useSyncExternalStore(
+    hub?.subscribe ?? noSubscription,
+    () => (hub?.playing() ?? null) !== null,
+    () => false,
+  );
+}
+
 /**
  * What a card can play, and why the rest can't, kept current: the session's clips as read, this
  * device's setting, and the cards' clock. Null where clips don't exist, or before the hub has read

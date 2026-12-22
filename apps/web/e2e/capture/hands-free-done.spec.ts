@@ -1,6 +1,8 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 import { seriousViolations } from "../support/axe";
 import { captureStatus, openFakeCapture, transcript, waitUntilReady } from "./support";
+
+const microphone = (page: Page) => page.getByRole("button", { name: "Microphone" });
 
 test.setTimeout(180_000);
 
@@ -68,4 +70,55 @@ test("the docked bar offers the end too, and the prompt's button ends the debrie
   });
   // The button went away with the focus on it: the focus stayed in the capture controls.
   expect(await page.evaluate(() => document.activeElement?.hasAttribute("data-ptt"))).toBe(true);
+});
+
+test("the next debrief starts the way the last one was talked, says so before Start, and stops saying it listens at the end", async ({
+  page,
+}) => {
+  const start = await openFakeCapture(page, "&script=d018");
+  const hold = page.getByRole("radio", { name: "Hold to talk" });
+  const handsFree = page.getByRole("radio", { name: "Hands-free" });
+  await expect(hold).toBeChecked(); // a first visit
+  await hold.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(handsFree).toBeChecked();
+  await expect(handsFree).toHaveAccessibleDescription("Earshot listens from the moment you start.");
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    expect(await seriousViolations(page), colorScheme).toEqual([]);
+  }
+
+  await start.click();
+  await expect(microphone(page)).toHaveAccessibleDescription(/^Hands-free: listening/, {
+    timeout: 30_000,
+  });
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("heading", { name: "Debrief ended" })).toBeVisible({
+    timeout: 30_000,
+  });
+  await expect(captureStatus(page)).toHaveText("Microphone off");
+  await expect(microphone(page)).toHaveAccessibleDescription("Not listening");
+  await expect(page.getByText("Hands-free: listening")).toHaveCount(0);
+
+  await page.reload();
+  await expect(handsFree).toBeChecked({ timeout: 30_000 });
+});
+
+test("with storage blocked, a debrief starts in hold to talk and nothing breaks", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "localStorage", {
+      get: () => {
+        throw new DOMException("blocked", "SecurityError");
+      },
+    });
+  });
+  const start = await openFakeCapture(page, "&script=d018");
+  await expect(page.getByRole("radio", { name: "Hold to talk" })).toBeChecked();
+  await start.click();
+  await waitUntilReady(page);
+  await expect(page.getByRole("button", { name: "Push to talk" })).toHaveAccessibleDescription(
+    /^Hold to talk/,
+  );
 });
