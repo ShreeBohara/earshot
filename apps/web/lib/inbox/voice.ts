@@ -13,6 +13,7 @@
 // | Unsupported target | I couldn't find the company's name in what you said, so I haven't picked a record. |
 // | Unsupported field | I couldn't find the words for the due date in what you said. |
 // | Ambiguous value | I heard "next Friday". Did you mean the 27th or the 4th? |
+// | A stage said that nobody proposed | Move Acme Dynamics - Expansion to Closed won? |
 // | Mismatch not fixed, after a correction | You corrected yourself here, and I may have kept the first date: March 6. |
 // | Mismatch not fixed, otherwise | I may not have written the email the way you said it: dana@acme.io. |
 // | New, with a sound-alike | I didn't find "Atmo Systems" in your CRM. Did you mean Atmos Industrial, or is it new? |
@@ -188,6 +189,13 @@ const TEMPLATES: Readonly<Record<LoudReasonKind, Template>> = {
   },
   ambiguous_value: (proposal, reason, ctx) => {
     const field = reason.field === null ? undefined : proposal.fields[reason.field];
+    const [only, ...others] = field?.norm?.readings ?? [];
+    if (reason.field === "stage" && only !== undefined && others.length === 0) {
+      // The words name one stage, and what's in doubt is whether the deal moved there.
+      const { entityId } = proposal.target;
+      const deal = entityId === null ? "this deal" : ctx.nameOf(entityId);
+      return { lead: `Move ${deal} to ${spokenValue("stage", only)}?`, detail: null };
+    }
     const words = field ? ctx.heard?.(field.evidence) : undefined;
     const readings = (field?.norm?.readings ?? []).map((reading) =>
       typeof reading === "string" && DAY.test(reading)

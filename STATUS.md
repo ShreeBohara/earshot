@@ -59,7 +59,9 @@ The local account timeline can quote an explicit budget approver and a direct â€
 
 Hosted Earshot verification remains pending. Each phase's status note in [ROADMAP.md](ROADMAP.md) says what shipped, what was cut or moved, and what's still to run.
 
-The first debrief on real keys ran on December 21, 2026 (Deepgram and Groq), and none of its three cards was ready to accept. The words now name a card's record when the model doesn't, deal stages reach the speech engine and the model, a doubtful word beside a value no longer marks it, and each rejected model answer's reason is recorded. Only another real debrief can show whether the stages are heard. [Decision](docs/adr/0060-names-stages-and-doubt.md)
+The first debrief on real keys ran on December 21, 2026 (Deepgram and Groq), and none of its three cards was ready to accept. The words now name a card's record when the model doesn't, deal stages reach the speech engine and the model, a doubtful word beside a value no longer marks it, and each rejected model answer's reason is recorded. [Decision](docs/adr/0060-names-stages-and-doubt.md)
+
+The second real debrief heard "closed won" and lost it in a note, and asked about a deal of the open account. A stage the rep says is now asked about when no card carries it, and such a deal links, marked "matched in context". Tested on those sentences offline; whether the model follows the new instructions needs another real debrief. [Decision](docs/adr/0063-spoken-stages-and-the-open-accounts-deal.md)
 
 A rep can also choose the call's account before talking, on the start screen or from the account's page, and give a card without a record one in Capture or the Inbox. Checked with the fake providers only. Decisions: [ADR-0035](docs/adr/0035-the-review-inbox.md), [ADR-0038](docs/adr/0038-corrections-and-follow-up-questions.md)
 

@@ -17,6 +17,8 @@
 // The deal stages are the one list it does see, in the tool's schema (`STAGE_DESCRIPTION`,
 // ADR-0060): seven fixed phrases, the same for everyone. The same snapping can happen there, so
 // rule 5's caution is repeated beside them, and a stage its quote doesn't say becomes a question.
+// Rule 9 came from a real debrief whose "closed won" ended up in a note (ADR-0063). A model may
+// still miss one, so the understanding step looks for them too.
 import type { UtteranceFinalV2 } from "@earshot/core";
 import { SUBMIT_PROPOSALS } from "./schema";
 
@@ -30,7 +32,8 @@ Rules:
 5. target is the CRM record the change belongs to, as the rep named it: quote is the words that named it, kind is what they name (a company, a contact, or a deal), and company is the company said with a contact or a deal, even inside the deal's name ("the Acme renewal" has the company "Acme"), or null. Quote names exactly as transcribed; never correct a spelling, even one that looks wrong.
 6. If the rep doesn't name the record in this turn, set target to null. Don't fill it in from the open account.
 7. A contact proposal has no target: the person named in its name field is the record.
-8. A field the rep didn't mention is null. Never invent a value.`;
+8. A field the rep didn't mention is null. Never invent a value.
+9. A deal stage said as done or to be set is a deal_update with that stage, not a note, even when a word beside it is misheard ("market closed won" is "mark it closed won"). One that hasn't happened ("isn't closed won yet", "once it's closed won") is not. Don't add a note that only repeats another proposal.`;
 
 export interface PromptInput {
   readonly utterances: readonly UtteranceFinalV2[];

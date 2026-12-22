@@ -1,9 +1,18 @@
 // `link(mention, ctx)` (spec WP4 step 6): candidates → features → calibrated p → link, ask, new,
 // or none. Pure; SessionDO's understanding step calls it once per proposal target (WP8).
+
+import { nameTokens } from "../names";
 import { CANDIDATE_SOURCES, type CandidateSource, findCandidates } from "./candidates";
 import { decide } from "./decide";
 import { type CandidateFeatures, type FeatureName, type Features, featuresOf } from "./features";
-import type { EntityKind, LinkIndex, TargetBasis, TargetCandidate, TargetDecision } from "./index";
+import type {
+  EntityKind,
+  LinkEntity,
+  LinkIndex,
+  TargetBasis,
+  TargetCandidate,
+  TargetDecision,
+} from "./index";
 import { sigmoid } from "./model";
 import type { LinkerParams } from "./params";
 import { type PreparedMention, prepareMention } from "./tokens";
@@ -186,6 +195,50 @@ function basisOf(
   return top.exactRole === null ? "sound" : "exact";
 }
 
+/** The least p for `namesOpenDeal`: more likely than not. */
+const OPEN_DEAL_MIN_P = 0.5;
+
+/**
+ * Whether a question about a deal has one answer all the same (ADR-0063): with Coastal Power
+ * Systems open, "Coastal rollout" is its "Site rollout". The model scores the words as one sound,
+ * so the words a rep skips in the middle of a long name cost it as much as wrong ones would. Here
+ * nothing said is wrong: the likeliest deal belongs to the open account, no other comes near it,
+ * and each word said is a word of its full name, in order, and of no other deal's.
+ */
+function namesOpenDeal(
+  said: PreparedMention,
+  mention: MentionInput,
+  scored: readonly Scored[],
+  ctx: LinkContext,
+): boolean {
+  const [top, next] = scored;
+  if (mention.kind !== "deal" || !top || top.row.kind !== "deal") return false;
+  if (top.p < OPEN_DEAL_MIN_P || top.p - (next?.p ?? 0) < ctx.params.thresholds.delta) return false;
+  const { index, focusEntityId } = ctx;
+  if (focusEntityId === null) return false;
+  if (index.byId.get(top.row.entityId)?.entity.parentId !== focusEntityId) return false;
+  const words = said.phrase.tokens.map((token) => token.text);
+  const named = index.records.filter(
+    ({ entity }) => entity.kind === "deal" && inOrder(words, dealWords(entity, index)),
+  );
+  return named.length === 1 && named[0]?.entity.id === top.row.entityId;
+}
+
+/** A deal's full name in words: its company's, when its own name leaves that out, and its own. */
+function dealWords(deal: LinkEntity, index: LinkIndex): string[] {
+  const own = nameTokens(deal.name);
+  const company = deal.parentId === undefined ? undefined : index.byId.get(deal.parentId);
+  const owner = company ? nameTokens(company.entity.name) : [];
+  return owner.every((word, k) => own[k] === word) ? own : [...owner, ...own];
+}
+
+/** Whether `words` appear in `name` in that order, with others allowed between. */
+function inOrder(words: readonly string[], name: readonly string[]): boolean {
+  let at = 0;
+  for (const word of name) if (word === words[at]) at += 1;
+  return at === words.length;
+}
+
 function byLikelihood(a: TargetCandidate, b: TargetCandidate): number {
   return b.p - a.p || (a.entityId === null ? 1 : 0) - (b.entityId === null ? 1 : 0);
 }
@@ -194,7 +247,8 @@ const NONE: LinkResult = { decision: "none", entityId: null, p: null, basis: nul
 
 /**
  * Resolves a mention against the session's records (spec §4.4, WP4):
- * - linked: one record, p1 ≥ τ_link and ahead of the next by δ;
+ * - linked: one record, p1 ≥ τ_link and ahead of the next by δ, or the open account's one deal
+ *   with every word said in its name (`namesOpenDeal`);
  * - new: the candidates' total p below τ_new, for a company or contact the proposal type allows,
  *   or no candidate at all;
  * - ask: anything else, with the top 3 records, plus "new" when p1 < τ_link and it may be new;
@@ -221,11 +275,13 @@ export function link(mention: MentionInput, ctx: LinkContext): LinkResult {
   const scored = ranked(rows, params);
   const [top] = scored;
   if (!top) return NONE;
-  const decision = decide(
+  const byScore = decide(
     scored.map((entry) => entry.p),
     newAllowed,
     params.thresholds,
   );
+  const openDeal = byScore === "ask" && namesOpenDeal(prepared, mention, scored, ctx);
+  const decision = openDeal ? "linked" : byScore;
   const records: TargetCandidate[] = scored
     .slice(0, 3)
     .map((entry) => ({ entityId: entry.row.entityId, p: entry.p }));
@@ -236,7 +292,7 @@ export function link(mention: MentionInput, ctx: LinkContext): LinkResult {
       decision,
       entityId: top.row.entityId,
       p: top.p,
-      basis: basisOf(scored, rows, params, newAllowed),
+      basis: openDeal ? "context" : basisOf(scored, rows, params, newAllowed),
       candidates: records,
       features,
     };

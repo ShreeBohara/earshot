@@ -412,7 +412,11 @@ export function cardModel(
       reason.field !== null &&
       reason.field !== "target"
     ) {
-      note(reason.field, LOUD_FIELD_NOTES[reason.kind]);
+      // A stage nobody proposed has one reading, and a question: did the deal move there?
+      const asksOnce =
+        reason.kind === "ambiguous_value" &&
+        proposal.fields[reason.field]?.norm?.readings?.length === 1;
+      note(reason.field, asksOnce ? "Said, but not proposed" : LOUD_FIELD_NOTES[reason.kind]);
     }
   }
 

@@ -64,3 +64,4 @@ Earshot records architectural decisions as short MADR files, one per decision. S
 | [0057](0057-model-reader-with-checked-citations.md) | Answer account questions with a model on the user's key, and check every citation in code | Accepted |
 | [0058](0058-account-turn-membership.md) | Decide which turns belong to an account by focus, then by proposal | Accepted |
 | [0060](0060-names-stages-and-doubt.md) | Let the words name a card's record when the model doesn't, tell the model the deal stages, judge doubt by the words that carry a value, and record why answers are rejected | Accepted |
+| [0063](0063-spoken-stages-and-the-open-accounts-deal.md) | Ask about a deal stage the rep said and no card carries, and link the open account's own deal when nothing said contradicts it | Accepted |
