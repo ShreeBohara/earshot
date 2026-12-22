@@ -8,7 +8,7 @@
 // - It keeps to Groq's free plan by what each answer used, not by a fixed wait, and sits out a 429
 //   itself, so a rate limit can't cost a suggestion.
 // - It can ask a bigger model. That's for this check only: the product offers what `LLM_MODELS` has.
-import { LLM_MODELS, type TokenUsage } from "@earshot/agent";
+import { EXTRACTION_OUTPUT_TOKENS, LLM_MODELS, type TokenUsage } from "@earshot/agent";
 import type { ModelRejection, TurnOutcome } from "@earshot/core";
 import { priceLlm } from "@earshot/voice/prices";
 import { type ActualTurn, actualProposal, turnProblems } from "./check";
@@ -128,8 +128,11 @@ export interface TokenPaceOptions {
   readonly sleep: (ms: number, signal: AbortSignal) => Promise<void>;
 }
 
-/** Groq holds a request's whole output allowance (3,072 tokens) while it runs, and its prompt. */
-const TOKENS_HELD = LIVE_ESTIMATE.inputTokensPerTurn + 3_072;
+/**
+ * Groq holds a request's whole output allowance while it runs, and its prompt. The rare retry of a
+ * cut-off answer holds more (ADR-0068): if there's no room for it, Groq's 429 says how long to wait.
+ */
+const TOKENS_HELD = LIVE_ESTIMATE.inputTokensPerTurn + EXTRACTION_OUTPUT_TOKENS.groq.first;
 /** A longer wait than this is the day's limit, not the minute's: the run should stop. */
 const LONGEST_WAIT_S = 90;
 const MOST_429S = 4;

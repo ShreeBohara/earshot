@@ -3,6 +3,7 @@
 // from the fixtures' durations, the price table, and the provider pairs, and refuses to start
 // above `EVAL_LIVE_BUDGET_USD`. While it runs, it leaves enough time between model calls for
 // Groq's free plan, and opens at most 5 new AssemblyAI streams a minute, the free tier's limit.
+import { EXTRACTION_OUTPUT_TOKENS } from "@earshot/agent";
 import { priceLlm, priceStt } from "@earshot/voice/prices";
 import type { DebriefScript } from "./schema";
 import { demoCompanyOf, demoEntity } from "./session";
@@ -263,10 +264,11 @@ export function estimateWitnessDay(
 }
 
 /**
- * Groq holds a request's whole output allowance against the minute, not what the answer uses: the
- * extractor's `maxOutputTokens` for Groq (packages/agent/src/extractor.ts).
+ * Groq holds a request's whole output allowance against the minute, not what the answer uses. The
+ * gap leaves room for the bigger one, a cut-off answer's retry (ADR-0068), so no turn's latency is
+ * Groq's limit.
  */
-const GROQ_OUTPUT_ALLOWANCE = 3_072;
+const GROQ_OUTPUT_ALLOWANCE = EXTRACTION_OUTPUT_TOKENS.groq.cutOff;
 
 /** What a run asks of Groq at most, to hold against `GROQ_FREE_PLAN`'s day: no retries, no cache. */
 export function estimateGroqDay(
