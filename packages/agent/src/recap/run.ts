@@ -330,6 +330,8 @@ export async function runRecap(input: RunRecapInput): Promise<RecapResult> {
     policy.deadlineMs,
   );
   const started = now();
+  // One for every try, so a try after a 5xx doesn't ask again in a form Groq refused.
+  const progress: AskProgress = {};
   try {
     for (let attempt = 1; ; attempt++) {
       try {
@@ -339,6 +341,7 @@ export async function runRecap(input: RunRecapInput): Promise<RecapResult> {
           lens: input.lens,
           apiKey: input.apiKey,
           signal: controller.signal,
+          progress,
         });
         attempts += call.attempts;
         latencyMs += call.latencyMs;

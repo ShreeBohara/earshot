@@ -581,6 +581,21 @@ describe("runRecap", () => {
     expect(throttled.result.usage).toBeNull();
   });
 
+  it("keeps to the tool after a 5xx once Groq has refused the strict request", async () => {
+    const refused = groqError(400, {
+      message: "no json_schema here",
+      type: "invalid_request_error",
+    });
+    const failed = groqError(500, { message: "boom", type: "server_error" });
+    const { cassette } = await recordRecap(
+      scenarioOf("groq", [refused, failed, failed], { outcome: "failed", attempts: 3 }),
+    );
+    const asked = cassette.interactions.map(
+      ({ request }) => (request.excerpt as { tool_choice?: unknown }).tool_choice !== undefined,
+    );
+    expect(asked).toEqual([false, true, true]);
+  });
+
   it("fails as a timeout when the answer comes after the deadline", async () => {
     const result = await runRecap({
       recapper: createRecapper({
