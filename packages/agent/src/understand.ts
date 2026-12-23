@@ -297,7 +297,7 @@ function resolveTarget(
       impliedTarget(draft.type, ctx.session),
       context,
     );
-    if (found !== null) return found;
+    if (found !== null) return companyOfNote(draft, mention, found, ctx) ?? found;
   }
   const company = drafted.company ? locateQuote(drafted.company.quote, ctx.utterances) : null;
   const linked = linkedTarget(draft.type, mention, kind, company, ctx);

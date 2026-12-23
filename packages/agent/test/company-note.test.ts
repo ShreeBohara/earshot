@@ -47,6 +47,7 @@ function read(
   text: string,
   drafts: readonly ToolProposal[],
   focusEntityId: string | null = "harbor",
+  recent: readonly string[] = [],
 ) {
   const { proposals } = understandTurn(drafts, {
     utterances: [
@@ -59,7 +60,7 @@ function read(
         witness: "biased",
       },
     ],
-    session: { index: INDEX, focusEntityId, recent: [] },
+    session: { index: INDEX, focusEntityId, recent },
     callTime: "2026-12-22T03:34:57.835Z",
     timeZone: "America/Los_Angeles",
   });
@@ -74,6 +75,12 @@ describe("a note on a company, beside a contact card", () => {
   it("goes on the company, not to a question between it and its deal", () => {
     const text = "Met Priya Shah from Blue Harbor. They hired two buyers.";
     expect(read(text, [beside, on("note", "Blue Harbor", "They hired two buyers")])).toBe("harbor");
+  });
+
+  it("does so when the quote holds more than the name, after a card on its deal", () => {
+    const text = "Met Priya Shah from Blue Harbor. Blue Harbor hired two buyers.";
+    const note = on("note", "Blue Harbor hired two buyers", "hired two buyers");
+    expect(read(text, [beside, note], null, ["harbor-deal"])).toBe("harbor");
   });
 
   it("asks when the words point to a deal", () => {
