@@ -32,7 +32,7 @@ export function sonnetBody(body: Record<string, unknown>, effort: string): Recor
     ...body,
     model: SONNET,
     max_tokens: SONNET_OUTPUT_TOKENS,
-    // `any` and `tool` are a 400. The prompt already says to call the tool once, and it's strict.
+    // `any` and `tool` are a 400. The prompt already says to call the tool once.
     tool_choice: { type: "auto", disable_parallel_tool_use: true },
     output_config: { effort },
   };
