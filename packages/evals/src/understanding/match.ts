@@ -90,13 +90,16 @@ export function targetMatches(
 }
 
 /**
- * Whether a key field came out as expected: exactly, but for a stage. A stage is the rep's words, and
- * the CRM's mapping finds the stage they name whatever their capitals (`mapStage`, packages/crm).
+ * Whether a key field came out as expected: exactly, but for a stage and a contact's job title (the
+ * only `title` in `KEY_FIELDS`). A stage is the rep's words, and the CRM's mapping finds the stage they
+ * name whatever their capitals (`mapStage`, packages/crm). A title is free text to a CRM, which takes
+ * "Head of operations" as well as "head of operations", so only its capitals are ignored.
  */
 export function sameKeyField(name: string, want: unknown, got: unknown): boolean {
   if (got === want) return true;
-  if (name !== "stage" || typeof want !== "string" || typeof got !== "string") return false;
-  return normalizeName(got) === normalizeName(want);
+  if (typeof want !== "string" || typeof got !== "string") return false;
+  if (name === "stage") return normalizeName(got) === normalizeName(want);
+  return name === "title" && got.toLowerCase() === want.toLowerCase();
 }
 
 /** Each key field the script expects, and whether the proposal has it (`sameKeyField`). */

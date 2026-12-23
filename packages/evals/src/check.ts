@@ -3,8 +3,8 @@
 // folds them into one result per push-to-talk press, and checks each against the script:
 //
 // - the outcome: `proposals`, or `nothing_to_propose` for a turn that expects none;
-// - each proposal, in order: its type, its target, and its `KEY_FIELDS`, exactly (a stage, as the
-//   CRM's mapping reads one).
+// - each proposal, in order: its type, its target, and its `KEY_FIELDS`, exactly (but a stage
+//   as the CRM's mapping reads one, and a job title whatever its capitals).
 //
 // The target is the linker's decision (Phase 4, WP8): linked to the script's demo CRM record,
 // asked about with that record among the candidates, a new record, or none, as `expectedDecision`

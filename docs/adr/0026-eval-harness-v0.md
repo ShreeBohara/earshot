@@ -240,6 +240,10 @@ Harness v1 (ADR-0031) builds on this harness rather than replacing it:
 - **`next` and `holdout`** split the 14 hand-written scripts no live run had used, by place in the list, so nobody chose what went where. `next` is for choosing. `holdout` is for the final check only, and the report says so when one is used. `d003` to `d008`, `d011` and `d012` now count as tuned on.
 - **One key a run.** The job gets `EVAL_ANTHROPIC_KEY` or `EVAL_GROQ_KEY`, by the model's name, and the key check looks for the same one.
 
+## Amendment: a job title's capitals don't count (2026-12-22)
+
+Haiku often writes "Head of operations" where the label says "head of operations". A CRM takes either, but it scored as a wrong card, up to 2 in a round, and made some prompt rules look worse than they are. `sameKeyField` now ignores a contact title's capitals, and nothing else about it, for the quick check, the live eval and the 200 debriefs. A stage is still compared as the CRM's mapping reads it, and every other key field exactly. Run B's saved scores and the 200 debriefs' metrics don't change.
+
 ## More information
 
 - Phase 3 build spec, WP11. Research notes: `capture_llm_eval.md` §5 (local TTS) and §6 (Chrome's fake microphone).
