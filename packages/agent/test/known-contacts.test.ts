@@ -21,10 +21,23 @@ const PEOPLE = [
   { id: "tomas", name: "Tomas Brandt", title: "Chief Operating Officer", email: null, phone: "" },
   { id: "ines", name: "Ines Duarte", title: "VP of Sales", email: null, phone: null },
   { id: "bare", name: "Osric Penn", title: null, email: null, phone: null },
-  { id: "katherine", name: "Katherine Bell", title: "Controller", email: null, phone: null },
+  // Three who sound alike, so even with their account open the link is marked uncertain. Two share
+  // a switchboard.
+  {
+    id: "katherine",
+    name: "Katherine Bell",
+    title: "Controller",
+    email: null,
+    phone: "312 555 0177",
+  },
+  { id: "kathryn", name: "Kathryn Bell", title: "Buyer", email: null, phone: "312 555 0177" },
   { id: "catherine", name: "Catherine Bell", title: "Plant Manager", email: null, phone: null },
 ];
-const PARENTS: Record<string, string> = { ines: "tidewater", catherine: "tidewater" };
+const PARENTS: Record<string, string> = {
+  ines: "tidewater",
+  catherine: "tidewater",
+  kathryn: "tidewater",
+};
 const INDEX = buildLinkIndex([
   { id: "harbor", kind: "company", name: "Blue Harbor Analytics", aliases: ["Blue Harbor"] },
   { id: "tidewater", kind: "company", name: "Tidewater Biotech", aliases: ["Tidewater"] },
@@ -219,11 +232,7 @@ describe("a contact card that stays", () => {
     });
   });
 
-  it("says a job no title was read from, or one the rep didn't say", async () => {
-    await stays("Erin Vale runs their facilities.", {
-      name: "Erin Vale",
-      title: "runs their facilities",
-    });
+  it("says a title the rep didn't", async () => {
     const card = contact(
       { name: "Tomas Brandt", title: "COO" },
       { title: "the new head of finance" },
@@ -243,16 +252,116 @@ describe("a contact card that stays", () => {
   });
 });
 
+describe("a job described, not named", () => {
+  const card = (name: string, quote: string, more: Fields = {}, title = quote) =>
+    contact({ name, title, ...more }, { title: quote });
+
+  it("is no title when the CRM has one, so a card with nothing else isn't made", async () => {
+    for (const job of [
+      "runs their facilities",
+      "who runs their facilities",
+      "handles procurement",
+      "looks after the plant",
+      "is in charge of the plant",
+    ]) {
+      const text = `Erin Vale, ${job}, and is happy.`;
+      expect(await left(text, [card("Erin Vale", job)]), job).toEqual([]);
+    }
+  });
+
+  it("isn't one either when the model writes it as a title, or quotes the name with it", async () => {
+    const text = "Erin Vale, who runs their facilities, is happy.";
+    const quote = "runs their facilities";
+    expect(await left(text, [card("Erin Vale", quote, {}, "Facilities manager")])).toEqual([]);
+    expect(await left(text, [card("Erin Vale", `Erin Vale, who ${quote}`)])).toEqual([]);
+  });
+
+  it("is left off a card that says something else new, which stays", async () => {
+    const text = "Erin Vale, who runs their facilities, is at ev@harbor.example.";
+    const email = { email: "ev@harbor.example" };
+    expect(await left(text, [card("Erin Vale", "runs their facilities", email)])).toEqual([
+      contact({ name: "Erin Vale", ...email }),
+    ]);
+  });
+
+  it("stays when the turn says something changed", async () => {
+    for (const [text, job] of [
+      ["Erin Vale runs their supply chain now, not facilities.", "runs their supply chain"],
+      ["Erin Vale took over and runs their supply chain.", "runs their supply chain"],
+      ["Erin Vale moved to the plant and handles procurement.", "handles procurement"],
+      ["Erin Vale was promoted. She leads procurement.", "leads procurement"],
+      ["Erin Vale leads procurement. Please update that.", "leads procurement"],
+    ] as const) {
+      const draft = card("Erin Vale", job);
+      expect(await left(text, [draft]), text).toEqual([draft]);
+    }
+  });
+
+  it("stays for a new person, and when the CRM has no title", async () => {
+    for (const name of ["Wendell Okoro", "Osric Penn"]) {
+      const draft = card(name, "runs their facilities");
+      expect(await left(`${name} runs their facilities.`, [draft]), name).toEqual([draft]);
+    }
+  });
+
+  it("stays in doubt: a sound-alike, another company, an earlier card, or another verb", async () => {
+    const kept = async (text: string, draft: ToolProposal, earlier: Earlier = []) =>
+      expect(await left(text, [draft], { earlier }), text).toEqual([draft]);
+    const job = "runs their facilities";
+    await kept(`Katherine Bell ${job}.`, card("Katherine Bell", job));
+    await kept(`Erin Vale ${job} at Tidewater.`, card("Erin Vale", job, { company: "Tidewater" }));
+    await kept("Erin Vale owns the rollout.", card("Erin Vale", "owns the rollout"));
+    const text = `Erin Vale ${job}.`;
+    const [before] = understandTurn([contact({ name: "Erin Vale" })], {
+      utterances: [said(text)],
+      session,
+      ...CALL,
+    }).proposals;
+    if (!before) throw new Error("expected a card");
+    await kept(text, card("Erin Vale", job), [before]);
+  });
+
+  it("never mistakes a title for one", async () => {
+    for (const title of ["head of finance", "lead engineer", "managing director", "sales lead"]) {
+      const draft = card("Erin Vale", title);
+      expect(await left(`Erin Vale is their ${title}.`, [draft]), title).toEqual([draft]);
+    }
+  });
+
+  it("no longer makes the note beside it a question", async () => {
+    const text = "Blue Harbor pilot review. Erin Vale, who runs their facilities, is happy.";
+    const note: ToolProposal = {
+      type: "note",
+      target: { quote: "Blue Harbor", kind: "company", company: null },
+      fields: { body: { value: "Happy with the pilot.", quote: "is happy" } },
+    };
+    const drafts = [card("Erin Vale", "runs their facilities", { company: "Blue Harbor" }), note];
+    expect(await left(text, drafts)).toEqual([note]);
+  });
+});
+
 describe("people whose names sound alike", () => {
   it("are told apart by a title only one of them has", async () => {
     const text = (name: string, title: string) => `${name}, their ${title}, wants references.`;
     const card = { name: "Katherine Bell", title: "controller" };
     expect(await dropped(text(card.name, card.title), card)).toBe(true);
+    const link = understandTurn([contact(card)], {
+      utterances: [said(text(card.name, card.title))],
+      session,
+      ...CALL,
+    }).proposals[0];
+    expect(link?.riskFlags).toEqual([{ kind: "link_uncertain", field: "target" }]);
     const other = { name: "Katherine Bell", title: "plant manager" };
     expect(await dropped(text(other.name, other.title), other)).toBe(false);
   });
 
-  it("stay when only a first name was said", async () => {
+  it("stay when what was said fits two of them", async () => {
+    const phone = { name: "Katherine Bell", phone: "312 555 0177" };
+    expect(await dropped("Katherine Bell is on 312 555 0177.", phone)).toBe(false);
+    expect(await dropped("Met Katherine Bell.", { name: "Katherine Bell" })).toBe(false);
+  });
+
+  it("stay when only a last name was said", async () => {
     expect(await dropped("Bell is their controller.", { name: "Bell", title: "controller" })).toBe(
       false,
     );

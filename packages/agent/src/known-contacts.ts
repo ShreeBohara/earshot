@@ -4,13 +4,18 @@
 // turn's other cards are linked, since a contact card beside a note adds its own company to what the
 // note could be about.
 //
+// A title that only describes a job the CRM already names is left off first: "runs their supply
+// chain" isn't a title.
+//
 // It runs in the browser, on the model's answer, before that answer goes to the edge, because only
 // the browser is told what the CRM holds (./held.ts). In doubt, the card stays.
 import { type RiskFlagV2, TARGET_FIELD, type TargetV2 } from "@earshot/core";
-import { normalizeName } from "@earshot/understanding/names";
+import { foldName, normalizeName } from "@earshot/understanding/names";
 import { fingerprint, HELD_FIELDS, type HeldContacts } from "./held";
 import type { ToolProposal } from "./schema";
 import { draftMention, type ProposalDraft, type UnderstandContext, understand } from "./understand";
+
+type ContactDraft = Extract<ToolProposal, { type: "contact" }>;
 
 export interface KnownContactsContext extends Omit<UnderstandContext, "turnMentions"> {
   readonly held: HeldContacts;
@@ -18,7 +23,10 @@ export interface KnownContactsContext extends Omit<UnderstandContext, "turnMenti
   readonly earlier: readonly { readonly type: string; readonly target: TargetV2 }[];
 }
 
-/** The drafts, less each contact card that only repeats what the CRM holds on a known person. */
+/**
+ * The drafts, less each contact card that only repeats what the CRM holds on a known person, and
+ * less a described job on one that says something else too.
+ */
 export async function withoutKnownContacts(
   drafts: readonly ToolProposal[],
   ctx: KnownContactsContext,
@@ -31,17 +39,66 @@ export async function withoutKnownContacts(
   const mentions = drafts.map((draft) => draftMention(draft, ctx.utterances));
   const kept: ToolProposal[] = [];
   for (const [index, draft] of drafts.entries()) {
-    if (draft.type === "contact") {
-      const turnMentions = mentions.flatMap((mention, other) =>
-        mention !== null && other !== index ? [mention] : [],
-      );
-      const card = understand(draft, { ...ctx, turnMentions });
-      const id = card?.target.entityId ?? null;
-      if (card && id !== null && !changing.has(id) && (await repeats(card, ctx))) continue;
+    if (draft.type !== "contact") {
+      kept.push(draft);
+      continue;
     }
-    kept.push(draft);
+    const turnMentions = mentions.flatMap((mention, other) =>
+      mention !== null && other !== index ? [mention] : [],
+    );
+    const read = (contact: ContactDraft) => {
+      const card = understand(contact, { ...ctx, turnMentions });
+      const id = card?.target.entityId ?? null;
+      return id !== null && changing.has(id) ? null : card;
+    };
+    const plain = withoutDescribedJob(draft, ctx);
+    const plainCard = plain && read(plain);
+    const titled = plainCard && hasTitle(plainCard, ctx);
+    const card = titled ? plainCard : read(draft);
+    if (card && (await repeats(card, ctx))) continue;
+    kept.push(titled ? plain : draft);
   }
   return kept;
+}
+
+/**
+ * What a rep says in place of a title: "runs their supply chain". Only the common verbs, and only as
+ * said of one person now: no title starts with one, and a job said with any other keeps its card.
+ */
+const DESCRIBES_JOB =
+  /^(?:who |whos |hes |shes )?(?:runs|handles|manages|leads|heads|oversees|looks after|takes care of|(?:is )?in charge of|(?:is )?responsible for) /;
+/**
+ * Words that make a job news: "runs their supply chain now, not procurement". Looked for in the
+ * whole turn, since missing one loses a real change, while a needless one only keeps a card.
+ */
+const SAYS_CHANGE =
+  /\b(?:now|new|newly|just|recently|not|no longer|anymore|used to|these days|instead|since|start(?:s|ed|ing)?|joined|bec[ao]mes?|took|taken|taking|takes over|mov(?:ed|ing)|promoted|switched|replac(?:ed|es|ing)|changed?|update|title)\b/;
+
+/**
+ * The card with its title left off, when the words quoted for it describe a job rather than name one:
+ * accepted, "runs supply chain" would replace "Supply Chain Lead". Null when it's a title, or when
+ * the turn says something changed.
+ */
+function withoutDescribedJob(
+  draft: ContactDraft,
+  { utterances }: KnownContactsContext,
+): ContactDraft | null {
+  const { name, title } = draft.fields;
+  if (title === null) return null;
+  const quoted = foldName(title.quote);
+  const person = `${foldName(name.quote)} `;
+  const job = quoted.startsWith(person) ? quoted.slice(person.length) : quoted;
+  if (!DESCRIBES_JOB.test(`${job} `)) return null;
+  if (utterances.some(({ text }) => SAYS_CHANGE.test(foldName(text)))) return null;
+  return { ...draft, fields: { ...draft.fields, title: null } };
+}
+
+/** Whether a card is surely about a person the CRM holds with a title. */
+function hasTitle(card: ProposalDraft, ctx: KnownContactsContext): boolean {
+  const id = samePerson(card, ctx);
+  return (
+    id !== null && !card.riskFlags.some(uncertainLink) && ctx.held.contacts[id]?.title !== undefined
+  );
 }
 
 /** Words heard faintly, but for the name: here they turned out to be just what the CRM says. */
@@ -51,29 +108,34 @@ const uncertainLink = ({ kind, field }: RiskFlagV2) =>
   kind === "link_uncertain" && field === TARGET_FIELD;
 
 /**
- * Whether a card is surely about a person the CRM holds, and every field on it is what the CRM holds
- * on them. Any other doubt raised about the card is a reason to show it.
+ * The person the CRM holds whom a card is about, by the name and company it holds, or null. Any
+ * doubt raised about the card but a sound-alike's (`uncertainLink`) is a reason to say null.
  */
-async function repeats(card: ProposalDraft, ctx: KnownContactsContext): Promise<boolean> {
+function samePerson(card: ProposalDraft, ctx: KnownContactsContext): string | null {
   const { target, riskFlags, fields } = card;
   const id = target.decision === "linked" ? target.entityId : null;
   const record = id === null ? undefined : ctx.session.index.byId.get(id)?.entity;
-  if (id === null || record?.kind !== "contact" || !Object.hasOwn(ctx.held.contacts, id)) {
-    return false;
-  }
-  if (!riskFlags.every((item) => faint(item) || uncertainLink(item))) return false;
+  if (record?.kind !== "contact" || !Object.hasOwn(ctx.held.contacts, record.id)) return null;
+  if (!riskFlags.every((item) => faint(item) || uncertainLink(item))) return null;
 
-  const values = new Map(Object.entries(fields).map(([name, { value }]) => [name, String(value)]));
   // The full name, as the CRM spells it. Another spelling may be a correction, and "Erin" may be an
   // Erin the session wasn't sent: it holds at most 250 of the CRM's records.
-  const name = normalizeName(values.get("name") ?? "");
-  if (![record.name, ...record.aliases].some((form) => normalizeName(form) === name)) return false;
-  const company = values.get("company");
-  if (company !== undefined) {
-    const named = ctx.session.index.byForm.get(normalizeName(company)) ?? [];
-    if (!named.some(({ entity }) => entity.id === record.parentId)) return false;
+  const name = normalizeName(String(fields.name?.value ?? ""));
+  if (![record.name, ...record.aliases].some((form) => normalizeName(form) === name)) return null;
+  if (fields.company) {
+    const named = ctx.session.index.byForm.get(normalizeName(String(fields.company.value))) ?? [];
+    if (!named.some(({ entity }) => entity.id === record.parentId)) return null;
   }
-  const said = [...values].filter(([field]) => field !== "name" && field !== "company");
+  return record.id;
+}
+
+/** Whether a card is surely about a person the CRM holds, and says only what the CRM holds. */
+async function repeats(card: ProposalDraft, ctx: KnownContactsContext): Promise<boolean> {
+  const { target, riskFlags, fields } = card;
+  const id = samePerson(card, ctx);
+  if (id === null) return false;
+  const values = Object.entries(fields).map(([name, { value }]) => [name, String(value)] as const);
+  const said = values.filter(([field]) => field !== "name" && field !== "company");
   for (const [field, value] of said) if (!(await holds(ctx, id, field, value))) return false;
 
   if (!riskFlags.some(uncertainLink)) return true;
