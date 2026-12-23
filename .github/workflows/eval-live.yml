@@ -18,8 +18,9 @@ name: eval-live
 # - it's paced for Groq's free plan (8,000 tokens a minute), and the default scripts fit in one day
 #   of it (200,000 tokens). EVAL_LIVE_GROQ_TPM (a repository variable) speeds it up on a paid key.
 #
-# Ticking "quick" runs the quick check instead (the `quick` job): the same debriefs as text on Groq
-# alone, in minutes, under every guard above (packages/evals/src/quick.ts).
+# Ticking "quick" runs the quick check instead (the `quick` job): debriefs as text on one model, Groq's
+# or Claude, in minutes, under every guard above (packages/evals/src/quick.ts). It gets only the key
+# its model needs.
 #
 # It runs against `next dev` and the production edge entry (`wrangler dev src/index.ts`): the
 # production build G1b asks for needs a deployed stack (spec §6). Its report and a draft
@@ -30,7 +31,7 @@ on:
   workflow_dispatch:
     inputs:
       scripts:
-        description: Script ids, comma-separated (empty for the 8 that fit a day of Groq's free plan)
+        description: Script ids, comma-separated, or "next" or "holdout" (empty for the usual 8)
         type: string
         default: ""
       pairs:
@@ -46,23 +47,37 @@ on:
         type: boolean
         default: true
       quick:
-        description: Quick check instead, text only on Groq (about 10 minutes; ignores pairs, witness and account)
+        description: Quick check instead, text only (about 10 minutes; ignores pairs, witness and account)
         type: boolean
         default: false
       model:
-        description: The quick check's model (the product uses gpt-oss-120b)
+        description: The quick check's model (the product offers gpt-oss-120b and claude-haiku-5-5)
         type: choice
         options:
           - openai/gpt-oss-120b
           - openai/gpt-oss-20b
+          - claude-haiku-5-5
+          - claude-sonnet-5-6
         default: openai/gpt-oss-120b
       effort:
-        description: How much the quick check's model reasons (the product uses low)
+        description: How much the quick check's model reasons (the product uses low; leave it for claude-haiku-5-5)
         type: choice
         options:
           - low
           - medium
         default: low
+      repeat:
+        description: How many times the quick check plays each script (it reports the average)
+        type: choice
+        options:
+          - "1"
+          - "2"
+          - "3"
+        default: "1"
+      rules:
+        description: The quick check's prompt rules, a file's name in packages/evals/rules (empty for the product's)
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -175,13 +190,16 @@ jobs:
   quick:
     if: vars.EVAL_LIVE_ENABLED == 'true' && inputs.quick
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    # Three runs at medium effort wait about an hour for Groq's free plan.
+    timeout-minutes: 75
     environment: eval-live
     env:
       BUDGET: ${{ vars.EVAL_LIVE_BUDGET_USD || '1.00' }}
       MODEL: ${{ inputs.model }}
       EFFORT: ${{ inputs.effort }}
       SCRIPTS: ${{ inputs.scripts }}
+      REPEAT: ${{ inputs.repeat }}
+      RULES: ${{ inputs.rules }}
       EVAL_LIVE_GROQ_TPM: ${{ vars.EVAL_LIVE_GROQ_TPM }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -196,23 +214,25 @@ jobs:
       - name: Budget guard (refuses to start above EVAL_LIVE_BUDGET_USD)
         run: >-
           pnpm --filter @earshot/evals eval:quick --estimate --budget "$BUDGET" --model "$MODEL" --effort "$EFFORT"
-          --scripts "$SCRIPTS" --summary "$GITHUB_STEP_SUMMARY"
-      - name: Quick check (text only, on Groq)
+          --scripts "$SCRIPTS" --repeat "$REPEAT" --rules "$RULES" --summary "$GITHUB_STEP_SUMMARY"
+      - name: Quick check (text only, with only the key its model needs)
         id: live
         env:
           OUT: ${{ runner.temp }}/eval
-          EVAL_GROQ_KEY: ${{ secrets.EVAL_GROQ_KEY }}
+          EVAL_ANTHROPIC_KEY: ${{ startsWith(inputs.model, 'claude-') && secrets.EVAL_ANTHROPIC_KEY || '' }}
+          EVAL_GROQ_KEY: ${{ !startsWith(inputs.model, 'claude-') && secrets.EVAL_GROQ_KEY || '' }}
         # Without the job summary's path: this step has the key, and nothing checks what it writes there.
         run: >-
           env -u GITHUB_STEP_SUMMARY
           pnpm --filter @earshot/evals eval:quick --budget "$BUDGET" --model "$MODEL" --effort "$EFFORT"
-          --scripts "$SCRIPTS" --out "$OUT"
+          --scripts "$SCRIPTS" --repeat "$REPEAT" --rules "$RULES" --out "$OUT"
       - name: Check the folder for the key, then publish the summary
         id: keycheck
         if: ${{ !cancelled() && steps.live.outcome != 'skipped' }}
         env:
           OUT: ${{ runner.temp }}/eval
-          EVAL_GROQ_KEY: ${{ secrets.EVAL_GROQ_KEY }}
+          EVAL_ANTHROPIC_KEY: ${{ startsWith(inputs.model, 'claude-') && secrets.EVAL_ANTHROPIC_KEY || '' }}
+          EVAL_GROQ_KEY: ${{ !startsWith(inputs.model, 'claude-') && secrets.EVAL_GROQ_KEY || '' }}
         run: >-
           mkdir -p "$OUT" && pnpm --filter @earshot/evals eval:check-upload "$OUT"
           --publish "$OUT/summary.md" --summary "$GITHUB_STEP_SUMMARY"

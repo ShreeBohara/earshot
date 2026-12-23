@@ -51,6 +51,7 @@ export {
   parseLiveScripts,
   parsePairs,
   QUOTED_SCRIPT,
+  SCRIPT_SETS,
   type SpendEstimate,
   scriptAccount,
   streamDelayMs,
