@@ -23,6 +23,9 @@
 //      When several fit, or the name belongs to another account than the open one, it asks.
 //   3. The open account: basis "focus", flagged `implied_target`. A deal update can't target a
 //      company, so it takes the open account's only deal; with no deal or several, no target.
+// - A target whose quote says more than a name (ADR-0070), "Acme in Denver wants more", is read by
+//   the names inside it, as in 2: marked, and a question when they name two records.
+// - A name the session holds as one kind of record is that kind, whatever the model called it.
 // - A contact proposal links on its `name` field, with its `company` field as context.
 // - A deal named only by its company resolves to that company's only deal (the linker's
 //   "context" basis); with several deals, the linker asks.
@@ -73,7 +76,14 @@ import { DEAL_STAGE_LABELS, type SpokenStage, spokenStages } from "@earshot/unde
 import { evidenceFor, locateQuote, type QuoteLocation, spanText } from "./evidence";
 import { settleKinds } from "./kinds";
 import { linkedMention, linkerMention, TARGET_KINDS, withRecentLinks } from "./link-context";
-import { companiesSaid, type NameSaid, namesSaid, within } from "./names-said";
+import {
+  companiesSaid,
+  kindsNamed,
+  type NameSaid,
+  namesInside,
+  namesSaid,
+  within,
+} from "./names-said";
 import { type ToolField, type ToolProposal, toolTarget } from "./schema";
 
 export { linkerMention, MAX_RECENT_LINKS, withRecentLinks } from "./link-context";
@@ -273,8 +283,31 @@ function resolveTarget(
       flags: [flag("unsupported", TARGET_FIELD)],
     };
   }
+  const inside = namesInside(mention, drafted.kind, ctx.session.index);
+  if (inside.length > 0) {
+    const context = { ...ctx, turnMentions: turnMentionsFor(draft, ctx) };
+    const found = inferredTarget(
+      draft.type,
+      inside,
+      impliedTarget(draft.type, ctx.session),
+      context,
+    );
+    if (found !== null) return found;
+  }
   const company = drafted.company ? locateQuote(drafted.company.quote, ctx.utterances) : null;
   return linkedTarget(draft.type, mention, drafted.kind, company, ctx);
+}
+
+/** The draft, its target's kind as the session holds the name: a company the model called a person. */
+function asHeld(draft: ToolProposal, ctx: Pick<UnderstandContext, "utterances" | "session">) {
+  if (draft.type === "contact" || draft.type === "deal_update" || !draft.target) return draft;
+  const { target } = draft;
+  const quote = locateQuote(target.quote, ctx.utterances);
+  const [kind, ...others] = quote ? kindsNamed(spanText(quote), ctx.session.index) : [];
+  if (kind === undefined || others.length > 0) return draft;
+  // A deal is often named by its company (spec §4.3). A note on it is still about the company.
+  if (target.kind === "deal" && draft.type !== "note") return draft;
+  return { ...draft, target: { ...target, kind } };
 }
 
 /** The linker's decision on a named record, as `TargetV2`, and the flags it raises. */
@@ -331,13 +364,25 @@ const ASK_MIN_P = 0.05;
 /** The most records a question offers. */
 const MAX_ASKED = 3;
 
-/** The turn's other named records, and for a draft with no target every company the turn names. */
+/** Whether a draft's target names its record outright, not by a sentence that holds the name. */
+function namesItsRecord(
+  draft: ToolProposal,
+  ctx: Pick<UnderstandContext, "utterances" | "session">,
+): boolean {
+  if (draft.type === "contact") return true;
+  const target = toolTarget(draft);
+  if (target === null) return false;
+  const quote = locateQuote(target.quote, ctx.utterances);
+  return quote === null || namesInside(quote, target.kind, ctx.session.index).length === 0;
+}
+
+/** The turn's other named records, and for a draft that names none outright every company said. */
 function turnMentionsFor(
   draft: ToolProposal,
   ctx: Pick<UnderstandContext, "utterances" | "session" | "turnMentions">,
 ): readonly MentionInput[] {
   const others = ctx.turnMentions ?? [];
-  if (draft.type === "contact" || toolTarget(draft) !== null) return others;
+  if (namesItsRecord(draft, ctx)) return others;
   const said = namesSaid(ctx.utterances, ctx.session.index, others);
   const known = new Set(others.map((mention) => mention.text));
   return [...others, ...companiesSaid(said).filter((mention) => !known.has(mention.text))];
@@ -380,8 +425,25 @@ function unnamedTarget(draft: ToolProposal, context: UnderstandContext): Resolve
     if (named !== null) return named;
   }
 
-  const named = pickNamed(draft.type, said, implied, ctx);
-  if (named === null) return implied;
+  const named = inferredTarget(draft.type, said, implied, ctx);
+  // The open account, named elsewhere in the turn, is still only implied by this card.
+  return named === null || isImplied(named.target, implied) ? implied : named;
+}
+
+/** Whether a target is the record the open account implies anyway. */
+function isImplied(target: TargetV2, implied: Resolved): boolean {
+  return target.entityId !== null && target.entityId === implied.target.entityId;
+}
+
+/** The record these names give a card that names none outright: marked, or asked; null for none. */
+function inferredTarget(
+  type: ProposalTypeV2,
+  said: readonly NameSaid[],
+  implied: Resolved,
+  ctx: UnderstandContext,
+): Resolved | null {
+  const named = pickNamed(type, said, implied, ctx);
+  if (named === null) return null;
   const { focusEntityId, index } = ctx.session;
   const outside = recordsOf(named.target).filter(
     (id) => id !== focusEntityId && index.byId.get(id)?.entity.parentId !== focusEntityId,
@@ -393,6 +455,8 @@ function unnamedTarget(draft: ToolProposal, context: UnderstandContext): Resolve
   // "Acme Corp", said with Acme Corp open, may be the company or its deal: it's still the account.
   if (named.target.decision === "ask" && implied.target.entityId !== null) return implied;
   if (named.target.decision !== "linked" || named.target.basis === "focus") return named;
+  // The words and the open account agree, so there's nothing to doubt.
+  if (isImplied(named.target, implied)) return named;
   const uncertain = named.flags.some((item) => item.kind === "link_uncertain");
   return {
     target: { ...named.target, basis: "context" },
@@ -659,7 +723,8 @@ export function understandTurn(
   modelDrafts: readonly ToolProposal[],
   ctx: Omit<UnderstandContext, "turnMentions">,
 ): TurnUnderstanding {
-  const { drafts, question } = withSpokenStage(settleKinds(modelDrafts, ctx.utterances), ctx);
+  const settled = settleKinds(modelDrafts, ctx.utterances).map((draft) => asHeld(draft, ctx));
+  const { drafts, question } = withSpokenStage(settled, ctx);
   const mentions = drafts.map((draft) => draftMention(draft, ctx.utterances));
   let recent = [...ctx.session.recent];
   const proposals: ProposalDraft[] = [];
@@ -668,11 +733,8 @@ export function understandTurn(
     const turnMentions = mentions.filter(
       (mention, other): mention is MentionInput => mention !== null && other !== index,
     );
-    const proposal = understand(draft, {
-      ...ctx,
-      session: { ...ctx.session, recent },
-      turnMentions,
-    });
+    const seen = { ...ctx, session: { ...ctx.session, recent }, turnMentions };
+    const proposal = understand(draft, seen);
     if (proposal === null) return;
     proposals.push(
       question?.draft === draft ? asStageQuestion(proposal, question.readings) : proposal,
@@ -681,7 +743,7 @@ export function understandTurn(
       mention: linkedMention(proposal.target),
       kinds: TARGET_KINDS[draft.type],
       recent,
-      turnMentions: turnMentionsFor(draft, { ...ctx, turnMentions }),
+      turnMentions: turnMentionsFor(draft, seen),
     });
     recent = withRecentLinks(recent, [proposal]);
   });

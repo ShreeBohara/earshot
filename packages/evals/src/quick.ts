@@ -1,5 +1,5 @@
-// The quick live check (docs/live-run.md): the live eval's debriefs as text on a live Groq model,
-// with no browser, speech, or recap, to see in minutes what a change to Earshot does to the score.
+// The quick live check (docs/live-run.md): the live eval's debriefs as text on a live model, Groq's or
+// Claude, with no browser, speech, or recap, to see in minutes what a change does to the score.
 //
 // - It sends the words speech-to-text heard in an earlier live run (`baselines/live-<date>.report.json`),
 //   so that run is the "before", and a different score is Earshot's doing or the model's.
@@ -7,31 +7,62 @@
 //   `scoreDebrief` and `turnProblems` score them, as they score the live eval.
 // - It keeps to Groq's free plan by what each answer used, not by a fixed wait, and sits out a 429
 //   itself, so a rate limit can't cost a suggestion.
-// - It can ask the smaller model, or for more reasoning. That's for this check only: the product offers
-//   what `LLM_MODELS` has, at low effort.
-import { EXTRACTION_OUTPUT_TOKENS, LLM_MODELS, type TokenUsage } from "@earshot/agent";
-import type { ModelRejection, ProposalTypeV2, TargetDecision, TurnOutcome } from "@earshot/core";
-import { priceLlm } from "@earshot/voice/prices";
+// - It can ask another model, for more reasoning, or with other rules (./quick-rules.ts). That's for
+//   this check only: the product offers what `LLM_MODELS` has, at low effort. What Claude needs is in
+//   ./quick-claude.ts.
+// - It can play every script up to three times. A model answers the same words differently, so one run
+//   can't tell a better model or prompt from a lucky one.
+import {
+  addUsage,
+  EXTRACTION_OUTPUT_TOKENS,
+  findLlmPrice,
+  LLM_MODELS,
+  LLM_PRICES,
+  llmCostUsd,
+  type TokenUsage,
+  ZERO_USAGE,
+} from "@earshot/agent";
+import type {
+  LlmProvider,
+  ModelRejection,
+  ProposalTypeV2,
+  TargetDecision,
+  TurnOutcome,
+} from "@earshot/core";
 import { type ActualTurn, actualProposal, turnProblems } from "./check";
 import { evalResponse, toolProposal } from "./generate";
-import { GROQ_FREE_PLAN, LIVE_ESTIMATE } from "./live";
+import { GROQ_FREE_PLAN, LIVE_ESTIMATE, SCRIPT_SETS } from "./live";
 import {
-  cell,
-  type EvalReport,
-  headlineLines,
-  percentile,
-  rejectionText,
-  scoreCells,
-} from "./report";
+  insteadOfCall,
+  onlyFinishedCalls,
+  SONNET,
+  SONNET_OUTPUT_TOKENS,
+  SONNET_PRICE,
+  sonnetBody,
+} from "./quick-claude";
+import { PRODUCT_RULES, withRules } from "./quick-rules";
+import { type SpendTotals, spendText } from "./quick-spend";
+import { cell, type EvalReport, headlineLines, percentile, rejectionText } from "./report";
 import type { DebriefScript } from "./schema";
 import { demoEntity, turnTranscript } from "./session";
-import type { SmokeRun, SmokeStop } from "./smoke";
+import { SMOKE_ESTIMATE, type SmokeRun, type SmokeStop, turnTokens } from "./smoke";
 import type { FinalProposal, TurnRun } from "./understanding/run";
 import { type DebriefScore, scoreDebrief } from "./understanding/score";
 
-/** Both have the same free limits and take strict schemas (Groq's docs, 2026-12-22). */
-export const QUICK_MODELS = [LLM_MODELS.groq, "openai/gpt-oss-20b"] as const;
+/**
+ * The first and third are the product's. Both of Groq's have the same free limits and take strict
+ * schemas (Groq's docs, 2026-12-22).
+ */
+export const QUICK_MODELS = [
+  LLM_MODELS.groq,
+  "openai/gpt-oss-20b",
+  LLM_MODELS.anthropic,
+  SONNET,
+] as const;
 export type QuickModel = (typeof QUICK_MODELS)[number];
+
+export const quickProvider = (model: QuickModel): LlmProvider =>
+  model.startsWith("claude-") ? "anthropic" : "groq";
 
 export function parseQuickModel(text: string | undefined): QuickModel {
   const wanted = text?.trim() || LLM_MODELS.groq;
@@ -40,59 +71,119 @@ export function parseQuickModel(text: string | undefined): QuickModel {
   return model;
 }
 
-/** `reasoning_effort`: the product sends the first. Both models take both (Groq's docs, 2026-12-22). */
+/** The product sends Groq the first. All but Haiku take both (Groq's and Anthropic's docs, 2026-12-22). */
 export const QUICK_EFFORTS = ["low", "medium"] as const;
 export type QuickEffort = (typeof QUICK_EFFORTS)[number];
 
-export function parseQuickEffort(text: string | undefined): QuickEffort {
+/** Null for Haiku: the product sends it no effort, and this check sends what the product does. */
+export function parseQuickEffort(text: string | undefined, model: QuickModel): QuickEffort | null {
   const wanted = text?.trim() || QUICK_EFFORTS[0];
   const effort = QUICK_EFFORTS.find((candidate) => candidate === wanted);
   if (!effort) throw new Error(`--effort is ${QUICK_EFFORTS.join(" or ")}, not "${wanted}"`);
-  return effort;
+  if (model !== LLM_MODELS.anthropic) return effort;
+  if (effort !== QUICK_EFFORTS[0]) {
+    throw new Error(`--effort doesn't apply to ${model}: Earshot sends it none. Leave it at low.`);
+  }
+  return null;
 }
 
-/** What `usage` costs on a Groq model, from the price table. */
+export const QUICK_REPEATS = [1, 2, 3] as const;
+
+export function parseQuickRepeat(text: string | undefined): number {
+  const wanted = text?.trim() || "1";
+  const repeat = QUICK_REPEATS.find((candidate) => String(candidate) === wanted);
+  if (!repeat) throw new Error(`--repeat is ${QUICK_REPEATS.join(", ")}, not "${wanted}"`);
+  return repeat;
+}
+
+/** What `usage` costs, cache reads and writes included, from the agent's price table. */
 export function quickCostUsd(model: QuickModel, usage: TokenUsage): number {
-  const price = priceLlm({
-    provider: "groq",
-    model,
-    inputTokens: usage.inputTokens,
-    cachedInputTokens: usage.cachedInputTokens,
-    outputTokens: usage.outputTokens,
-  });
-  if (!price.ok) throw new Error(`no price for groq/${model}`);
-  return price.costUsd;
+  const row =
+    model === SONNET ? SONNET_PRICE : findLlmPrice(LLM_PRICES, quickProvider(model), model);
+  if (!row) throw new Error(`no price for ${model}`);
+  return llmCostUsd(usage, row);
 }
 
 export interface QuickEstimate {
   readonly requests: number;
   readonly tokens: number;
   readonly totalUsd: number;
+  /** What a call that reports no usage is charged. */
   readonly perCallUsd: number;
-  readonly fitsFreeDay: boolean;
+  /** Null for Claude, which has no free day. */
+  readonly fitsFreeDay: boolean | null;
 }
 
-/** The most a run should use, by the live eval's assumptions, when no answer needs a retry. */
-export function estimateQuick(
-  scripts: readonly DebriefScript[],
-  model: QuickModel,
-  effort: QuickEffort,
-): QuickEstimate {
+export interface QuickPlan {
+  readonly scripts: readonly DebriefScript[];
+  readonly model: QuickModel;
+  readonly effort: QuickEffort | null;
+  readonly repeat?: number;
+  /** Rules in place of the product's. */
+  readonly rules?: string | null;
+}
+
+/** Only Sonnet's requests are cached: Haiku's are the product's, which asks for no caching. */
+export const quickCaches = (model: QuickModel) => model === SONNET;
+
+/** Sonnet's thinking in an answer. A guess until a run has shown it. */
+const SONNET_THINKING = { low: 400, medium: 1_000 } as const;
+
+/** One pass over the scripts on Claude, by the smoke eval's count of characters. */
+function claudePass({ scripts, model, effort }: QuickPlan, extraTokens: number) {
+  const cached = quickCaches(model);
+  const thinking = effort === null ? 0 : SONNET_THINKING[effort];
+  let tokens = 0;
+  let usd = 0;
+  let dearestUsd = 0;
+  let first = true;
+  for (const script of scripts) {
+    for (let index = 0; index < script.turns.length; index++) {
+      const turn = turnTokens(script, index);
+      const system = turn.system + extraTokens;
+      const prefix = turn.tool + system;
+      const read = cached ? (first ? 0 : turn.tool) + (index > 0 ? system : 0) : 0;
+      const usage = {
+        ...ZERO_USAGE,
+        inputTokens: prefix + turn.transcript,
+        cachedInputTokens: read,
+        cacheWriteTokens: cached ? prefix - read : 0,
+        outputTokens: turn.output + thinking,
+      };
+      const uncached = { ...usage, cachedInputTokens: 0, cacheWriteTokens: 0 };
+      first = false;
+      tokens += usage.inputTokens + usage.outputTokens;
+      usd += quickCostUsd(model, usage);
+      dearestUsd = Math.max(dearestUsd, quickCostUsd(model, uncached));
+    }
+  }
+  return { tokens, usd, dearestUsd };
+}
+
+/** The most a run should use when no answer needs a retry. */
+export function estimateQuick(plan: QuickPlan): QuickEstimate {
+  const { scripts, model, effort, repeat = 1, rules } = plan;
   const { inputTokensPerTurn, safetyFactor } = LIVE_ESTIMATE;
-  // No run has shown what medium effort uses, so it counts all a first answer may.
-  const outputTokensPerTurn =
-    effort === "low" ? LIVE_ESTIMATE.outputTokensPerTurn : EXTRACTION_OUTPUT_TOKENS.groq.first;
-  const requests = scripts.reduce((sum, script) => sum + script.turns.length, 0);
-  const tokens = requests * (inputTokensPerTurn + outputTokensPerTurn);
+  const requests = repeat * scripts.reduce((sum, script) => sum + script.turns.length, 0);
+  const extraChars = Math.max(0, (rules ?? PRODUCT_RULES).length - PRODUCT_RULES.length);
+  const extraTokens = Math.ceil(extraChars / SMOKE_ESTIMATE.charsPerToken);
+  if (quickProvider(model) === "anthropic") {
+    const pass = claudePass(plan, extraTokens);
+    return {
+      requests,
+      tokens: repeat * pass.tokens,
+      totalUsd: repeat * pass.usd * safetyFactor,
+      perCallUsd: pass.dearestUsd * safetyFactor,
+      fitsFreeDay: null,
+    };
+  }
+  // Medium effort can use all a first answer may: a run's longest took every token it had.
+  const outputTokens =
+    effort === "medium" ? EXTRACTION_OUTPUT_TOKENS.groq.first : LIVE_ESTIMATE.outputTokensPerTurn;
+  const inputTokens = inputTokensPerTurn + extraTokens;
+  const tokens = requests * (inputTokens + outputTokens);
   const perCallUsd =
-    safetyFactor *
-    quickCostUsd(model, {
-      inputTokens: inputTokensPerTurn,
-      cachedInputTokens: 0,
-      cacheWriteTokens: 0,
-      outputTokens: outputTokensPerTurn,
-      reasoningTokens: 0,
-    });
+    safetyFactor * quickCostUsd(model, { ...ZERO_USAGE, inputTokens, outputTokens });
   return {
     requests,
     tokens,
@@ -124,20 +215,29 @@ export function heardRight(script: DebriefScript): DebriefScript {
   };
 }
 
-/** The `fetch` the extractor gets: the product's request, for this model at this effort. */
+/**
+ * The `fetch` the extractor gets: the product's request, for this model at this effort, with `rules`
+ * in place of the product's. Haiku's goes out untouched, unless there are rules.
+ */
 export function askModel(
   fetch: typeof globalThis.fetch,
-  model: QuickModel,
-  effort: QuickEffort,
+  { model, effort, rules }: Pick<QuickPlan, "model" | "effort" | "rules">,
 ): typeof globalThis.fetch {
   return (async (input: Parameters<typeof globalThis.fetch>[0], init?: RequestInit) => {
     if (typeof init?.body !== "string") throw new TypeError("expected a JSON request body");
-    const body = { ...JSON.parse(init.body), model, reasoning_effort: effort };
-    return fetch(input, { ...init, body: JSON.stringify(body) });
+    if (model === LLM_MODELS.anthropic && !rules) return fetch(input, init);
+    const product = JSON.parse(init.body) as Record<string, unknown>;
+    const body = rules ? withRules(product, rules) : product;
+    const send = (asked: Record<string, unknown>) =>
+      fetch(input, { ...init, body: JSON.stringify(asked) });
+    if (model === LLM_MODELS.anthropic) return send(body);
+    if (effort === null) throw new TypeError(`${model} needs an effort`);
+    if (model === SONNET) return onlyFinishedCalls(await send(sonnetBody(body, effort)));
+    return send({ ...body, model, reasoning_effort: effort });
   }) as typeof globalThis.fetch;
 }
 
-/** One answer from Groq, refused ones included. */
+/** One answer, those Groq refused included. */
 export interface AnswerTime {
   readonly ms: number;
   /** Reasoning included; null when a refused answer doesn't say. */
@@ -145,8 +245,8 @@ export interface AnswerTime {
 }
 
 /**
- * A `fetch` that times each answer, to its last byte. It goes inside `tokenPacedFetch`, so the waits
- * for Groq's limits aren't in it, and leaves out the 429s.
+ * A `fetch` that times each answer, to its last byte. It goes inside `tokenPacedFetch` or
+ * `sitOutClaudeLimits`, so the waits for a limit aren't in it, and leaves out what isn't an answer.
  */
 export function timeAnswers(
   fetch: typeof globalThis.fetch,
@@ -156,12 +256,17 @@ export function timeAnswers(
   return (async (input: Parameters<typeof globalThis.fetch>[0], init?: RequestInit) => {
     const asked = now();
     const response = await fetch(input, init);
-    if (response.status === 429) return response;
+    if (response.status === 429 || response.status >= 500) return response;
     const body = (await response
       .clone()
       .json()
-      .catch(() => null)) as GroqUsage | null;
-    times.push({ ms: now() - asked, outputTokens: body?.usage?.completion_tokens ?? null });
+      .catch(() => null)) as
+      | (GroqUsage & { type?: string; usage?: { output_tokens?: number } })
+      | null;
+    // Anthropic turned the request down, so there's no answer. Groq's 400 can be a refused one.
+    if (body?.type === "error") return response;
+    const outputTokens = body?.usage?.completion_tokens ?? body?.usage?.output_tokens ?? null;
+    times.push({ ms: now() - asked, outputTokens });
     return response;
   }) as typeof globalThis.fetch;
 }
@@ -175,15 +280,16 @@ function turnAsked(script: DebriefScript, init: RequestInit | undefined): number
   );
 }
 
-/** What Groq refused, as the model wrote it, by `refusedKey`. */
+/** What Groq refused, as the model wrote it, or what Claude said instead of a call, by `refusedKey`. */
 export type RefusedAnswers = Map<string, string[]>;
 const refusedKey = (script: string, turnIndex: number) => `${script}:${turnIndex}`;
 /** An answer has 1,024 tokens at first, about this many characters. */
 const REFUSED_KEPT = 4_000;
 
 /**
- * A `fetch` that keeps what the model wrote when Groq refuses it (`failed_generation`). The product
- * keeps fixed codes only; this check can show the words because its scripts are made up and public.
+ * A `fetch` that keeps what the model wrote when Groq refuses it (`failed_generation`), or when Claude
+ * makes no call. The product keeps fixed codes only; this check can show the words because its scripts
+ * are made up and public.
  */
 export function keepRefused(
   fetch: typeof globalThis.fetch,
@@ -192,12 +298,12 @@ export function keepRefused(
 ): typeof globalThis.fetch {
   return (async (input: Parameters<typeof globalThis.fetch>[0], init?: RequestInit) => {
     const response = await fetch(input, init);
-    if (response.status !== 400 && response.status !== 422) return response;
+    if (!response.ok && response.status !== 400 && response.status !== 422) return response;
     const body = (await response
       .clone()
       .json()
       .catch(() => null)) as { error?: { failed_generation?: unknown } } | null;
-    const wrote = body?.error?.failed_generation;
+    const wrote = response.ok ? insteadOfCall(body) : body?.error?.failed_generation;
     if (wrote === undefined || wrote === null || wrote === "") return response;
     const text = typeof wrote === "string" ? wrote : JSON.stringify(wrote);
     const key = refusedKey(script.id, turnAsked(script, init));
@@ -212,13 +318,16 @@ function cut(text: string, most: number): string {
   return line.length > most ? `${line.slice(0, most)}…` : line;
 }
 
-/** Groq's stand-in for a rehearsal: each turn's own suggestions, whatever the model asked. */
-export function perfectAnswers(script: DebriefScript): typeof globalThis.fetch {
+/** The stand-in for a rehearsal: each turn's own suggestions, whatever the model asked. */
+export function perfectAnswers(
+  script: DebriefScript,
+  provider: LlmProvider = "groq",
+): typeof globalThis.fetch {
   return (async (_input: unknown, init?: RequestInit) => {
     const index = turnAsked(script, init);
     const turn = script.turns[index];
     if (!turn) return new Response("{}", { status: 500 });
-    const answer = evalResponse("groq", script, index, turn.expect.map(toolProposal));
+    const answer = evalResponse(provider, script, index, turn.expect.map(toolProposal));
     return Response.json(answer.body, { status: answer.status });
   }) as typeof globalThis.fetch;
 }
@@ -344,7 +453,7 @@ export interface QuickTurn {
   readonly problems: readonly string[];
   /** Why answers were refused on the way, as fixed codes. */
   readonly rejections: readonly ModelRejection[];
-  /** What Groq refused, as the model wrote it. */
+  /** What Groq refused, as the model wrote it, or what Claude said instead of a call. */
   readonly refused: readonly string[];
 }
 
@@ -358,12 +467,22 @@ export interface QuickScript {
   readonly before: DebriefScore | null;
 }
 
+/** One pass over the scripts. */
+export interface QuickRun {
+  readonly results: readonly QuickScript[];
+  readonly complete: boolean;
+  readonly stop: SmokeStop | null;
+}
+
 export interface QuickReport {
-  readonly version: 1;
+  readonly version: 2;
   readonly createdAt: string;
   readonly model: string;
-  readonly effort: QuickEffort;
-  /** How long Groq took to answer, without the waits for its limits; null when it never did. */
+  /** Null when none was sent, as the product does for Haiku. */
+  readonly effort: QuickEffort | null;
+  /** The rules' name in packages/evals/rules; null for the product's. */
+  readonly rules: string | null;
+  /** How long the model took to answer, without the waits for its limits; null when it never did. */
   readonly answers: {
     readonly medianMs: number;
     readonly longestMs: number;
@@ -374,13 +493,19 @@ export interface QuickReport {
   readonly source: string;
   /** Answers came from the scripts, not a model: it checks the plumbing only. */
   readonly rehearsal: boolean;
-  readonly results: readonly QuickScript[];
+  /** How many passes were asked for. A run that stops has fewer. */
+  readonly repeat: number;
+  readonly runs: readonly QuickRun[];
   readonly complete: boolean;
-  readonly stop: SmokeStop | null;
+  /** Why Anthropic turned down the request that stopped the run, in its words. */
+  readonly stoppedBy: string | null;
   readonly calls: number;
   readonly requests: number;
   readonly usage: TokenUsage;
+  /** By the usage the provider reported. */
   readonly costUsd: number;
+  /** The same, request by request, with what was never reported (./quick-spend.ts). */
+  readonly spend: SpendTotals | null;
   readonly durationMs: number;
 }
 
@@ -432,28 +557,63 @@ function answerTimes(times: readonly AnswerTime[]): QuickReport["answers"] {
   };
 }
 
+/**
+ * Plays every script `repeat` times on one budget: each pass gets what the ones before it left. Stops
+ * after a pass that doesn't finish.
+ */
+export async function repeatRuns(
+  repeat: number,
+  budgetUsd: number,
+  play: (index: number, budgetUsd: number) => Promise<SmokeRun>,
+): Promise<SmokeRun[]> {
+  const runs: SmokeRun[] = [];
+  let leftUsd = budgetUsd;
+  for (let index = 0; index < repeat; index++) {
+    const run = await play(index, leftUsd);
+    runs.push(run);
+    if (!run.complete) break;
+    leftUsd -= run.spentUsd;
+  }
+  return runs;
+}
+
 export interface QuickReportOptions {
-  readonly effort: QuickEffort;
+  readonly effort: QuickEffort | null;
+  readonly rules?: string | null;
+  /** Passes asked for; as many as there are runs, when left out. */
+  readonly repeat?: number;
   /** What `timeAnswers` kept. */
   readonly times?: readonly AnswerTime[];
-  /** What `keepRefused` kept. */
-  readonly refused?: RefusedAnswers;
+  /** What `keepRefused` kept, run by run. */
+  readonly refused?: readonly RefusedAnswers[];
+  /** What `keepClaudeErrors` kept. */
+  readonly errors?: readonly string[];
   readonly before: EvalReport;
   /** The scripts sent with their own words. */
   readonly ownWords: ReadonlySet<string>;
   readonly createdAt: string;
   readonly source: string;
   readonly rehearsal: boolean;
+  /** What every request cost; the runs' own count of it when left out. */
+  readonly spend?: SpendTotals;
 }
 
-export function quickReport(run: SmokeRun, options: QuickReportOptions): QuickReport {
+/** Why a run stopped. The guard on the budget stops one from outside, which `runSmoke` can't tell apart. */
+const stopOf = ({ stop }: SmokeRun, spend: SpendTotals | undefined): SmokeRun["stop"] =>
+  stop?.reason === "aborted" && spend?.full ? { reason: "budget", detail: "budget" } : stop;
+
+function quickRun(
+  run: SmokeRun,
+  refused: RefusedAnswers | undefined,
+  { before, ownWords, spend }: QuickReportOptions,
+): QuickRun {
   const results = run.runs.map(({ script, turns }): QuickScript => {
     const actual = turns.map(actualTurn);
-    const ownWords = options.ownWords.has(script.id);
-    const earlier = options.before.results.find((result) => result.script === script.id);
+    const own = ownWords.has(script.id);
+    const earlier = before.results.find((result) => result.script === script.id);
     return {
       script: script.id,
-      words: ownWords ? "script" : "heard",
+      words: own ? "script" : "heard",
       turns: script.turns.map((turn, index) => ({
         index,
         heard: turn.heard.biased,
@@ -463,28 +623,42 @@ export function quickReport(run: SmokeRun, options: QuickReportOptions): QuickRe
         cards: turns[index]?.biased.map(quickCard) ?? [],
         problems: turnProblems(turn, actual[index], { exactTranscript: false, measured: false }),
         rejections: actual[index]?.rejections ?? [],
-        refused: options.refused?.get(refusedKey(script.id, index)) ?? [],
+        refused: refused?.get(refusedKey(script.id, index)) ?? [],
       })),
       score: scoreDebrief(script.turns, actual).score,
-      before: ownWords ? null : (earlier?.score ?? null),
+      before: own ? null : (earlier?.score ?? null),
     };
   });
+  return { results, complete: run.complete, stop: stopOf(run, spend) };
+}
+
+/** The report on one pass over the scripts, or several. */
+export function quickReport(runs: readonly SmokeRun[], options: QuickReportOptions): QuickReport {
+  const [first] = runs;
+  if (!first) throw new RangeError("a report needs a run");
+  const repeat = options.repeat ?? runs.length;
+  const spend = options.spend ?? null;
+  const sum = (of: (run: SmokeRun) => number) => runs.reduce((total, run) => total + of(run), 0);
   return {
-    version: 1,
+    version: 2,
     createdAt: options.createdAt,
-    model: run.model,
+    model: first.model,
     effort: options.effort,
-    answers: answerTimes(options.times ?? []),
+    rules: options.rules ?? null,
+    // The stand-in's times and tokens say nothing about a model.
+    answers: options.rehearsal ? null : answerTimes(options.times ?? []),
     source: options.source,
     rehearsal: options.rehearsal,
-    results,
-    complete: run.complete,
-    stop: run.stop,
-    calls: run.calls,
-    requests: run.requests,
-    usage: run.usage,
-    costUsd: run.spentUsd,
-    durationMs: run.durationMs,
+    repeat,
+    runs: runs.map((run, index) => quickRun(run, options.refused?.[index], options)),
+    complete: runs.length === repeat && runs.every((run) => run.complete),
+    stoppedBy: runs.at(-1)?.stop?.reason === "provider" ? (options.errors?.at(-1) ?? null) : null,
+    calls: sum((run) => run.calls),
+    requests: spend?.requests ?? sum((run) => run.requests),
+    usage: spend?.usage ?? runs.reduce((total, run) => addUsage(total, run.usage), ZERO_USAGE),
+    costUsd: spend?.usd ?? sum((run) => run.spentUsd),
+    spend,
+    durationMs: sum((run) => run.durationMs),
   };
 }
 
@@ -508,74 +682,194 @@ function cardText({ type, target, fields }: QuickCard): string {
   return `${type} ${on}${from}: ${said.join(", ") || "no fields"}`;
 }
 
+/** "run 2", "runs 1 and 3", or "every run". */
+function whichRuns(at: readonly number[], of: number): string {
+  if (at.length === of) return "every run";
+  return `run${at.length === 1 ? "" : "s"} ${at.map((run) => run + 1).join(" and ")}`;
+}
+
+/** Each different text once, with the runs it came from, in the order they first came up. */
+function byText(texts: readonly (readonly string[])[]): { text: string; at: number[] }[] {
+  const found = new Map<string, number[]>();
+  texts.forEach((run, index) => {
+    for (const text of new Set(run)) found.set(text, [...(found.get(text) ?? []), index]);
+  });
+  return [...found].map(([text, at]) => ({ text, at }));
+}
+
+/** A script in each run. */
+type Repeats = readonly [QuickScript, ...QuickScript[]];
+
 /** For each turn that went wrong, or had an answer refused: the words, the cards, the answers. */
-function turnLines(results: readonly QuickScript[]): string[] {
-  const lines = results.flatMap(({ script, turns }) =>
-    turns.flatMap(({ index, heard, cards, problems, refused }) =>
-      problems.length === 0 && refused.length === 0
-        ? []
-        : [
-            `- **${script} turn ${index + 1}**${problems.length === 0 ? " (right in the end)" : ""}, heard ${code(heard, 400)}`,
-            ...(cards.length === 0 ? ["  - no cards"] : []),
-            ...cards.map((card, at) => `  - card ${at + 1}: ${code(cardText(card), 600)}`),
-            ...refused.map((text) => `  - Groq refused: ${code(text, 1_000)}`),
-          ],
-    ),
+function turnLines(scripts: readonly Repeats[], provider: LlmProvider): string[] {
+  const refusal = provider === "groq" ? "Groq refused" : "Claude made no usable call";
+  const lines = scripts.flatMap((repeats) =>
+    repeats[0].turns.flatMap(({ index, heard }) => {
+      const turns = repeats.flatMap(({ turns }) => turns[index] ?? []);
+      const wrong = turns.filter(({ problems }) => problems.length > 0).length;
+      const told = turns.map(({ problems, refused, cards }) =>
+        problems.length === 0 && refused.length === 0
+          ? []
+          : [
+              [
+                ...(cards.length === 0 ? ["no cards"] : []),
+                ...cards.map((card, at) => `card ${at + 1}: ${code(cardText(card), 600)}`),
+                ...refused.map((text) => `${refusal}: ${code(text, 1_000)}`),
+              ].join("\n"),
+            ],
+      );
+      if (told.every((run) => run.length === 0)) return [];
+      const verdict =
+        wrong === 0
+          ? " (right in the end)"
+          : turns.length > 1
+            ? ` (wrong in ${wrong} of ${turns.length} runs)`
+            : "";
+      return [
+        `- **${repeats[0].script} turn ${index + 1}**${verdict}, heard ${code(heard, 400)}`,
+        ...byText(told).flatMap(({ text, at }) =>
+          turns.length === 1
+            ? text.split("\n").map((line) => `  - ${line}`)
+            : [
+                `  - ${whichRuns(at, turns.length)}:`,
+                ...text.split("\n").map((line) => `    - ${line}`),
+              ],
+        ),
+      ];
+    }),
   );
   if (lines.length === 0) return [];
   return [
     "",
     "#### What was heard, and the cards that came out",
     "",
-    "Only turns with a problem or an answer Groq refused. `quick-report.json` has them all.",
+    `Only turns with a problem or an answer ${provider === "groq" ? "Groq refused" : "without a usable call"}. \`quick-report.json\` has them all.`,
     "",
     ...lines,
   ];
 }
 
+/** Every script's scores: one number a run, or one for all when they agree. */
+function repeatCells(repeats: Repeats): string {
+  const { before } = repeats[0];
+  return (["right", "asked", "wrong", "missed"] as const)
+    .map((key) => {
+      const each = repeats.map(({ score }) => score[key]);
+      const now = new Set(each).size === 1 ? `${each[0]}` : each.join(", ");
+      const of = key === "right" ? ` of ${repeats[0].score.expected}` : "";
+      return `${now}${of}${before ? ` (${before[key]})` : ""}`;
+    })
+    .join(" | ");
+}
+
+const HOLDOUT: ReadonlySet<string> = new Set(SCRIPT_SETS.holdout);
+
 export function quickMarkdown(report: QuickReport, beforeName: string): string {
-  const compared = report.results.some(({ before }) => before !== null);
-  const own = report.results.filter(({ words }) => words === "script").length;
+  const provider: LlmProvider = report.model.startsWith("claude-") ? "anthropic" : "groq";
+  const name = provider === "groq" ? "Groq" : "Claude";
+  // Totals compare only if every script is in them, so a run that stopped counts only on its own.
+  const finished = report.runs.filter((run) => run.complete);
+  const counted = finished.length > 0 ? finished : report.runs.slice(0, 1);
+  const scripts = (counted[0]?.results ?? []).map(
+    ({ script }): Repeats =>
+      counted.flatMap(
+        ({ results }) => results.find((result) => result.script === script) ?? [],
+      ) as unknown as Repeats,
+  );
+  const compared = scripts.some(([{ before }]) => before !== null);
+  const own = scripts.filter(([{ words }]) => words === "script").length;
+  const many = counted.length > 1;
+  const last = report.runs.at(-1);
+  const how = [
+    report.effort === null ? "asked as Earshot asks it" : `${report.effort} effort`,
+    ...(report.rules === null ? [] : [`with the rules in \`${report.rules}\``]),
+    ...(report.repeat > 1 ? [`${report.repeat} runs`] : []),
+  ].join(", ");
   const lines = [
-    `### Quick check on ${report.model}, ${report.effort} effort${report.rehearsal ? ": a rehearsal, not a model's score" : ""}`,
+    `### Quick check on ${report.model}, ${how}${report.rehearsal ? ": a rehearsal, not a model's score" : ""}`,
     "",
-    ...headlineLines(report.results, beforeName),
+    ...headlineLines(
+      scripts.map((repeats) => ({
+        script: repeats[0].script,
+        score: repeats[0].score,
+        before: repeats[0].before,
+        ...(many ? { runs: repeats.map(({ score }) => score) } : {}),
+      })),
+      beforeName,
+    ),
+    ...(many
+      ? [
+          "The brackets give the lowest and highest run. If two checks' brackets overlap, the difference may be luck.",
+          "",
+        ]
+      : []),
     ...(report.complete
       ? []
       : [
-          `**It didn't finish: ${report.stop?.detail ?? "a turn went unanswered"}.** Don't compare these totals.`,
+          `**It didn't finish: ${last?.stop?.detail ?? "a turn went unanswered"}.** ${finished.length > 0 ? `Only the ${finished.length === 1 ? "first run is" : `first ${finished.length} runs are`} counted.` : "Don't compare these totals."}`,
           "",
+          ...(report.stoppedBy ? [`Anthropic said: ${code(report.stoppedBy, 600)}`, ""] : []),
         ]),
+    ...(scripts.some(([{ script }]) => HOLDOUT.has(script))
+      ? [
+          "**Some of these are `holdout` scripts, kept for the final check.** Don't change a prompt or a rule because of what you see here.",
+          "",
+        ]
+      : []),
     "Text only: no speech, no second witness, no recap. Each script's account was open.",
     "",
     ...(own === 0
       ? []
       : [
-          `${own === report.results.length ? "These scripts were" : 'Scripts marked "its own words" were'} sent as written, as if every word had been heard right, with amounts spelled out. Don't compare them with scripts sent as Deepgram heard them.`,
+          `${own === scripts.length ? "These scripts were" : 'Scripts marked "its own words" were'} sent as written, as if every word had been heard right, with amounts spelled out. Don't compare them with scripts sent as Deepgram heard them.`,
           "",
         ]),
-    `| Script | ${["Right", "Asked", "Wrong", "Missed"].map((name) => (compared ? `${name} (before)` : name)).join(" | ")} | Problems | Answers refused on the way |`,
+    ...(many
+      ? [
+          "Where the runs differ, a cell has one number for each, in order, and a problem says which runs had it.",
+          "",
+        ]
+      : []),
+    `| Script | ${["Right", "Asked", "Wrong", "Missed"].map((title) => (compared ? `${title} (before)` : title)).join(" | ")} | Problems | Answers refused on the way |`,
     "|---|---|---|---|---|---|---|",
   ];
-  for (const { script, words, turns, score, before } of report.results) {
+  for (const repeats of scripts) {
     const each = (of: (turn: QuickTurn) => readonly string[]) =>
-      turns
-        .flatMap((turn) => of(turn).map((text) => `turn ${turn.index + 1}: ${text}`))
+      byText(
+        repeats.map(({ turns }) =>
+          turns.flatMap((turn) => of(turn).map((text) => `turn ${turn.index + 1}: ${text}`)),
+        ),
+      )
+        .map(({ text, at }) =>
+          at.length === repeats.length ? text : `${text} [${whichRuns(at, repeats.length)}]`,
+        )
         .join("; ") || "–";
+    const [{ script, words }] = repeats;
     lines.push(
-      `| ${script}${words === "script" ? " (its own words)" : ""} | ${scoreCells(score, before)} | ${cell(each((turn) => turn.problems))} | ${cell(each((turn) => turn.rejections.map(rejectionText)))} |`,
+      `| ${script}${words === "script" ? " (its own words)" : ""} | ${repeatCells(repeats)} | ${cell(each((turn) => turn.problems))} | ${cell(each((turn) => turn.rejections.map(rejectionText)))} |`,
     );
   }
   const { usage, answers } = report;
   const seconds = (ms: number) => `${(ms / 1_000).toFixed(1)} s`;
+  const room = {
+    groq: EXTRACTION_OUTPUT_TOKENS.groq.first,
+    anthropic:
+      report.model === SONNET ? SONNET_OUTPUT_TOKENS : EXTRACTION_OUTPUT_TOKENS.anthropic.first,
+  }[provider];
+  const cached =
+    provider === "groq"
+      ? `${count(usage.cachedInputTokens)} cached`
+      : `${count(usage.cachedInputTokens)} read from the cache, ${count(usage.cacheWriteTokens)} written to it`;
   lines.push(
-    ...turnLines(report.results),
+    ...turnLines(scripts, provider),
     "",
-    `${report.requests} requests in ${(report.durationMs / 60_000).toFixed(1)} minutes; ${count(usage.inputTokens)} tokens in (${count(usage.cachedInputTokens)} cached), ${count(usage.outputTokens)} out; $${report.costUsd.toFixed(4)} at list price. Answers Groq refused don't report their tokens.`,
+    `${report.requests} requests in ${(report.durationMs / 60_000).toFixed(1)} minutes; ${count(usage.inputTokens)} tokens in (${cached}), ${count(usage.outputTokens)} out.`,
+    "",
+    `**Cost: ${report.spend ? spendText(report.spend) : `$${report.costUsd.toFixed(4)} at list price`}.**${report.rehearsal ? " A rehearsal, so nothing was spent." : ""}`,
     ...(answers
       ? [
           "",
-          `Groq took ${seconds(answers.medianMs)} to answer at the median and ${seconds(answers.longestMs)} at the longest, without the waits for its limits.${answers.mostOutputTokens === null ? "" : ` The longest answer used ${count(answers.mostOutputTokens)} tokens, reasoning included; Earshot allows ${count(EXTRACTION_OUTPUT_TOKENS.groq.first)} on the first try.`}`,
+          `${name} took ${seconds(answers.medianMs)} to answer at the median and ${seconds(answers.longestMs)} at the longest, without the waits for its limits.${answers.mostOutputTokens === null ? "" : ` The longest answer used ${count(answers.mostOutputTokens)} tokens, reasoning included; ${report.model === SONNET ? "this check" : "Earshot"} allows ${count(room)} on the first try.`}`,
         ]
       : []),
     "",

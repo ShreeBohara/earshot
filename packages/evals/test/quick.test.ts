@@ -1,10 +1,11 @@
 // The quick live check: Run B's words reach the model, the model asked is the one chosen, the score
-// is the live eval's, and Groq's limits cost time rather than suggestions.
+// is the live eval's, and a provider's limits cost time rather than suggestions. What only Claude
+// needs is in quick-claude.test.ts.
 import { readFileSync } from "node:fs";
 import { SCENARIO_API_KEY } from "@earshot/agent/testing";
 import { describe, expect, it } from "vitest";
 import { debrief } from "../src/debriefs";
-import { LIVE_SCRIPTS } from "../src/live";
+import { LIVE_SCRIPTS, SCRIPT_SETS } from "../src/live";
 import {
   type AnswerTime,
   askModel,
@@ -14,6 +15,7 @@ import {
   keepRefused,
   parseQuickEffort,
   parseQuickModel,
+  parseQuickRepeat,
   perfectAnswers,
   QUICK_MODELS,
   type QuickModel,
@@ -22,6 +24,7 @@ import {
   quickMarkdown,
   quickReport,
   type RefusedAnswers,
+  repeatRuns,
   timeAnswers,
   tokenPacedFetch,
 } from "../src/quick";
@@ -35,7 +38,7 @@ const RUN_B = EvalReport.parse(
   ),
 );
 const SCRIPTS = LIVE_SCRIPTS.map(debrief);
-const [PRODUCT, OTHER] = QUICK_MODELS;
+const [PRODUCT, OTHER, HAIKU, SONNET] = QUICK_MODELS;
 
 /** A clock that only the waits move. */
 function fakeClock() {
@@ -52,31 +55,34 @@ type Fetch = typeof globalThis.fetch;
 
 async function check(
   scripts: readonly DebriefScript[],
-  fetchFor: (script: DebriefScript) => Fetch,
+  fetchFor: (script: DebriefScript, run: number) => Fetch,
   model: QuickModel = PRODUCT,
-  options: Partial<QuickReportOptions> = {},
+  options: Partial<QuickReportOptions> & { budgetUsd?: number } = {},
 ) {
   const clock = fakeClock();
-  const run = await runSmoke({
-    provider: "groq",
-    asked: { model, costUsd: (usage) => quickCostUsd(model, usage) },
-    scripts,
-    recap: false,
-    apiKey: SCENARIO_API_KEY,
-    fetchFor: (script) => askModel(fetchFor(script), model, options.effort ?? "low"),
-    budgetUsd: 1,
-    perCallUsd: 0.001,
-    promptCache: false,
-    pacer: createPacer({ ...clock, maxPerMinute: 60 }),
-    sleep: clock.sleep,
-    random: () => 0.5,
-  });
-  return quickReport(run, {
+  const effort = options.effort ?? "low";
+  const runs = await repeatRuns(options.repeat ?? 1, options.budgetUsd ?? 1, (run, budgetUsd) =>
+    runSmoke({
+      provider: "groq",
+      asked: { model, costUsd: (usage) => quickCostUsd(model, usage) },
+      scripts,
+      recap: false,
+      apiKey: SCENARIO_API_KEY,
+      fetchFor: (script) => askModel(fetchFor(script, run), { model, effort }),
+      budgetUsd,
+      perCallUsd: 0.001,
+      promptCache: false,
+      pacer: createPacer({ ...clock, maxPerMinute: 60 }),
+      sleep: clock.sleep,
+      random: () => 0.5,
+    }),
+  );
+  return quickReport(runs, {
     before: RUN_B,
     ownWords: new Set(),
     createdAt: "2026-12-22T00:00:00.000Z",
     source: "test",
-    effort: "low",
+    effort,
     rehearsal: true,
     ...options,
   });
@@ -84,11 +90,11 @@ async function check(
 
 describe("the quick check", () => {
   it("scores a perfect model on well-heard words as the live eval would: 27 of 27", async () => {
-    const report = await check(SCRIPTS.map(heardRight), perfectAnswers);
+    const report = await check(SCRIPTS.map(heardRight), (script) => perfectAnswers(script));
     expect(report.complete).toBe(true);
     expect(report.requests).toBe(31);
     const sum = (key: "right" | "expected" | "asked" | "wrong" | "missed") =>
-      report.results.reduce((total, { score }) => total + score[key], 0);
+      report.runs[0]?.results.reduce((total, { score }) => total + score[key], 0);
     expect([sum("right"), sum("expected")]).toEqual([27, 27]);
     expect([sum("asked"), sum("wrong"), sum("missed")]).toEqual([0, 0, 0]);
     const markdown = quickMarkdown(report, "Run B");
@@ -138,10 +144,10 @@ describe("the quick check", () => {
           )) as Fetch;
     const refused: RefusedAnswers = new Map();
     const report = await check([script], () => keepRefused(refusing, script, refused), PRODUCT, {
-      refused,
+      refused: [refused],
     });
-    const [first, second] = report.results[0]?.turns ?? [];
-    expect(report.results[0]?.score.right).toBe(3);
+    const [first, second] = report.runs[0]?.results[0]?.turns ?? [];
+    expect(report.runs[0]?.results[0]?.score.right).toBe(3);
     expect(first?.rejections.length).toBeGreaterThan(0);
     expect(first?.refused).toHaveLength(1);
     expect(first?.refused[0]).toHaveLength(4_001);
@@ -158,18 +164,27 @@ describe("the quick check", () => {
 
   it("shows what was heard and the cards for a turn that went wrong", async () => {
     const script = heardIn(RUN_B, debrief("d001")) as DebriefScript;
-    const report = await check([script], perfectAnswers);
-    const turns = report.results[0]?.turns ?? [];
+    const report = await check([script], (script) => perfectAnswers(script));
+    const turns = report.runs[0]?.results[0]?.turns ?? [];
     expect(turns.map(({ heard }) => heard)).toEqual(
       RUN_B.results[0]?.turns.map(({ transcript }) => transcript),
     );
     expect(turns.every(({ cards, proposals }) => cards.length === proposals)).toBe(true);
     const wrong = {
       ...report,
-      results: report.results.map((result) => ({
-        ...result,
-        turns: result.turns.map((turn) => ({ ...turn, problems: turn.index < 2 ? ["off"] : [] })),
-      })),
+      runs: [
+        {
+          complete: true,
+          stop: null,
+          results: (report.runs[0]?.results ?? []).map((result) => ({
+            ...result,
+            turns: result.turns.map((turn) => ({
+              ...turn,
+              problems: turn.index < 2 ? ["off"] : [],
+            })),
+          })),
+        },
+      ],
     };
     const markdown = quickMarkdown(wrong, "Run B");
     expect(markdown).toContain(
@@ -182,10 +197,17 @@ describe("the quick check", () => {
   });
 
   it("claims no earlier score, and says how the words were heard, for scripts Run B didn't play", async () => {
-    const script = heardRight(debrief("d003"));
-    const report = await check([script], perfectAnswers, PRODUCT, { ownWords: new Set(["d003"]) });
+    // Never tuned on, and the report says to keep it so.
+    const fresh = debrief(SCRIPT_SETS.holdout[0] as string);
+    const script = heardRight(fresh);
+    const report = await check([script], (script) => perfectAnswers(script), PRODUCT, {
+      ownWords: new Set([fresh.id]),
+    });
     const markdown = quickMarkdown(report, "Run B");
-    expect(markdown).toContain("**All scripts: 3 of 3 suggestions right, 0 asked");
+    expect(markdown).toMatch(/\*\*All scripts: (\d+) of \1 suggestions right, 0 asked/);
+    expect(markdown).toContain(
+      "**Some of these are `holdout` scripts, kept for the final check.**",
+    );
     expect(markdown).toContain("| Script | Right | Asked | Wrong | Missed | Problems |");
     expect(markdown).toContain("These scripts were sent as written, as if every word had been");
     expect(markdown).not.toMatch(/before\)|Before|d018|tuned|What was heard/);
@@ -211,20 +233,77 @@ describe("the quick check", () => {
   });
 
   it("fits a day of Groq's free plan on either model, and knows no other", () => {
-    for (const model of QUICK_MODELS) {
-      const estimate = estimateQuick(SCRIPTS, model, "low");
+    for (const model of [PRODUCT, OTHER]) {
+      const plan = { scripts: SCRIPTS, model, effort: "low" } as const;
+      const estimate = estimateQuick(plan);
       expect(estimate).toMatchObject({ requests: 31, tokens: 136_400, fitsFreeDay: true });
       expect(estimate.totalUsd).toBeLessThan(0.07);
       // Medium effort counts all 1,024 tokens of a first answer.
-      expect(estimateQuick(SCRIPTS, model, "medium")).toMatchObject({
+      expect(estimateQuick({ ...plan, effort: "medium" })).toMatchObject({
         tokens: 155_744,
         fitsFreeDay: true,
       });
+      // Two runs need more tokens than a day has.
+      const twice = estimateQuick({ ...plan, repeat: 2 });
+      expect(twice).toMatchObject({ requests: 62, tokens: 272_800, fitsFreeDay: false });
+      expect(twice.totalUsd).toBeCloseTo(2 * estimate.totalUsd, 10);
     }
     expect(parseQuickModel("")).toBe(PRODUCT);
     expect(() => parseQuickModel("openai/gpt-oss-7b")).toThrow(/--model is/);
-    expect(parseQuickEffort("")).toBe("low");
-    expect(() => parseQuickEffort("high")).toThrow(/--effort is low or medium/);
+    expect(parseQuickEffort("", PRODUCT)).toBe("low");
+    expect(parseQuickEffort("medium", SONNET)).toBe("medium");
+    expect(() => parseQuickEffort("high", OTHER)).toThrow(/--effort is low or medium/);
+    // Haiku gets what the product sends, which is no effort.
+    expect(parseQuickEffort("low", HAIKU)).toBeNull();
+    expect(() => parseQuickEffort("medium", HAIKU)).toThrow(/doesn't apply to claude-haiku/);
+    expect([parseQuickRepeat(""), parseQuickRepeat("3")]).toEqual([1, 3]);
+    for (const text of ["0", "4", "1.5", "03"]) {
+      expect(() => parseQuickRepeat(text)).toThrow(/--repeat is 1, 2, 3/);
+    }
+  });
+
+  it("plays the scripts again, and reports the average, the spread and which run went wrong", async () => {
+    const scripts = ["d001", "d023"].map((id) => heardRight(debrief(id)));
+    // The second run gets nothing for d023's first turn.
+    const report = await check(
+      scripts,
+      (script, run) => {
+        const answers = perfectAnswers(script);
+        const silent = perfectAnswers({
+          ...script,
+          turns: script.turns.map((turn, index) => (index === 0 ? { ...turn, expect: [] } : turn)),
+        });
+        return run === 1 && script.id === "d023" ? silent : answers;
+      },
+      PRODUCT,
+      { repeat: 3 },
+    );
+    expect(report).toMatchObject({ complete: true, repeat: 3, requests: 21 });
+    expect(report.usage.inputTokens).toBeGreaterThan(0);
+    const markdown = quickMarkdown(report, "Run B");
+    expect(markdown).toContain(`on ${PRODUCT}, low effort, 3 runs`);
+    expect(markdown).toMatch(
+      /\*\*All scripts: on average 5\.\d \([45] to 6\) of 6 suggestions right, 0 asked, 0 wrong, 0\.\d \(0 to [12]\) missed\.\*\*/,
+    );
+    const row = (id: string) => markdown.split("\n").find((line) => line.startsWith(`| ${id} `));
+    expect(row("d001")).toMatch(/^\| d001 \| 3 of 3 \(\d\) \| 0 /);
+    expect(row("d023")).toMatch(/^\| d023 \| 3, [12], 3 of 3 \(\d\) \| 0 /);
+    expect(row("d023")).toMatch(/turn 1: .+ \[run 2\]/);
+    expect(markdown).toContain("- **d023 turn 1** (wrong in 1 of 3 runs), heard `");
+    expect(markdown).toContain("\n  - run 2:\n    - no cards\n");
+  });
+
+  it("shares one budget between the runs, and averages only the ones that finished", async () => {
+    const scripts = [heardRight(debrief("d023"))];
+    const answers = (script: DebriefScript) => perfectAnswers(script);
+    const { costUsd } = await check(scripts, answers);
+    const report = await check(scripts, answers, PRODUCT, { repeat: 3, budgetUsd: 2.5 * costUsd });
+    expect(report.runs.map(({ complete }) => complete)).toEqual([true, true, false]);
+    expect(report.complete).toBe(false);
+    expect(report.costUsd).toBeLessThan(3 * costUsd);
+    const markdown = quickMarkdown(report, "Run B");
+    expect(markdown).toContain("**It didn't finish: budget.** Only the first 2 runs are counted.");
+    expect(markdown).toContain("on average 3 of 3 suggestions right");
   });
 });
 
@@ -251,10 +330,18 @@ describe("timeAnswers", () => {
       { ms: 400, outputTokens: null },
       { ms: 2_600, outputTokens: 103 },
     ]);
-    const report = await check([heardRight(debrief("d023"))], perfectAnswers, PRODUCT, { times });
+    const report = await check(
+      [heardRight(debrief("d023"))],
+      (script) => perfectAnswers(script),
+      PRODUCT,
+      { times, rehearsal: false },
+    );
     expect(quickMarkdown(report, "Run B")).toContain(
       "Groq took 0.9 s to answer at the median and 2.6 s at the longest, without the waits for its limits. The longest answer used 103 tokens, reasoning included; Earshot allows 1,024 on the first try.",
     );
+    // The stand-in's times and tokens would say nothing about a model.
+    const rehearsed = quickMarkdown({ ...report, answers: null }, "Run B");
+    expect(rehearsed).not.toContain("Groq took");
   });
 });
 

@@ -230,6 +230,16 @@ Harness v1 (ADR-0031) builds on this harness rather than replacing it:
 - **`TUNED_SCRIPTS` is all 8 of Run B's,** since ADR-0067's rules were written from their mistakes. When a run has others too, their total leads. The total without `d018` stays, to compare with earlier runs.
 - **Reasoning effort is an input,** `low` as the product sends or `medium`, swapped in the request like the model. The report says which, how long Groq took to answer without the waits, and the most tokens an answer used.
 
+## Amendment: the quick check asks Claude, repeats, and tries other rules (2026-12-22)
+
+- **Haiku gets the product's request, byte for byte,** which a test checks against the extractor's own. It's the first time Earshot's Claude path is asked for real. Its schema may be refused: Anthropic allows a strict tool 16 fields that can be one of several types on models up to 5.5, and `submit_proposals` has 23. If so, the run stops at its first request, for nothing, and the report gives Anthropic's reason.
+- **Sonnet 5.6 is for comparing only.** It refuses a forced tool call and always thinks, so the check's `fetch` changes four things in the product's request: the model, `tool_choice` (`auto`, with the same strict tool), the effort, and twice the room to answer. It also caches the tool and the prompt, which changes the cost and not the answer. A call Sonnet didn't finish (`schema_enforcement_failed`) is dropped, so the product's own retry asks again. `LLM_MODELS` and the extractor still allow only the product's models.
+- **The budget is kept request by request,** right around the network, inside every retry and wait. The most a request can cost (each of its bytes a token, and every output token it allows) has to fit in what's left, or it isn't sent. `runSmoke`'s meter alone could go over: it counts a turn when it's over, by when the turn can have had two answers, and it can miss one that timed out. A request that never reports its usage keeps all that was set aside for it.
+- **Up to three runs, on one budget.** The report averages the runs that finished and gives the lowest and highest, not a standard deviation, which three runs can't support.
+- **Other prompt rules are files,** `packages/evals/rules/<name>.md`, put in the request in place of `RULES`. A file must keep the sentence that asks for the tool call, since the product rewords it for Groq.
+- **`next` and `holdout`** split the 14 hand-written scripts no live run had used, by place in the list, so nobody chose what went where. `next` is for choosing. `holdout` is for the final check only, and the report says so when one is used. `d003` to `d008`, `d011` and `d012` now count as tuned on.
+- **One key a run.** The job gets `EVAL_ANTHROPIC_KEY` or `EVAL_GROQ_KEY`, by the model's name, and the key check looks for the same one.
+
 ## More information
 
 - Phase 3 build spec, WP11. Research notes: `capture_llm_eval.md` §5 (local TTS) and §6 (Chrome's fake microphone).

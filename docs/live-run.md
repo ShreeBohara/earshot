@@ -77,7 +77,7 @@ The report is at the bottom of the run's page. It gives p50 and p95 (the usual t
 
 **Quote the bold line at the top,** the total without `d018`. That's Run A's script, and Earshot's prompt quotes how it was misheard. Every total so far leaves it out, so they can be compared.
 
-**Earshot is now tuned on all 8 of these scripts.** On 2026-12-22 its rules for choosing the kind of card were written from their mistakes in Run B (ADR-0067). A better score on them shows those mistakes were fixed, not that Earshot does better on new debriefs. For that, type other script ids in the **scripts** box, such as `d003,d004,d005`. With both kinds in one run, the report leads with the total for the scripts Earshot wasn't tuned on.
+**Earshot is now tuned on all 8 of these scripts.** On 2026-12-22 its rules for choosing the kind of card were written from their mistakes in Run B (ADR-0067). A better score on them shows those mistakes were fixed, not that Earshot does better on new debriefs. For that, type `next` in the **scripts** box: 7 scripts nobody has used yet. With both kinds in one run, the report leads with the total for the scripts Earshot wasn't tuned on.
 
 **Your keys stay out of the report.** Before anything is uploaded or shown on the page, the run reads all of it for the keys. If it finds one, the run fails, uploads nothing, and names the file but not the key. Replace that key at its provider.
 
@@ -87,16 +87,22 @@ On a paid Groq key, set the variable `EVAL_LIVE_GROQ_TPM` to your tokens-a-minut
 
 To see whether a change to Earshot helped, there's no need to play the audio again. The quick check sends the same 8 scripts to the model as text, in the words Deepgram heard in Run B of 2026-12-22, and scores the suggestions as Run B does. It shows that run's score beside its own, so a difference comes from the code, the model chosen, or the model answering differently this time.
 
-**Actions → eval-live → Run workflow,** on `main`, with **Quick check instead** ticked. It needs only the Groq key that's already there. The boxes for pairs, the second witness and the account don't apply.
+**Actions → eval-live → Run workflow,** on `main`, with **Quick check instead** ticked. The boxes for pairs, the second witness and the account don't apply. It needs only the key of the model it asks: the Groq one that's already there or, for a Claude model, `EVAL_ANTHROPIC_KEY`, added to the `eval-live` environment in the same way.
 
-- **The model:** `gpt-oss-120b` is what Earshot uses. `gpt-oss-20b`, the one before it, is there to compare, in this check only. So is **medium** effort, which lets the model reason for longer. Earshot uses low.
-- **How long Groq took:** the last line gives the median and the longest answer, without the waits for Groq's limits. It's measured from GitHub's machine, not a rep's browser.
+- **The model:** Earshot offers `gpt-oss-120b` and `claude-haiku-5-5`. `gpt-oss-20b`, the Groq model before, and `claude-sonnet-5-6` are there to compare, in this check only. So is **medium** effort, which lets the model reason for longer. Earshot sends Groq low, and sends Haiku none, so leave it at low for Haiku.
+- **Repeat:** a model answers the same words differently each time, so one run can't tell a better model from a lucky one. Choose **3** and the report gives the average, with the lowest and highest run in brackets, and says which run each mistake came from. If two checks' brackets overlap, the difference may be luck.
+- **Rules:** the name of a file in [packages/evals/rules](../packages/evals/rules/README.md) runs the check with those prompt rules in place of Earshot's. Empty means Earshot's own.
+- **How long it took:** the last line gives the median and the longest answer, without the waits for the provider's limits. It's measured from GitHub's machine, not a rep's browser.
 - **What it leaves out:** speech, the second witness, the recap, and how fast a card appears. Run B still has the last word.
-- **What went wrong:** below the table, each turn with a problem shows the words the model was sent, the cards that came out, and any answer Groq refused, as the model wrote it. `quick-report.json` has every turn. These scripts are made up and public, so their words can be shown. The product keeps only which field was refused and why.
-- **Other scripts:** a script Run B didn't play has no earlier score. It's sent as written, as if every word had been heard right, so don't compare it with Run B's.
-- **Groq's limits:** it waits for room in each minute, and waits out a refusal for going too fast, so neither can cost a suggestion. If the day's limit runs out it stops, says so, and the run is red.
+- **What went wrong:** below the table, each turn with a problem shows the words the model was sent, the cards that came out, and any answer Groq refused, as the model wrote it, or what Claude said when it made no card call. `quick-report.json` has every turn. These scripts are made up and public, so their words can be shown. The product keeps only which field was refused and why.
+- **Other scripts:** a script Run B didn't play has no earlier score. It's sent as written, as if every word had been heard right, so don't compare it with Run B's. Two sets have names. **`next`** is for choosing between models and rules. **`holdout`** is for the final check only: once something is changed because of it, it can't show how Earshot does on new debriefs. Each is every other one of the 14 scripts nobody had used on 2026-12-22, whatever is in them.
+- **Groq's limits:** it waits for room in each minute, and waits out a refusal for going too fast, so neither can cost a suggestion. If the day's limit runs out it stops, says so, and the run is red. Two or three runs in a row don't fit one free day, and the estimate at the top of the page warns you.
+- **Claude's limits:** they're far higher, so it only starts slowly and waits when Anthropic is busy. If the key's spend limit is reached, or Anthropic refuses the request, it stops and shows Anthropic's reason.
+- **Claude's cost** (checked 2026-12-22): the estimate for three runs of the usual 8 scripts is at most 10 cents on Haiku and 93 on Sonnet at low effort. It's worked out from the tokens Anthropic reports, cached ones included. The budget is $1 unless `EVAL_LIVE_BUDGET_USD` says otherwise, and a check won't start if the estimate is higher. Sonnet at medium effort fits once, not two or three times.
+- **The budget holds.** Before each request, retries and repeats included, the most it could cost has to fit in what's left, or it isn't sent and the check stops. That's about 13 cents on Sonnet and half a cent on Haiku, several times what one really costs, so a Sonnet check can stop with up to 13 cents unspent.
+- **What it cost** is the log's last line and the report's, however the check ends. If a request was lost on the way, so nobody said what it used, the line adds the most it can have cost. If GitHub kills the job, the log's last `Request` line gives the most the check can have cost.
 
-A model can answer the same words differently, so a change of one or two suggestions may be chance. Run it twice before you believe one.
+In a single run, a change of one or two suggestions may be chance. Choose **Repeat** 3 before you believe one.
 
 ## Reading the numbers
 

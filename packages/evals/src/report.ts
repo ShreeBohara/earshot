@@ -318,6 +318,20 @@ export function scoreTotals(scores: readonly EvalScore[]): string {
   return `${sum("right")} of ${sum("expected")} suggestions right, ${sum("asked")} asked, ${sum("wrong")} wrong, ${sum("missed")} missed`;
 }
 
+/**
+ * The same over several runs, each a list of scores: "on average 12.3 (11 to 14) of 24 suggestions
+ * right, 1 asked, ...", with the lowest and highest run in brackets when they differ.
+ */
+export function averageTotals(runs: readonly (readonly EvalScore[])[]): string {
+  const text = (key: keyof EvalScore) => {
+    const totals = runs.map((run) => run.reduce((sum, score) => sum + score[key], 0));
+    const mean = totals.reduce((sum, total) => sum + total, 0) / totals.length;
+    const [low, high] = [Math.min(...totals), Math.max(...totals)];
+    return low === high ? `${low}` : `${mean.toFixed(1)} (${low} to ${high})`;
+  };
+  return `on average ${text("right")} of ${text("expected")} suggestions right, ${text("asked")} asked, ${text("wrong")} wrong, ${text("missed")} missed`;
+}
+
 /** Right, asked, wrong and missed as table cells, each with an earlier run's in brackets. */
 export function scoreCells(score: EvalScore, before?: EvalScore | null): string {
   return (["right", "asked", "wrong", "missed"] as const)
@@ -346,6 +360,17 @@ export interface ScoredScript {
   readonly script: string;
   readonly score: EvalScore;
   readonly before: EvalScore | null;
+  /** Its score in each run, when it was played more than once: the totals are then averages. */
+  readonly runs?: readonly EvalScore[];
+}
+
+/** A group's total: a sum, or an average over the runs. */
+function groupTotals(group: readonly ScoredScript[]): string {
+  const runs = group[0]?.runs?.length ?? 0;
+  if (runs === 0) return scoreTotals(group.map(({ score }) => score));
+  return averageTotals(
+    Array.from({ length: runs }, (_, run) => group.flatMap(({ runs }) => runs?.[run] ?? [])),
+  );
 }
 
 /**
@@ -360,7 +385,7 @@ export function headlineLines(
   const total = (label: string, group: readonly ScoredScript[]) => {
     const earlier = group.flatMap(({ before }) => before ?? []);
     return [
-      `**${label}${of}: ${scoreTotals(group.map(({ score }) => score))}.**`,
+      `**${label}${of}: ${groupTotals(group)}.**`,
       "",
       // Only like with like: an earlier run that lacks one of these scripts has no such total.
       ...(beforeName !== null && earlier.length === group.length
