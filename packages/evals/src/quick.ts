@@ -9,16 +9,16 @@
 //   itself, so a rate limit can't cost a suggestion.
 // - It can ask a bigger model. That's for this check only: the product offers what `LLM_MODELS` has.
 import { EXTRACTION_OUTPUT_TOKENS, LLM_MODELS, type TokenUsage } from "@earshot/agent";
-import type { ModelRejection, TurnOutcome } from "@earshot/core";
+import type { ModelRejection, ProposalTypeV2, TargetDecision, TurnOutcome } from "@earshot/core";
 import { priceLlm } from "@earshot/voice/prices";
 import { type ActualTurn, actualProposal, turnProblems } from "./check";
 import { evalResponse, toolProposal } from "./generate";
-import { GROQ_FREE_PLAN, LIVE_ESTIMATE, TUNED_SCRIPTS } from "./live";
-import { cell, type EvalReport, rejectionText, scoreCells, scoreTotals } from "./report";
+import { GROQ_FREE_PLAN, LIVE_ESTIMATE } from "./live";
+import { cell, type EvalReport, headlineLines, rejectionText, scoreCells } from "./report";
 import type { DebriefScript } from "./schema";
-import { turnTranscript } from "./session";
+import { demoEntity, turnTranscript } from "./session";
 import type { SmokeRun, SmokeStop } from "./smoke";
-import type { TurnRun } from "./understanding/run";
+import type { FinalProposal, TurnRun } from "./understanding/run";
 import { type DebriefScore, scoreDebrief } from "./understanding/score";
 
 /** Both have the same free limits and take strict schemas (Groq's docs, 2026-12-22). */
@@ -106,14 +106,56 @@ export function askModel(fetch: typeof globalThis.fetch, model: string): typeof 
   }) as typeof globalThis.fetch;
 }
 
+/** The turn a request is about, by the words in it, or -1. */
+function turnAsked(script: DebriefScript, init: RequestInit | undefined): number {
+  const { messages } = JSON.parse(String(init?.body)) as { messages: { content?: unknown }[] };
+  const asked = JSON.stringify(messages.at(-1));
+  return script.turns.findIndex((turn) =>
+    asked.includes(JSON.stringify(turnTranscript({ text: turn.heard.biased })).slice(1, -1)),
+  );
+}
+
+/** What Groq refused, as the model wrote it, by `refusedKey`. */
+export type RefusedAnswers = Map<string, string[]>;
+const refusedKey = (script: string, turnIndex: number) => `${script}:${turnIndex}`;
+/** An answer has 1,024 tokens at first, about this many characters. */
+const REFUSED_KEPT = 4_000;
+
+/**
+ * A `fetch` that keeps what the model wrote when Groq refuses it (`failed_generation`). The product
+ * keeps fixed codes only; this check can show the words because its scripts are made up and public.
+ */
+export function keepRefused(
+  fetch: typeof globalThis.fetch,
+  script: DebriefScript,
+  refused: RefusedAnswers,
+): typeof globalThis.fetch {
+  return (async (input: Parameters<typeof globalThis.fetch>[0], init?: RequestInit) => {
+    const response = await fetch(input, init);
+    if (response.status !== 400 && response.status !== 422) return response;
+    const body = (await response
+      .clone()
+      .json()
+      .catch(() => null)) as { error?: { failed_generation?: unknown } } | null;
+    const wrote = body?.error?.failed_generation;
+    if (wrote === undefined || wrote === null || wrote === "") return response;
+    const text = typeof wrote === "string" ? wrote : JSON.stringify(wrote);
+    const key = refusedKey(script.id, turnAsked(script, init));
+    refused.set(key, [...(refused.get(key) ?? []), cut(text, REFUSED_KEPT)]);
+    return response;
+  }) as typeof globalThis.fetch;
+}
+
+/** On one line, and no longer than `most` characters. */
+function cut(text: string, most: number): string {
+  const line = text.replace(/\s+/g, " ").trim();
+  return line.length > most ? `${line.slice(0, most)}…` : line;
+}
+
 /** Groq's stand-in for a rehearsal: each turn's own suggestions, whatever the model asked. */
 export function perfectAnswers(script: DebriefScript): typeof globalThis.fetch {
   return (async (_input: unknown, init?: RequestInit) => {
-    const { messages } = JSON.parse(String(init?.body)) as { messages: { content?: unknown }[] };
-    const asked = JSON.stringify(messages.at(-1));
-    const index = script.turns.findIndex((turn) =>
-      asked.includes(JSON.stringify(turnTranscript({ text: turn.heard.biased })).slice(1, -1)),
-    );
+    const index = turnAsked(script, init);
     const turn = script.turns[index];
     if (!turn) return new Response("{}", { status: 500 });
     const answer = evalResponse("groq", script, index, turn.expect.map(toolProposal));
@@ -215,15 +257,35 @@ export function tokenPacedFetch(
   }) as typeof globalThis.fetch;
 }
 
+/** A card, as the turn made it. */
+export interface QuickCard {
+  readonly type: ProposalTypeV2;
+  readonly target: {
+    readonly decision: TargetDecision;
+    /** The record it's linked to, by name and id. */
+    readonly record: string | null;
+    /** The words the model quoted for it. */
+    readonly quote: string | null;
+    /** What a question offers, likeliest first. */
+    readonly offers: readonly string[];
+  };
+  readonly fields: Readonly<Record<string, unknown>>;
+}
+
 export interface QuickTurn {
   readonly index: number;
+  /** The words the model was sent. */
+  readonly heard: string;
   readonly expected: number;
   /** Null when the run stopped before this turn. */
   readonly outcome: TurnOutcome | null;
   readonly proposals: number;
+  readonly cards: readonly QuickCard[];
   readonly problems: readonly string[];
-  /** Why answers were refused on the way, as fixed codes: never the model's words. */
+  /** Why answers were refused on the way, as fixed codes. */
   readonly rejections: readonly ModelRejection[];
+  /** What Groq refused, as the model wrote it. */
+  readonly refused: readonly string[];
 }
 
 export interface QuickScript {
@@ -266,7 +328,33 @@ function actualTurn(turn: TurnRun): ActualTurn {
   };
 }
 
+function recordName(id: string | null): string {
+  return id === null ? "a new record" : `${demoEntity(id).name} (${id})`;
+}
+
+function quickCard({ type, target, fields }: FinalProposal): QuickCard {
+  return {
+    type,
+    target: {
+      decision: target.decision,
+      record: target.entityId === null ? null : recordName(target.entityId),
+      quote: target.mention?.quote ?? null,
+      offers:
+        target.decision === "ask"
+          ? target.candidates.map(({ entityId }) => recordName(entityId))
+          : [],
+    },
+    fields: Object.fromEntries(
+      Object.entries(fields as Record<string, { value: unknown } | undefined>).flatMap(
+        ([name, field]) => (field ? [[name, field.value]] : []),
+      ),
+    ),
+  };
+}
+
 export interface QuickReportOptions {
+  /** What `keepRefused` kept. */
+  readonly refused?: RefusedAnswers;
   readonly before: EvalReport;
   /** The scripts sent with their own words. */
   readonly ownWords: ReadonlySet<string>;
@@ -285,11 +373,14 @@ export function quickReport(run: SmokeRun, options: QuickReportOptions): QuickRe
       words: ownWords ? "script" : "heard",
       turns: script.turns.map((turn, index) => ({
         index,
+        heard: turn.heard.biased,
         expected: turn.expect.length,
         outcome: actual[index]?.outcome ?? null,
         proposals: actual[index]?.proposals.length ?? 0,
+        cards: turns[index]?.biased.map(quickCard) ?? [],
         problems: turnProblems(turn, actual[index], { exactTranscript: false, measured: false }),
         rejections: actual[index]?.rejections ?? [],
+        refused: options.refused?.get(refusedKey(script.id, index)) ?? [],
       })),
       score: scoreDebrief(script.turns, actual).score,
       before: ownWords ? null : (earlier?.score ?? null),
@@ -314,17 +405,56 @@ export function quickReport(run: SmokeRun, options: QuickReportOptions): QuickRe
 
 const count = (n: number) => n.toLocaleString("en-US");
 
+/** Text from a model or a script as Markdown code, which nothing in it can end. */
+const code = (text: string, most: number) => `\`${cut(text, most).replaceAll("`", "'")}\``;
+
+/** A card on one line: `note on Akme (co_044), from "Akme": body "…"`. */
+function cardText({ type, target, fields }: QuickCard): string {
+  const on = {
+    linked: `on ${target.record}`,
+    ask: `asks which record: ${target.offers.join(" or ")}`,
+    new: "on a new record",
+    none: "on no record",
+  }[target.decision];
+  const from = target.quote === null ? "" : `, from ${JSON.stringify(target.quote)}`;
+  const said = Object.entries(fields).map(
+    ([name, value]) => `${name} ${cut(JSON.stringify(value), 160)}`,
+  );
+  return `${type} ${on}${from}: ${said.join(", ") || "no fields"}`;
+}
+
+/** For each turn that went wrong, or had an answer refused: the words, the cards, the answers. */
+function turnLines(results: readonly QuickScript[]): string[] {
+  const lines = results.flatMap(({ script, turns }) =>
+    turns.flatMap(({ index, heard, cards, problems, refused }) =>
+      problems.length === 0 && refused.length === 0
+        ? []
+        : [
+            `- **${script} turn ${index + 1}**${problems.length === 0 ? " (right in the end)" : ""}, heard ${code(heard, 400)}`,
+            ...(cards.length === 0 ? ["  - no cards"] : []),
+            ...cards.map((card, at) => `  - card ${at + 1}: ${code(cardText(card), 600)}`),
+            ...refused.map((text) => `  - Groq refused: ${code(text, 1_000)}`),
+          ],
+    ),
+  );
+  if (lines.length === 0) return [];
+  return [
+    "",
+    "#### What was heard, and the cards that came out",
+    "",
+    "Only turns with a problem or an answer Groq refused. `quick-report.json` has them all.",
+    "",
+    ...lines,
+  ];
+}
+
 export function quickMarkdown(report: QuickReport, beforeName: string): string {
-  const untuned = report.results.filter((result) => !TUNED_SCRIPTS.includes(result.script));
-  const compared = untuned.flatMap((result) => (result.before ? [result.before] : []));
+  const compared = report.results.some(({ before }) => before !== null);
+  const own = report.results.filter(({ words }) => words === "script").length;
   const lines = [
     `### Quick check on ${report.model}${report.rehearsal ? ": a rehearsal, not a model's score" : ""}`,
     "",
-    `**Without ${TUNED_SCRIPTS.join(", ")}: ${scoreTotals(untuned.map((result) => result.score))}.**`,
-    ...(compared.length > 0 && compared.length === untuned.length
-      ? [`Before (${beforeName}): ${scoreTotals(compared)}.`]
-      : []),
-    "",
+    ...headlineLines(report.results, beforeName),
     ...(report.complete
       ? []
       : [
@@ -333,7 +463,13 @@ export function quickMarkdown(report: QuickReport, beforeName: string): string {
         ]),
     "Text only: no speech, no second witness, no recap. Each script's account was open.",
     "",
-    "| Script | Right (before) | Asked (before) | Wrong (before) | Missed (before) | Problems | Answers refused on the way |",
+    ...(own === 0
+      ? []
+      : [
+          `${own === report.results.length ? "These scripts were" : 'Scripts marked "its own words" were'} sent as written, as if every word had been heard right, with amounts spelled out. Don't compare them with scripts sent as Deepgram heard them.`,
+          "",
+        ]),
+    `| Script | ${["Right", "Asked", "Wrong", "Missed"].map((name) => (compared ? `${name} (before)` : name)).join(" | ")} | Problems | Answers refused on the way |`,
     "|---|---|---|---|---|---|---|",
   ];
   for (const { script, words, turns, score, before } of report.results) {
@@ -347,6 +483,7 @@ export function quickMarkdown(report: QuickReport, beforeName: string): string {
   }
   const { usage } = report;
   lines.push(
+    ...turnLines(report.results),
     "",
     `${report.requests} requests in ${(report.durationMs / 60_000).toFixed(1)} minutes; ${count(usage.inputTokens)} tokens in (${count(usage.cachedInputTokens)} cached), ${count(usage.outputTokens)} out; $${report.costUsd.toFixed(4)} at list price. Answers Groq refused don't report their tokens.`,
     "",

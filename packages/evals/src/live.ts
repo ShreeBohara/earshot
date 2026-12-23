@@ -53,10 +53,26 @@ export const LIVE_SCRIPTS: readonly string[] = [
 ];
 
 /**
- * Scripts Earshot was tuned on, so a good score on them proves less: the extraction prompt's rule 9
- * quotes how d018 was misheard (ADR-0063). The report leads with the total without them.
+ * The script whose misheard words the extraction prompt quotes (rule 9, ADR-0063). Every total since
+ * the first live run leaves it out, so they can be compared.
  */
-export const TUNED_SCRIPTS: readonly string[] = ["d018"];
+export const QUOTED_SCRIPT = "d018";
+
+/**
+ * Scripts Earshot was tuned on, so a good score on them proves less: all of the first live run's,
+ * whose mistakes the prompt's rules 9 to 13 and `kinds.ts` were written from (ADR-0067). Add a script
+ * when a prompt, rule or threshold is changed to fit it.
+ */
+export const TUNED_SCRIPTS: readonly string[] = [
+  "d001",
+  "d002",
+  "d009",
+  "d010",
+  "d016",
+  QUOTED_SCRIPT,
+  "d021",
+  "d023",
+];
 
 /**
  * The account a script assumes is open in Earshot, by name: its `focusEntityId`, or that contact's or
