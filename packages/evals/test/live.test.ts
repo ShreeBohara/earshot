@@ -151,9 +151,8 @@ describe("the default run on Groq's free plan", () => {
     expect(estimateGroqDay(run, [ANTHROPIC_LIVE_PAIR]).requests).toBe(0);
   });
 
-  it("plays mostly scripts Earshot wasn't tuned on", () => {
-    const untuned = LIVE_SCRIPTS.filter((id) => !TUNED_SCRIPTS.includes(id));
-    expect(untuned).toHaveLength(7);
+  it("knows that Earshot was tuned on every script it plays by default", () => {
+    expect([...TUNED_SCRIPTS].sort()).toEqual([...LIVE_SCRIPTS].sort());
   });
 
   it("plays every kind of suggestion but a meeting", () => {

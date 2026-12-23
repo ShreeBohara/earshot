@@ -224,6 +224,11 @@ Harness v1 (ADR-0031) builds on this harness rather than replacing it:
 - **Run B is the first live baseline** (run 51183487123, on `36d3ee7`): `baselines/live-2026-12-22.json` for its latency and `live-2026-12-22.report.json` for its suggestions and words. The report is scored with this comparison. It changed one answer, `d001`'s second turn, so without `d018` the run went from 12 of 24 right and 9 wrong to 13 and 8. The next run shows both beside its own.
 - **The report hides nothing.** It prints every problem, and for each answer refused on the way, who refused it, the field and the rule (`turn.completed`'s `rejections`), never the model's words. Run B's own report was saved without those.
 
+## Amendment: the quick check shows the cards, and all of Run B's scripts count as tuned on (2026-12-22)
+
+- **The words and the cards.** A problem such as "is a note, not a contact" didn't say what the note was. The quick check's report now has what was heard, each card's type, target and fields, and what Groq refused (`failed_generation`, cut short). Its scripts are made up and public. `keepRefused` reads the answers in the check's own `fetch`, so the product's events still hold fixed codes only.
+- **`TUNED_SCRIPTS` is all 8 of Run B's,** since ADR-0067's rules were written from their mistakes. When a run has others too, their total leads. The total without `d018` stays, to compare with earlier runs.
+
 ## More information
 
 - Phase 3 build spec, WP11. Research notes: `capture_llm_eval.md` §5 (local TTS) and §6 (Chrome's fake microphone).

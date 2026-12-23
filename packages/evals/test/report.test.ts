@@ -239,25 +239,34 @@ describe("reportMarkdown", () => {
   const live = (script: string, overrides: Partial<EvalScriptResult> = {}) =>
     result(script, [100], { mode: "live", score, ...overrides });
 
-  it("scores each script, and leads with the total without the one Earshot was tuned on", () => {
+  it("scores each script, and leads with the totals to quote", () => {
     const runs = [
       live("d001", { score: { ...score, right: 1, asked: 0, wrong: 2, missed: 1 } }),
       live("d002"),
       live("d018", { score: { ...score, right: 3, asked: 0 } }),
     ];
     const markdown = reportMarkdown(report(runs), { title: "Live eval" });
-    expect(markdown).toContain(
-      "**Without d018, which Earshot was tuned on: 3 of 6 suggestions right, 1 asked, 2 wrong, 1 missed**.",
+    const withoutQuoted = "**Without d018: 3 of 6 suggestions right, 1 asked, 2 wrong, 1 missed.**";
+    expect(markdown).toContain(withoutQuoted);
+    expect(markdown).toContain("Earshot was tuned on all of these, so a good score there");
+    // With a script it wasn't tuned on, that one's total comes first.
+    const mixed = reportMarkdown(report([...runs, live("d003")]), { title: "Live eval" });
+    expect(mixed).toContain(
+      "**Without the scripts Earshot was tuned on: 2 of 3 suggestions right, 1 asked, 0 wrong, 0 missed.**\n\n**Without d018: 5 of 9",
     );
+    expect(mixed).toContain("Earshot was tuned on d001, d002, d018, so");
     expect(markdown).toContain("| Script | Pair | Right | Asked | Wrong | Missed | Turns");
     const row = (id: string) => markdown.split("\n").find((line) => line.startsWith(`| ${id} `));
     expect(row("d001")).toContain("| 1 of 3 | 0 | 2 | 1 | 1 of 1 |");
     expect(row("d018")).toContain("| 3 of 3 | 0 | 0 | 0 | 1 of 1 |");
     expect(row("d001")).toMatch(/not recorded \|$/);
-    // Nothing to leave out, nothing else to count, or an older report with no scores.
-    for (const others of [[live("d001")], [live("d018")], [result("d001", [1])]]) {
+    // Nothing to leave out, or an older report with no scores.
+    for (const others of [[live("d003")], [result("d001", [1])]]) {
       expect(reportMarkdown(report(others), { title: "x" })).not.toContain("tuned on");
     }
+    expect(reportMarkdown(report([live("d018")]), { title: "x" })).toContain(
+      "**All scripts: 2 of 3",
+    );
     expect(reportMarkdown(report([result("d001", [1])]), { title: "x" })).toContain(
       "| – | – | – | – | 1 of 1 |",
     );

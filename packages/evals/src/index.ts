@@ -50,6 +50,7 @@ export {
   parseBudget,
   parseLiveScripts,
   parsePairs,
+  QUOTED_SCRIPT,
   type SpendEstimate,
   scriptAccount,
   streamDelayMs,

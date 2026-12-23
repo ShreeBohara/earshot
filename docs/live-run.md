@@ -75,7 +75,9 @@ Find somewhere quiet. Any day works. Earshot opens in your default browser: Chro
 
 The report is at the bottom of the run's page. It gives p50 and p95 (the usual time, and the slow one in twenty) from the end of speech to the words and to the card, suggestions right, asked, wrong and missed, wrong accounts, words misheard, and the cost per debrief. The last table has the same four counts for each script, with the first run's in brackets, then every problem and why any answer was refused. A wrong suggestion doesn't fail the run. A red run means a debrief broke or a provider refused it, and the last table says why.
 
-**Quote the bold line at the top,** the total without `d018`. That's Run A's script, and Earshot's prompt was tuned on how it was misheard, so its own score proves little.
+**Quote the bold line at the top,** the total without `d018`. That's Run A's script, and Earshot's prompt quotes how it was misheard. Every total so far leaves it out, so they can be compared.
+
+**Earshot is now tuned on all 8 of these scripts.** On 2026-12-22 its rules for choosing the kind of card were written from their mistakes in Run B (ADR-0067). A better score on them shows those mistakes were fixed, not that Earshot does better on new debriefs. For that, type other script ids in the **scripts** box, such as `d003,d004,d005`. With both kinds in one run, the report leads with the total for the scripts Earshot wasn't tuned on.
 
 **Your keys stay out of the report.** Before anything is uploaded or shown on the page, the run reads all of it for the keys. If it finds one, the run fails, uploads nothing, and names the file but not the key. Replace that key at its provider.
 
@@ -89,7 +91,8 @@ To see whether a change to Earshot helped, there's no need to play the audio aga
 
 - **The model:** `gpt-oss-20b` is what Earshot uses. `gpt-oss-120b` is there to compare, in this check only.
 - **What it leaves out:** speech, the second witness, the recap, and how fast a card appears. Run B still has the last word.
-- **Which answers were refused:** the last column says which field and which rule, and whether Groq or Earshot refused it.
+- **What went wrong:** below the table, each turn with a problem shows the words the model was sent, the cards that came out, and any answer Groq refused, as the model wrote it. `quick-report.json` has every turn. These scripts are made up and public, so their words can be shown. The product keeps only which field was refused and why.
+- **Other scripts:** a script Run B didn't play has no earlier score. It's sent as written, as if every word had been heard right, so don't compare it with Run B's.
 - **Groq's limits:** it waits for room in each minute, and waits out a refusal for going too fast, so neither can cost a suggestion. If the day's limit runs out it stops, says so, and the run is red.
 
 A model can answer the same words differently, so a change of one or two suggestions may be chance. Run it twice before you believe one.

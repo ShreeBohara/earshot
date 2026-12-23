@@ -13,7 +13,8 @@
 // - `--out` writes quick-report.json and summary.md there. `--summary` takes the estimate only: this
 //   step has the key, and only the key check may publish what it wrote.
 //
-// The key is EVAL_GROQ_KEY. Nothing here prints it, a prompt, or what the model wrote.
+// The key is EVAL_GROQ_KEY, and nothing here prints it. The report does show what was heard and what
+// the model wrote, so this is for the made-up scripts only, never a real debrief.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
@@ -24,11 +25,13 @@ import {
   estimateQuick,
   heardIn,
   heardRight,
+  keepRefused,
   parseQuickModel,
   perfectAnswers,
   quickCostUsd,
   quickMarkdown,
   quickReport,
+  type RefusedAnswers,
   tokenPacedFetch,
 } from "../src/quick";
 import { EvalReport } from "../src/report";
@@ -99,6 +102,7 @@ async function main(): Promise<void> {
     process.once(signal, () => controller.abort(new DOMException("cancelled", "AbortError")));
   }
   const createdAt = new Date().toISOString();
+  const refused: RefusedAnswers = new Map();
   const run = await runSmoke({
     provider: "groq",
     asked: { model, costUsd: (usage) => quickCostUsd(model, usage) },
@@ -107,7 +111,7 @@ async function main(): Promise<void> {
     apiKey,
     fetchFor: (script) => {
       if (offline) answering = perfectAnswers(script);
-      return askModel(paced, model);
+      return keepRefused(askModel(paced, model), script, refused);
     },
     budgetUsd,
     perCallUsd: estimate.perCallUsd,
@@ -128,6 +132,7 @@ async function main(): Promise<void> {
   const report = quickReport(run, {
     before,
     ownWords,
+    refused,
     createdAt,
     source: runSource(),
     rehearsal: offline,

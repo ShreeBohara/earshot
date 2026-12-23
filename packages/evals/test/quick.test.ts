@@ -10,13 +10,16 @@ import {
   estimateQuick,
   heardIn,
   heardRight,
+  keepRefused,
   parseQuickModel,
   perfectAnswers,
   QUICK_MODELS,
   type QuickModel,
+  type QuickReportOptions,
   quickCostUsd,
   quickMarkdown,
   quickReport,
+  type RefusedAnswers,
   tokenPacedFetch,
 } from "../src/quick";
 import { EvalReport } from "../src/report";
@@ -48,6 +51,7 @@ async function check(
   scripts: readonly DebriefScript[],
   fetchFor: (script: DebriefScript) => Fetch,
   model: QuickModel = SMALL,
+  options: Partial<QuickReportOptions> = {},
 ) {
   const clock = fakeClock();
   const run = await runSmoke({
@@ -70,6 +74,7 @@ async function check(
     createdAt: "2026-12-22T00:00:00.000Z",
     source: "test",
     rehearsal: true,
+    ...options,
   });
 }
 
@@ -87,6 +92,7 @@ describe("the quick check", () => {
     expect(markdown).toContain(
       "**Without d018: 24 of 24 suggestions right, 0 asked, 0 wrong, 0 missed.**",
     );
+    expect(markdown).toContain("Earshot was tuned on all of these, so a good score there");
     expect(markdown).toContain(
       "Before (Run B): 13 of 24 suggestions right, 1 asked, 8 wrong, 6 missed.",
     );
@@ -110,28 +116,71 @@ describe("the quick check", () => {
     expect(report.costUsd).toBeGreaterThan(1.9 * quickCostUsd(SMALL, report.usage));
   });
 
-  it("says why an answer was refused, never what it said", async () => {
+  it("shows an answer Groq refused, and why, even when the next one was right", async () => {
     const script = heardRight(debrief("d023"));
     const answers = perfectAnswers(script);
+    const wrote = `[{"proposals": "a\`b\n| ${"x".repeat(5_000)}"}]`;
     let calls = 0;
-    const refusing = (async (input, init) => {
-      if (++calls > 1) return answers(input, init);
-      const failed_generation = JSON.stringify([
-        {
-          name: "submit_proposals",
-          arguments: { proposals: [{ type: "note", target: "SECRET" }] },
-        },
-      ]);
-      return Response.json(
-        { error: { message: "no", code: "tool_use_failed", failed_generation } },
-        { status: 400 },
-      );
-    }) as Fetch;
-    const report = await check([script], () => refusing);
+    const refusing = (async (input, init) =>
+      ++calls > 1
+        ? answers(input, init)
+        : Response.json(
+            { error: { message: "no", code: "json_validate_failed", failed_generation: wrote } },
+            { status: 400 },
+          )) as Fetch;
+    const refused: RefusedAnswers = new Map();
+    const report = await check([script], () => keepRefused(refusing, script, refused), SMALL, {
+      refused,
+    });
+    const [first, second] = report.results[0]?.turns ?? [];
     expect(report.results[0]?.score.right).toBe(3);
-    expect(report.results[0]?.turns[0]?.rejections.length).toBeGreaterThan(0);
-    expect(quickMarkdown(report, "Run B")).toMatch(/turn 1: Groq refused \S+ \(\w+\)/);
-    expect(JSON.stringify(report)).not.toContain("SECRET");
+    expect(first?.rejections.length).toBeGreaterThan(0);
+    expect(first?.refused).toHaveLength(1);
+    expect(first?.refused[0]).toHaveLength(4_001);
+    expect(second?.refused).toEqual([]);
+    const markdown = quickMarkdown(report, "Run B");
+    expect(markdown).toMatch(/turn 1: Groq refused \S.* \(\w+\)/);
+    // On one line, inside its own code marks, and cut.
+    const line = markdown.split("\n").find((text) => text.startsWith("  - Groq refused: "));
+    expect(line).toMatch(/^ {2}- Groq refused: `\[\{"proposals": "a'b \| x+…`$/);
+    expect(line?.length).toBeLessThan(1_100);
+    expect(markdown).toContain("- **d023 turn 1** (right in the end), heard `");
+    expect(markdown).not.toContain("**d023 turn 2**");
+  });
+
+  it("shows what was heard and the cards for a turn that went wrong", async () => {
+    const script = heardIn(RUN_B, debrief("d001")) as DebriefScript;
+    const report = await check([script], perfectAnswers);
+    const turns = report.results[0]?.turns ?? [];
+    expect(turns.map(({ heard }) => heard)).toEqual(
+      RUN_B.results[0]?.turns.map(({ transcript }) => transcript),
+    );
+    expect(turns.every(({ cards, proposals }) => cards.length === proposals)).toBe(true);
+    const wrong = {
+      ...report,
+      results: report.results.map((result) => ({
+        ...result,
+        turns: result.turns.map((turn) => ({ ...turn, problems: turn.index < 2 ? ["off"] : [] })),
+      })),
+    };
+    const markdown = quickMarkdown(wrong, "Run B");
+    expect(markdown).toContain(
+      "- **d001 turn 1**, heard `Just left Acme Dynamics in Columbus. Dana Lee",
+    );
+    expect(markdown).toMatch(
+      / {2}- card 1: `note on Acme Dynamics \(co_011\), from ".+": body ".+"`/,
+    );
+    expect(markdown).not.toContain("**d001 turn 3**");
+  });
+
+  it("claims no earlier score, and says how the words were heard, for scripts Run B didn't play", async () => {
+    const script = heardRight(debrief("d003"));
+    const report = await check([script], perfectAnswers, SMALL, { ownWords: new Set(["d003"]) });
+    const markdown = quickMarkdown(report, "Run B");
+    expect(markdown).toContain("**All scripts: 3 of 3 suggestions right, 0 asked");
+    expect(markdown).toContain("| Script | Right | Asked | Wrong | Missed | Problems |");
+    expect(markdown).toContain("These scripts were sent as written, as if every word had been");
+    expect(markdown).not.toMatch(/before\)|Before|d018|tuned|What was heard/);
   });
 
   it("stops, and says so, when Groq's day has run out", async () => {

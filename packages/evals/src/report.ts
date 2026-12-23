@@ -11,7 +11,7 @@
 // own overhead, not the latency a rep feels: that's the live run's (G1b).
 import { ModelRejection, TurnOutcome } from "@earshot/core";
 import { z } from "zod";
-import { TUNED_SCRIPTS } from "./live";
+import { QUOTED_SCRIPT, TUNED_SCRIPTS } from "./live";
 
 export const EVAL_REPORT_VERSION = 1;
 export const BASELINE_VERSION = 1;
@@ -341,32 +341,69 @@ function accountHeading(results: readonly EvalScriptResult[]): string {
   return `, account chosen before Start in ${chosen} of ${results.length}`;
 }
 
+/** A script's score, and the same script's in an earlier run, or null. */
+export interface ScoredScript {
+  readonly script: string;
+  readonly score: EvalScore;
+  readonly before: EvalScore | null;
+}
+
 /**
- * The live total that counts, per pair: without the scripts Earshot was tuned on. Nothing when a run
- * has none of those, or nothing else.
+ * The totals to quote: without `QUOTED_SCRIPT`, as in every run so far, and, when some of the scripts
+ * weren't tuned on, theirs first. Then which ones were, since a good score on those proves less.
  */
-function untunedLines(results: readonly EvalScriptResult[], before: EvalReport | null): string[] {
-  const lines: string[] = [];
-  const live = results.filter((result) => result.mode === "live" && result.score);
-  const pairs = new Set(live.map(pairOf));
-  const scores = (group: readonly EvalScriptResult[]) =>
-    group.flatMap((result) => (result.score ? [result.score] : []));
-  for (const pair of pairs) {
-    const group = live.filter((result) => pairOf(result) === pair);
-    const rest = group.filter((result) => !TUNED_SCRIPTS.includes(result.script));
-    if (rest.length === group.length || rest.length === 0) continue;
-    const tuned = TUNED_SCRIPTS.filter((id) => group.some((result) => result.script === id));
-    const earlier = rest.flatMap((result) => earlierScore(before, result) ?? []);
-    lines.push(
-      `**Without ${tuned.join(", ")}, which Earshot was tuned on: ${scoreTotals(scores(rest))}**${pairs.size > 1 ? ` (${pair})` : ""}.`,
+export function headlineLines(
+  results: readonly ScoredScript[],
+  beforeName: string | null,
+  of = "",
+): string[] {
+  const total = (label: string, group: readonly ScoredScript[]) => {
+    const earlier = group.flatMap(({ before }) => before ?? []);
+    return [
+      `**${label}${of}: ${scoreTotals(group.map(({ score }) => score))}.**`,
       "",
       // Only like with like: an earlier run that lacks one of these scripts has no such total.
-      ...(before && earlier.length === rest.length
-        ? [`Before (${before.createdAt.slice(0, 10)}): ${scoreTotals(earlier)}.`, ""]
+      ...(beforeName !== null && earlier.length === group.length
+        ? [`Before (${beforeName}): ${scoreTotals(earlier)}.`, ""]
         : []),
-    );
+    ];
+  };
+  if (results.length === 0) return [];
+  const isTuned = ({ script }: ScoredScript) => TUNED_SCRIPTS.includes(script);
+  const tuned = results.filter(isTuned);
+  const fresh = results.filter((result) => !isTuned(result));
+  const unquoted = results.filter(({ script }) => script !== QUOTED_SCRIPT);
+  const lines: string[] = [];
+  if (tuned.length > 0 && fresh.length > 0) {
+    lines.push(...total("Without the scripts Earshot was tuned on", fresh));
+  }
+  if (unquoted.length > 0 && unquoted.length < results.length) {
+    lines.push(...total(`Without ${QUOTED_SCRIPT}`, unquoted));
+  } else {
+    lines.push(...total("All scripts", results));
+  }
+  if (tuned.length > 0) {
+    const which = fresh.length > 0 ? tuned.map(({ script }) => script).join(", ") : "all of these";
+    lines.push(`Earshot was tuned on ${which}, so a good score there proves less.`, "");
   }
   return lines;
+}
+
+/** Those totals for a live run, per pair. */
+function liveHeadline(results: readonly EvalScriptResult[], before: EvalReport | null): string[] {
+  const live = results.filter((result) => result.mode === "live" && result.score);
+  const pairs = [...new Set(live.map(pairOf))];
+  return pairs.flatMap((pair) =>
+    headlineLines(
+      live.flatMap((result) =>
+        result.score && pairOf(result) === pair
+          ? [{ script: result.script, score: result.score, before: earlierScore(before, result) }]
+          : [],
+      ),
+      before?.createdAt.slice(0, 10) ?? null,
+      pairs.length > 1 ? ` (${pair})` : "",
+    ),
+  );
 }
 
 /** The same script's score, on the same pair, in an earlier run. */
@@ -426,7 +463,7 @@ export function reportMarkdown(report: EvalReport, options: ReportMarkdownOption
   ];
   if (results.length === 0) return [...lines, "No results.", ""].join("\n");
   const before = options.before ?? null;
-  lines.push(...untunedLines(results, before));
+  lines.push(...liveHeadline(results, before));
 
   const turns = results.flatMap((result) => result.turns);
   const okTurns = turns.filter((turn) => turn.problems.length === 0).length;
