@@ -75,6 +75,8 @@ Groq now holds less room for each answer (1,024 tokens, not 3,072), so on the fr
 
 A rep can also choose the call's account before talking, on the start screen or from the account's page, and give a card without a record one in Capture or the Inbox. Checked with the fake providers only. Decisions: [ADR-0035](docs/adr/0035-the-review-inbox.md), [ADR-0038](docs/adr/0038-corrections-and-follow-up-questions.md)
 
+Before anybody but the owner can reach a hosted copy, it has to be safe for them (from December 23, 2026). Only invited people can create an account there. [Decision](docs/adr/0072-invite-only-accounts.md) Saved AI keys belong to the person who saved them, so the next one to sign in on that browser finds none, and deleting an account removes its keys there. [Decision](docs/adr/0073-saved-keys-belong-to-a-person.md) Both are tested locally and in CI, not on a real deployment.
+
 ### Phase 6 gate evidence
 
 | Gate | Observed outcome | Evidence |

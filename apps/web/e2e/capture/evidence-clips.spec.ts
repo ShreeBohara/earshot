@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import { seriousViolations } from "../support/axe";
-import { signInAsNewUser } from "../support/sign-in";
+import { signInAsNewUser, signOut } from "../support/sign-in";
 import { openFakeCapture, proposalCards, sayWithSpace, waitUntilReady } from "./support";
 
 // Evidence clips (Phase 5 spec WP9; ADR-0036) with Chrome's fake microphone: the capture screen says
@@ -166,9 +166,7 @@ test("a turn's audio stays on this device: the tray plays it, nothing uploads it
   }
 
   // Sign out from the account menu: every clip goes, and the key with them.
-  await page.getByRole("button", { name: /^Account menu for / }).click();
-  await page.getByRole("menuitem", { name: "Sign out" }).click();
-  await expect(page).toHaveURL(/^http:\/\/localhost:\d+\/$/, { timeout: 30_000 });
+  await signOut(page);
   expect(await evidenceStore(page)).toEqual({ clips: [], keys: [] });
 });
 

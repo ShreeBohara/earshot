@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  DeviceKeyStore,
+  type DeviceKeyStore,
   isProviderId,
   PROVIDERS,
   type Provider,
@@ -22,6 +22,7 @@ import { checkKey } from "@/lib/keys/client";
 import { requestPersistenceOnce } from "@/lib/keys/device-storage";
 import { nextProvider, OFFERED_PROVIDERS, unusedKeyNote } from "@/lib/keys/needs";
 import { describeProblem } from "@/lib/keys/reasons";
+import { savedKeys } from "@/lib/keys/saved";
 import type { KeyProblem } from "@/lib/keys/types";
 import {
   AddKeyForm,
@@ -32,6 +33,7 @@ import {
 import { DebriefNeeds } from "./debrief-needs";
 import { KeyList, type KeyListItem } from "./key-list";
 import type { KeyStatus } from "./key-status";
+import { useKeysPerson } from "./saved-keys-provider";
 
 const USES: Record<Provider["use"], string> = {
   llm: "language models",
@@ -56,6 +58,8 @@ const slotId = (provider: string, label: string) => `${provider}:${label}`;
 type DeviceKeys =
   | { status: "loading" }
   | { status: "unavailable" }
+  /** This browser stopped being this person's while the page was open. */
+  | { status: "closed" }
   | { status: "ready"; keys: readonly StoredKeyMeta[] };
 
 type DeviceKeysApi = {
@@ -70,73 +74,71 @@ type DeviceKeysApi = {
 
 const DeviceKeysContext = createContext<DeviceKeysApi | null>(null);
 
+const CLOSED: DeviceKeys = { status: "closed" };
+
 /**
- * This browser's key store (`DeviceKeyStore`: AES-GCM in IndexedDB, under a key JavaScript can't
- * read), shared by the panels on the Keys page. It holds metadata in state, never a key.
+ * The signed-in person's keys in this browser (`DeviceKeyStore`: AES-GCM in IndexedDB, under a key
+ * JavaScript can't read), shared by the panels on the Keys page. It holds metadata in state, never a
+ * key, and asks lib/keys/saved.ts before every use whether the keys are still theirs to use here.
  */
 export function DeviceKeysProvider({ children }: { children: ReactNode }) {
-  const [store, setStore] = useState<DeviceKeyStore | null>(null);
-  const [state, setState] = useState<DeviceKeys>({ status: "loading" });
+  const person = useKeysPerson();
+  const [read, setRead] = useState<DeviceKeys>({ status: "loading" });
+  const state: DeviceKeys = person === null ? CLOSED : read;
 
   useEffect(() => {
+    if (person === null) return;
     let cancelled = false;
     (async () => {
+      let next: DeviceKeys;
       try {
-        const opened = await DeviceKeyStore.open();
-        const keys = await opened.list();
-        if (cancelled) return;
-        setStore(opened);
-        setState({ status: "ready", keys });
+        const store = await savedKeys.of(person);
+        next = store ? { status: "ready", keys: await store.list() } : { status: "unavailable" };
       } catch {
         // No IndexedDB (some private windows), or WebCrypto refused.
-        if (!cancelled) setState({ status: "unavailable" });
+        next = { status: "unavailable" };
       }
+      if (!cancelled) setRead(next);
     })();
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [person]);
 
-  const refresh = useCallback(async (opened: DeviceKeyStore) => {
-    setState({ status: "ready", keys: await opened.list() });
-  }, []);
+  /** Changes the store and reads it again. False when it isn't there to change, or it failed. */
+  const change = useCallback(
+    async (work: (store: DeviceKeyStore) => Promise<unknown>): Promise<boolean> => {
+      try {
+        const store = person === null ? undefined : await savedKeys.of(person);
+        if (!store) return false;
+        await work(store);
+        setRead({ status: "ready", keys: await store.list() });
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    [person],
+  );
 
   const api = useMemo<DeviceKeysApi>(
     () => ({
       state,
-      async save(provider, label, key, checked) {
-        if (!store) return false;
-        try {
+      save: (provider, label, key, checked) =>
+        change(async (store) => {
           await store.put(provider, label, key);
           // A key is kept on this device now: ask the browser, once, to keep the site's storage.
           void requestPersistenceOnce();
           if (checked) await store.markValidated(provider, label);
-          await refresh(store);
-          return true;
-        } catch {
-          return false;
-        }
-      },
-      async remove(provider, label) {
-        if (!store) return false;
-        try {
-          await store.remove(provider, label);
-          await refresh(store);
-          return true;
-        } catch {
-          return false;
-        }
-      },
-      async reveal(provider, label) {
-        return store?.get(provider, label);
-      },
-      async markChecked(provider, label) {
-        if (!store) return;
-        await store.markValidated(provider, label);
-        await refresh(store);
+        }),
+      remove: (provider, label) => change((store) => store.remove(provider, label)),
+      reveal: async (provider, label) =>
+        person === null ? undefined : (await savedKeys.of(person))?.get(provider, label),
+      markChecked: async (provider, label) => {
+        await change((store) => store.markValidated(provider, label));
       },
     }),
-    [state, store, refresh],
+    [state, person, change],
   );
 
   return <DeviceKeysContext.Provider value={api}>{children}</DeviceKeysContext.Provider>;
@@ -172,6 +174,23 @@ export function DeviceKeysPanel() {
 
   if (device.state.status === "loading") {
     return <p className="text-muted-foreground text-sm">Loading the keys on this device…</p>;
+  }
+  if (device.state.status === "closed") {
+    return (
+      <p
+        role="status"
+        className="rounded-lg border border-state-conflict-border bg-state-conflict-bg px-3 py-2 text-sm text-state-conflict-text"
+      >
+        You signed out in another tab, or somebody else signed in there, so your keys are closed
+        here.{" "}
+        <a
+          href="/settings/keys"
+          className="rounded-sm underline underline-offset-4 outline-none focus-visible:focus-ring"
+        >
+          Reload this page
+        </a>
+      </p>
+    );
   }
   if (device.state.status === "unavailable") {
     return (

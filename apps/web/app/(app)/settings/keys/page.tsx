@@ -32,8 +32,10 @@ export default async function KeysSettingsPage() {
           title="On this device"
           description={
             <>
-              Keys are encrypted in this browser. It sends each key directly to its provider.
-              Clearing this site’s data deletes these keys. Each device needs its own.
+              Keys are encrypted in this browser. It sends each key directly to its provider. They
+              stay here when you sign out, and Earshot opens them only for you. On a shared
+              computer, choose “Sign out and remove my keys” in the account menu. Clearing this
+              site’s data deletes them. Each device needs its own.
             </>
           }
         >

@@ -93,6 +93,7 @@ export default async function AccountSettingsPage() {
         description="Permanently delete your account and your workspace, with everything in it."
       >
         <DeleteAccount
+          viewerId={viewer.user.id}
           email={viewer.user.email}
           workspaceName={viewer.workspaceName}
           fresh={fresh}

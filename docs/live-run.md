@@ -16,7 +16,7 @@ Find somewhere quiet. Any day works. Earshot opens in your default browser: Chro
 
    After a minute or two it says "Earshot is ready", and your browser opens on **Settings → Keys**, already signed in as a test user with made-up customers. Leave Terminal open. If you're ever signed out, press Enter there and the browser opens signed in again.
 
-2. **Add your two keys,** unless they're still there from last time. Choose Deepgram, paste its key, and click **Check and save**. Do the same for Groq. Each should show a green **Checked**.
+2. **Add your two keys,** unless they're still there from last time. (They belong to this copy's test user, so deleting `apps/web/.data/` means adding them again.) Choose Deepgram, paste its key, and click **Check and save**. Do the same for Groq. Each should show a green **Checked**.
 
 3. **Open Capture** (top right). The page should show Deepgram Nova-3 and Groq. When it asks about a second witness, keep **Yes** and click **Save choice**. Under "Which account was this call with?", choose **Coastal Power Systems**. Then click **Start debrief** and allow the microphone.
 

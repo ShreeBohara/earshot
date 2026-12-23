@@ -4,6 +4,7 @@ import type { StoredKeyMeta } from "@earshot/keys";
 import { useEffect, useId, useState } from "react";
 import { browserDeviceKeys } from "@/lib/capture/keys";
 import { hasGroqKey, WITNESS_COPY, type WitnessSetting } from "@/lib/capture/witness";
+import { useKeysPerson } from "../keys/saved-keys-provider";
 import { CaptureLink } from "./link";
 import { useWitnessSetting } from "./use-witness-setting";
 
@@ -19,13 +20,14 @@ type Keys =
  */
 export function WitnessSettings() {
   const [setting, save] = useWitnessSetting();
+  const person = useKeysPerson();
   const [keys, setKeys] = useState<Keys>({ status: "loading" });
   const [saved, setSaved] = useState(false);
   const descriptionId = useId();
 
   useEffect(() => {
     let cancelled = false;
-    browserDeviceKeys()
+    browserDeviceKeys(person)
       .list()
       .then(
         (list) => !cancelled && setKeys({ status: "ready", keys: list }),
@@ -34,7 +36,7 @@ export function WitnessSettings() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [person]);
 
   const groq = keys.status === "ready" && hasGroqKey(keys.keys);
   // Unanswered reads as off: nothing goes to Groq without a yes.

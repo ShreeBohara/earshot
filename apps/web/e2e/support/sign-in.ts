@@ -37,14 +37,14 @@ async function linkPrintedAfter(offset: number, nonce: string): Promise<string> 
   );
 }
 
+const newNonce = () => `e2e${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
+
 /**
- * Signs up a new user through the sign-in page and the magic link it sends, and returns their
- * address. New users land on onboarding. The link is found by a nonce in its callback URL, which
- * the console prints but nothing else uses, so tests in parallel never take each other's links.
+ * Asks for a sign-in link on the sign-in page and opens it. The link is found by a nonce in its
+ * callback URL, which the console prints but nothing else uses, so tests in parallel never take
+ * each other's links.
  */
-export async function signInAsNewUser(page: Page): Promise<string> {
-  const nonce = `e2e${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
-  const email = `${nonce}@earshot.example`;
+async function openSignInLink(page: Page, email: string, nonce: string): Promise<void> {
   await page.goto(`/sign-in?next=${encodeURIComponent(`/home?from=${nonce}`)}`);
   const offset = await logSize();
   // On a cold dev server the form can take its address and the click before it hydrates, and a
@@ -59,6 +59,30 @@ export async function signInAsNewUser(page: Page): Promise<string> {
     await expect(sent).toBeVisible({ timeout: 10_000 });
   }).toPass({ timeout: 60_000 });
   await page.goto(await linkPrintedAfter(offset, nonce));
+}
+
+/** Signs up a new user, and returns their address. New users land on onboarding. */
+export async function signInAsNewUser(page: Page): Promise<string> {
+  const nonce = newNonce();
+  const email = `${nonce}@earshot.example`;
+  await openSignInLink(page, email, nonce);
   await expect(page).toHaveURL(/\/onboarding$/);
   return email;
+}
+
+/** Signs in somebody who has an account. */
+export async function signInAgain(page: Page, email: string): Promise<void> {
+  const nonce = newNonce();
+  await openSignInLink(page, email, nonce);
+  await expect(page).toHaveURL(new RegExp(`/home\\?from=${nonce}$`));
+}
+
+/** Signs out from the account menu, by the item with this name, and lands on the front page. */
+export async function signOut(
+  page: Page,
+  item: "Sign out" | "Sign out and remove my keys" = "Sign out",
+): Promise<void> {
+  await page.getByRole("button", { name: /^Account menu for / }).click();
+  await page.getByRole("menuitem", { name: item, exact: true }).click();
+  await expect(page).toHaveURL(/^http:\/\/localhost:\d+\/$/, { timeout: 30_000 });
 }

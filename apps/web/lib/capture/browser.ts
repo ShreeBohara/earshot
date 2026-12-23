@@ -31,11 +31,12 @@ function adapterFor(option: SttOption) {
   }
 }
 
-export function createBrowserCaptureController(): CaptureController {
+/** `viewerId` is the signed-in person, whose saved keys the debriefs run on. */
+export function createBrowserCaptureController(viewerId: string): CaptureController {
   const browser = typeof window !== "undefined";
   return new CaptureController({
     fetch: (input, init) => globalThis.fetch(input, init),
-    keys: browserDeviceKeys(),
+    keys: browserDeviceKeys(viewerId),
     openMicrophone: () => openMicrophone(),
     createAudioContext: () => {
       try {

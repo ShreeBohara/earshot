@@ -29,10 +29,17 @@ export const CAPTURE_PATH = "/capture";
 /**
  * Holds the one capture controller for the signed-in app. It lives in `(app)/layout.tsx`, which
  * client navigation doesn't remount, so a debrief survives moving between pages and the docked
- * mini-session can keep it going. Leaving the signed-in app ends capture.
+ * mini-session can keep it going. Leaving the signed-in app ends capture. Debriefs run on the
+ * viewer's own saved keys.
  */
-export function CaptureSessionProvider({ children }: { children: ReactNode }) {
-  const [controller] = useState(createBrowserCaptureController);
+export function CaptureSessionProvider({
+  viewerId,
+  children,
+}: {
+  viewerId: string;
+  children: ReactNode;
+}) {
+  const [controller] = useState(() => createBrowserCaptureController(viewerId));
   const pathname = usePathname();
   const mounts = useRef(0);
 

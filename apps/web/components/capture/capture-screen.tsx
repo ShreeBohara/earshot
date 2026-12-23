@@ -15,6 +15,7 @@ import { defaultSelection, type ProviderSelection, providerChoices } from "@/lib
 import { WITNESS_COPY, witnessPromptDue } from "@/lib/capture/witness";
 import { browserStorage } from "@/lib/evidence/setting";
 import { ClipsNotice, useClipsNotice } from "../evidence/clips-notice";
+import { useKeysPerson } from "../keys/saved-keys-provider";
 import { CaptureRecap } from "../recap/capture-recap";
 import { AccountPicker } from "./account-picker";
 import { AllDonePrompt, AllDoneStatus } from "./all-done-prompt";
@@ -106,6 +107,7 @@ export function CaptureScreen({
   accounts: CaptureAccounts;
 }) {
   const controller = useCaptureController();
+  const keysPerson = useKeysPerson();
   const ui = useCaptureUi();
   const live = useSessionState(ui.store);
   const state = ui.paused ? ui.frozen : live;
@@ -137,8 +139,12 @@ export function CaptureScreen({
     };
   }, [controller]);
 
+  // Read again if another tab signs out: this browser's keys aren't this person's to list then.
   useEffect(() => {
     void controller.loadKeys();
+  }, [controller, keysPerson]);
+
+  useEffect(() => {
     if (readSpeakPreference()) {
       controller.setSpokenConfirmations(true);
     }

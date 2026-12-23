@@ -203,9 +203,9 @@ export function StartProblemNotice({ problem }: { problem: StartProblem }) {
       return <NoKeyNotice missing={problem.missing} />;
     case "keys_unavailable":
       return (
-        <CaptureNotice tone="warning" icon={KeyRoundIcon} title="This browser can’t open its keys">
-          Its storage is turned off, as in some private windows. Open Earshot in a regular window,
-          or add keys again in Settings → Keys.
+        <CaptureNotice tone="warning" icon={KeyRoundIcon} title="This browser can’t open your keys">
+          You may have signed out in another tab, or this browser’s storage is turned off, as in
+          some private windows. Reload this page, or open Earshot in a regular window.
         </CaptureNotice>
       );
     case "offline":
