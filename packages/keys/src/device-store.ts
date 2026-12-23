@@ -41,11 +41,12 @@ export interface KeyBackend {
   getSecret(id: string): Promise<SecretRecord | undefined>;
   putSecret(record: SecretRecord): Promise<void>;
   /**
-   * Replaces the record at `id` with `record`, in one transaction. Does nothing when `id` is gone,
-   * so a tab still upgrading can't bring back a key another tab removed. A newer key already in the
-   * record's place stays.
+   * Replaces `from`, as it was read, with `to`, in one transaction. Does nothing when `from` is
+   * gone, so a tab still upgrading can't bring back a key another tab removed. A newer key already
+   * in `to`'s place stays. Resolves to false, with nothing changed, when another tab has saved a
+   * key over `from` since: that one has to be read first.
    */
-  moveSecret(id: string, record: SecretRecord): Promise<void>;
+  moveSecret(from: SecretRecord, to: SecretRecord): Promise<boolean>;
   deleteSecret(id: string): Promise<void>;
   /** Deletes every record that `matches`, in one transaction. */
   deleteSecrets(matches: (record: SecretRecord) => boolean): Promise<void>;
@@ -117,17 +118,22 @@ export async function indexedDbBackend(
     keepHeir: (owner) => keep(HEIR_ID, owner),
     getSecret: async (id) => (await settle(read("secrets").get(id))) as SecretRecord | undefined,
     putSecret: (record) => write("secrets", (secrets) => secrets.put(record)),
-    moveSecret: (id, record) =>
-      write("secrets", (secrets) => {
-        const old = secrets.get(id);
-        const place = secrets.get(record.id);
+    moveSecret: async (from, to) => {
+      let unchanged = true;
+      await write("secrets", (secrets) => {
+        const old = secrets.get(from.id);
+        const place = secrets.get(to.id);
         // Requests in a transaction finish in order, so `old` has its result by now.
         place.onsuccess = () => {
           if (!old.result) return;
-          if (!isNewer(place.result as SecretRecord | undefined, record)) secrets.put(record);
-          secrets.delete(id);
+          unchanged = isSameSave(old.result as SecretRecord, from);
+          if (!unchanged) return;
+          if (!isNewer(place.result as SecretRecord | undefined, to)) secrets.put(to);
+          secrets.delete(from.id);
         };
-      }),
+      });
+      return unchanged;
+    },
     deleteSecret: (id) => write("secrets", (secrets) => secrets.delete(id)),
     deleteSecrets: (matches) =>
       write("secrets", (secrets) => {
@@ -160,10 +166,13 @@ export function memoryBackend(): KeyBackend {
     putSecret: async (record) => {
       secrets.set(record.id, record);
     },
-    moveSecret: async (id, record) => {
-      if (!secrets.has(id)) return;
-      if (!isNewer(secrets.get(record.id), record)) secrets.set(record.id, record);
-      secrets.delete(id);
+    moveSecret: async (from, to) => {
+      const old = secrets.get(from.id);
+      if (!old) return true;
+      if (!isSameSave(old, from)) return false;
+      if (!isNewer(secrets.get(to.id), to)) secrets.set(to.id, to);
+      secrets.delete(from.id);
+      return true;
     },
     deleteSecret: async (id) => {
       secrets.delete(id);
@@ -173,6 +182,11 @@ export function memoryBackend(): KeyBackend {
     },
     listSecrets: async () => [...secrets.values()],
   };
+}
+
+/** Whether `current` is still the save that was `read`. Each one is encrypted with its own `iv`. */
+function isSameSave(current: SecretRecord, read: SecretRecord): boolean {
+  return current.iv.every((byte, index) => byte === read.iv[index]);
 }
 
 /** Whether the key already in a place was saved after `record`. The dates are ISO, so text compares. */
@@ -337,7 +351,9 @@ export class DeviceKeyStore {
         // Not written under this browser's wrapping key, so nobody can read it. `removeAll` takes it.
         continue;
       }
-      await this.#backend.moveSecret(record.id, await this.#seal(secret, toMeta(record)));
+      const mine = await this.#seal(secret, toMeta(record));
+      // An old tab just saved another key over this one. Start again, to take that one instead.
+      if (!(await this.#backend.moveSecret(record, mine))) return this.#takeUnowned();
     }
   }
 }

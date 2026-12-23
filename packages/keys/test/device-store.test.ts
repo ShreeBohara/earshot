@@ -259,8 +259,30 @@ describe("keys saved before keys had owners", () => {
     const [mine] = (await storage.listSecrets()) as [SecretRecord];
     await ana.remove("groq", "default");
     // A second tab read the old record before that, and only now gets to move it.
-    await storage.moveSecret(old.id, mine);
+    await storage.moveSecret(old, mine);
     expect(await storage.listSecrets()).toEqual([]);
+  });
+
+  it("go over as the newest one when an old tab saves a key during the upgrade", async () => {
+    const { before, backend } = await browser();
+    const old = await before(at("2026-12-01T09:00:00.000Z"));
+    await old.put("groq", "default", SECRET);
+    const storage = await backend();
+    let saved = false;
+    const ana = await DeviceKeyStore.open({
+      owner: ANA,
+      backend: {
+        ...storage,
+        // The upgrade has read the first key by now, and is about to move it.
+        moveSecret: async (from, to) => {
+          if (!saved) await old.put("groq", "default", OTHER);
+          saved = true;
+          return storage.moveSecret(from, to);
+        },
+      },
+    });
+    expect(await ana.get("groq", "default")).toBe(OTHER);
+    expect(await storage.listSecrets()).toHaveLength(1);
   });
 
   it("lose to a newer key in the same slot, and win over an older one", async () => {
