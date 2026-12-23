@@ -250,7 +250,7 @@ describe("reportMarkdown", () => {
     expect(markdown).toContain(withoutQuoted);
     expect(markdown).toContain("Earshot was tuned on all of these, so a good score there");
     // With a script it wasn't tuned on, that one's total comes first.
-    const mixed = reportMarkdown(report([...runs, live("d003")]), { title: "Live eval" });
+    const mixed = reportMarkdown(report([...runs, live("d031")]), { title: "Live eval" });
     expect(mixed).toContain(
       "**Without the scripts Earshot was tuned on: 2 of 3 suggestions right, 1 asked, 0 wrong, 0 missed.**\n\n**Without d018: 5 of 9",
     );
@@ -261,7 +261,7 @@ describe("reportMarkdown", () => {
     expect(row("d018")).toContain("| 3 of 3 | 0 | 0 | 0 | 1 of 1 |");
     expect(row("d001")).toMatch(/not recorded \|$/);
     // Nothing to leave out, or an older report with no scores.
-    for (const others of [[live("d003")], [result("d001", [1])]]) {
+    for (const others of [[live("d031")], [result("d001", [1])]]) {
       expect(reportMarkdown(report(others), { title: "x" })).not.toContain("tuned on");
     }
     expect(reportMarkdown(report([live("d018")]), { title: "x" })).toContain(

@@ -60,19 +60,59 @@ export const QUOTED_SCRIPT = "d018";
 
 /**
  * Scripts Earshot was tuned on, so a good score on them proves less: all of the first live run's,
- * whose mistakes the prompt's rules 9 to 13 and `kinds.ts` were written from (ADR-0067). Add a script
- * when a prompt, rule or threshold is changed to fit it.
+ * whose mistakes the prompt's rules 9 to 13 and `kinds.ts` were written from (ADR-0067), and the eight
+ * that chose between models on 2026-12-22, whose mistakes the next rules are written from. Add a
+ * script when a prompt, rule or threshold is changed to fit it.
  */
 export const TUNED_SCRIPTS: readonly string[] = [
   "d001",
   "d002",
+  "d003",
+  "d004",
+  "d005",
+  "d006",
+  "d007",
+  "d008",
   "d009",
   "d010",
+  "d011",
+  "d012",
   "d016",
   QUOTED_SCRIPT,
   "d021",
   "d023",
 ];
+
+/** The hand-written scripts no live run had used on 2026-12-22, in order. */
+const UNUSED_SCRIPTS = [
+  "d013",
+  "d014",
+  "d015",
+  "d017",
+  "d019",
+  "d020",
+  "d022",
+  "d024",
+  "d025",
+  "d026",
+  "d027",
+  "d028",
+  "d029",
+  "d030",
+];
+
+/**
+ * Sets of scripts by name, for the workflow's `scripts` box. They split `UNUSED_SCRIPTS` by place, one
+ * for `next` and one for `holdout`, so what's in a script had no say. `next` is for choosing between
+ * models and prompt rules. `holdout` is for the final check only: once something has been changed
+ * because of it, it can't show how Earshot does on debriefs it wasn't fitted to.
+ */
+export const SCRIPT_SETS = {
+  next: UNUSED_SCRIPTS.filter((_, place) => place % 2 === 0),
+  holdout: UNUSED_SCRIPTS.filter((_, place) => place % 2 === 1),
+} as const;
+
+const isSet = (name: string): name is keyof typeof SCRIPT_SETS => Object.hasOwn(SCRIPT_SETS, name);
 
 /**
  * The account a script assumes is open in Earshot, by name: its `focusEntityId`, or that contact's or
@@ -83,12 +123,16 @@ export function scriptAccount(script: Pick<DebriefScript, "focusEntityId">): str
   return company ? demoEntity(company).name : null;
 }
 
-/** Script ids from `EARSHOT_EVAL_SCRIPTS`, comma-separated; empty means `LIVE_SCRIPTS`. */
+/**
+ * Script ids from `EARSHOT_EVAL_SCRIPTS`, comma-separated, or the name of a set; empty means
+ * `LIVE_SCRIPTS`.
+ */
 export function parseLiveScripts(text: string | undefined): string[] {
   const ids = (text ?? "")
     .split(",")
     .map((id) => id.trim())
-    .filter(Boolean);
+    .filter(Boolean)
+    .flatMap((id) => (isSet(id) ? SCRIPT_SETS[id] : id));
   return ids.length > 0 ? ids : [...LIVE_SCRIPTS];
 }
 

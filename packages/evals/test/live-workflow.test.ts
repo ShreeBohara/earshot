@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { parse } from "yaml";
 import { checkUpload } from "../scripts/upload-io";
-import { QUICK_EFFORTS, QUICK_MODELS } from "../src/quick";
+import { QUICK_EFFORTS, QUICK_MODELS, QUICK_REPEATS, quickProvider } from "../src/quick";
 
 const TEXT = readFileSync(
   new URL("../../../.github/workflows/eval-live.yml", import.meta.url),
@@ -103,14 +103,25 @@ describe("the quick check's job", () => {
     expect(inputs.model).toMatchObject({ type: "choice", options: QUICK_MODELS });
     expect(inputs.model?.default).toBe(QUICK_MODELS[0]);
     expect(inputs.effort).toMatchObject({ type: "choice", options: QUICK_EFFORTS, default: "low" });
+    const repeats = QUICK_REPEATS.map(String);
+    expect(inputs.repeat).toMatchObject({ type: "choice", options: repeats, default: "1" });
+    expect(inputs.rules).toMatchObject({ type: "string", default: "" });
   });
 
-  it("has a budget guard before the key, and gives the key to the run and its check only", () => {
+  it("has a budget guard before the key, and gives the model's key to the run and its check only", () => {
     const keyed = quick.steps.filter((one) => JSON.stringify(one).includes("secrets."));
     expect(keyed.map((one) => one.id)).toEqual(["live", "keycheck"]);
     for (const one of keyed) {
-      expect(JSON.stringify(one).match(/secrets\.\w+/g)).toEqual(["secrets.EVAL_GROQ_KEY"]);
+      // One key or the other, by the model's name; the check looks for the one the run had.
+      expect(one.env).toMatchObject({
+        EVAL_ANTHROPIC_KEY: `\${{ startsWith(inputs.model, 'claude-') && secrets.EVAL_ANTHROPIC_KEY || '' }}`,
+        EVAL_GROQ_KEY: `\${{ !startsWith(inputs.model, 'claude-') && secrets.EVAL_GROQ_KEY || '' }}`,
+      });
+      expect(JSON.stringify(one).match(/secrets\.\w+/g)).toHaveLength(2);
       expect(one.run).not.toContain("secrets.");
+    }
+    for (const model of QUICK_MODELS) {
+      expect(model.startsWith("claude-")).toBe(quickProvider(model) === "anthropic");
     }
     expect(JSON.stringify(quick.env)).not.toContain("secrets.");
     expect(step("live")?.run).toMatch(/^env -u GITHUB_STEP_SUMMARY /);
@@ -118,7 +129,7 @@ describe("the quick check's job", () => {
     expect(guard).toBe(quick.steps.indexOf(keyed[0] as Step) - 1);
     for (const one of [quick.steps[guard], keyed[0]]) {
       expect(one?.run).toContain(
-        '--budget "$BUDGET" --model "$MODEL" --effort "$EFFORT" --scripts "$SCRIPTS"',
+        '--budget "$BUDGET" --model "$MODEL" --effort "$EFFORT" --scripts "$SCRIPTS" --repeat "$REPEAT" --rules "$RULES"',
       );
     }
   });

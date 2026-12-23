@@ -15,6 +15,7 @@ import {
   parseBudget,
   parseLiveScripts,
   parsePairs,
+  SCRIPT_SETS,
   scriptAccount,
   streamDelayMs,
   TUNED_SCRIPTS,
@@ -152,7 +153,22 @@ describe("the default run on Groq's free plan", () => {
   });
 
   it("knows that Earshot was tuned on every script it plays by default", () => {
-    expect([...TUNED_SCRIPTS].sort()).toEqual([...LIVE_SCRIPTS].sort());
+    expect(TUNED_SCRIPTS).toEqual(expect.arrayContaining([...LIVE_SCRIPTS]));
+  });
+
+  it("splits the scripts nobody has used in two, by their place alone", () => {
+    const { next, holdout } = SCRIPT_SETS;
+    expect([next.length, holdout.length]).toEqual([7, 7]);
+    // Every other one, whatever is in them.
+    const unused = [...next, ...holdout].sort();
+    expect(unused.filter((_, place) => place % 2 === 0)).toEqual(next);
+    // With the ones Earshot was tuned on, they're all 30 written by hand, each once.
+    const all = DEBRIEFS.map((script) => script.id).sort();
+    expect([...TUNED_SCRIPTS, ...unused].sort()).toEqual(all);
+    expect(parseLiveScripts("next")).toEqual(next);
+    expect(parseLiveScripts(" holdout ")).toEqual(holdout);
+    expect(parseLiveScripts("d001,next")).toEqual(["d001", ...next]);
+    expect(parseLiveScripts("toString")).toEqual(["toString"]);
   });
 
   it("plays every kind of suggestion but a meeting", () => {
