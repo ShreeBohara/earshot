@@ -127,7 +127,7 @@ describe("a contact card that repeats the CRM", () => {
     const drafts = [contact({ name: "Erin Vale", title: "facilities manager" })];
     const heard = async (faint: string) => {
       const words = text.split(" ").map((word, at) => ({
-        word,
+        w: word,
         startMs: at * 300,
         endMs: at * 300 + 250,
         confidence: word.startsWith(faint) ? 0.4 : 0.95,
