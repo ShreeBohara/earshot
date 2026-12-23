@@ -50,3 +50,4 @@ Nothing that reads the model's answer knew the CRM's titles, emails or phones. `
 - A session started before this field existed has no `held`, and keeps every card.
 - A job said in other words ("runs their supply chain") still makes a card, and still affects the note beside it.
 - The pilot's committed set was built before this rule, so its builder leaves the rule off (`keepsKnownContacts`) and the set rebuilds unchanged.
+- Five debriefs change something about a person that the demo CRM already held. The demo CRM now holds an older title or email for those five (`OUT_OF_DATE` in its seed), so the 200 debriefs score as before: 669 of 726 turns, 2 wrong accounts.
