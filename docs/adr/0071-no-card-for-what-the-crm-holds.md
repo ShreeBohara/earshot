@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (2026-12-22). It runs before ADR-0060's and ADR-0070's reading of a turn's targets, and changes neither. It adds a field to `POST /api/sessions` (ADR-0023).
+Accepted (2026-12-22), amended 2026-12-23: a described job isn't a job title (below). It runs before ADR-0060's and ADR-0070's reading of a turn's targets, and changes neither. It adds a field to `POST /api/sessions` (ADR-0023).
 
 ## Context
 
@@ -28,7 +28,7 @@ Nothing that reads the model's answer knew the CRM's titles, emails or phones. `
 - a new person, a question about which person, or a name spelled another way
 - only part of a name ("Erin"): a session is sent at most 250 records, so the CRM may hold another Erin
 - a field that's new, different, or empty in the CRM
-- a value the quoted words don't say ("runs their supply chain", written as "Supply chain lead")
+- a value the quoted words don't say ("the new head of finance", written as "COO")
 - any other warning on the card, except a title, email or phone that was only heard faintly
 - a person an earlier card of the session changes, because this one may put them back
 
@@ -49,6 +49,21 @@ Nothing that reads the model's answer knew the CRM's titles, emails or phones. `
 
 - **A hash hides a value from view, not from an attack.** Phones and titles are easy to guess, so someone holding the answer could work them out by trying many. Only the signed-in rep's own browser gets it, for contacts in their own workspace. It isn't logged or sent on.
 - A session started before this field existed has no `held`, and keeps every card.
-- A job said in other words ("runs their supply chain") still makes a card, and still affects the note beside it.
 - The pilot's committed set was built before this rule, so its builder leaves the rule off (`keepsKnownContacts`) and the set rebuilds unchanged.
 - Five debriefs change something about a person that the demo CRM already held. The demo CRM now holds an older title or email for those five (`OUT_OF_DATE` in its seed), so the 200 debriefs score as before: 669 of 726 turns, 2 wrong accounts.
+
+## Amendment: a described job isn't a job title (2026-12-23)
+
+"Geoffrey Walsh, who runs their supply chain" made a card with the title "runs supply chain". Accepted, it would have replaced "Supply Chain Lead", and it turned the note beside it into a question.
+
+**The title is left off a contact card when all of these hold.** If nothing else on the card is new, the card isn't made.
+
+- **The words quoted for the title describe the job.** They start with runs, handles, manages, leads, heads, oversees, looks after, takes care of, in charge of, or responsible for. How the model wrote the title doesn't matter.
+- **The card is surely about a person the CRM holds with a title.** A new person, an uncertain link, another company or an empty title keeps the card.
+- **Nothing in the turn says it's news:** "now", "not", "took over", "moved", "promoted", "new", "update" and the like, anywhere in the turn.
+
+Both word lists are short because each fails safely. A verb that isn't listed keeps its card, as before. The words for change are looked for in the whole turn, not only the sentence, because missing one would lose a real change.
+
+**What it gives up:** a change said with none of those words. "Erik Nilsson runs procurement", when the CRM says Supply Chain Lead, makes no card. The browser can't compare the two, since it holds fingerprints and not the title.
+
+**Measured:** the 200 debriefs score as before, and none of their titles starts with a verb.
