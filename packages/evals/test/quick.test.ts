@@ -38,7 +38,7 @@ const RUN_B = EvalReport.parse(
   ),
 );
 const SCRIPTS = LIVE_SCRIPTS.map(debrief);
-const [SMALL, BIG, HAIKU, SONNET] = QUICK_MODELS;
+const [PRODUCT, OTHER, HAIKU, SONNET] = QUICK_MODELS;
 
 /** A clock that only the waits move. */
 function fakeClock() {
@@ -56,7 +56,7 @@ type Fetch = typeof globalThis.fetch;
 async function check(
   scripts: readonly DebriefScript[],
   fetchFor: (script: DebriefScript, run: number) => Fetch,
-  model: QuickModel = SMALL,
+  model: QuickModel = PRODUCT,
   options: Partial<QuickReportOptions> & { budgetUsd?: number } = {},
 ) {
   const clock = fakeClock();
@@ -116,18 +116,18 @@ describe("the quick check", () => {
       bodies.push(String(init?.body));
       return answers(input, init);
     }) as Fetch;
-    const report = await check([script], () => spy, BIG, { effort: "medium" });
+    const report = await check([script], () => spy, OTHER, { effort: "medium" });
     expect(bodies.map((body) => JSON.parse(body).reasoning_effort)).toEqual(
       Array(4).fill("medium"),
     );
-    expect(quickMarkdown(report, "Run B")).toContain(`on ${BIG}, medium effort`);
-    expect(bodies.map((body) => JSON.parse(body).model)).toEqual([BIG, BIG, BIG, BIG]);
+    expect(quickMarkdown(report, "Run B")).toContain(`on ${OTHER}, medium effort`);
+    expect(bodies.map((body) => JSON.parse(body).model)).toEqual([OTHER, OTHER, OTHER, OTHER]);
     expect(bodies[1]).toContain(
       "expansion deal to $42,000. And move it to presentation scheduled.",
     );
-    expect(report.model).toBe(BIG);
-    expect(report.costUsd).toBeCloseTo(quickCostUsd(BIG, report.usage), 8);
-    expect(report.costUsd).toBeGreaterThan(1.9 * quickCostUsd(SMALL, report.usage));
+    expect(report.model).toBe(OTHER);
+    expect(report.costUsd).toBeCloseTo(quickCostUsd(OTHER, report.usage), 8);
+    expect(quickCostUsd(PRODUCT, report.usage)).toBeGreaterThan(1.9 * report.costUsd);
   });
 
   it("shows an answer Groq refused, and why, even when the next one was right", async () => {
@@ -143,7 +143,7 @@ describe("the quick check", () => {
             { status: 400 },
           )) as Fetch;
     const refused: RefusedAnswers = new Map();
-    const report = await check([script], () => keepRefused(refusing, script, refused), SMALL, {
+    const report = await check([script], () => keepRefused(refusing, script, refused), PRODUCT, {
       refused: [refused],
     });
     const [first, second] = report.runs[0]?.results[0]?.turns ?? [];
@@ -200,7 +200,7 @@ describe("the quick check", () => {
     // Never tuned on, and the report says to keep it so.
     const fresh = debrief(SCRIPT_SETS.holdout[0] as string);
     const script = heardRight(fresh);
-    const report = await check([script], (script) => perfectAnswers(script), SMALL, {
+    const report = await check([script], (script) => perfectAnswers(script), PRODUCT, {
       ownWords: new Set([fresh.id]),
     });
     const markdown = quickMarkdown(report, "Run B");
@@ -233,7 +233,7 @@ describe("the quick check", () => {
   });
 
   it("fits a day of Groq's free plan on either model, and knows no other", () => {
-    for (const model of [SMALL, BIG]) {
+    for (const model of [PRODUCT, OTHER]) {
       const plan = { scripts: SCRIPTS, model, effort: "low" } as const;
       const estimate = estimateQuick(plan);
       expect(estimate).toMatchObject({ requests: 31, tokens: 136_400, fitsFreeDay: true });
@@ -248,11 +248,11 @@ describe("the quick check", () => {
       expect(twice).toMatchObject({ requests: 62, tokens: 272_800, fitsFreeDay: false });
       expect(twice.totalUsd).toBeCloseTo(2 * estimate.totalUsd, 10);
     }
-    expect(parseQuickModel("")).toBe(SMALL);
+    expect(parseQuickModel("")).toBe(PRODUCT);
     expect(() => parseQuickModel("openai/gpt-oss-7b")).toThrow(/--model is/);
-    expect(parseQuickEffort("", SMALL)).toBe("low");
+    expect(parseQuickEffort("", PRODUCT)).toBe("low");
     expect(parseQuickEffort("medium", SONNET)).toBe("medium");
-    expect(() => parseQuickEffort("high", BIG)).toThrow(/--effort is low or medium/);
+    expect(() => parseQuickEffort("high", OTHER)).toThrow(/--effort is low or medium/);
     // Haiku gets what the product sends, which is no effort.
     expect(parseQuickEffort("low", HAIKU)).toBeNull();
     expect(() => parseQuickEffort("medium", HAIKU)).toThrow(/doesn't apply to claude-haiku/);
@@ -275,13 +275,13 @@ describe("the quick check", () => {
         });
         return run === 1 && script.id === "d023" ? silent : answers;
       },
-      SMALL,
+      PRODUCT,
       { repeat: 3 },
     );
     expect(report).toMatchObject({ complete: true, repeat: 3, requests: 21 });
     expect(report.usage.inputTokens).toBeGreaterThan(0);
     const markdown = quickMarkdown(report, "Run B");
-    expect(markdown).toContain(`on ${SMALL}, low effort, 3 runs`);
+    expect(markdown).toContain(`on ${PRODUCT}, low effort, 3 runs`);
     expect(markdown).toMatch(
       /\*\*All scripts: on average 5\.\d \([45] to 6\) of 6 suggestions right, 0 asked, 0 wrong, 0\.\d \(0 to [12]\) missed\.\*\*/,
     );
@@ -297,7 +297,7 @@ describe("the quick check", () => {
     const scripts = [heardRight(debrief("d023"))];
     const answers = (script: DebriefScript) => perfectAnswers(script);
     const { costUsd } = await check(scripts, answers);
-    const report = await check(scripts, answers, SMALL, { repeat: 3, budgetUsd: 2.5 * costUsd });
+    const report = await check(scripts, answers, PRODUCT, { repeat: 3, budgetUsd: 2.5 * costUsd });
     expect(report.runs.map(({ complete }) => complete)).toEqual([true, true, false]);
     expect(report.complete).toBe(false);
     expect(report.costUsd).toBeLessThan(3 * costUsd);
@@ -333,7 +333,7 @@ describe("timeAnswers", () => {
     const report = await check(
       [heardRight(debrief("d023"))],
       (script) => perfectAnswers(script),
-      SMALL,
+      PRODUCT,
       { times, rehearsal: false },
     );
     expect(quickMarkdown(report, "Run B")).toContain(

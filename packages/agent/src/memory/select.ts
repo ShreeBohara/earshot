@@ -8,11 +8,11 @@
 import { lexicalRank, type TimelineSource, timelineAt } from "@earshot/understanding/timeline";
 
 /**
- * The turns' share of a prompt, in estimated tokens. About 170 turns of 140 characters. It keeps a
- * question cheap on either model, and the whole request, with the instructions, the tool and the
- * answer, inside Groq's free tier of 8,000 tokens a minute. v1's histories never reach it.
+ * The turns' share of a prompt, in estimated tokens. About 85 turns of 140 characters. It keeps the
+ * whole request, with the instructions, the schema and the room for an answer, inside the 8,000
+ * tokens a minute of Groq's free plan (ADR-0069). v1's histories never reach it.
  */
-export const MEMORY_CONTEXT_BUDGET_TOKENS = 6_000;
+export const MEMORY_CONTEXT_BUDGET_TOKENS = 4_000;
 
 /** What a turn costs beyond its words: its label line and the blank line after it. */
 export const MEMORY_TURN_OVERHEAD_TOKENS = 12;

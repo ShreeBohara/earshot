@@ -38,12 +38,11 @@ export const MEMORY_DEADLINE_MS = 20_000;
 
 /**
  * Room for the tool call: a short answer and a few quotes (about 150 tokens), and on Groq the
- * hidden reasoning that bills as output. The recap's room.
+ * hidden reasoning that bills as output (about 400). Groq counts all of it against the minute with
+ * the prompt, and refuses a request too big for one, so `MEMORY_CONTEXT_BUDGET_TOKENS` leaves it
+ * free (ADR-0069).
  */
-export const MEMORY_MAX_OUTPUT_TOKENS: Readonly<Record<LlmProvider, number>> = {
-  anthropic: 2_048,
-  groq: 4_096,
-};
+export const MEMORY_MAX_OUTPUT_TOKENS = 2_048;
 
 /** The longest question the reader takes. */
 export const MAX_MEMORY_QUESTION_CHARS = 2_000;
@@ -139,10 +138,7 @@ export function createMemoryReader(options: MemoryReaderOptions): MemoryReader {
         strictTool: adapter.strict,
         jsonOptions: adapter.jsonOptions,
         providerOptions: adapter.providerOptions,
-        room: {
-          first: MEMORY_MAX_OUTPUT_TOKENS[provider],
-          cutOff: MEMORY_MAX_OUTPUT_TOKENS[provider],
-        },
+        room: { first: MEMORY_MAX_OUTPUT_TOKENS, cutOff: MEMORY_MAX_OUTPUT_TOKENS },
         instructions: input.prompt.instructions,
         prompt: input.prompt.prompt,
         price,

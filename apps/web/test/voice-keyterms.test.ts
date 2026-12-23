@@ -45,7 +45,7 @@ function row(overrides: Partial<CrmEntity> & Pick<CrmEntity, "kind" | "name">): 
 
 const PROVIDERS: SessionProviders = {
   speechToText: { provider: "deepgram", model: "nova-3" },
-  llm: { provider: "groq", model: "openai/gpt-oss-20b" },
+  llm: { provider: "groq", model: "openai/gpt-oss-120b" },
 };
 
 describe("rankEntities", () => {

@@ -36,7 +36,7 @@ import type { TokenUsage } from "./usage";
 /** The model each provider's adapter runs (spec Appendix A). */
 export const LLM_MODELS = {
   anthropic: "claude-haiku-5-5",
-  groq: "openai/gpt-oss-20b",
+  groq: "openai/gpt-oss-120b",
 } as const satisfies Record<LlmProvider, string>;
 
 export interface ExtractInput {

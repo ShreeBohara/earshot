@@ -25,7 +25,7 @@ export interface LivePair {
 export const LIVE_PAIRS: readonly LivePair[] = [
   {
     stt: { provider: "deepgram", model: "nova-3" },
-    llm: { provider: "groq", model: "openai/gpt-oss-20b" },
+    llm: { provider: "groq", model: "openai/gpt-oss-120b" },
   },
 ];
 
@@ -292,7 +292,7 @@ export function parseBudget(text: string | undefined): number {
 }
 
 /**
- * Groq's free plan for `openai/gpt-oss-20b`, from console.groq.com/docs/rate-limits on 2026-12-21.
+ * Groq's free plan for `openai/gpt-oss-120b`, from console.groq.com/docs/rate-limits on 2026-12-22.
  * The limits are per organization, and cached input tokens don't count towards them.
  */
 export const GROQ_FREE_PLAN = {

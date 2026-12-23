@@ -93,7 +93,7 @@ async function answerProviders(page: Page): Promise<Seen> {
           id: "chatcmpl-e2e",
           object: "chat.completion",
           created: 1_797_000_000,
-          model: "openai/gpt-oss-20b",
+          model: "openai/gpt-oss-120b",
           choices: [
             {
               index: 0,

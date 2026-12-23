@@ -123,8 +123,7 @@ export function estimateMemoryQuestion(
     outputTokens,
     usd: roundUsd(cost(MEMORY_LIVE_WORST_ATTEMPTS * outputTokens) * SMOKE_ESTIMATE.safetyFactor),
     ceilingUsd: roundUsd(
-      cost(MEMORY_LIVE_WORST_ATTEMPTS * MEMORY_MAX_OUTPUT_TOKENS[provider]) *
-        SMOKE_ESTIMATE.safetyFactor,
+      cost(MEMORY_LIVE_WORST_ATTEMPTS * MEMORY_MAX_OUTPUT_TOKENS) * SMOKE_ESTIMATE.safetyFactor,
     ),
   };
 }

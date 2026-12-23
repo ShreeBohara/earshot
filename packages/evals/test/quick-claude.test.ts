@@ -28,7 +28,7 @@ import { ASK_SENTENCE, PRODUCT_RULES, parseRules, parseRulesName } from "../src/
 import type { DebriefScript } from "../src/schema";
 import { createPacer, runSmoke } from "../src/smoke";
 
-const [SMALL, , HAIKU, SONNET] = QUICK_MODELS;
+const [GROQ, , HAIKU, SONNET] = QUICK_MODELS;
 const SCRIPT = heardRight(debrief("d023"));
 
 type Fetch = typeof globalThis.fetch;
@@ -342,12 +342,12 @@ describe("other prompt rules", () => {
   });
 
   it("replaces them on every model, and nothing else in the request", async () => {
-    for (const model of [SMALL, HAIKU, SONNET] as const) {
+    for (const model of [GROQ, HAIKU, SONNET] as const) {
       const answers = perfectAnswers(SCRIPT, quickProvider(model));
       const before = (await check(answers, model)).sent[0]?.raw ?? "";
       const after = (await check(answers, model, { rules })).sent[0]?.raw ?? "";
       const inJson = (text: string) => JSON.stringify(text).slice(1, -1);
-      const asks = model === SMALL ? "Answer with every change" : "Call submit_proposals once";
+      const asks = model === GROQ ? "Answer with every change" : "Call submit_proposals once";
       expect(before.split("Rules:\\n1. ")).toHaveLength(2);
       expect(after).toContain(inJson(`Draft updates.\n${asks}`));
       expect(after).toContain(inJson("1. Cost it at $& or $1.\n\nCall time: "));

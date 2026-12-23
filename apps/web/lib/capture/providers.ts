@@ -43,7 +43,7 @@ export const STT_OPTIONS: readonly SttOption[] = [
 
 /** The extraction models `@earshot/agent` has adapters and prices for. */
 export const LLM_OPTIONS: readonly LlmOption[] = [
-  { id: "groq", name: "Groq · gpt-oss-20b", keyProvider: "groq", model: "openai/gpt-oss-20b" },
+  { id: "groq", name: "Groq · gpt-oss-120b", keyProvider: "groq", model: "openai/gpt-oss-120b" },
   {
     id: "anthropic",
     name: "Anthropic · Claude Haiku 5.5",

@@ -63,6 +63,11 @@ describe.each(Object.entries(SCHEMAS))("%s, as Groq's strict mode takes it", (_,
       expect(shape.split(text)).toHaveLength(2);
     }
   });
+
+  it("shows a field that may be null as one or the other", () => {
+    const answer = { type: "object", properties: { answer: { type: ["string", "null"] } } };
+    expect(describeShape(answer)).toContain("answer: string | null,");
+  });
 });
 
 const quoted = (value: string | number) => ({ value, quote: "some words" });

@@ -142,7 +142,7 @@ describe("the recap at the end of a session", () => {
     await recapOf(socket);
     expect(recapPayload(socket)).toMatchObject({
       outcome: "created",
-      llm: { provider: "groq", model: "openai/gpt-oss-20b" },
+      llm: { provider: "groq", model: "openai/gpt-oss-120b" },
       lens: { id: "bant" },
     });
     socket.close();

@@ -51,14 +51,14 @@ on:
         type: boolean
         default: false
       model:
-        description: The quick check's model (the product offers gpt-oss-20b and claude-haiku-5-5)
+        description: The quick check's model (the product offers gpt-oss-120b and claude-haiku-5-5)
         type: choice
         options:
-          - openai/gpt-oss-20b
           - openai/gpt-oss-120b
+          - openai/gpt-oss-20b
           - claude-haiku-5-5
           - claude-sonnet-5-6
-        default: openai/gpt-oss-20b
+        default: openai/gpt-oss-120b
       effort:
         description: How much the quick check's model reasons (the product uses low; leave it for claude-haiku-5-5)
         type: choice

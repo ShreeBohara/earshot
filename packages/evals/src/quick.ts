@@ -7,7 +7,7 @@
 //   `scoreDebrief` and `turnProblems` score them, as they score the live eval.
 // - It keeps to Groq's free plan by what each answer used, not by a fixed wait, and sits out a 429
 //   itself, so a rate limit can't cost a suggestion.
-// - It can ask a bigger model, for more reasoning, or with other rules (./quick-rules.ts). That's for
+// - It can ask another model, for more reasoning, or with other rules (./quick-rules.ts). That's for
 //   this check only: the product offers what `LLM_MODELS` has, at low effort. What Claude needs is in
 //   ./quick-claude.ts.
 // - It can play every script up to three times. A model answers the same words differently, so one run
@@ -29,7 +29,6 @@ import type {
   TargetDecision,
   TurnOutcome,
 } from "@earshot/core";
-import { priceLlm } from "@earshot/voice/prices";
 import { type ActualTurn, actualProposal, turnProblems } from "./check";
 import { evalResponse, toolProposal } from "./generate";
 import { GROQ_FREE_PLAN, LIVE_ESTIMATE, SCRIPT_SETS } from "./live";
@@ -55,7 +54,7 @@ import { type DebriefScore, scoreDebrief } from "./understanding/score";
  */
 export const QUICK_MODELS = [
   LLM_MODELS.groq,
-  "openai/gpt-oss-120b",
+  "openai/gpt-oss-20b",
   LLM_MODELS.anthropic,
   SONNET,
 ] as const;
@@ -96,22 +95,12 @@ export function parseQuickRepeat(text: string | undefined): number {
   return repeat;
 }
 
-/** What `usage` costs, cache reads and writes included, from the price tables. */
+/** What `usage` costs, cache reads and writes included, from the agent's price table. */
 export function quickCostUsd(model: QuickModel, usage: TokenUsage): number {
-  if (quickProvider(model) === "anthropic") {
-    const row = model === SONNET ? SONNET_PRICE : findLlmPrice(LLM_PRICES, "anthropic", model);
-    if (!row) throw new Error(`no price for anthropic/${model}`);
-    return llmCostUsd(usage, row);
-  }
-  const price = priceLlm({
-    provider: "groq",
-    model,
-    inputTokens: usage.inputTokens,
-    cachedInputTokens: usage.cachedInputTokens,
-    outputTokens: usage.outputTokens,
-  });
-  if (!price.ok) throw new Error(`no price for groq/${model}`);
-  return price.costUsd;
+  const row =
+    model === SONNET ? SONNET_PRICE : findLlmPrice(LLM_PRICES, quickProvider(model), model);
+  if (!row) throw new Error(`no price for ${model}`);
+  return llmCostUsd(usage, row);
 }
 
 export interface QuickEstimate {

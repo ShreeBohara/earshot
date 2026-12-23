@@ -368,7 +368,7 @@ export const ANSWERED: ModelAnswerView = {
       when: "2027-02-23 19:10:12 UTC",
     },
   ],
-  meta: "Groq · openai/gpt-oss-20b · 1,204 tokens in, 96 out · $0.0002",
+  meta: "Groq · openai/gpt-oss-120b · 1,204 tokens in, 96 out · $0.0005",
 };
 
 export const DERIVED: ModelAnswerView = {
@@ -397,11 +397,11 @@ export const DERIVED: ModelAnswerView = {
 export const ABSTAINED: ModelAnswerView = {
   kind: "abstained",
   text: "Earshot can’t find this in your debriefs.",
-  meta: "Groq · openai/gpt-oss-20b · 1,180 tokens in, 40 out · $0.0001",
+  meta: "Groq · openai/gpt-oss-120b · 1,180 tokens in, 40 out · $0.0004",
 };
 
 export const FAILED: ModelAnswerView = {
   kind: "failed",
   text: "The provider is rate limiting this key. Try again in 60 s.",
-  meta: "Groq · openai/gpt-oss-20b · 0 tokens in, 0 out · $0.0000",
+  meta: "Groq · openai/gpt-oss-120b · 0 tokens in, 0 out · $0.0000",
 };

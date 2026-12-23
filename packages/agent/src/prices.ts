@@ -37,8 +37,8 @@ export interface LlmPriceTable {
 }
 
 /**
- * Checked 2026-12-21: platform.claude.com/docs (pricing) for Haiku 5.5, and
- * console.groq.com/docs/model/openai/gpt-oss-20b for Groq, which raised its prices since November.
+ * Checked against platform.claude.com/docs (pricing) for Haiku 5.5 and console.groq.com/docs/model
+ * for Groq. `gpt-oss-20b` is no longer offered (ADR-0069). Its row prices the sessions that used it.
  */
 export const LLM_PRICES: LlmPriceTable = {
   date: "2026-12-21",
@@ -61,11 +61,19 @@ export const LLM_PRICES: LlmPriceTable = {
     },
     {
       provider: "groq",
+      model: "openai/gpt-oss-120b",
+      inputUsdPerMTok: 0.33,
+      outputUsdPerMTok: 0.71,
+      cacheReadUsdPerMTok: 0.17,
+      checkedAt: "2026-12-22",
+    },
+    {
+      provider: "groq",
       model: "openai/gpt-oss-20b",
       inputUsdPerMTok: 0.17,
       outputUsdPerMTok: 0.36,
       cacheReadUsdPerMTok: 0.09,
-      checkedAt: "2026-12-21",
+      checkedAt: "2026-12-22",
     },
   ],
 };
