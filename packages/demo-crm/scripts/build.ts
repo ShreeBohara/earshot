@@ -20,6 +20,7 @@ import {
   MEETING_SUBJECTS,
   NOTE_BODIES,
   NOTE_SUBJECTS,
+  OUT_OF_DATE,
   SINGLE_COMPANIES,
   SIZES,
   TASK_BODIES,
@@ -159,17 +160,20 @@ export function buildDataset(): CrmDataset {
   const idByName = new Map<string, string>();
   r.shuffle(pendingContacts).forEach((p, i) => {
     const id = `ct_${pad(i + 1)}`;
-    const base = `${p.first}.${p.last}`.toLowerCase().replace(/[^a-z.]/g, "");
+    const old = OUT_OF_DATE[`${p.first} ${p.last}`];
+    const base = old?.email ?? `${p.first}.${p.last}`.toLowerCase().replace(/[^a-z.]/g, "");
     const domain = domainOf.get(p.companyId) as string;
     let email = `${base}@${domain}`;
     for (let n = 2; usedEmails.has(email); n++) email = `${base}${n}@${domain}`;
     usedEmails.add(email);
+    // Picked either way, so the rest of the dataset stays as it was.
+    const title = r.pick(TITLES);
     contacts.push({
       id,
       companyId: p.companyId,
       firstName: p.first,
       lastName: p.last,
-      title: r.pick(TITLES),
+      title: old?.title ?? title,
       email,
       phone: `555-01${pad(r.int(0, 99), 2)}`,
     });

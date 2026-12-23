@@ -87,6 +87,36 @@ export async function loadCrmEntities(
   );
 }
 
+/** What the CRM holds on a contact, in the fields a contact card can change. */
+export type ContactValues = { id: string; title: unknown; email: unknown; phone: unknown };
+
+/** The contacts among `ids`, with the values to fingerprint for the session (`heldContacts`). */
+export async function loadContactValues(
+  tx: TenantTx,
+  workspaceId: string,
+  ids: readonly string[],
+): Promise<ContactValues[]> {
+  if (ids.length === 0) return [];
+  const { crmEntities } = schema;
+  const value = (key: "title" | "email" | "phone") =>
+    sql<string | null>`${crmEntities.properties} ->> ${key}::text`;
+  return tx
+    .select({
+      id: crmEntities.id,
+      title: value("title"),
+      email: value("email"),
+      phone: value("phone"),
+    })
+    .from(crmEntities)
+    .where(
+      and(
+        eq(crmEntities.workspaceId, workspaceId),
+        eq(crmEntities.kind, "contact"),
+        inArray(crmEntities.id, [...ids]),
+      ),
+    );
+}
+
 type CrmEntityRow = Omit<CrmEntity, "kind" | "sourceId"> & { kind: string; externalId: string };
 
 /**

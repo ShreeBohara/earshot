@@ -37,6 +37,8 @@ export {
   DIRECT_BASE_URLS,
   providerEndpoint,
 } from "./gateway";
+export { type HeldContact, type HeldContacts, heldContacts } from "./held";
+export { type KnownContactsContext, withoutKnownContacts } from "./known-contacts";
 export {
   findLlmPrice,
   LLM_PRICES,

@@ -1,4 +1,5 @@
 // Authenticated session creation and ticket renewal. User provider credentials are device-only.
+import { heldContacts } from "@earshot/agent/held";
 import {
   containsKeyShape,
   type PolicySnapshot,
@@ -21,7 +22,7 @@ import {
   SessionConfigError,
   type SessionEnv,
 } from "./config";
-import { loadCrmEntities } from "./crm-rows";
+import { loadContactValues, loadCrmEntities } from "./crm-rows";
 import { sessionEntities, startEntityBudget } from "./entities";
 import { noStoreJson, readJsonBody, refusal, refuseCrossSite, serverError } from "./http";
 import { accountFamilyCount, rankEntities, STAGE_KEYTERMS, sessionKeyterms } from "./keyterms";
@@ -118,6 +119,11 @@ export async function createSessionRoute(
       const rows = await loadCrmEntities(tx, viewer.workspaceId, body.selectedAccountId);
       const ranked = rankEntities(rows, body.selectedAccountId);
       const entities = sessionEntities(ranked.all, startEntityBudget(body.providers, policy));
+      const contactValues = await loadContactValues(
+        tx,
+        viewer.workspaceId,
+        entities.flatMap(({ id, kind }) => (kind === "contact" ? [id] : [])),
+      );
       const account = ranked.account;
       // `start` refuses a focus outside its entities, so the account counts only if it's there.
       const focusEntityId =
@@ -154,6 +160,7 @@ export async function createSessionRoute(
           STAGE_KEYTERMS,
         ),
         policy: policy ? await signedPolicy(config.ticketSecret, policy, row.id, log) : null,
+        held: await heldContacts(row.id, contactValues),
       };
     }, viewer);
 
@@ -172,6 +179,7 @@ export async function createSessionRoute(
       focusEntityId: created.focusEntityId,
       keyterms: created.keyterms,
       policy: created.policy,
+      held: created.held,
     };
     return noStoreJson(201, answer);
   } catch (error) {

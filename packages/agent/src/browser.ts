@@ -1,5 +1,7 @@
 // The device calls the user's selected provider. The session receives only tool arguments and
 // usage for the transcript it already owns. The server performs linking, validation and pricing.
+// One thing is settled here first: a contact card that only repeats the CRM is dropped, because the
+// session isn't told what the CRM holds on a contact and this device is, as fingerprints (ADR-0071).
 import {
   DeviceProviderResult,
   deviceInputHash,
@@ -12,6 +14,7 @@ import type { AskProgress } from "./ask";
 import { directProviderFetch } from "./direct";
 import { ExtractionError } from "./errors";
 import { createProposalExtractor } from "./extractor";
+import { type KnownContactsContext, withoutKnownContacts } from "./known-contacts";
 import { type RecapProposal, recapProposals } from "./recap/prompt";
 import { createRecapper, RECAP_RETRY_POLICY } from "./recap/run";
 import {
@@ -21,6 +24,7 @@ import {
   rateLimitDelay,
   withRejections,
 } from "./retry";
+import type { ToolProposal } from "./schema";
 import { addUsage, ZERO_USAGE } from "./usage";
 
 export { recapProposals };
@@ -37,12 +41,36 @@ export type DeviceCall = {
   /** The waits between requests; tests pass their own. */
   sleep?: typeof abortableSleep;
 } & (
-  | { turnId: string; callTime: string; timeZone: string; openAccount: string | null }
+  | {
+      turnId: string;
+      callTime: string;
+      timeZone: string;
+      openAccount: string | null;
+      /**
+       * What the CRM holds on the session's contacts, and the session so far. With it, a contact
+       * card that only repeats the CRM is left out of the answer (ADR-0071).
+       */
+      known?: Pick<KnownContactsContext, "held" | "session" | "earlier">;
+    }
   | { turnId: null; lens: RecapLensId | null; proposals: readonly RecapProposal[] }
 );
 
 /** The most LLM requests one result may report, over every run. */
 const MAX_REQUESTS = 6;
+
+/** The model's drafts, less the contact cards the CRM makes pointless. All of them if that fails. */
+async function cardsToSend(
+  drafts: readonly ToolProposal[],
+  input: DeviceCall,
+): Promise<readonly ToolProposal[]> {
+  if (input.turnId === null || !input.known) return drafts;
+  const { utterances, callTime, timeZone, known } = input;
+  try {
+    return await withoutKnownContacts(drafts, { ...known, utterances, callTime, timeZone });
+  } catch {
+    return drafts;
+  }
+}
 
 export async function deviceModelCall(input: DeviceCall): Promise<DeviceProviderResult> {
   const utterances =
@@ -139,7 +167,9 @@ export async function deviceModelCall(input: DeviceCall): Promise<DeviceProvider
         await sleep(delay, signal);
       }
     }
-    const draftJson = JSON.stringify("drafts" in call ? { proposals: call.drafts } : call.output);
+    const draftJson = JSON.stringify(
+      "drafts" in call ? { proposals: await cardsToSend(call.drafts, input) } : call.output,
+    );
     const report = { inputHash, attempts, latencyMs, usage, ...rejected() };
     if (draftJson.includes(apiKey)) return { ...report, status: "error", error: "invalid_output" };
     const result = DeviceProviderResult.safeParse({ ...report, status: "ok", draftJson });
