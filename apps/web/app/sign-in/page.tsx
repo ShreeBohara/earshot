@@ -69,7 +69,6 @@ export default async function SignInPage({ searchParams }: { searchParams: Searc
   const { env } = getCloudflareContext();
   const config = signInConfig(env);
   const inviteOnly = config?.signUp.kind !== "open";
-  const hasMailProvider = config?.email !== null;
 
   return (
     <main
@@ -99,9 +98,9 @@ export default async function SignInPage({ searchParams }: { searchParams: Searc
         next={next}
         providers={socialProviderIds(env)}
         // `next dev` prints links to its terminal; a built bundle needs a provider to send them.
-        emailLinks={hasMailProvider || MODE === "development"}
+        emailLinks={Boolean(config?.email) || MODE === "development"}
         initialError={errorMessage(error)}
-        devMailHint={!hasMailProvider && MODE === "development"}
+        devMailHint={config?.email === null && MODE === "development"}
       />
 
       <p className="text-muted-foreground text-xs">

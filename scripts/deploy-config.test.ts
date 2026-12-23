@@ -152,6 +152,7 @@ describe("hosted deployment preflight", () => {
     ["EARSHOT_INVITED_EMAILS", ""],
     ["EARSHOT_INVITED_EMAILS", " ,; "],
     ["EARSHOT_INVITED_EMAILS", "ana@example.test, BAD_CANARY"],
+    ["EARSHOT_INVITED_EMAILS", "ana@example..test"],
     ["EARSHOT_INVITED_EMAILS", "*"], // the beta is invite-only
     ["EARSHOT_INVITED_EMAILS", "ana@example.test, *"],
     ["EARSHOT_INVITED_EMAILS", `${"a".repeat(5_000)}@example.test`],

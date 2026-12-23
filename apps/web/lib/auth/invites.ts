@@ -30,13 +30,8 @@ function isEmailAddress(entry: string): boolean {
   if (/[<>()[\]"'*\\]/.test(entry)) return false;
   const at = entry.indexOf("@");
   const domain = entry.slice(at + 1);
-  return (
-    at > 0 &&
-    !domain.includes("@") &&
-    domain.includes(".") &&
-    !domain.startsWith(".") &&
-    !domain.endsWith(".")
-  );
+  const labels = domain.split(".");
+  return at > 0 && !domain.includes("@") && labels.length > 1 && labels.every(Boolean);
 }
 
 /** Reads a list separated by commas, semicolons, spaces, or line breaks. */

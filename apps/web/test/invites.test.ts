@@ -173,7 +173,8 @@ describe("who may create an account", () => {
       hosted({
         EARSHOT_INVITED_EMAILS:
           " Ana@Acme.example, bob+crm@acme.example;cy@mail.acme.example\ndee@acme.example,, " +
-          "acme.example @acme.example eve@ fay@acme gil@@acme.example <hal@acme.example> *@acme.example",
+          "acme.example @acme.example eve@ fay@acme gil@@acme.example <hal@acme.example> *@acme.example " +
+          "ivy@acme..example jo@.acme.example kit@acme.example.",
       }),
     ).toEqual({
       kind: "invited",
@@ -183,7 +184,7 @@ describe("who may create an account", () => {
         "cy@mail.acme.example",
         "dee@acme.example",
       ]),
-      ignored: 7,
+      ignored: 10,
     });
   });
 
