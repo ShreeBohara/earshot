@@ -9,7 +9,7 @@
       "description": "Demo session, turn 1: \"Just got out of the meeting with Acme Corp. Met Dana Lee, their new VP of Operations.\"",
       "interactions": [
         {
-          "key": "16cf18b3b58744c063ba32f2f317514c329cd1bacf7b93c76ef1c93279ed0d35",
+          "key": "ef9ac70d61c56fced5218ca78f5cc24f7980176f847b1394449bc12d7efcd928",
           "request": {
             "method": "POST",
             "path": "/v1/messages",
@@ -92,7 +92,7 @@
       "description": "Demo session, turn 2: \"She's taking over the evaluation, so she's our main contact now.\"",
       "interactions": [
         {
-          "key": "131db2d6f75a195bd3c877f8e4c772097741c930f107c1d40c50a1363566e532",
+          "key": "4a73ffc361a7d6af93140d4011825002c594542c8e34dcaa930fe1f1a13bacb4",
           "request": {
             "method": "POST",
             "path": "/v1/messages",
@@ -155,7 +155,7 @@
       "description": "Demo session, turn 3: \"They want a revised proposal with the security add-on, so move the deal to the proposal stage.\"",
       "interactions": [
         {
-          "key": "cbd9fffe8f15e21423f9a3a9796923af00ce189b46802511adf2abfa0788df8b",
+          "key": "645566eaf5715b08736a01fdb3e95c2dc38b1619705cfe1c2b176e4857403af1",
           "request": {
             "method": "POST",
             "path": "/v1/messages",
@@ -231,7 +231,7 @@
       "description": "Demo session, turn 4: \"I need to send Dana the pricing breakdown by Thursday.\"",
       "interactions": [
         {
-          "key": "321c1fb001bb03ec9e73ec1f2bc32ccf042d8fda99e0f00bd038e4fea1e2f8dc",
+          "key": "e7b6575caff5610635447612250099b86c7c3f349af1c19ebc5cac5aafc69d7d",
           "request": {
             "method": "POST",
             "path": "/v1/messages",
@@ -313,7 +313,7 @@
       "description": "Demo session, turn 5: \"Overall the pilot's going well. Their main concern is how long SSO setup takes.\"",
       "interactions": [
         {
-          "key": "c4dfb65f4d5a37d83c24b17c9f8fd03158111632ee334d4623605c25b086f6c0",
+          "key": "7976167c31ecafc0c91a672a6c0a121cfeac9d220b97bad6573f40ed7f6ee46c",
           "request": {
             "method": "POST",
             "path": "/v1/messages",
@@ -387,7 +387,7 @@
       "description": "Demo session, turn 6: \"Maybe we could run a security workshop with their IT team next month.\"",
       "interactions": [
         {
-          "key": "a3dcca7c95defbfb57465b977c26537aca565e4b8d84e6f0804c903c438e75e8",
+          "key": "957f7573415edc559c3f29e6d0215a977b95f0723e8548c5ab8a6b1fd83066ef",
           "request": {
             "method": "POST",
             "path": "/v1/messages",
@@ -466,7 +466,7 @@
       "description": "Demo session, turn 7: \"That's it.\"",
       "interactions": [
         {
-          "key": "36af1e7bf9bac997cbd5855ab2e339b6c7745ed0fddafca3f986b3fffa4dc9f3",
+          "key": "8203bd2002353b579ed4a3d0e8be9c0b482e092e890580df2f44da20d779f7cc",
           "request": {
             "method": "POST",
             "path": "/v1/messages",
@@ -529,7 +529,7 @@
       "description": "The first answer's due date is a weekday, not YYYY-MM-DD; the retry, told so, is valid.",
       "interactions": [
         {
-          "key": "321c1fb001bb03ec9e73ec1f2bc32ccf042d8fda99e0f00bd038e4fea1e2f8dc",
+          "key": "e7b6575caff5610635447612250099b86c7c3f349af1c19ebc5cac5aafc69d7d",
           "request": {
             "method": "POST",
             "path": "/v1/messages",
@@ -605,7 +605,7 @@
           }
         },
         {
-          "key": "3813f9f5636ccf337bc8650bcf901ecf1544968ff326b427743e72c5336f9021",
+          "key": "bd9ec516f2a57d6dfb850ee3801ed9df532b0db5038185c1bacf88a332188c3b",
           "request": {
             "method": "POST",
             "path": "/v1/messages",
@@ -687,7 +687,7 @@
       "description": "Both answers give the due date as a weekday: invalid output.",
       "interactions": [
         {
-          "key": "321c1fb001bb03ec9e73ec1f2bc32ccf042d8fda99e0f00bd038e4fea1e2f8dc",
+          "key": "e7b6575caff5610635447612250099b86c7c3f349af1c19ebc5cac5aafc69d7d",
           "request": {
             "method": "POST",
             "path": "/v1/messages",
@@ -763,7 +763,7 @@
           }
         },
         {
-          "key": "3813f9f5636ccf337bc8650bcf901ecf1544968ff326b427743e72c5336f9021",
+          "key": "bd9ec516f2a57d6dfb850ee3801ed9df532b0db5038185c1bacf88a332188c3b",
           "request": {
             "method": "POST",
             "path": "/v1/messages",
@@ -845,7 +845,7 @@
       "description": "A 429 with retry-after: 1, then a valid answer.",
       "interactions": [
         {
-          "key": "321c1fb001bb03ec9e73ec1f2bc32ccf042d8fda99e0f00bd038e4fea1e2f8dc",
+          "key": "e7b6575caff5610635447612250099b86c7c3f349af1c19ebc5cac5aafc69d7d",
           "request": {
             "method": "POST",
             "path": "/v1/messages",
@@ -886,7 +886,7 @@
           }
         },
         {
-          "key": "321c1fb001bb03ec9e73ec1f2bc32ccf042d8fda99e0f00bd038e4fea1e2f8dc",
+          "key": "e7b6575caff5610635447612250099b86c7c3f349af1c19ebc5cac5aafc69d7d",
           "request": {
             "method": "POST",
             "path": "/v1/messages",
@@ -968,7 +968,7 @@
       "description": "429 on all three attempts: the turn ends rate limited.",
       "interactions": [
         {
-          "key": "321c1fb001bb03ec9e73ec1f2bc32ccf042d8fda99e0f00bd038e4fea1e2f8dc",
+          "key": "e7b6575caff5610635447612250099b86c7c3f349af1c19ebc5cac5aafc69d7d",
           "request": {
             "method": "POST",
             "path": "/v1/messages",
@@ -1009,7 +1009,7 @@
           }
         },
         {
-          "key": "321c1fb001bb03ec9e73ec1f2bc32ccf042d8fda99e0f00bd038e4fea1e2f8dc",
+          "key": "e7b6575caff5610635447612250099b86c7c3f349af1c19ebc5cac5aafc69d7d",
           "request": {
             "method": "POST",
             "path": "/v1/messages",
@@ -1050,7 +1050,7 @@
           }
         },
         {
-          "key": "321c1fb001bb03ec9e73ec1f2bc32ccf042d8fda99e0f00bd038e4fea1e2f8dc",
+          "key": "e7b6575caff5610635447612250099b86c7c3f349af1c19ebc5cac5aafc69d7d",
           "request": {
             "method": "POST",
             "path": "/v1/messages",
@@ -1097,7 +1097,7 @@
       "description": "529 overloaded on all three attempts: a provider error.",
       "interactions": [
         {
-          "key": "321c1fb001bb03ec9e73ec1f2bc32ccf042d8fda99e0f00bd038e4fea1e2f8dc",
+          "key": "e7b6575caff5610635447612250099b86c7c3f349af1c19ebc5cac5aafc69d7d",
           "request": {
             "method": "POST",
             "path": "/v1/messages",
@@ -1137,7 +1137,7 @@
           }
         },
         {
-          "key": "321c1fb001bb03ec9e73ec1f2bc32ccf042d8fda99e0f00bd038e4fea1e2f8dc",
+          "key": "e7b6575caff5610635447612250099b86c7c3f349af1c19ebc5cac5aafc69d7d",
           "request": {
             "method": "POST",
             "path": "/v1/messages",
@@ -1177,7 +1177,7 @@
           }
         },
         {
-          "key": "321c1fb001bb03ec9e73ec1f2bc32ccf042d8fda99e0f00bd038e4fea1e2f8dc",
+          "key": "e7b6575caff5610635447612250099b86c7c3f349af1c19ebc5cac5aafc69d7d",
           "request": {
             "method": "POST",
             "path": "/v1/messages",
@@ -1223,7 +1223,7 @@
       "description": "401: the key is refused, and there's no retry.",
       "interactions": [
         {
-          "key": "321c1fb001bb03ec9e73ec1f2bc32ccf042d8fda99e0f00bd038e4fea1e2f8dc",
+          "key": "e7b6575caff5610635447612250099b86c7c3f349af1c19ebc5cac5aafc69d7d",
           "request": {
             "method": "POST",
             "path": "/v1/messages",
@@ -1269,7 +1269,7 @@
       "description": "400 invalid_request_error: a provider error, not retried.",
       "interactions": [
         {
-          "key": "321c1fb001bb03ec9e73ec1f2bc32ccf042d8fda99e0f00bd038e4fea1e2f8dc",
+          "key": "e7b6575caff5610635447612250099b86c7c3f349af1c19ebc5cac5aafc69d7d",
           "request": {
             "method": "POST",
             "path": "/v1/messages",
@@ -1315,7 +1315,7 @@
       "description": "stop_reason refusal with no tool call: the model declined, which isn't retried.",
       "interactions": [
         {
-          "key": "321c1fb001bb03ec9e73ec1f2bc32ccf042d8fda99e0f00bd038e4fea1e2f8dc",
+          "key": "e7b6575caff5610635447612250099b86c7c3f349af1c19ebc5cac5aafc69d7d",
           "request": {
             "method": "POST",
             "path": "/v1/messages",

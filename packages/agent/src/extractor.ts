@@ -122,7 +122,7 @@ export interface ProviderCall {
 /** What differs between the two providers. */
 export interface Adapter {
   createModel(call: ProviderCall, model: string): LanguageModel;
-  /** Anthropic's strict tool use; Groq has none for tools. */
+  /** Anthropic's strict tool use, for the recap and the memory reader; Groq has none for tools. */
   readonly strict: boolean;
   /** Groq's strict structured output, which it's asked for instead of the tool (ADR-0066). */
   readonly jsonOptions?: Adapter["providerOptions"];
@@ -222,7 +222,9 @@ export function createProposalExtractor(options: ExtractorOptions): ProposalExtr
         form: PROPOSALS_FORM,
         provider,
         model: languageModel,
-        strictTool: adapter.strict,
+        // Never strict: Claude 5.5 takes at most 16 union types in strict schemas, and this one has
+        // more, so it would refuse every request (ADR-0025). `parseProposals` does the checking.
+        strictTool: false,
         jsonOptions: adapter.jsonOptions,
         providerOptions: adapter.providerOptions,
         // With the cache on, the system prompt is the second breakpoint: the session's later calls,

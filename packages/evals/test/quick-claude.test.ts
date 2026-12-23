@@ -204,8 +204,9 @@ describe("Sonnet in the quick check", () => {
       max_tokens: 8_192,
       tool_choice: { type: "auto", disable_parallel_tool_use: true },
       output_config: { effort: "low" },
-      tools: [{ name: "submit_proposals", strict: true, cache_control: { type: "ephemeral" } }],
+      tools: [{ name: "submit_proposals", cache_control: { type: "ephemeral" } }],
     });
+    expect(asked?.raw).not.toContain('"strict"');
     // Each of these is a 400 on Sonnet 5.6.
     expect(asked?.raw).not.toMatch(/"thinking"|temperature|top_p|top_k|"nullable"|"oneOf"/);
     const plain = (body: Body | undefined) =>

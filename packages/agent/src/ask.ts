@@ -1,7 +1,7 @@
 // How a model is asked for one structured answer, and how the answer is read (ADR-0066). The
 // extractor, the recap and the memory reader share it.
 //
-// - Anthropic is forced to call one strict tool, as before.
+// - Anthropic is forced to call one tool, strict where its limits allow (ADR-0025).
 // - Groq is asked for strict structured output instead. Its docs say the answer always fits the
 //   schema; live, it doesn't always, and Groq then refuses the whole answer, as it did for a forced
 //   tool call. The refused answer comes with the error, so it's read and repaired all the same.
@@ -83,7 +83,7 @@ export interface Ask<T> {
   readonly form: AnswerForm;
   readonly provider: LlmProvider;
   readonly model: LanguageModel;
-  /** Whether the provider's tools are strict (Anthropic's). */
+  /** Whether to ask for a strict tool, which only Anthropic has. */
   readonly strictTool: boolean;
   /** The options of a strict JSON answer, for a provider that has one (Groq). */
   readonly jsonOptions?: ProviderOptions | undefined;
@@ -325,10 +325,11 @@ function readCalls(
 ): Reply {
   const calls = content.filter((part) => part.type === "tool-call" && part.toolName === form.name);
   if (calls.length === 0) return nothing(form, finishReason, false);
+  // Claude sends what it had of a call that was cut off. The repair would take it as finished, with
+  // nothing said in the fields it hadn't reached.
+  if (finishReason === "length") return invalid(form.truncated, "truncated");
   if (calls.some((call) => typeof call.input === "string")) {
-    return finishReason === "length"
-      ? invalid(form.truncated, "truncated")
-      : invalid(`the ${form.name} arguments weren't valid JSON`, "not_json");
+    return invalid(`the ${form.name} arguments weren't valid JSON`, "not_json");
   }
   return { kind: "inputs", inputs: calls.map((call) => call.input), by: "earshot" };
 }
