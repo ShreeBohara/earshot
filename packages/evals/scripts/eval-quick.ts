@@ -2,7 +2,7 @@
 // It spends money on a paid key, so it estimates first, refuses to start above the budget, and
 // stops if it passes it. The eval-live workflow runs it when "quick" is ticked.
 //
-//   pnpm --filter @earshot/evals eval:quick --budget 1.00 [--model openai/gpt-oss-120b]
+//   pnpm --filter @earshot/evals eval:quick --budget 1.00 [--model openai/gpt-oss-120b] [--effort medium]
 //     [--scripts d001,d002] [--words heard|script] [--estimate] [--offline] [--out <dir>] [--summary "$GITHUB_STEP_SUMMARY"]
 //
 // - `--estimate` stops after the estimate: no key, no call.
@@ -21,17 +21,20 @@ import { setTimeout as wait } from "node:timers/promises";
 import { SCENARIO_API_KEY } from "@earshot/agent/testing";
 import { GROQ_FREE_PLAN, parseBudget, parseLiveScripts } from "../src/live";
 import {
+  type AnswerTime,
   askModel,
   estimateQuick,
   heardIn,
   heardRight,
   keepRefused,
+  parseQuickEffort,
   parseQuickModel,
   perfectAnswers,
   quickCostUsd,
   quickMarkdown,
   quickReport,
   type RefusedAnswers,
+  timeAnswers,
   tokenPacedFetch,
 } from "../src/quick";
 import { EvalReport } from "../src/report";
@@ -54,6 +57,7 @@ async function main(): Promise<void> {
   const args = parseArgs(process.argv.slice(2), ["estimate", "offline"]);
   const offline = args.flags.has("offline");
   const model = parseQuickModel(flag(args, "model"));
+  const effort = parseQuickEffort(flag(args, "effort"));
   const budgetUsd = parseBudget(flag(args, "budget"));
   const before = EvalReport.parse(JSON.parse(readFileSync(BEFORE, "utf8")));
   const words = flag(args, "words") || "heard";
@@ -64,12 +68,12 @@ async function main(): Promise<void> {
     if (!heard) ownWords.add(script.id);
     return heard ?? heardRight(script);
   });
-  const estimate = estimateQuick(scripts, model);
+  const estimate = estimateQuick(scripts, model, effort);
   const over = estimate.totalUsd > budgetUsd;
   const estimateMd = [
     `### Quick check budget: ${over ? "over budget, not starting" : "within budget"}`,
     "",
-    `${scripts.length} scripts as text on ${model}: ${estimate.requests} requests and at most ${estimate.tokens.toLocaleString("en-US")} tokens, plus any retries. Estimated at most ${usd(estimate.totalUsd)} against a budget of ${usd(budgetUsd)}. Groq's free day for this model is ${GROQ_FREE_PLAN.requestsPerDay} requests and ${GROQ_FREE_PLAN.tokensPerDay.toLocaleString("en-US")} tokens${estimate.fitsFreeDay ? "" : ": **on a free key, this won't fit**"}.`,
+    `${scripts.length} scripts as text on ${model}, ${effort} effort: ${estimate.requests} requests and at most ${estimate.tokens.toLocaleString("en-US")} tokens, plus any retries. Estimated at most ${usd(estimate.totalUsd)} against a budget of ${usd(budgetUsd)}. Groq's free day for this model is ${GROQ_FREE_PLAN.requestsPerDay} requests and ${GROQ_FREE_PLAN.tokensPerDay.toLocaleString("en-US")} tokens${estimate.fitsFreeDay ? "" : ": **on a free key, this won't fit**"}.`,
     "",
   ].join("\n");
   console.log(estimateMd);
@@ -92,11 +96,9 @@ async function main(): Promise<void> {
     else await wait(ms, undefined, signal ? { signal } : {});
   };
   let answering: typeof globalThis.fetch = globalThis.fetch;
-  const paced = tokenPacedFetch((input, init) => answering(input, init), {
-    tokensPerMinute,
-    now,
-    sleep,
-  });
+  const times: AnswerTime[] = [];
+  const timed = timeAnswers((input, init) => answering(input, init), times, now);
+  const paced = tokenPacedFetch(timed, { tokensPerMinute, now, sleep });
   const controller = new AbortController();
   for (const signal of ["SIGINT", "SIGTERM"] as const) {
     process.once(signal, () => controller.abort(new DOMException("cancelled", "AbortError")));
@@ -111,7 +113,7 @@ async function main(): Promise<void> {
     apiKey,
     fetchFor: (script) => {
       if (offline) answering = perfectAnswers(script);
-      return keepRefused(askModel(paced, model), script, refused);
+      return keepRefused(askModel(paced, model, effort), script, refused);
     },
     budgetUsd,
     perCallUsd: estimate.perCallUsd,
@@ -133,6 +135,8 @@ async function main(): Promise<void> {
     before,
     ownWords,
     refused,
+    effort,
+    times,
     createdAt,
     source: runSource(),
     rehearsal: offline,

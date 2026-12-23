@@ -89,7 +89,8 @@ To see whether a change to Earshot helped, there's no need to play the audio aga
 
 **Actions → eval-live → Run workflow,** on `main`, with **Quick check instead** ticked. It needs only the Groq key that's already there. The boxes for pairs, the second witness and the account don't apply.
 
-- **The model:** `gpt-oss-20b` is what Earshot uses. `gpt-oss-120b` is there to compare, in this check only.
+- **The model:** `gpt-oss-20b` is what Earshot uses. `gpt-oss-120b` is there to compare, in this check only. So is **medium** effort, which lets the model reason for longer. Earshot uses low.
+- **How long Groq took:** the last line gives the median and the longest answer, without the waits for Groq's limits. It's measured from GitHub's machine, not a rep's browser.
 - **What it leaves out:** speech, the second witness, the recap, and how fast a card appears. Run B still has the last word.
 - **What went wrong:** below the table, each turn with a problem shows the words the model was sent, the cards that came out, and any answer Groq refused, as the model wrote it. `quick-report.json` has every turn. These scripts are made up and public, so their words can be shown. The product keeps only which field was refused and why.
 - **Other scripts:** a script Run B didn't play has no earlier score. It's sent as written, as if every word had been heard right, so don't compare it with Run B's.

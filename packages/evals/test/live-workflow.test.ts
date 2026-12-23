@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { parse } from "yaml";
 import { checkUpload } from "../scripts/upload-io";
-import { QUICK_MODELS } from "../src/quick";
+import { QUICK_EFFORTS, QUICK_MODELS } from "../src/quick";
 
 const TEXT = readFileSync(
   new URL("../../../.github/workflows/eval-live.yml", import.meta.url),
@@ -102,6 +102,7 @@ describe("the quick check's job", () => {
     expect(inputs.quick).toMatchObject({ type: "boolean", default: false });
     expect(inputs.model).toMatchObject({ type: "choice", options: QUICK_MODELS });
     expect(inputs.model?.default).toBe(QUICK_MODELS[0]);
+    expect(inputs.effort).toMatchObject({ type: "choice", options: QUICK_EFFORTS, default: "low" });
   });
 
   it("has a budget guard before the key, and gives the key to the run and its check only", () => {
@@ -116,7 +117,9 @@ describe("the quick check's job", () => {
     const guard = quick.steps.findIndex((one) => one.run?.includes("--estimate"));
     expect(guard).toBe(quick.steps.indexOf(keyed[0] as Step) - 1);
     for (const one of [quick.steps[guard], keyed[0]]) {
-      expect(one?.run).toContain('--budget "$BUDGET" --model "$MODEL" --scripts "$SCRIPTS"');
+      expect(one?.run).toContain(
+        '--budget "$BUDGET" --model "$MODEL" --effort "$EFFORT" --scripts "$SCRIPTS"',
+      );
     }
   });
 
