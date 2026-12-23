@@ -27,7 +27,8 @@ const KIND_ORDER: readonly EntityKind[] = ["company", "contact", "deal"];
 const CAPITAL = /^[\p{Lu}\p{N}]/u;
 const POSSESSIVE = /['’]s$/iu;
 
-function kindsNamed(text: string, index: LinkIndex): EntityKind[] {
+/** The kinds of record these words name, word for word; none when the session holds no such name. */
+export function kindsNamed(text: string, index: LinkIndex): EntityKind[] {
   const kinds = new Set(
     (index.byForm.get(normalizeName(text)) ?? []).map((record) => record.entity.kind),
   );
@@ -91,6 +92,32 @@ export function companiesSaid(names: readonly NameSaid[]): MentionInput[] {
   return names
     .filter(({ kinds }) => kinds.length === 1 && kinds[0] === "company")
     .map((name) => ({ text: spanText(name.location), kind: "company", companyText: null }));
+}
+
+/** Words that may come before a name without being part of it, though a sentence capitalizes them. */
+const BEFORE_A_NAME =
+  /^(?:a|an|and|as|at|but|by|for|from|he|her|his|i|in|it|its|my|not|of|on|or|our|she|so|that|the|their|then|they|this|to|we|with)(?:['’]\p{L}+)?$/iu;
+/** After a name: a capital, a number, or "&" straight after it makes it part of a longer one. */
+const LONGER_NAME = /^\s+[\p{Lu}\p{N}&]/u;
+
+/**
+ * The records of a kind named inside a quote that says more than a name ("Acme in Denver wants
+ * more"), for a card whose model quoted the sentence (ADR-0070). None when the quote is itself a
+ * name, or when another name may be meant: a capitalized word before the first one the session
+ * holds ("Priya, who works with Omar Haddad"), or one right after it ("Acme Marine").
+ */
+export function namesInside(quote: QuoteLocation, kind: EntityKind, index: LinkIndex): NameSaid[] {
+  if (kindsNamed(spanText(quote), index).length > 0) return [];
+  const { text } = quote.utterance;
+  const inside = namesSaid([quote.utterance], index).filter((name) => within(name, quote));
+  const [first] = inside;
+  if (first === undefined) return [];
+  const before = text.slice(quote.span[0], first.location.span[0]);
+  const stranger = wordSpans(before)
+    .map(([start, end]) => before.slice(start, end))
+    .some((word) => CAPITAL.test(word) && !BEFORE_A_NAME.test(word));
+  const longer = inside.some(({ location }) => LONGER_NAME.test(text.slice(location.span[1])));
+  return stranger || longer ? [] : inside.filter(({ kinds }) => kinds.includes(kind));
 }
 
 /** Whether a name sits inside a quote. */
