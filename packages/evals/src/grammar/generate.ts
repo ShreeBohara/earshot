@@ -392,15 +392,18 @@ function composeProposal(
     rng.chance(0.7)
       ? template.personField
       : null;
+  // The rep reads out the person's usual address (first.last), which for some is news to the CRM.
+  const person =
+    proposal.target.kind === "record"
+      ? contacts.find(({ id }) => id === (proposal.target as { id: string }).id)
+      : undefined;
   const email =
     proposal.type === "contact" && mention !== null
-      ? proposal.target.kind === "record"
-        ? (contacts.find((contact) => contact.id === (proposal.target as { id: string }).id)
-            ?.email ?? "")
-        : emailFor(
-            mention.words.said,
-            companies.find((company) => company.id === plan.company)?.domain ?? "example.example",
-          )
+      ? emailFor(
+          person ? `${person.firstName} ${person.lastName}` : mention.words.said,
+          companies.find(({ id }) => id === (person?.companyId ?? plan.company))?.domain ??
+            "example.example",
+        )
       : "";
   const phone = phoneFor(rng);
   const stage = rng.pick(STAGES);

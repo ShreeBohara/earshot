@@ -74,4 +74,5 @@ Earshot records architectural decisions as short MADR files, one per decision. S
 | [0068](0068-reserve-less-room-for-groq.md) | Ask Groq for less output room at first, and for more when an answer is cut off | Accepted |
 | [0069](0069-the-bigger-groq-model.md) | Use Groq's `gpt-oss-120b` at low effort for cards, recaps and account answers, and keep every question inside one minute of its free plan | Accepted |
 | [0070](0070-a-name-inside-a-longer-quote.md) | Find a record's name inside a longer quote, ask when it names two, read a company as a company when the model calls it a person, and find a deal by its company's name | Accepted |
+| [0071](0071-no-card-for-what-the-crm-holds.md) | Make no contact card when every field on it is what the CRM already holds, checked in the browser against fingerprints | Accepted |
 | [0072](0072-invite-only-accounts.md) | On a hosted Earshot, let only invited people create an account, and nobody new when there's no list | Accepted |

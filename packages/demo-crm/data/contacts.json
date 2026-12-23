@@ -131,7 +131,7 @@
     "firstName": "Ingrid",
     "lastName": "Dalgaard",
     "title": "Account Executive",
-    "email": "ingrid.dalgaard@pier-logistics.example",
+    "email": "idalgaard@pier-logistics.example",
     "phone": "555-0176"
   },
   {
@@ -274,7 +274,7 @@
     "companyId": "co_030",
     "firstName": "Kwame",
     "lastName": "Fontaine",
-    "title": "General Manager",
+    "title": "Operations Manager",
     "email": "kwame.fontaine@opal-street-studios.example",
     "phone": "555-0117"
   },
@@ -572,7 +572,7 @@
     "firstName": "Kathryn",
     "lastName": "Moore",
     "title": "Sales Operations Lead",
-    "email": "kathryn.moore@blue-harbor-analytics.example",
+    "email": "kmoore@blue-harbor-analytics.example",
     "phone": "555-0172"
   },
   {
@@ -689,7 +689,7 @@
     "firstName": "Ingrid",
     "lastName": "Sandoval",
     "title": "Office Manager",
-    "email": "ingrid.sandoval@summit-ridge-capital.example",
+    "email": "isandoval@summit-ridge-capital.example",
     "phone": "555-0189"
   },
   {
@@ -995,7 +995,7 @@
     "firstName": "Zoe",
     "lastName": "Park",
     "title": "Office Manager",
-    "email": "zoe.park@blue-harbor-analytics.example",
+    "email": "zpark@blue-harbor-analytics.example",
     "phone": "555-0132"
   },
   {

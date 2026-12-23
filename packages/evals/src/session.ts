@@ -8,6 +8,7 @@
 // An e2e run must therefore start each session with `DEMO_SESSION_ENTITIES`, the script's open
 // account, and its call time: a different account misses the cassettes (`CassetteMissError` names
 // the cause), and different entities link differently.
+import { type HeldContacts, heldContacts } from "@earshot/agent/held";
 import type { EntityKind, EntityRef } from "@earshot/core";
 import { companies, contacts, deals } from "@earshot/demo-crm";
 import type { DebriefScript, DebriefTurn } from "./schema";
@@ -80,6 +81,13 @@ export function demoCompanyOf(id: string): string | undefined {
   if (id.startsWith("co_")) return ENTITIES_BY_ID.has(id) ? id : undefined;
   if (id.startsWith("ct_")) return contacts.find((row) => row.id === id)?.companyId;
   return deals.find((row) => row.id === id)?.companyId;
+}
+
+let held: Promise<HeldContacts> | undefined;
+/** What the demo CRM holds on its contacts, as the browser is told it (ADR-0071). */
+export function demoHeldContacts(): Promise<HeldContacts> {
+  held ??= heldContacts("demo", contacts);
+  return held;
 }
 
 export interface SessionContext {

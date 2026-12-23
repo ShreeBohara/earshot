@@ -512,11 +512,13 @@ export async function buildPilotSet(inputs: PilotInputs): Promise<PilotSet> {
     const cassette = inputs.cassettes.cassettes[script.id];
     if (!cassette) throw new Error(`no ${PILOT_PROVIDER} understanding cassette for ${script.id}`);
     // A fixed clock for the extractor's latency, so turn.completed's llmMs is the same every run.
-    // The witnesses' words compared as heard: the committed logs are older than the rule that ignores
-    // a possessive only one of them wrote (ADR-0064), and the set must not change.
+    // Two later rules are left off, since the set must not change: the one that ignores a possessive
+    // only one witness wrote (ADR-0064), and the one that drops a contact card repeating the CRM
+    // (ADR-0071).
     const run = await runScript(PILOT_PROVIDER, script, cassette, labels, {
       now: () => 0,
       witnessAsHeard: true,
+      keepsKnownContacts: true,
     });
     misses += run.turns.reduce((sum, turn) => sum + turn.misses, 0);
     analyzed.push(analyze(run, labels));
