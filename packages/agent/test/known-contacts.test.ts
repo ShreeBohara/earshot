@@ -200,6 +200,18 @@ describe("a contact card that stays", () => {
     });
   });
 
+  it("says only part of the name: the session may not hold everyone it fits", async () => {
+    const card = { name: "Erin", title: "facilities manager" };
+    const text = "Erin, their facilities manager, says hello.";
+    const [link] = understandTurn([contact(card)], {
+      utterances: [said(text)],
+      session,
+      ...CALL,
+    }).proposals;
+    expect(link?.target.entityId).toBe("erin");
+    await stays(text, card);
+  });
+
   it("spells the name another way", async () => {
     await stays("Eryn Vale is their facilities manager.", {
       name: "Eryn Vale",

@@ -7,7 +7,7 @@
 // It runs in the browser, on the model's answer, before that answer goes to the edge, because only
 // the browser is told what the CRM holds (./held.ts). In doubt, the card stays.
 import { type RiskFlagV2, TARGET_FIELD, type TargetV2 } from "@earshot/core";
-import { nameTokens, normalizeName } from "@earshot/understanding/names";
+import { normalizeName } from "@earshot/understanding/names";
 import { fingerprint, HELD_FIELDS, type HeldContacts } from "./held";
 import type { ToolProposal } from "./schema";
 import { draftMention, type ProposalDraft, type UnderstandContext, understand } from "./understand";
@@ -64,10 +64,10 @@ async function repeats(card: ProposalDraft, ctx: KnownContactsContext): Promise<
   if (!riskFlags.every((item) => faint(item) || uncertainLink(item))) return false;
 
   const values = new Map(Object.entries(fields).map(([name, { value }]) => [name, String(value)]));
-  const name = nameTokens(values.get("name") ?? "");
-  const forms = [record.name, ...record.aliases].map((form) => nameTokens(form));
-  // Said in part ("Erin"), it's still that name. Spelled another way, it may be a correction.
-  if (!forms.some((form) => name.every((word) => form.includes(word)))) return false;
+  // The full name, as the CRM spells it. Another spelling may be a correction, and "Erin" may be an
+  // Erin the session wasn't sent: it holds at most 250 of the CRM's records.
+  const name = normalizeName(values.get("name") ?? "");
+  if (![record.name, ...record.aliases].some((form) => normalizeName(form) === name)) return false;
   const company = values.get("company");
   if (company !== undefined) {
     const named = ctx.session.index.byForm.get(normalizeName(company)) ?? [];
@@ -77,9 +77,8 @@ async function repeats(card: ProposalDraft, ctx: KnownContactsContext): Promise<
   for (const [field, value] of said) if (!(await holds(ctx, id, field, value))) return false;
 
   if (!riskFlags.some(uncertainLink)) return true;
-  // Names that sound alike: "Katherine Moore" and "Catherine Moore". The name said in full, with a
-  // title, email, or phone that's this person's and none of the others', says which.
-  if (!forms.some((form) => form.join(" ") === name.join(" "))) return false;
+  // Names that sound alike: "Katherine Moore" and "Catherine Moore". A title, email, or phone that's
+  // this person's and none of the others' says which.
   for (const { entityId } of target.candidates) {
     if (entityId === null || entityId === id) continue;
     const theirs = await Promise.all(

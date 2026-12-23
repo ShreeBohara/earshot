@@ -21,17 +21,18 @@ Nothing that reads the model's answer knew the CRM's titles, emails or phones. `
 - **Title:** capitals, spacing and punctuation don't count. CEO, CFO, COO, CTO and VP equal their full forms.
 - **Email:** capitals don't count.
 - **Phone:** digits only, less a leading 1 for North America. A number with an extension never matches.
-- **Name and company:** the name's words are all in the record's own name, and the company is the record's.
+- **Name and company:** the full name, as the CRM has it, and the record's own company.
 
 **In doubt, the card stays:**
 
 - a new person, a question about which person, or a name spelled another way
+- only part of a name ("Erin"): a session is sent at most 250 records, so the CRM may hold another Erin
 - a field that's new, different, or empty in the CRM
 - a value the quoted words don't say ("runs their supply chain", written as "Supply chain lead")
 - any other warning on the card, except a title, email or phone that was only heard faintly
 - a person an earlier card of the session changes, because this one may put them back
 
-**Names that sound alike** (Katherine and Catherine Moore) are marked uncertain by the linker. The card is dropped only if the name was said in full and its title, email or phone is that person's and none of the others'.
+**Names that sound alike** (Katherine and Catherine Moore) are marked uncertain by the linker. The card is dropped only if its title, email or phone is that person's and none of the others'.
 
 **The browser checks, against fingerprints.** The browser already calls the model and sends its answer to the edge, so dropping the card there comes before any linking. `POST /api/sessions` now also answers with `held`: for each contact in the session, a SHA-256 of its title, email and phone, salted with the session's and the contact's ids. The browser hashes the card's value the same way and compares. The model, its prompt and the edge get nothing new, so the recordings stand and the socket contract is unchanged. If the check fails for any reason, every card is sent.
 
