@@ -170,6 +170,9 @@ const TEMPLATES: Readonly<Record<LoudReasonKind, Template>> = {
         detail: null,
       };
     }
+    if (reason.field === "email" && proposal.fields.email === undefined) {
+      return { lead: "I didn't catch the email address.", detail: null };
+    }
     return {
       lead: `I couldn't find the words for the ${fieldWords(reason.field)} in what you said.`,
       detail: null,

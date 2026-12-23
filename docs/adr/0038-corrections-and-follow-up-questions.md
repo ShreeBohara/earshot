@@ -52,7 +52,7 @@ What corrections have to work within:
 
 ### Follow-up questions (`@earshot/understanding/followups`)
 
-- A task or commitment with no due date: "When is it due?" A meeting with no date: "When is the meeting?" A deal update that moves the stage with no amount: "What's the amount?"
+- A task or commitment with no due date: "When is it due?" A meeting with no date: "When is the meeting?" A deal update that moves the stage with no amount: "What's the amount?" Since December 22, 2026, a contact whose email was said but isn't an address asks "What's the email address?" (`contact_email`, [ADR-0067](0067-the-right-kind-of-card.md)).
 - At most two a turn, in the order the turn made its proposals; none about a loud card (it asks enough already), or one a policy approved in its turn.
 - A question isn't a flag: the tiers, the evals' shares, "accept all", and policies never see one. The pilot's 40 cards stay 40, and the KLM baseline doesn't move.
 

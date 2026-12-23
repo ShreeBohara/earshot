@@ -3,6 +3,7 @@
 // that stops a run past it.
 import {
   buildPrompt,
+  EXTRACTION_OUTPUT_TOKENS,
   findLlmPrice,
   LLM_PRICES,
   type LlmPriceRow,
@@ -12,6 +13,7 @@ import {
   SUBMIT_PROPOSALS_JSON_SCHEMA,
   ZERO_USAGE,
 } from "@earshot/agent";
+import { RECAP_OUTPUT_TOKENS } from "@earshot/agent/recap";
 import { describe, expect, it } from "vitest";
 import { readSmokeSet } from "../scripts/smoke-io";
 import { toolProposal } from "../src/generate";
@@ -71,6 +73,21 @@ describe("turnTokens", () => {
 function expectUsd(actual: number, expected: number): void {
   expect(Math.abs(actual - expected)).toBeLessThanOrEqual(0.5e-6 + 1e-12);
 }
+
+describe("Groq's output allowance", () => {
+  /** The estimate of an answer, with its reasoning and the margin. */
+  const needs = (output: number) =>
+    (output + SMOKE_ESTIMATE.reasoningTokens.groq) * SMOKE_ESTIMATE.safetyFactor;
+
+  it("has room at the first try for the longest answer and recap of the 200 debriefs", () => {
+    const turns = ALL_DEBRIEFS.flatMap((script) =>
+      script.turns.map((_, index) => turnTokens(script, index).output),
+    );
+    const recaps = ALL_DEBRIEFS.map((script) => recapTokens(script).output);
+    expect(needs(Math.max(...turns))).toBeLessThanOrEqual(EXTRACTION_OUTPUT_TOKENS.groq.first);
+    expect(needs(Math.max(...recaps))).toBeLessThanOrEqual(RECAP_OUTPUT_TOKENS.groq.first);
+  });
+});
 
 describe("estimateSmokeSpend", () => {
   const two = SET.slice(0, 2);

@@ -26,7 +26,8 @@
       "enum": [
         "due_date",
         "meeting_date",
-        "deal_amount"
+        "deal_amount",
+        "contact_email"
       ]
     },
     "text": {

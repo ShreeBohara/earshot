@@ -28,7 +28,8 @@
 //   "context" basis); with several deals, the linker asks.
 //
 // A deal stage said in the turn that no deal update carries becomes a question of its own
-// (`withSpokenStage`, ADR-0063), after the model's answer and whatever it was.
+// (`withSpokenStage`, ADR-0063), after the model's answer and whatever it was. Before it, a card whose own
+// words say it's another kind is put right (`settleKinds`, ADR-0067).
 //
 // `unsupported` means one thing everywhere (ADR-0027): the words the model cited don't support
 // what it wrote. A field whose quote isn't in the turn is dropped, and the flag names it; a date,
@@ -52,6 +53,7 @@ import {
   carryingSpans,
   checkField,
   contentWords,
+  emailAddress,
   type FieldCheck,
   type FieldInput,
   fieldKind,
@@ -69,6 +71,7 @@ import {
 import { foldName, normalizeName } from "@earshot/understanding/names";
 import { DEAL_STAGE_LABELS, type SpokenStage, spokenStages } from "@earshot/understanding/stages";
 import { evidenceFor, locateQuote, type QuoteLocation, spanText } from "./evidence";
+import { settleKinds } from "./kinds";
 import { linkedMention, linkerMention, TARGET_KINDS, withRecentLinks } from "./link-context";
 import { companiesSaid, type NameSaid, namesSaid, within } from "./names-said";
 import { type ToolField, type ToolProposal, toolTarget } from "./schema";
@@ -176,12 +179,14 @@ export function understand(draft: ToolProposal, ctx: UnderstandContext): Proposa
       if (field.quote.trim() !== "") unsupported.push(flag("unsupported", name));
       continue;
     }
+    const address = name === "email" ? emailAddress(String(value)) : null;
     const location = locateQuote(field.quote, utterances);
-    if (location === null) {
+    // Something that isn't an email address is asked for (`contact_email`), never offered as one.
+    if (location === null || (name === "email" && address === null)) {
       unsupported.push(flag("unsupported", name));
       continue;
     }
-    located.push({ name, value, location });
+    located.push({ name, value: address ?? value, location });
   }
   if (located.length === 0) return null;
 
@@ -647,14 +652,14 @@ function asStageQuestion(proposal: ProposalDraft, readings: string[]): ProposalD
 }
 
 /**
- * Understands a turn's drafts in order, with a question for a stage nobody proposed. Each proposal sees the others' named records as said in
+ * Understands a turn's drafts in order, once their kinds are settled, with a question for a stage nobody proposed. Each proposal sees the others' named records as said in
  * the turn, and the records the turn's earlier proposals linked as earlier links.
  */
 export function understandTurn(
   modelDrafts: readonly ToolProposal[],
   ctx: Omit<UnderstandContext, "turnMentions">,
 ): TurnUnderstanding {
-  const { drafts, question } = withSpokenStage(modelDrafts, ctx);
+  const { drafts, question } = withSpokenStage(settleKinds(modelDrafts, ctx.utterances), ctx);
   const mentions = drafts.map((draft) => draftMention(draft, ctx.utterances));
   let recent = [...ctx.session.recent];
   const proposals: ProposalDraft[] = [];

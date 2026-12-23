@@ -180,6 +180,11 @@ describe("the first-person lines", () => {
       "Move Acme Dynamics to Closed won?",
     ],
     [
+      "an email that wasn't one",
+      proposal([{ kind: "unsupported", field: "email" }]),
+      "I didn't catch the email address.",
+    ],
+    [
       "a value the rep took back, which the model kept",
       proposal(
         [

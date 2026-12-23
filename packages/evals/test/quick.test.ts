@@ -194,9 +194,9 @@ describe("tokenPacedFetch", () => {
   }
 
   it("waits for what each answer used, less what was cached", async () => {
-    // 8,000 a minute is 133 a second, and a request needs room for 7,072.
-    expect((await starts(() => answer(2_400), 3)).at).toEqual([0, 11, 29]);
-    expect((await starts(() => answer(1_000, 1_400), 3)).at).toEqual([0, 1, 8]);
+    // 8,000 a minute is 133 a second, and a request needs room for 5,024.
+    expect((await starts(() => answer(2_400), 4)).at).toEqual([0, 0, 14, 32]);
+    expect((await starts(() => answer(1_000, 1_400), 5)).at).toEqual([0, 0, 0, 0, 8]);
   });
 
   it("won't start with a cap that one request could pass", () => {
@@ -214,7 +214,7 @@ describe("tokenPacedFetch", () => {
 
   it("holds back a whole request when a refused answer doesn't say what it used", async () => {
     const { at } = await starts(() => new Response("{}", { status: 400 }), 2);
-    expect(at).toEqual([0, 46]);
+    expect(at).toEqual([0, 15]);
   });
 
   it("sits out a 429 and sends the request again, but not forever", async () => {

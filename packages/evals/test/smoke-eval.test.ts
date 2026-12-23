@@ -19,6 +19,7 @@ import {
   smokeMarkdown,
   smokeScripts,
 } from "../src/smoke";
+import { WANTED_VISIT_TURNS } from "../src/smoke/report";
 import { ALL_DEBRIEFS } from "../src/understanding";
 import { instantClock, perfectDrafts, scriptedAnthropic } from "./smoke-helpers";
 
@@ -111,8 +112,27 @@ describe("smokeEval", () => {
     expect(report.verdict).toBe("pass");
     expect(report.failures).toEqual([]);
     expect(report.attempts).toHaveLength(1);
-    expect(smokeMarkdown(report, baseline)).toContain("**Passes.**");
+    const markdown = smokeMarkdown(report, baseline);
+    expect(markdown).toContain("**Passes.**");
+    expect(markdown).not.toContain("Not a model mistake");
+    // d049 is in the full set, not in these six.
+    const [attempt] = report.attempts;
+    if (!attempt?.scripts[0]) throw new Error("no script");
+    const withVisit = {
+      ...report,
+      attempts: [{ ...attempt, scripts: [{ ...attempt.scripts[0], id: "d049" }] }],
+    };
+    expect(smokeMarkdown(withVisit, baseline)).toContain(
+      "**Not a model mistake:** a task instead of a meeting in d049 turn 1.",
+    );
   }, 120_000);
+
+  it("names only turns whose script calls a visit someone wants a meeting", () => {
+    for (const [id, turn] of Object.entries(WANTED_VISIT_TURNS)) {
+      const script = ALL_DEBRIEFS.find((debrief) => debrief.id === id);
+      expect(script?.turns[turn - 1]?.expect.map(({ type }) => type)).toEqual(["meeting"]);
+    }
+  });
 
   it("fails a model that rewrites the names it quotes, after one re-run that fails too", async () => {
     const baseline = await recordBaseline();

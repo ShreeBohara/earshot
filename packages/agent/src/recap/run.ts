@@ -19,7 +19,7 @@ import {
   type UtteranceFinalV2,
   uuidv7,
 } from "@earshot/core";
-import { type AnswerForm, type AskProgress, askModel, parseAnswer } from "../ask";
+import { type AnswerForm, type AskProgress, askModel, type OutputRoom, parseAnswer } from "../ask";
 import {
   classifyCallError,
   ExtractionError,
@@ -55,12 +55,14 @@ export const RECAP_RETRY_POLICY: RetryPolicy = Object.freeze({
 
 /**
  * Room for the recap's tool call: about 350 tokens of sentences and quotes (spec §4.10), and on
- * Groq the hidden reasoning that bills as output. Lower than extraction's, so a runaway answer
- * costs less, and Groq's limit on tokens a minute, which counts it, holds the recap up less.
+ * Groq the hidden reasoning that bills as output. Groq's limit on tokens a minute counts all of it
+ * before the recap starts, so the first try asks for less there, by the sum in
+ * `EXTRACTION_OUTPUT_TOKENS`: the longest recap in the 200 debriefs is 1,037 characters, so 1,340
+ * tokens (ADR-0068).
  */
-export const RECAP_MAX_OUTPUT_TOKENS: Readonly<Record<LlmProvider, number>> = {
-  anthropic: 2_048,
-  groq: 2_048,
+export const RECAP_OUTPUT_TOKENS: Readonly<Record<LlmProvider, OutputRoom>> = {
+  anthropic: { first: 2_048, cutOff: 2_048 },
+  groq: { first: 1_536, cutOff: 2_048 },
 };
 
 export interface RecapCallInput {
@@ -165,7 +167,7 @@ export function createRecapper(options: RecapperOptions): Recapper {
         strictTool: adapter.strict,
         jsonOptions: adapter.jsonOptions,
         providerOptions: adapter.providerOptions,
-        maxOutputTokens: RECAP_MAX_OUTPUT_TOKENS[provider],
+        room: RECAP_OUTPUT_TOKENS[provider],
         instructions: prompt.instructions,
         prompt: prompt.transcript,
         price,

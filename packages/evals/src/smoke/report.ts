@@ -34,6 +34,23 @@ const Usage = z.strictObject({
   reasoningTokens: Count,
 });
 
+/**
+ * Turns whose ground truth calls "X wants a site visit tomorrow" a meeting. The prompt says a visit
+ * someone wants and nobody agreed yet is a task to set it up (rule 11, ADR-0067), so a model that
+ * follows it is counted as wrong there. The scripts stay as they are; the report says so.
+ */
+export const WANTED_VISIT_TURNS: Readonly<Record<string, number>> = {
+  d049: 1,
+  d055: 1,
+  d093: 4,
+  d134: 3,
+  d140: 1,
+  d163: 2,
+  d168: 2,
+  d169: 1,
+  d174: 4,
+};
+
 /** One script's numbers in one attempt. */
 const ScriptResult = z.strictObject({
   id: z.string().regex(/^d\d{3}$/),
@@ -264,6 +281,15 @@ export function smokeMarkdown(report: SmokeReport, baseline: SmokeBaseline | nul
     for (const script of last.scripts) {
       lines.push(
         `| ${script.id}${script.scored ? "" : " (not scored)"} | ${script.turns} | ${script.matched} of ${script.expected} (${script.actual} made) | ${script.targets.n} of ${script.targets.of} | ${script.keyFields.n} of ${script.keyFields.of} |`,
+      );
+    }
+    const wanted = last.scripts.flatMap(({ id }) =>
+      WANTED_VISIT_TURNS[id] === undefined ? [] : [`${id} turn ${WANTED_VISIT_TURNS[id]}`],
+    );
+    if (wanted.length > 0) {
+      lines.push(
+        "",
+        `**Not a model mistake:** a task instead of a meeting in ${wanted.join(", ")}. The scripts call a visit someone only wants a meeting; the prompt asks for a task to set it up (ADR-0067).`,
       );
     }
   }

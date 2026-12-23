@@ -18,7 +18,8 @@
 // ADR-0060): seven fixed phrases, the same for everyone. The same snapping can happen there, so
 // rule 5's caution is repeated beside them, and a stage its quote doesn't say becomes a question.
 // Rule 9 came from a real debrief whose "closed won" ended up in a note (ADR-0063). A model may
-// still miss one, so the understanding step looks for them too.
+// still miss one, so the understanding step looks for them too. Rules 10 to 13 came from the first
+// eight scripts on real providers (ADR-0067), and `settleKinds` checks what the words alone settle.
 import type { UtteranceFinalV2 } from "@earshot/core";
 import { SUBMIT_PROPOSALS } from "./schema";
 
@@ -39,7 +40,11 @@ Rules:
 6. If the rep doesn't name the record in this turn, set target to null. Don't fill it in from the open account.
 7. A contact proposal has no target: the person named in its name field is the record.
 8. A field the rep didn't mention is null. Never invent a value.
-9. A deal stage said as done or to be set is a deal_update with that stage, not a note, even when a word beside it is misheard ("market closed won" is "mark it closed won"). One that hasn't happened ("isn't closed won yet", "once it's closed won") is not. Don't add a note that only repeats another proposal.`;
+9. A deal stage said as done or to be set is a deal_update with that stage, not a note, even when a word beside it is misheard ("market closed won" is "mark it closed won"). One that hasn't happened ("isn't closed won yet", "once it's closed won") is not. An amount or a close date a deal now has is a deal_update too ("they signed the renewal at 30,000"); one only wished for or discussed isn't, nor is a price in someone else's deal ("they bought the rival tool for 12,000").
+10. One thing said is one proposal. "I owe Lena a contract" is a task. "I told Lena we'd extend the trial" and "I promised Lena a contract" are commitments, not notes. Don't add a note that only repeats another proposal.
+11. A call or meeting someone wants, with nobody agreeing to it yet ("Lena wants a demo on Monday"), is a task to set it up, due that day.
+12. Keep the day a task or a promise is due ("call Lena tomorrow") and a person's job title ("their new head buyer is Lena Ortiz"). A day that says when something else happens ("send the minutes of the board meeting on Monday") is not a due date.
+13. A note's target is the company when the rep names one, unless the note is only about a person.`;
 
 export interface PromptInput {
   readonly utterances: readonly UtteranceFinalV2[];

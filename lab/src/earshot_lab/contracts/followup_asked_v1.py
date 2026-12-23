@@ -14,6 +14,7 @@ class Rule(StrEnum):
     due_date = 'due_date'
     meeting_date = 'meeting_date'
     deal_amount = 'deal_amount'
+    contact_email = 'contact_email'
 
 
 class FollowupAskedV1(BaseModel):
