@@ -13,6 +13,7 @@ import {
   turnTranscript,
 } from "../src";
 import { sameKeyField } from "../src/understanding/match";
+import { scoreDebrief } from "../src/understanding/score";
 
 const SESSION = "01900000-0000-7000-8000-000000000000";
 let seq = 0;
@@ -254,7 +255,7 @@ describe("turnProblems", () => {
     expect(turnProblems(first, reworded, exact)).toEqual([]);
   });
 
-  it("compares a stage as the CRM's mapping does, and nothing else more loosely", () => {
+  it("compares a stage as the CRM's mapping does", () => {
     const actual = asScripted(second);
     const deal = actual.proposals[0];
     if (!deal) throw new Error("d001 turn 2 expects a deal update");
@@ -271,7 +272,41 @@ describe("turnProblems", () => {
     expect(problems({ amount: { value: "42000" } })).toHaveLength(1);
     expect(sameKeyField("stage", "closed won", "Closed Won")).toBe(true);
     expect(sameKeyField("stage", "closed won", undefined)).toBe(false);
-    expect(sameKeyField("title", "controller", "Controller")).toBe(false);
+  });
+
+  it("ignores a job title's capitals, and nothing else about it or any other field", () => {
+    // Its third turn is a new contact, with a title and a company.
+    const turn = debrief("d002").turns[2];
+    const expected = turn?.expect[0];
+    if (!turn || expected?.type !== "contact") throw new Error("d002 turn 3 expects a contact");
+    const actual = asScripted(turn);
+    const [contact] = actual.proposals;
+    const said = expected.fields as Record<string, { value: string } | undefined>;
+    const { name, title, company } = said;
+    if (!contact || !name || !title || !company) throw new Error("d002 turn 3 changed shape");
+    const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+    const withField = (field: string, value: string): ActualTurn => ({
+      ...actual,
+      proposals: [{ ...contact, fields: { ...contact.fields, [field]: { value } } }],
+    });
+    const wrong = (field: string, value: string) => {
+      const changed = withField(field, value);
+      const { score, proposals } = scoreDebrief([turn], [changed]);
+      const problems = turnProblems(turn, changed, exact);
+      // The two agree on every turn.
+      expect(score.right).toBe(problems.length === 0 ? 1 : 0);
+      expect(proposals[0]?.wrongFields).toEqual(problems.length === 0 ? [] : [field]);
+      return problems;
+    };
+    expect(capital(title.value)).not.toBe(title.value);
+    expect(wrong("title", capital(title.value))).toEqual([]);
+    expect(wrong("title", title.value.toUpperCase())).toEqual([]);
+    expect(wrong("title", `the ${title.value}`)).toHaveLength(1);
+    expect(wrong("title", title.value.replace(" ", "-"))).toHaveLength(1);
+    expect(wrong("name", name.value.toUpperCase())).toHaveLength(1);
+    expect(wrong("company", company.value.toUpperCase())).toHaveLength(1);
+    expect(sameKeyField("email", "dana@acme.example", "Dana@acme.example")).toBe(false);
+    expect(sameKeyField("title", "controller", undefined)).toBe(false);
   });
 
   it("names the wrong type, target, count, outcome, transcript, and a missing measurement", () => {

@@ -107,6 +107,7 @@ In a single run, a change of one or two suggestions may be chance. Choose **Repe
 ## Reading the numbers
 
 - **The first run** (2026-12-22): without `d018`, 13 of 24 right, 1 asked, 8 wrong and 6 missed. It was first reported as 12 right and 9 wrong, before a stage's capitals stopped counting. Every later run is shown beside it.
+- **Capitals** don't count in a stage or a job title: "Head of operations" is as right as "head of operations". Names, companies, emails, dates and amounts must match exactly.
 - **Asked** isn't wrong. Earshot found the right record and wanted you to confirm it. In Run B, with each account chosen, a perfect run gets all 27 suggestions right and asks about none, with the second witness on or off. Without an account, even a perfect run asks about some.
 - **Cost and limits** (checked 2026-12-21):
 

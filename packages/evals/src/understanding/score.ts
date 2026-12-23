@@ -2,7 +2,7 @@
 // wrong, and missed, records linked wrongly, and words misheard. The matching and the checks are
 // the understanding eval's (metrics.ts); the turns come from the session's own events (check.ts).
 //
-// - Right: the script expects it, and the record and every key field are exactly right.
+// - Right: the script expects it, and the record and every key field are right (`sameKeyField`).
 // - Asked: right but for the record, which it asks about, offering the right one. The rep picks.
 // - Wrong: it was suggested, and it's neither: a wrong record or field, or nothing expected it.
 // - Missed: the script expects it, and nothing of its type was suggested.
