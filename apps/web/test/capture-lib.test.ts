@@ -117,7 +117,7 @@ describe("provider choices", () => {
       llm: "groq:default",
     });
     const work = choices.llm.find((choice) => choice.keyLabel === "work");
-    expect(work && choiceLabel(work)).toBe("Groq · gpt-oss-20b (key “work” …abcd)");
+    expect(work && choiceLabel(work)).toBe("Groq · gpt-oss-120b (key “work” …abcd)");
   });
 
   it("has no default without both kinds of key", () => {
@@ -281,7 +281,7 @@ describe("deriveActivity", () => {
         engine: "cascaded",
         mode: "debrief",
         providers: {
-          llm: { model: "gpt-oss-20b", provider: "groq" },
+          llm: { model: "gpt-oss-120b", provider: "groq" },
           speechToText: { model: "nova-3", provider: "deepgram" },
         },
         startedAt: "2026-11-10T19:15:00.000Z",

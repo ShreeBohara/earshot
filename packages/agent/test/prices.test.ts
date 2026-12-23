@@ -20,13 +20,19 @@ describe("llmCostUsd", () => {
     );
   });
 
-  it("prices gpt-oss-20b at $0.17 in and $0.36 out, reasoning inside output", () => {
+  it("prices gpt-oss-120b at $0.33 in and $0.71 out, reasoning inside output", () => {
     expect(
       llmCostUsd(
         usage({ inputTokens: 1500, outputTokens: 300, reasoningTokens: 120 }),
         row("groq"),
       ),
-    ).toBe(0.000363);
+    ).toBe(0.000708);
+  });
+
+  it("still prices the sessions that ran on gpt-oss-20b", () => {
+    const old = findLlmPrice(LLM_PRICES, "groq", "openai/gpt-oss-20b");
+    if (!old) throw new Error("no price for gpt-oss-20b");
+    expect(llmCostUsd(usage({ inputTokens: 1500, outputTokens: 300 }), old)).toBe(0.000363);
   });
 
   it("prices cache reads and writes separately from uncached input", () => {
@@ -46,11 +52,11 @@ describe("llmCostUsd", () => {
     ).toBe(0.0003875);
   });
 
-  it("prices Groq's cached tokens at $0.09, and as input for a row with no cache price", () => {
+  it("prices Groq's cached tokens at $0.17, and as input for a row with no cache price", () => {
     const withCache = usage({ inputTokens: 1500, cachedInputTokens: 1000, outputTokens: 300 });
-    expect(llmCostUsd(withCache, row("groq"))).toBe(0.000283);
+    expect(llmCostUsd(withCache, row("groq"))).toBe(0.000548);
     const { cacheReadUsdPerMTok: _none, ...uncached } = row("groq");
-    expect(llmCostUsd(withCache, uncached)).toBe(0.000363);
+    expect(llmCostUsd(withCache, uncached)).toBe(0.000708);
   });
 
   it("switches Haiku to its long-prompt rates above 100k input tokens, per call", () => {

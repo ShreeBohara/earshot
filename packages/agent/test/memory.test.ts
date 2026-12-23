@@ -197,6 +197,41 @@ describe("selectContext", () => {
   });
 });
 
+describe("Groq's free plan", () => {
+  // It refuses a request whose prompt and output allowance pass a minute's 8,000 tokens, however
+  // long the wait. Its first runs came to 4 characters a token, the schema included, so 3.5 is safe.
+  it.each([
+    ["short", "They asked for the new price list."],
+    ["usual", `${"The plant team wants training for operators before the rollout. ".repeat(2)}`],
+    ["long", "Finance wants the revised quote with both discount levels in it. ".repeat(12)],
+  ])("fits a question about years of %s turns in one minute", async (_, text) => {
+    let sent = "";
+    await answerQuestion({
+      sources: Array.from({ length: 1_000 }, (_, index) =>
+        source(index, new Date(Date.UTC(2024, 0, 1 + index)).toISOString(), text),
+      ),
+      accountId: ACCOUNT,
+      asOf: AS_OF,
+      question: QUESTION,
+      provider: "groq",
+      apiKey: CANARY,
+      signal: new AbortController().signal,
+      fetch: async (_, init) => {
+        sent = String(init?.body);
+        return Response.json({ error: { message: "stop here" } }, { status: 401 });
+      },
+    });
+    const { messages, response_format, max_completion_tokens, max_tokens } = JSON.parse(sent);
+    const prompt = [
+      ...messages.map(({ content }: Node) => content),
+      JSON.stringify(response_format),
+    ];
+    const room = max_completion_tokens ?? max_tokens;
+    expect(room).toBe(MEMORY_MAX_OUTPUT_TOKENS);
+    expect(prompt.join("").length / 3.5 + room).toBeLessThan(8_000);
+  });
+});
+
 describe("buildMemoryPrompt", () => {
   it("labels the turns T1, T2, … oldest first with their UTC times, and never shows a source ID", () => {
     expect(prompt.turns.map((turn) => [turn.label, turn.source.id])).toEqual([
@@ -522,7 +557,7 @@ describe("answerQuestion", () => {
       // Anthropic's forced tool and its output room; the request holds labels, never source IDs or the key.
       const excerpt = JSON.stringify(cassette.interactions[0]?.request.excerpt);
       if (provider === "anthropic") expect(excerpt).toContain("submit_answer");
-      expect(excerpt).toContain(String(MEMORY_MAX_OUTPUT_TOKENS[provider]));
+      expect(excerpt).toContain(String(MEMORY_MAX_OUTPUT_TOKENS));
       expect(excerpt).not.toContain("harbor-turn-");
       expect(excerpt).not.toContain(SCENARIO_API_KEY);
     });

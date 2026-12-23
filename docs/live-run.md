@@ -89,7 +89,7 @@ To see whether a change to Earshot helped, there's no need to play the audio aga
 
 **Actions → eval-live → Run workflow,** on `main`, with **Quick check instead** ticked. It needs only the Groq key that's already there. The boxes for pairs, the second witness and the account don't apply.
 
-- **The model:** `gpt-oss-20b` is what Earshot uses. `gpt-oss-120b` is there to compare, in this check only. So is **medium** effort, which lets the model reason for longer. Earshot uses low.
+- **The model:** `gpt-oss-120b` is what Earshot uses. `gpt-oss-20b`, the one before it, is there to compare, in this check only. So is **medium** effort, which lets the model reason for longer. Earshot uses low.
 - **How long Groq took:** the last line gives the median and the longest answer, without the waits for Groq's limits. It's measured from GitHub's machine, not a rep's browser.
 - **What it leaves out:** speech, the second witness, the recap, and how fast a card appears. Run B still has the last word.
 - **What went wrong:** below the table, each turn with a problem shows the words the model was sent, the cards that came out, and any answer Groq refused, as the model wrote it. `quick-report.json` has every turn. These scripts are made up and public, so their words can be shown. The product keeps only which field was refused and why.
@@ -106,11 +106,11 @@ A model can answer the same words differently, so a change of one or two suggest
 
   | | Run A | Run B |
   |---|---|---|
-  | Cost at list price | About half a cent | About 7 cents at most |
+  | Cost at list price | About a cent | About 11 cents at most |
   | Groq's free day (100 requests, 200,000 tokens) | 5 requests | 39 requests, at most 152,000 tokens |
   | The second witness's own free day (100 requests) | 4 requests | 31 requests |
   | How many a day | About 10, on a day without Run B | One, with room for a few of Run A |
 
-  The quick check (checked 2026-12-22) makes 31 requests, a few more if answers are refused, and uses at most 136,400 tokens, or more likely 60,000 to 80,000. That's about 2 cents on `gpt-oss-20b` and 4 on `gpt-oss-120b`. Groq counts each model's day apart, so a check of one takes nothing from the other's.
+  The quick check (checked 2026-12-22) makes 31 requests, a few more if answers are refused, and uses at most 136,400 tokens, or more likely 60,000 to 80,000. That's about 4 cents on `gpt-oss-120b` and 2 on `gpt-oss-20b`. Groq counts each model's day apart, so a check of one takes nothing from the other's.
 
   Deepgram's free $200 credit covers all of it. Run B refuses to start if it might cost over $1.

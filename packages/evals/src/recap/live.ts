@@ -1,7 +1,7 @@
 // The recap's live check (Phase 5 spec §4.10 and WP10, "Live check, with your approval"; ADR-0037):
 // one recap on each provider, on keys from the local environment, under $0.01 in all. It answers
 // Appendix B's question 7 (does Haiku 5.5 make the forced `submit_recap` call at its default
-// effort?) and the same for gpt-oss-20b, and times each recap against the 15 s deadline.
+// effort?) and the same for gpt-oss-120b, and times each recap against the 15 s deadline.
 //
 // This module is the check's logic, so a $0 test can drive it on the recap cassettes; the command
 // is scripts/recap-live-check.ts, and only a person runs it. In order:

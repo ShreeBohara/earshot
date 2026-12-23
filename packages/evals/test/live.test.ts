@@ -25,13 +25,13 @@ describe("parsePairs", () => {
     expect(parsePairs(undefined)).toEqual(LIVE_PAIRS);
     expect(parsePairs("  ")).toEqual(LIVE_PAIRS);
     expect(LIVE_PAIRS.map((pair) => `${pair.stt.model} ${pair.llm.model}`)).toEqual([
-      "nova-3 openai/gpt-oss-20b",
+      "nova-3 openai/gpt-oss-120b",
     ]);
     expect(parsePairs("deepgram:nova-3+anthropic:claude-haiku-5-5")).toEqual([ANTHROPIC_LIVE_PAIR]);
-    expect(parsePairs("assemblyai:universal-streaming-english+groq:openai/gpt-oss-20b")).toEqual([
+    expect(parsePairs("assemblyai:universal-streaming-english+groq:openai/gpt-oss-120b")).toEqual([
       {
         stt: { provider: "assemblyai", model: "universal-streaming-english" },
-        llm: { provider: "groq", model: "openai/gpt-oss-20b" },
+        llm: { provider: "groq", model: "openai/gpt-oss-120b" },
       },
     ]);
     expect(() => parsePairs("assemblyai+groq:x")).toThrow(/provider:model/);

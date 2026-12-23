@@ -84,7 +84,7 @@ describe("the eval scenarios", () => {
     const groq = await handleE2eRequest(new Request(url("script=d002&llm=groq")))?.json();
     expect(groq).toMatchObject({
       name: "d002",
-      llm: { provider: "groq", model: "openai/gpt-oss-20b" },
+      llm: { provider: "groq", model: "openai/gpt-oss-120b" },
     });
     const demoOnGroq = await handleE2eRequest(new Request(url("llm=groq")))?.json();
     expect(demoOnGroq).toMatchObject({ name: "demo-session", llm: { provider: "groq" } });

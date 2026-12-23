@@ -1,7 +1,7 @@
 {
   "version": 1,
   "provider": "groq",
-  "model": "openai/gpt-oss-20b",
+  "model": "openai/gpt-oss-120b",
   "source": "hand-made",
   "cassettes": {
     "d001": {
@@ -9,12 +9,12 @@
       "description": "Acme Dynamics wants two more plants: deal update and a quote for Dana Lee",
       "interactions": [
         {
-          "key": "54f810358c1790d099d49c997823df1b51a9e6ace8a9a133cdeab683606dc12d",
+          "key": "8b28a214ba4e4e5919c86a3d71a3403177f28a56e205863cbfed25bc769a7536",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -34,7 +34,7 @@
               "id": "chatcmpl-earshot-d001_t1",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -58,12 +58,12 @@
           }
         },
         {
-          "key": "616a3e30084dc88cbbac7b15a4772a97e86d97325e99da3a46fbb375dff06b14",
+          "key": "e42c2cc1f627e1765d88b2bd55bab48e5bbfc3cc0f5fdc6a5bb20e7fafd9e0c1",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -83,7 +83,7 @@
               "id": "chatcmpl-earshot-d001_t2",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -107,12 +107,12 @@
           }
         },
         {
-          "key": "758842005c181420fdf17c5f4fa739f0ca29828114234aada218e77145bc05bf",
+          "key": "9711ff1cc2d673db6e270466e4185f01eb3d52a251d752defebbc95ca3c212f4",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -132,7 +132,7 @@
               "id": "chatcmpl-earshot-d001_t3",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -156,12 +156,12 @@
           }
         },
         {
-          "key": "29853b076ec143bda245838863cdeee4848f7ba51c72bbf42cc175ac0790c62d",
+          "key": "14a5e6c11dfb6e7349e70d40965c9de2b1adfd69a3684dd9baadd14041c914f3",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -181,7 +181,7 @@
               "id": "chatcmpl-earshot-d001_t4",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -211,12 +211,12 @@
       "description": "Akme Dynamics: budget approved, a security review, and a new procurement lead",
       "interactions": [
         {
-          "key": "c9cf8801f423338d4a992b20f35f111d34f77d7952edff49861756a828d48785",
+          "key": "5d6d7acd93c0b862a3611b338bea11455ad0d3a904ea99dd2e8af79d2377ba9e",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -236,7 +236,7 @@
               "id": "chatcmpl-earshot-d002_t1",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -260,12 +260,12 @@
           }
         },
         {
-          "key": "06eb7fa9bb3ab1be33561c96b1e1d9073deaaa125797a0d7ff65765164e2d4fd",
+          "key": "c743714ec7a748fd621abc42da08413bc548d8f940528747b44c3460cb2c7e6d",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -285,7 +285,7 @@
               "id": "chatcmpl-earshot-d002_t2",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -309,12 +309,12 @@
           }
         },
         {
-          "key": "a6721dd23355833ead090c43f94c08d175ad81e4b56ebd574924207ea1747aa6",
+          "key": "e5e9221a16e30f026e8b7755b9f6bbacae3c125adcfddea3ab570235dab4c3d0",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -334,7 +334,7 @@
               "id": "chatcmpl-earshot-d002_t3",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -358,12 +358,12 @@
           }
         },
         {
-          "key": "70f30769f08690ca8adb3ed0c6215b9c90c4b80ea2540178ef81229c5c504f87",
+          "key": "b8a716dcdd5e841d91d1ca6f114792f4ac4331a171667b11d81fcc90e5465313",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -383,7 +383,7 @@
               "id": "chatcmpl-earshot-d002_t4",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -413,12 +413,12 @@
       "description": "Atmos Industrial wants to restart onboarding; Raj Patel needs a fresh quote",
       "interactions": [
         {
-          "key": "e716922f7d47ce2448c7e757c1614afdb8236d88e268ac4755e7822b336f437c",
+          "key": "8004ccf7bf5016b5646f3b6bee5aaa925314c303853ff83a7c7cd42fe161b896",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -438,7 +438,7 @@
               "id": "chatcmpl-earshot-d003_t1",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -462,12 +462,12 @@
           }
         },
         {
-          "key": "bbdb44095184ca0c26f5ae7fa8d5cf9596e6151fcc0492297776a75205826182",
+          "key": "b20f72aebfc661442738aa2a40c3e4022edc4d077c3abc2914045fd66117bacc",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -487,7 +487,7 @@
               "id": "chatcmpl-earshot-d003_t2",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -511,12 +511,12 @@
           }
         },
         {
-          "key": "ab3729831e5904a973a0b08da13c7d026edacb3016d19c707dd09190fb6a6789",
+          "key": "099c99f25a07b51d31dec066be6f76ee02801a0b8a605d972b6d5008cb1e6148",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -536,7 +536,7 @@
               "id": "chatcmpl-earshot-d003_t3",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -560,12 +560,12 @@
           }
         },
         {
-          "key": "e3df84640289064aa67ac1f69e011b1ca29cc8c8e47725a24008fc763deebcfe",
+          "key": "f380eea162087a8115034be94cfa640560c57f58923d73298f5d9d8e0c009a85",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -585,7 +585,7 @@
               "id": "chatcmpl-earshot-d003_t4",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -615,12 +615,12 @@
       "description": "Globelex Systems renewal moves to contract sent at a higher amount",
       "interactions": [
         {
-          "key": "eb41ff2f0776d2079f9132b800cd4551d0fd496df5bba1bd7631b200d753dd4d",
+          "key": "21a7cb0aaeace8072f004a9a33b61a3f034c1e749af44998ca90cad5e2121551",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -640,7 +640,7 @@
               "id": "chatcmpl-earshot-d004_t1",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -664,12 +664,12 @@
           }
         },
         {
-          "key": "4fae664fb8539f9f35221d17c22b6fab00282b7c36ae7065ea42a45450b2039e",
+          "key": "a399740871ae97f7cbb1a94c6aa1bc8a65b437cd7b9540ecd7a321f8f33f4d4e",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -689,7 +689,7 @@
               "id": "chatcmpl-earshot-d004_t2",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -713,12 +713,12 @@
           }
         },
         {
-          "key": "6d871a5ba4d4d3b64d476cc16c99d1cf9396e596d6db4dbb61e9cebffa428cf2",
+          "key": "48372ddd3595725aeefffc3899a3b1dbc367f073fa23cb77f145f17daf7bee56",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -738,7 +738,7 @@
               "id": "chatcmpl-earshot-d004_t3",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -762,12 +762,12 @@
           }
         },
         {
-          "key": "3dd630deaffc9e2bac55e40d89ee4a8b2d6281e03e39815320a72ca80ba80405",
+          "key": "ce41eb530c7d94d48bd19ba8a28ea0619753d0a1616a5e96c322a5508f61f7f0",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -787,7 +787,7 @@
               "id": "chatcmpl-earshot-d004_t4",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -817,12 +817,12 @@
       "description": "Northwind Logistics wants a route-planning pilot across forty depots",
       "interactions": [
         {
-          "key": "778db9e7731d8cb9eb46811c075243ec02c01bb22fe364ee5db96cb88dbb1f35",
+          "key": "35dd2e1ce8e7e857270e2ce474fdfbb7993b6503be6f0ff684e91b16b3eba791",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -842,7 +842,7 @@
               "id": "chatcmpl-earshot-d005_t1",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -866,12 +866,12 @@
           }
         },
         {
-          "key": "ca74f71649c3fb60fce5cf5486b6a899902bfd5327adb4c3a0ff690e874104e3",
+          "key": "4897e0fa489e3693cccc3b158f9bb2d347fd81773f43a3aa80b7c8d0e41310de",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -891,7 +891,7 @@
               "id": "chatcmpl-earshot-d005_t2",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -915,12 +915,12 @@
           }
         },
         {
-          "key": "446c163f550177fb06771774c5eb0e055194585b5a76325fb5e966dd9965fb09",
+          "key": "219cf05d816c4911c1ac061b864bb429a43f5df637a1493500b637cc9642da11",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -940,7 +940,7 @@
               "id": "chatcmpl-earshot-d005_t3",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -964,12 +964,12 @@
           }
         },
         {
-          "key": "d513f0323661958f6da8bfc9372e12895b50a68ef417235ff5f1533300e78c9e",
+          "key": "1781b868e54a8fbc8226c11a5158b7cbfd2877054f0ae1ee032766199eac715a",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -989,7 +989,7 @@
               "id": "chatcmpl-earshot-d005_t4",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -1019,12 +1019,12 @@
       "description": "Meridian Supply Co: warehouse sensors, a sixty-unit quote, and warranty terms",
       "interactions": [
         {
-          "key": "26002eda79232802b72b836763c54e8818b55d931dae101c4ac87853694bd872",
+          "key": "2bdcffdadff4df83c45e1b3a83353deab5a243d6960dd23e2d4ead1777d00c8d",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -1044,7 +1044,7 @@
               "id": "chatcmpl-earshot-d006_t1",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -1068,12 +1068,12 @@
           }
         },
         {
-          "key": "49d79ab84f09270fdb473033265631f4aaf119e8ababcac9c70db21b085eda56",
+          "key": "5df5088a74058a427c6390f3bb9b36c178279b6fefca87f66bb9fe764064c0d8",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -1093,7 +1093,7 @@
               "id": "chatcmpl-earshot-d006_t2",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -1117,12 +1117,12 @@
           }
         },
         {
-          "key": "025fb659537f4538f3c08480f06e5afbfbfeb2ff5b530d515f781aa15c355138",
+          "key": "02bdee2afac52fa9ae8ef4bbc80e35e9eac5aaf7a8522565c2c22b7dfc67d7e6",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -1142,7 +1142,7 @@
               "id": "chatcmpl-earshot-d006_t3",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -1172,12 +1172,12 @@
       "description": "Pacific Coast Electric adds three substations; Catherine Moore needs a revised invoice",
       "interactions": [
         {
-          "key": "7d7541e050dad345a8980141aa12491075b78286254f40520fcbc70980d3f311",
+          "key": "f1288ad4198b4aa54bf0b44f26827050a78ab7eabe7cbb9f0f6ea128d872ba20",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -1197,7 +1197,7 @@
               "id": "chatcmpl-earshot-d007_t1",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -1221,12 +1221,12 @@
           }
         },
         {
-          "key": "13d61d5bc15f1337720b6eb651efedb1e4939c50216c9afbec60a58101dac62c",
+          "key": "616db099f14d8e1b71ff89d721102412d245b29804b17f22b2dd00b70856b4d1",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -1246,7 +1246,7 @@
               "id": "chatcmpl-earshot-d007_t2",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -1270,12 +1270,12 @@
           }
         },
         {
-          "key": "be81f675c31089b93b38117e36e90ef22c5df8004cb4df905efd09d5d050e869",
+          "key": "c0515f7ee3672292cfb5e19be531be6c4653ac5f23ad1ccc3d54a7df00f13961",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -1295,7 +1295,7 @@
               "id": "chatcmpl-earshot-d007_t3",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -1319,12 +1319,12 @@
           }
         },
         {
-          "key": "f421c29401b8c0f5fa4b98b00631dd54b8a3b0a40ed530cca81502b10df909d4",
+          "key": "a0ca5b7cc89ce7b96d319421351abe551951bc1d7e078089742afbff440d3f57",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -1344,7 +1344,7 @@
               "id": "chatcmpl-earshot-d007_t4",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -1374,12 +1374,12 @@
       "description": "Blue Harbor Analytics will sign the site rollout for a January start",
       "interactions": [
         {
-          "key": "c88530c9b7caf3ac64153c915835473ae7a31cec59f0a469afe8da7d01c91f16",
+          "key": "f5858de55b1957bd6e1323c2e9a6c1d9b0e591c085d0e2aeb67c80ca0266751e",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -1399,7 +1399,7 @@
               "id": "chatcmpl-earshot-d008_t1",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -1423,12 +1423,12 @@
           }
         },
         {
-          "key": "a612e2d5c7bab5c2f10e1dec6aa3786f332dabc9efe83c2c28893f19c1c1c0b0",
+          "key": "0f6465f7348c9fa5a6622044b9efef57b32795e79761bf5a49fce086d0483033",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -1448,7 +1448,7 @@
               "id": "chatcmpl-earshot-d008_t2",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -1472,12 +1472,12 @@
           }
         },
         {
-          "key": "8a4330fa2284271056aeeb61ea91bf2f6a8400f5a66945bd52ffd624147156ac",
+          "key": "9f44b6ea8a3c53d665492f809b20710fd0dc0bae681672b073057024797f90d8",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -1497,7 +1497,7 @@
               "id": "chatcmpl-earshot-d008_t3",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -1521,12 +1521,12 @@
           }
         },
         {
-          "key": "13180310a4ee66a0e96f792a57ed3dd942b62b7850317e059d9531e964702dad",
+          "key": "fe63dcd01e500a3f7137b2cae7e82a53fb852fae73c311cf376f9e8801b7ffa5",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -1546,7 +1546,7 @@
               "id": "chatcmpl-earshot-d008_t4",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -1576,12 +1576,12 @@
       "description": "Summit Ridge Medical approves the starter plan and pushes the close to January",
       "interactions": [
         {
-          "key": "a7925f33a29d1babe7ab50d5f1a66e6379b493af462f2989e2bfe276e714f3cc",
+          "key": "20b43d17606b4778a43b802e7c4815355ae24b87fbe49764c8bc59cf321d75a1",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -1601,7 +1601,7 @@
               "id": "chatcmpl-earshot-d009_t1",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -1625,12 +1625,12 @@
           }
         },
         {
-          "key": "b83eace2b4251152c3fa7243ae7bcc8d04f5a65412ad68fd72cb136be1447e7c",
+          "key": "b456999a8538ed5e9d046c9a51890e8baa9f37dd321b9ba56965573b2a5ceac1",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -1650,7 +1650,7 @@
               "id": "chatcmpl-earshot-d009_t2",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -1674,12 +1674,12 @@
           }
         },
         {
-          "key": "0ab50244a87457f3360dddbae1b831d2581a62c04cbe1c3f5fa4521ac793a8ee",
+          "key": "f190581bed782ba79703235eafc917bc913280c333971c18afa332eceb95204e",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -1699,7 +1699,7 @@
               "id": "chatcmpl-earshot-d009_t3",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -1723,12 +1723,12 @@
           }
         },
         {
-          "key": "86cd2b493185a5ce7276cd25bf406575eb37db4936cc82a63d352b68b2bd9bdd",
+          "key": "2415c1f641ba2455ffcc20cc208febde9d99f74157b45656143be715121f5052",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -1748,7 +1748,7 @@
               "id": "chatcmpl-earshot-d009_t4",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -1778,12 +1778,12 @@
       "description": "Harborview Marine renewal: a corrected amount, a later close, and updated terms",
       "interactions": [
         {
-          "key": "a50dec405809e9ce0573d9b682ffc8a204128da1db12a1eb739b727dcd0c75f7",
+          "key": "02fdb01e6ece201c72818300baab00e1c354e5fedef91f43b2154d92194ab84a",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -1803,7 +1803,7 @@
               "id": "chatcmpl-earshot-d010_t1",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -1827,12 +1827,12 @@
           }
         },
         {
-          "key": "0302d05e087ec2807ceefd4b7abc065ea11982270ad6b9ac05d80a30e75d0c1c",
+          "key": "02f0bc66b2a9c5abeeb5eba1acfee760dfbe469bbf9ae3788ab89c94e640ccef",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -1852,7 +1852,7 @@
               "id": "chatcmpl-earshot-d010_t2",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -1876,12 +1876,12 @@
           }
         },
         {
-          "key": "df673b5dbd95c58d47e422152344f256c45468dc8006ae76a8b2c7eeee8501ff",
+          "key": "0747ffc116ac055de1902b3c2ed987aaebddb58013c3dcb9cb55ab341a392c84",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -1901,7 +1901,7 @@
               "id": "chatcmpl-earshot-d010_t3",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -1925,12 +1925,12 @@
           }
         },
         {
-          "key": "94b8fb4804723a66df15bcef8db1c99601d0dcaae20ae2b2d9d1cb965c3c3291",
+          "key": "444080613fd3ee9bd185f8e93bc6d32728527a4d4bdb7d9d7619f12250ee8a09",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -1950,7 +1950,7 @@
               "id": "chatcmpl-earshot-d010_t4",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -1980,12 +1980,12 @@
       "description": "Kestrel Aero closes the analytics add-on, with a kickoff on December 14th",
       "interactions": [
         {
-          "key": "902950f2f89ccdc48d5bee5e0311e68821ba1ee5c3c7470191c826e9f8044565",
+          "key": "375234c71f2a7b479236f04ae64d0d69b245d89721117c1ff7b6cd735eac4e58",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -2005,7 +2005,7 @@
               "id": "chatcmpl-earshot-d011_t1",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -2029,12 +2029,12 @@
           }
         },
         {
-          "key": "5b62f86b4e38c9978a1e5427d066b8ccfe500cbef1e33270d0af5fe39f650cde",
+          "key": "4da8fa15b1c6c92d6063a55d8f96d8c12d8eb10d0ca1589fc913542c5ee930d1",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -2054,7 +2054,7 @@
               "id": "chatcmpl-earshot-d011_t2",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -2078,12 +2078,12 @@
           }
         },
         {
-          "key": "e09d2950a9ab16054c5f84d3191857de4c0614b93db913faab3b401179526d56",
+          "key": "e6047e327755b400b72cb3a13526eca90ba3ca02e31482cbca8196cff20ca249",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -2103,7 +2103,7 @@
               "id": "chatcmpl-earshot-d011_t3",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -2127,12 +2127,12 @@
           }
         },
         {
-          "key": "70ccda5ce9b63c4b1752afdafd7f808f49391f4a8e69eb7cb6d217b1471f5f8f",
+          "key": "4afb5efbe99fd21964f0e6a68ca73d4d6d1707fcb82e76c2d842c705b1140a2f",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -2152,7 +2152,7 @@
               "id": "chatcmpl-earshot-d011_t4",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -2182,12 +2182,12 @@
       "description": "Sigma Tooling plans another expansion; a new operations director and a site visit",
       "interactions": [
         {
-          "key": "bfb54c117ebbdd350536dda69f51d9e0959002973f3f3df1312434c4439641b5",
+          "key": "639c29c258a2ae48597f2e43a2b4848c7b4930626be889de5ee3ba51b5266c6d",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -2207,7 +2207,7 @@
               "id": "chatcmpl-earshot-d012_t1",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -2231,12 +2231,12 @@
           }
         },
         {
-          "key": "c718bad4f3fe3a6230efd7dc207c946ab22825cef07418bd713603a8f2defd00",
+          "key": "dd1a96d8a98bf47b59c5aad28bf98ba2dacbfa08b13c6b2196d5f10feb289eb6",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -2256,7 +2256,7 @@
               "id": "chatcmpl-earshot-d012_t2",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -2280,12 +2280,12 @@
           }
         },
         {
-          "key": "49a29b6df1449e8e342c6ab90dfdfbf12898e2490afedfde692fa2fddb43ff46",
+          "key": "5eec8edee3c4b7913258ed3ce8ae908f74f845bc7b42a8b0a4d0e93faa559fa2",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -2305,7 +2305,7 @@
               "id": "chatcmpl-earshot-d012_t3",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -2329,12 +2329,12 @@
           }
         },
         {
-          "key": "fd859fb73292121a30d23db09ba65e516f42e5199d2152d0ad252f03d22453c6",
+          "key": "121a3ae2b529ccdf02b7411e59b993e257ff248f28c1fb1b719a764f5c70a220",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -2354,7 +2354,7 @@
               "id": "chatcmpl-earshot-d012_t4",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -2384,12 +2384,12 @@
       "description": "Zenith Packaging's pilot cut downtime; a business case deck for Erick Nilsson",
       "interactions": [
         {
-          "key": "10e9b22b9e3823cca762ad3b8c982f5c38474c4382cbfea3d6e1fca89fe56df8",
+          "key": "3cfe3d37a13511845a3a9bf574d2e09a02ebf14bab838aad47d669b7119e5dbe",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -2409,7 +2409,7 @@
               "id": "chatcmpl-earshot-d013_t1",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -2433,12 +2433,12 @@
           }
         },
         {
-          "key": "71fa4cbffbdd6e4803a0dd2b8275af3f9f022e1483dbda1aa46f2dbf2ec78ad7",
+          "key": "e1e76e0a1716d0bd5884ce7fb878104727a13e9657ef28a913033f594eebf021",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -2458,7 +2458,7 @@
               "id": "chatcmpl-earshot-d013_t2",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -2482,12 +2482,12 @@
           }
         },
         {
-          "key": "01fe570fc2a2ec04070892f73eefd31f0a2265625c376da18624b4acb42ef962",
+          "key": "621222ae34a8ee6b61719bf3893053540c8ac145ad50857a070cfca5bc5f549e",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -2507,7 +2507,7 @@
               "id": "chatcmpl-earshot-d013_t3",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -2531,12 +2531,12 @@
           }
         },
         {
-          "key": "4ef9213945004df0b60fb1fa0c19182df7bb84a2c615e993dd1a23be5055adeb",
+          "key": "e0b8c1eaae59240d3fe138e46275d8e63942a671983e0dfac54bb17f72a160a4",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -2556,7 +2556,7 @@
               "id": "chatcmpl-earshot-d013_t4",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -2586,12 +2586,12 @@
       "description": "Nite Security Group wants a two-site badge analytics pilot",
       "interactions": [
         {
-          "key": "e87a2af06abf4c746aa9bce50de2045c1d199b2397bbed4880846a09239d0f7f",
+          "key": "9100ee33b2b5824132c6e6f13c8c92161bf8f47a2c788de78c59422554126035",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -2611,7 +2611,7 @@
               "id": "chatcmpl-earshot-d014_t1",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -2635,12 +2635,12 @@
           }
         },
         {
-          "key": "becd14b7d8eabd85727e7b064459a54280e1b2e976f472d2332ecbcd9c905d1e",
+          "key": "e7d80d7e795a106e9c3ce62bee1a89d5794bed1587a133b2830989491c475786",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -2660,7 +2660,7 @@
               "id": "chatcmpl-earshot-d014_t2",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -2684,12 +2684,12 @@
           }
         },
         {
-          "key": "5d0c4d3d3ef747e1f787716769bf0fb9244092737bdb9d20bd7dc5fcbb02177f",
+          "key": "a2f4406f45d0b75c38c68851d1a4dc15961049b0b2368b0671fe3eaab37aa12c",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -2709,7 +2709,7 @@
               "id": "chatcmpl-earshot-d014_t3",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -2733,12 +2733,12 @@
           }
         },
         {
-          "key": "e34aa92ffe7bd9949f1642a4f27095619a14e13a8f34f7352f25e36fa54d6504",
+          "key": "0bc02c2fd87b4d2f4b0920b39517268c41100a96dd5cb09b31256105c2fc37f8",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -2758,7 +2758,7 @@
               "id": "chatcmpl-earshot-d014_t4",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -2788,12 +2788,12 @@
       "description": "Right Fabrication's starter plan advances at a lower amount and a later close",
       "interactions": [
         {
-          "key": "16ca882063b37236274cecafc88a4aebe9c83b27d01e9218af5a1d2ce0747625",
+          "key": "656d393b0b616070e513d98b546f49a0173bf24e7e2e3be716e41533943e0e98",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -2813,7 +2813,7 @@
               "id": "chatcmpl-earshot-d015_t1",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -2837,12 +2837,12 @@
           }
         },
         {
-          "key": "3d2d3f12fbb53b0a68563a80b24d02cd89d017bcd40f71bae6e09d02deae6450",
+          "key": "c23e9888286d0f36fe927c4ec091ee93788c341b83c19aec39415fb790b5a925",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -2862,7 +2862,7 @@
               "id": "chatcmpl-earshot-d015_t2",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -2886,12 +2886,12 @@
           }
         },
         {
-          "key": "b644f81324ffe455fea274ba55c069828db5f6b38bc0d4ee8dedde21a349a149",
+          "key": "9ddc55f27031df021e6aae1f425de2ef79d2bf752157c9a56882f910c48f3892",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -2911,7 +2911,7 @@
               "id": "chatcmpl-earshot-d015_t3",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -2935,12 +2935,12 @@
           }
         },
         {
-          "key": "383e0182ba82d729c4174cb2a05b8d063a3c8f500f9331ef3782d58e11a1e937",
+          "key": "556003ef2fa55d6bd7c51f652f0753f7c513fd027124e371c75a60c4c8b03913",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -2960,7 +2960,7 @@
               "id": "chatcmpl-earshot-d015_t4",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -2990,12 +2990,12 @@
       "description": "Pier Logistics' expansion goes to contract; Aisha Khan at Peer Logistics needs a call",
       "interactions": [
         {
-          "key": "2584fccc883557b769210e3cd55b217ddc0062fd11c95be71b13fbcaec6b956a",
+          "key": "395566fac81e02eff935289ffc674c61be1b8c6c03ce2fc21d53355808e43c04",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -3015,7 +3015,7 @@
               "id": "chatcmpl-earshot-d016_t1",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -3039,12 +3039,12 @@
           }
         },
         {
-          "key": "d70124d10aeb7d5357a83a642d618f0f371ef006b2e196e624e6d5bbeddc1df6",
+          "key": "8676ae396618d863b7974c39440a8b306ee8af0a686de65250f78b11941b8579",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -3064,7 +3064,7 @@
               "id": "chatcmpl-earshot-d016_t2",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -3088,12 +3088,12 @@
           }
         },
         {
-          "key": "994ea4e6343be397fb1234304299318558a8d255b62802f20ddf38bf495e0e1d",
+          "key": "c7a798e17682a6dd2bdc27a8fcc5e0364e1af77c53bfb276114e329daabd0d91",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -3113,7 +3113,7 @@
               "id": "chatcmpl-earshot-d016_t3",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -3137,12 +3137,12 @@
           }
         },
         {
-          "key": "bb0bca50881a434c0529f4361d228b6125918a87424cb3298c91346307c053f6",
+          "key": "e1dcc0343e7d19be19e9477de5ef36cbc12922672716dac6894232589eab50e3",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -3162,7 +3162,7 @@
               "id": "chatcmpl-earshot-d016_t4",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -3192,12 +3192,12 @@
       "description": "Marsh Medical wants a cold storage monitoring pilot",
       "interactions": [
         {
-          "key": "832ebb2704f0fb45a417a51b842c591e2523dc94daf48151fc2ec58e2924431b",
+          "key": "1afb5a869337298e428a8cb7186d15f8f1927c97237a6cfb18483747bcf84a38",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -3217,7 +3217,7 @@
               "id": "chatcmpl-earshot-d017_t1",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -3241,12 +3241,12 @@
           }
         },
         {
-          "key": "ea710920ebda8f994543a0c8b3107b023b8dfa05acf03b4d65d0d88df149127d",
+          "key": "8fc25b6006690cb355b6aeedf86de7b809ee80ec5a8480c068396b03fd93718d",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -3266,7 +3266,7 @@
               "id": "chatcmpl-earshot-d017_t2",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -3290,12 +3290,12 @@
           }
         },
         {
-          "key": "98bf6cf4c71d2eff30795d9156242b92123a24201a6696767cecc6c9b8a32af6",
+          "key": "8c6b706b649d19e2eb7986aa729a7536db9e403781389019ad99ecd306e19694",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -3315,7 +3315,7 @@
               "id": "chatcmpl-earshot-d017_t3",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -3339,12 +3339,12 @@
           }
         },
         {
-          "key": "c59af13f7d3be79ad3466115a980216c40dd2f24e6f2c566183b5722c2f2a9c8",
+          "key": "c8b92456cd5ce0b40846fd6b1e1e5fd8b87c2374af66f7c19395247744a9b45e",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -3364,7 +3364,7 @@
               "id": "chatcmpl-earshot-d017_t4",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -3394,12 +3394,12 @@
       "description": "Coastal Power Systems countersigns the site rollout",
       "interactions": [
         {
-          "key": "8e3c86fac80197d61a8504fb11abe3de433e2fd49583ceb63a17cb1c48a617c4",
+          "key": "5a3ebb96c6f194fe3ca77b82ac0224bcc222b89962f210a30ee75e4f70ad4d2f",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -3419,7 +3419,7 @@
               "id": "chatcmpl-earshot-d018_t1",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -3443,12 +3443,12 @@
           }
         },
         {
-          "key": "40be9a7e4b6c5bcb2a4f07b57581d3a6fcbbb5f0b8c47237a6dc00aad589cbfd",
+          "key": "4c776d3a715f82604c0fe02288794920bfd43e398a4c31ce938fce27363f4282",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -3468,7 +3468,7 @@
               "id": "chatcmpl-earshot-d018_t2",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -3492,12 +3492,12 @@
           }
         },
         {
-          "key": "bdf94f0d95460136b0bb04d36a952bdc77fafdfcc84f18246aa0bc5b3b9f2030",
+          "key": "f413a1a459593f0108f4aaa80c20d5a2a013dc84ad12df3538141871f0f30f73",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -3517,7 +3517,7 @@
               "id": "chatcmpl-earshot-d018_t3",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -3541,12 +3541,12 @@
           }
         },
         {
-          "key": "df253b173b83dfbbcc272af463a5053d1c95c939e72cfd0454794221f11ea845",
+          "key": "13cec1d4acd53e271b1a39fb1c577cf6f2479f75a1a05719801df3b2f8fcbb59",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -3566,7 +3566,7 @@
               "id": "chatcmpl-earshot-d018_t4",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -3596,12 +3596,12 @@
       "description": "Juniper Bay Telecom's pilot goes to contract; a new title for Geoffrey Walsh",
       "interactions": [
         {
-          "key": "4869eb3e7a112f2238d341f52f0291881e9b8cd29ba6355fe60cd45712919fde",
+          "key": "9d14c516b7372c218fab32cc10e665282377897a48a0f62f92782665068efc05",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -3621,7 +3621,7 @@
               "id": "chatcmpl-earshot-d019_t1",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -3645,12 +3645,12 @@
           }
         },
         {
-          "key": "1d0f796ae6fef624e79bce38aa1e1ffc5a358bb602a9b34a758741785402fef7",
+          "key": "6f6fb34dfcd179f5b35179a09408c335e44007b94f60be9572821b39808615bb",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -3670,7 +3670,7 @@
               "id": "chatcmpl-earshot-d019_t2",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -3694,12 +3694,12 @@
           }
         },
         {
-          "key": "919ef7decb436f8cad98c8d79c830d76333bd089bcc4a5e8942c87ff60296eca",
+          "key": "91d06a8916a2d2672bb8f5dc56728f321831b55d2e478585acc056cd7622b3d0",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -3719,7 +3719,7 @@
               "id": "chatcmpl-earshot-d019_t3",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -3743,12 +3743,12 @@
           }
         },
         {
-          "key": "b905b445effd6bfc05aa5e09e9734bfe74c6d908407911f59cb323c56b777ebd",
+          "key": "84ba65383808a387b8354df9fb0224c4ea37ae80ae1b26e27139800f550dd312",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -3768,7 +3768,7 @@
               "id": "chatcmpl-earshot-d019_t4",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -3792,12 +3792,12 @@
           }
         },
         {
-          "key": "833d104b6a310834942af7b6e1421a12e3c35ffcd160d15d2264141a24da0855",
+          "key": "5cf4e2279dec58ab4d22eee8d2ba81c158765cfe3574c2212bb27b27b6352b9c",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -3817,7 +3817,7 @@
               "id": "chatcmpl-earshot-d019_t5",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -3847,12 +3847,12 @@
       "description": "Tidewater Biotech's expansion is in legal review and phased; a cold room walkthrough",
       "interactions": [
         {
-          "key": "7739d85e098a48a6901a53cfdf3a8044ceefa0de1ab45eae63b3a1b9361d863c",
+          "key": "4c3dfcfcab48b3f523fac2e2366833d505e3c4f5ca35f9e2f4e9cbcfed49dc83",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -3872,7 +3872,7 @@
               "id": "chatcmpl-earshot-d020_t1",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -3896,12 +3896,12 @@
           }
         },
         {
-          "key": "a192cda325b79f19a7eb436e13eaabebe8301cbe5a6d430a125bcbc4d38d9eba",
+          "key": "15bfc71e22adb9f26f49fcae3241c0659091eaff0a9870d9296276d532809220",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -3921,7 +3921,7 @@
               "id": "chatcmpl-earshot-d020_t2",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -3945,12 +3945,12 @@
           }
         },
         {
-          "key": "7415102941154a739ca0058524d9eb16dcf1bb1dfd35ad70db6c98188720c17b",
+          "key": "19fcc1ab4869fa5761c4aa728598ab882a1316f778194b1359acd5f1837d3e60",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -3970,7 +3970,7 @@
               "id": "chatcmpl-earshot-d020_t3",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -4000,12 +4000,12 @@
       "description": "Quarry Lane Media's analytics add-on qualifies; paperwork to Shawn Murphy",
       "interactions": [
         {
-          "key": "76137897cd0430d65c14ef133a59e04d4c012bf0d4b52238be6c8f65fb0a37ca",
+          "key": "f8fd13ee9915a8319cff10c67e4a56d723f3c3a5a9d1468cb220fb34c7f58415",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -4025,7 +4025,7 @@
               "id": "chatcmpl-earshot-d021_t1",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -4049,12 +4049,12 @@
           }
         },
         {
-          "key": "94f4e0d2903ade69edbc0d16442d0c8078c654fed0ef180f370838c60c7250b3",
+          "key": "cb0b6264f997e8bc3e41c6d0cac5375edd3337870d492c8a86534b0354f117d7",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -4074,7 +4074,7 @@
               "id": "chatcmpl-earshot-d021_t2",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -4098,12 +4098,12 @@
           }
         },
         {
-          "key": "452318d2dae5aa91d659c8399b5061d8035f4caa53c9c81b1a1c5c47f2107d51",
+          "key": "a781d679d5eb184b869853f4e1cef50e4b14236a19e76f9406b16947b6e035a6",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -4123,7 +4123,7 @@
               "id": "chatcmpl-earshot-d021_t3",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -4147,12 +4147,12 @@
           }
         },
         {
-          "key": "d9cccd0046b5b6aad38dfe6762b1507ecee195aea4e0e716dea49df3d9b2a662",
+          "key": "4946b4484909dc9077b33425526562a320fd8a4ca081d23cc07a3c79281bae0c",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -4172,7 +4172,7 @@
               "id": "chatcmpl-earshot-d021_t4",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -4202,12 +4202,12 @@
       "description": "Fernhill Education wants campus energy dashboards for twelve schools",
       "interactions": [
         {
-          "key": "e0d42a4c5f9fed4e8d2a6f5bfbdbc891fe330e55a6790654e142f363667a4cdf",
+          "key": "a5eecd5f43c0701279ca57afcc3393d3dfee3b11a3e8dc776924307ab5ef4542",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -4227,7 +4227,7 @@
               "id": "chatcmpl-earshot-d022_t1",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -4251,12 +4251,12 @@
           }
         },
         {
-          "key": "53c147b9d21e09204f98e7e2b14a2dfcb5c6ad0ff17ad138e640603408aad613",
+          "key": "4ae99a250306a0015241944bfdb11a2eb34d075d7615dc496568f53433dda69a",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -4276,7 +4276,7 @@
               "id": "chatcmpl-earshot-d022_t2",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -4300,12 +4300,12 @@
           }
         },
         {
-          "key": "977ab9f10476d790f2ae8ac8c8e5f615771ce76463ef26d1bf577ba162bc6ec3",
+          "key": "5cdb33aadb67da6b31255806f895b2342fedcd74661977da90ca9fc8260f052d",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -4325,7 +4325,7 @@
               "id": "chatcmpl-earshot-d022_t3",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -4349,12 +4349,12 @@
           }
         },
         {
-          "key": "c9de779b41f8ac22172ddbc179e842675bebafa6fc5abebb3d3b668076be068d",
+          "key": "1be2c535264975a770eebc4a23643dcf860a7df635e0a028aead08d83b5c9558",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -4374,7 +4374,7 @@
               "id": "chatcmpl-earshot-d022_t4",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -4404,12 +4404,12 @@
       "description": "Copperleaf Retail reopens the starter plan it turned down in July",
       "interactions": [
         {
-          "key": "2182f6e42219a1279633d741ea86e316407007aa439a2301fc47b7072d1d8c82",
+          "key": "87e5ba1ba7e9d54367a1a9b8850296840ee1dfb77098b7c475369f5849330a68",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -4429,7 +4429,7 @@
               "id": "chatcmpl-earshot-d023_t1",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -4453,12 +4453,12 @@
           }
         },
         {
-          "key": "b03eb4e1bfc8d7ecea70345fcbb5f33550678059e47285880800e6b0d49cdd47",
+          "key": "6059449f5cfd3901698862816c380ed4f15164cd33d5e65c44a7ed6c7ab09531",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -4478,7 +4478,7 @@
               "id": "chatcmpl-earshot-d023_t2",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -4502,12 +4502,12 @@
           }
         },
         {
-          "key": "fb82b208455dc1a4c2a3eb31406dbd65bd4522b98f04af9f7cdfa7af10ab7362",
+          "key": "6a88906f9fbd7d534f999c7148fa4d0788dd5353e440c0f3d43f6c1fa140318e",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -4527,7 +4527,7 @@
               "id": "chatcmpl-earshot-d023_t3",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -4557,12 +4557,12 @@
       "description": "Thistle Software stalls on the multi-year agreement",
       "interactions": [
         {
-          "key": "ead17f2bfe1181e3055a17b8768cf370892530948bb89f314463427580f3acea",
+          "key": "e886ab54d3fe5fa53cdd1c3528833cb31e94da16f336891534377e296d0861b1",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -4582,7 +4582,7 @@
               "id": "chatcmpl-earshot-d024_t1",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -4606,12 +4606,12 @@
           }
         },
         {
-          "key": "08b0cd8ea4d30dbf4c0ed9c10bb9d270d783b432e0e5afb7b963fc63b69373b3",
+          "key": "b41120302325f07daadc2053f5a54d409d05fc4aaef21b5bf889cdc2d6782370",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -4631,7 +4631,7 @@
               "id": "chatcmpl-earshot-d024_t2",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -4655,12 +4655,12 @@
           }
         },
         {
-          "key": "ca7320ae9ac84a2bc2d696e3f4c44eb644d0881ef75a2c773ca55f31f2c9e901",
+          "key": "7a909613180934a3934c06e626247fe76b6e7249b0428b1289ef9333c8cffcf3",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -4680,7 +4680,7 @@
               "id": "chatcmpl-earshot-d024_t3",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -4704,12 +4704,12 @@
           }
         },
         {
-          "key": "fad131c73b48d6c806070d7c6f8a11826c997fcf6d3eaf363d999859d4db9144",
+          "key": "86ae67efedfa5b3d81f2a59a510e704606d801ddd1adb7f77a2b0bce542a0aba",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -4729,7 +4729,7 @@
               "id": "chatcmpl-earshot-d024_t4",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -4759,12 +4759,12 @@
       "description": "Lantern Hospitality expands guest messaging; references and a title change",
       "interactions": [
         {
-          "key": "894554b978e9697976ee7c3849d1b5b0d12d751fcfe2890104a9b73b67bc655c",
+          "key": "31a3213290d2aed02e9cedcce6404b42f445c4f7c5e6c7c8ad6c4cc7990f51b7",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -4784,7 +4784,7 @@
               "id": "chatcmpl-earshot-d025_t1",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -4808,12 +4808,12 @@
           }
         },
         {
-          "key": "f6ac03808ccd9136271c773f3e8c0420ff9fddddac572aaa53d01a4fc1940104",
+          "key": "6978436ce93591e07b0ffdfb1e853c12b91ef8fac85a9bb55782ee2009316a41",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -4833,7 +4833,7 @@
               "id": "chatcmpl-earshot-d025_t2",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -4857,12 +4857,12 @@
           }
         },
         {
-          "key": "a26f2c96e9f4d185f9a565c0f0acbb8cebeaff3a4c23e3e22fcde82673c60a1a",
+          "key": "cda45ced735c8bf9997e1bbc574e7080d75e94a3b5c160fa7b3b8d6398a7727a",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -4882,7 +4882,7 @@
               "id": "chatcmpl-earshot-d025_t3",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -4906,12 +4906,12 @@
           }
         },
         {
-          "key": "6350c54d694b5eb473e27d0c5f85596e8e5b8f5801bd2c91715313788e51652a",
+          "key": "8a04f3354f04ec9b9759d465bdea83875df8c9681cd37068947a495c0300a526",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -4931,7 +4931,7 @@
               "id": "chatcmpl-earshot-d025_t4",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -4961,12 +4961,12 @@
       "description": "Granite State Builders drops the analytics add-on this year",
       "interactions": [
         {
-          "key": "fbb7dcb0382be0518283fd83354fb9c15e0b494264f46f25b9b7e26727c8cffe",
+          "key": "d62332d284ee90fe52da2893105ff0d08a22a7f2b5497b4510c64658e4257c2b",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -4986,7 +4986,7 @@
               "id": "chatcmpl-earshot-d026_t1",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -5010,12 +5010,12 @@
           }
         },
         {
-          "key": "618dc588290bc2e8a5667a5dbc92fef8548a382d6c00836ed2f7c0f7f2d6a671",
+          "key": "1a92c1db4b597f297c099aa47da8c17fb617dc80e4be58df11e7f306558e3588",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -5035,7 +5035,7 @@
               "id": "chatcmpl-earshot-d026_t2",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -5059,12 +5059,12 @@
           }
         },
         {
-          "key": "8a630955ab3fad76cf6120fe2430280615ac4a89c6efc3104c4aff08bca57750",
+          "key": "86f15f0f7275e552b33958852753d79a6f3f7d2f0748c8306b8061781eb97ea9",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -5084,7 +5084,7 @@
               "id": "chatcmpl-earshot-d026_t3",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -5114,12 +5114,12 @@
       "description": "First meeting with Verdant Agritech: three hundred farms and a pilot under twenty thousand",
       "interactions": [
         {
-          "key": "a8e701ad46d4d68b5df371df95dcd741404920bcdfa5c9d13ca353d37a1298de",
+          "key": "84b79fd691055a6e384778300088fc56d31598452a46babb239b658cfcdc1b6b",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -5139,7 +5139,7 @@
               "id": "chatcmpl-earshot-d027_t1",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -5163,12 +5163,12 @@
           }
         },
         {
-          "key": "3bbc84430ebb89e42b2e832224d32048f42e742c7633578f02ccf088da32318c",
+          "key": "f9e5bc80e60e28c4eacfc0d1b263f47b87c5b69a666af1047cbffbeb4fa8efd3",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -5188,7 +5188,7 @@
               "id": "chatcmpl-earshot-d027_t2",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -5212,12 +5212,12 @@
           }
         },
         {
-          "key": "2c63ecafa88bcb8537400e92fc20a0fc8bfda4c5a091b0169a19ca240b67a70b",
+          "key": "dc9bde5b6de57d93d1e694e4368924a30fef51b8e90a6ed7881c67db67292515",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -5237,7 +5237,7 @@
               "id": "chatcmpl-earshot-d027_t3",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -5261,12 +5261,12 @@
           }
         },
         {
-          "key": "a638def845b1c9478fca0d28fe249e622a00fcfc69050cbda4e7dbce5d06500b",
+          "key": "da9924d415da052559a483780ce8639bf6b6f35e81bd695bd3490316fdcc35e3",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -5286,7 +5286,7 @@
               "id": "chatcmpl-earshot-d027_t4",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -5310,12 +5310,12 @@
           }
         },
         {
-          "key": "68c7c1828891695da4c52c4d1410017a98e4679eb93f8bc57274895cac901ed2",
+          "key": "47fbc769261c79490d53cd5bd2bda91137a6986c1584762e9381d75db0ed0fee",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -5335,7 +5335,7 @@
               "id": "chatcmpl-earshot-d027_t5",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -5365,12 +5365,12 @@
       "description": "Ironbridge Textiles' renewal is agreed and sent",
       "interactions": [
         {
-          "key": "4a57134b2bf0b6defd528fa5a14c9e3304d5db5c36b8a853b3c62364e78b0748",
+          "key": "730e6340f0f1cd87548b677afea16ace52fcf27304797de927f17bce0e3a2c95",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -5390,7 +5390,7 @@
               "id": "chatcmpl-earshot-d028_t1",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -5414,12 +5414,12 @@
           }
         },
         {
-          "key": "d8595c2a17f7db901f97c332ef1fc6ce501df5a3335c533b079b2a3f119f6f86",
+          "key": "576216d6098ce812480c7bdbb5cbf1cc2956ce5a553a9fafee16fe11fb4320a2",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -5439,7 +5439,7 @@
               "id": "chatcmpl-earshot-d028_t2",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -5469,12 +5469,12 @@
       "description": "Sparrow Robotics' expansion is with legal; a corrected close date and a bigger order",
       "interactions": [
         {
-          "key": "ba42be7c9a4e121871f1e87f7cd1118db7d64831911706cd0cece435ff0d135e",
+          "key": "f00ad4d1563822f772bd4bf2a3b9e3aba44b348b98a4d0fb81d1b78672ca5c56",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -5494,7 +5494,7 @@
               "id": "chatcmpl-earshot-d029_t1",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -5518,12 +5518,12 @@
           }
         },
         {
-          "key": "9073f3b35707939d90f3f8d109d96675e7354219c334b8fe468e20feaf0750aa",
+          "key": "8ad2f7bca577be39519621f146bba575f502f84bbac19c410869d0cf468b83c5",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -5543,7 +5543,7 @@
               "id": "chatcmpl-earshot-d029_t2",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -5567,12 +5567,12 @@
           }
         },
         {
-          "key": "b69a38bf34c19663696956f5a2b0ec4c07f14369f0e4e9bab9559aea7bbffe53",
+          "key": "346a45895b0c5f00cc04667083680a2151572f70921cf00ef798b6eb566319ac",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -5592,7 +5592,7 @@
               "id": "chatcmpl-earshot-d029_t3",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -5616,12 +5616,12 @@
           }
         },
         {
-          "key": "212c7be14933ad580c54435e29df0b069df1569d8b5b549165a0a40d27fa7355",
+          "key": "c9aef3d2f65aa91306d3c714c93a18c5c9fe9ac9ab541f71ae1cbf4f9ba89581",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -5641,7 +5641,7 @@
               "id": "chatcmpl-earshot-d029_t4",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -5665,12 +5665,12 @@
           }
         },
         {
-          "key": "e197d559ffd0f03d71b8047e1ea62a96b45255af4b210ac3aa09c330e12b0ee9",
+          "key": "50db93dae839c344b3021fb16f68a25c759c92fa555fa20f66a8b77e279ace49",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -5690,7 +5690,7 @@
               "id": "chatcmpl-earshot-d029_t5",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -5720,12 +5720,12 @@
       "description": "Atlas Freight's pilot grows to fifteen trucks; a rollout plan due tomorrow",
       "interactions": [
         {
-          "key": "ff06edb469a2987b8a547123699ca6090a6a123c76faf04fc3179ffeff9fa460",
+          "key": "f50da25d57c21fa759b6ac6c6c0f941b5ee61b677a4895ebf6582769191ded27",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -5745,7 +5745,7 @@
               "id": "chatcmpl-earshot-d030_t1",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -5769,12 +5769,12 @@
           }
         },
         {
-          "key": "1553ebb3cbf6b7ad58ee5ad8e60c9f67066193de15082a858d00dd6f76c35a93",
+          "key": "55631abe9e7f1590e007a00c2e2ddceb9df033bacd3b4c46d187571ed9071750",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -5794,7 +5794,7 @@
               "id": "chatcmpl-earshot-d030_t2",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -5818,12 +5818,12 @@
           }
         },
         {
-          "key": "b6f06fb75bf8387cdd7d7202be677fcad9140636b6cf6cf8524b9c9756626bc7",
+          "key": "e1b4913eee0509b32a8e3e3234609cb0be980b8797755c0afe5df3a882977262",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -5843,7 +5843,7 @@
               "id": "chatcmpl-earshot-d030_t3",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -5867,12 +5867,12 @@
           }
         },
         {
-          "key": "280de4de942824a4c017d53a21c9ce3f8ed8152568e4df227e54a2d9ebdcbb21",
+          "key": "7bc835cf6bdc8b32463052df6b5bf12b8ad913179d463fb976d11ff326b269f5",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -5892,7 +5892,7 @@
               "id": "chatcmpl-earshot-d030_t4",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,
@@ -5916,12 +5916,12 @@
           }
         },
         {
-          "key": "20f53dc75be5d0fef84e88eac354580eb730637e22e2a0a3b02b36af7e6df540",
+          "key": "bd8a249594ee28b13f6a855bdf64c55aab859f8148769e51834eac9e55302a92",
           "request": {
             "method": "POST",
             "path": "/openai/v1/chat/completions",
             "excerpt": {
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "max_tokens": 1024,
               "reasoning_effort": "low",
               "messages": [
@@ -5941,7 +5941,7 @@
               "id": "chatcmpl-earshot-d030_t5",
               "object": "chat.completion",
               "created": 1762802100,
-              "model": "openai/gpt-oss-20b",
+              "model": "openai/gpt-oss-120b",
               "choices": [
                 {
                   "index": 0,

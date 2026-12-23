@@ -66,7 +66,7 @@ const STT_OPTIONS: Readonly<Record<string, string>> = {
 };
 const LLM_OPTIONS: Readonly<Record<string, string>> = {
   "anthropic/claude-haiku-5-5": "anthropic",
-  "groq/openai/gpt-oss-20b": "groq",
+  "groq/openai/gpt-oss-120b": "groq",
 };
 
 const KEY_LABEL = "eval";

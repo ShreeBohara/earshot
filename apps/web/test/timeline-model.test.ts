@@ -46,7 +46,7 @@ const ROWS: TimelineSource[] = [
 function result(overrides: Partial<MemoryAnswer>): MemoryAnswer {
   return {
     provider: "groq",
-    model: "openai/gpt-oss-20b",
+    model: "openai/gpt-oss-120b",
     answer: null,
     trace: null,
     failure: null,
@@ -78,7 +78,7 @@ describe("modelChoices", () => {
       ["groq:default", "groq", "default"],
       ["anthropic:work", "anthropic", "work"],
     ]);
-    expect(choices[0]?.label).toBe("Groq · gpt-oss-20b (key …a1b2)");
+    expect(choices[0]?.label).toBe("Groq · gpt-oss-120b (key …a1b2)");
     expect(choices[1]?.label).toBe("Anthropic · Claude Haiku 5.5 (key “work” …e5f6)");
     expect(modelChoices([], false)).toEqual([]);
     const scripted = modelChoices([], true);
@@ -115,7 +115,7 @@ describe("modelAnswerView", () => {
           when: "2027-02-02 09:30:00 UTC",
         },
       ],
-      meta: "Groq · openai/gpt-oss-20b · 1,234 tokens in, 210 out · $0.0002",
+      meta: "Groq · openai/gpt-oss-120b · 1,234 tokens in, 210 out · $0.0002",
     });
   });
 
@@ -174,7 +174,7 @@ describe("modelAnswerView", () => {
     expect(failureText({ code: "invalid_output", detail: "validation_failed_twice" })).toContain(
       "validation twice",
     );
-    expect(answerMeta(result({ attempts: 0 }))).toBe("Groq · openai/gpt-oss-20b · not asked");
+    expect(answerMeta(result({ attempts: 0 }))).toBe("Groq · openai/gpt-oss-120b · not asked");
   });
 
   it("writes a source's time as the evidence list does", () => {

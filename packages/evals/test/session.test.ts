@@ -51,7 +51,7 @@ describe("DEMO_SESSION_ENTITIES", () => {
       engine: "cascaded",
       providers: {
         speechToText: { provider: "fake", model: "fake" },
-        llm: { provider: "groq", model: "openai/gpt-oss-20b" },
+        llm: { provider: "groq", model: "openai/gpt-oss-120b" },
       },
       startedAt: "2026-11-17T22:20:00.000Z",
       entities: DEMO_SESSION_ENTITIES,

@@ -64,7 +64,7 @@ export const VOICE_LIMITS = {
 const MAX_SESSION_BODY_BYTES = 2048;
 /** Provider ids as the session records them, for example `assemblyai` or `anthropic`. */
 const PROVIDER_NAME = /^[a-z0-9][a-z0-9._-]{0,63}$/;
-/** Model ids, for example `universal-streaming-english` or `openai/gpt-oss-20b`. */
+/** Model ids, for example `universal-streaming-english` or `openai/gpt-oss-120b`. */
 const MODEL_NAME = /^[A-Za-z0-9][A-Za-z0-9._:/@+-]{0,127}$/;
 /**
  * 24 or more letters and digits in a row. Model and provider ids are short words joined by

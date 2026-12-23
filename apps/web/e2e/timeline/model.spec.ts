@@ -65,7 +65,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     await expect(quotes).toHaveCount(1);
     await expect(quotes.first()).toContainText("“The pilot kickoff moved to April 18, 2027.”");
     await expect(quotes.first().locator("time")).toHaveText("2027-01-31 23:00:00 UTC");
-    await expect(answer).toContainText("Groq · openai/gpt-oss-20b");
+    await expect(answer).toContainText("Groq · openai/gpt-oss-120b");
     expect(await seriousViolations(page)).toEqual([]);
 
     await answer.getByRole("link", { name: "Source 2", exact: true }).click();

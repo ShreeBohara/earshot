@@ -24,7 +24,7 @@ const RECAP: RecapCreatedV1 = {
   recapId: "01a1c6e9-2a10-7b3c-8d4e-5f6a7b8c9d01",
   outcome: "created",
   reason: null,
-  llm: { provider: "groq", model: "openai/gpt-oss-20b" },
+  llm: { provider: "groq", model: "openai/gpt-oss-120b" },
   sentences: [
     {
       kind: "headline",

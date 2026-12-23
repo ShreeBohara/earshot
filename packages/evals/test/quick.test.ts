@@ -35,7 +35,7 @@ const RUN_B = EvalReport.parse(
   ),
 );
 const SCRIPTS = LIVE_SCRIPTS.map(debrief);
-const [SMALL, BIG] = QUICK_MODELS;
+const [PRODUCT, OTHER] = QUICK_MODELS;
 
 /** A clock that only the waits move. */
 function fakeClock() {
@@ -53,7 +53,7 @@ type Fetch = typeof globalThis.fetch;
 async function check(
   scripts: readonly DebriefScript[],
   fetchFor: (script: DebriefScript) => Fetch,
-  model: QuickModel = SMALL,
+  model: QuickModel = PRODUCT,
   options: Partial<QuickReportOptions> = {},
 ) {
   const clock = fakeClock();
@@ -110,18 +110,18 @@ describe("the quick check", () => {
       bodies.push(String(init?.body));
       return answers(input, init);
     }) as Fetch;
-    const report = await check([script], () => spy, BIG, { effort: "medium" });
+    const report = await check([script], () => spy, OTHER, { effort: "medium" });
     expect(bodies.map((body) => JSON.parse(body).reasoning_effort)).toEqual(
       Array(4).fill("medium"),
     );
-    expect(quickMarkdown(report, "Run B")).toContain(`on ${BIG}, medium effort`);
-    expect(bodies.map((body) => JSON.parse(body).model)).toEqual([BIG, BIG, BIG, BIG]);
+    expect(quickMarkdown(report, "Run B")).toContain(`on ${OTHER}, medium effort`);
+    expect(bodies.map((body) => JSON.parse(body).model)).toEqual([OTHER, OTHER, OTHER, OTHER]);
     expect(bodies[1]).toContain(
       "expansion deal to $42,000. And move it to presentation scheduled.",
     );
-    expect(report.model).toBe(BIG);
-    expect(report.costUsd).toBeCloseTo(quickCostUsd(BIG, report.usage), 8);
-    expect(report.costUsd).toBeGreaterThan(1.9 * quickCostUsd(SMALL, report.usage));
+    expect(report.model).toBe(OTHER);
+    expect(report.costUsd).toBeCloseTo(quickCostUsd(OTHER, report.usage), 8);
+    expect(quickCostUsd(PRODUCT, report.usage)).toBeGreaterThan(1.9 * report.costUsd);
   });
 
   it("shows an answer Groq refused, and why, even when the next one was right", async () => {
@@ -137,7 +137,7 @@ describe("the quick check", () => {
             { status: 400 },
           )) as Fetch;
     const refused: RefusedAnswers = new Map();
-    const report = await check([script], () => keepRefused(refusing, script, refused), SMALL, {
+    const report = await check([script], () => keepRefused(refusing, script, refused), PRODUCT, {
       refused,
     });
     const [first, second] = report.results[0]?.turns ?? [];
@@ -183,7 +183,7 @@ describe("the quick check", () => {
 
   it("claims no earlier score, and says how the words were heard, for scripts Run B didn't play", async () => {
     const script = heardRight(debrief("d003"));
-    const report = await check([script], perfectAnswers, SMALL, { ownWords: new Set(["d003"]) });
+    const report = await check([script], perfectAnswers, PRODUCT, { ownWords: new Set(["d003"]) });
     const markdown = quickMarkdown(report, "Run B");
     expect(markdown).toContain("**All scripts: 3 of 3 suggestions right, 0 asked");
     expect(markdown).toContain("| Script | Right | Asked | Wrong | Missed | Problems |");
@@ -221,7 +221,7 @@ describe("the quick check", () => {
         fitsFreeDay: true,
       });
     }
-    expect(parseQuickModel("")).toBe(SMALL);
+    expect(parseQuickModel("")).toBe(PRODUCT);
     expect(() => parseQuickModel("openai/gpt-oss-7b")).toThrow(/--model is/);
     expect(parseQuickEffort("")).toBe("low");
     expect(() => parseQuickEffort("high")).toThrow(/--effort is low or medium/);
@@ -251,7 +251,7 @@ describe("timeAnswers", () => {
       { ms: 400, outputTokens: null },
       { ms: 2_600, outputTokens: 103 },
     ]);
-    const report = await check([heardRight(debrief("d023"))], perfectAnswers, SMALL, { times });
+    const report = await check([heardRight(debrief("d023"))], perfectAnswers, PRODUCT, { times });
     expect(quickMarkdown(report, "Run B")).toContain(
       "Groq took 0.9 s to answer at the median and 2.6 s at the longest, without the waits for its limits. The longest answer used 103 tokens, reasoning included; Earshot allows 1,024 on the first try.",
     );

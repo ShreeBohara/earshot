@@ -2,7 +2,7 @@
 // It spends money on a paid key, so it estimates first, refuses to start above the budget, and
 // stops if it passes it. The eval-live workflow runs it when "quick" is ticked.
 //
-//   pnpm --filter @earshot/evals eval:quick --budget 1.00 [--model openai/gpt-oss-120b] [--effort medium]
+//   pnpm --filter @earshot/evals eval:quick --budget 1.00 [--model openai/gpt-oss-20b] [--effort medium]
 //     [--scripts d001,d002] [--words heard|script] [--estimate] [--offline] [--out <dir>] [--summary "$GITHUB_STEP_SUMMARY"]
 //
 // - `--estimate` stops after the estimate: no key, no call.

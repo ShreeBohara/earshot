@@ -72,3 +72,4 @@ Earshot records architectural decisions as short MADR files, one per decision. S
 | [0066](0066-strict-answers-from-groq.md) | Ask Groq for strict structured output instead of a forced tool call, repair an answer whose only fault is an empty field, and remember across a rate limit why an answer was refused | Accepted |
 | [0067](0067-the-right-kind-of-card.md) | State the close calls between card types in the prompt, and settle in code only what a card's own quote decides | Accepted |
 | [0068](0068-reserve-less-room-for-groq.md) | Ask Groq for less output room at first, and for more when an answer is cut off | Accepted |
+| [0069](0069-the-bigger-groq-model.md) | Use Groq's `gpt-oss-120b` at low effort for cards, recaps and account answers, and keep every question inside one minute of its free plan | Accepted |
