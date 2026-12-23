@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (2026-11-15). Amended (2026-11-20) by Phase 4 WP8: the prompt sends no CRM list, the tool schema is v2, and the understanding step (ADR-0027) replaces the exact matcher and the risk patterns. See "Amendment: Phase 4" below. Amended (2026-11-20) by Phase 5 WP10: a second call on the same adapters, the session's recap (ADR-0037), on a key that rides on `end`. See "Amendment: Phase 5" below.
+Accepted (2026-11-15). Amended (2026-11-20) by Phase 4 WP8: the prompt sends no CRM list, the tool schema is v2, and the understanding step (ADR-0027) replaces the exact matcher and the risk patterns. See "Amendment: Phase 4" below. Amended (2026-11-20) by Phase 5 WP10: a second call on the same adapters, the session's recap (ADR-0037), on a key that rides on `end`. See "Amendment: Phase 5" below. Amended (2026-12-22): the tool for cards isn't strict on Anthropic. See "Amendment: no strict mode for cards" below.
 
 The browser now makes authenticated provider calls. SessionDO receives typed results and independently checks their evidence. The credential transport described below is historical. [Device provider calls](0048-device-provider-calls.md)
 
@@ -76,6 +76,16 @@ The session's recap (ADR-0037) is a second kind of call on these adapters. What 
 - **Its own policy.** A 15 s deadline after the end (target), two attempts at most, and no failure ever thrown: every outcome is a `recap.created`, `created`, `failed`, or `skipped`, with its reason. No prompt cache: one recap per session can't reuse a 5-minute cache.
 - **Cassettes.** `scenarios.ts`'s provider-response builders take a tool name (default `submit_proposals`, so the committed cassettes are unchanged). The recap's own, for all 200 debriefs, are `@earshot/evals`' (`recap:gen`). The live check (`recap:live`, one recap per provider under $0.01) answers Appendix B's question 7: whether Haiku 5.5 makes a forced tool call for the recap at its default effort.
 - **Bundle:** the recap adds about 37 KiB (10 KiB gzipped) to the edge Worker (ADR-0037).
+
+## Amendment: no strict mode for cards (2026-12-22)
+
+[Anthropic's limits](https://platform.claude.com/docs/en/build-with-claude/structured-outputs/schema-rules) on strict schemas, for Claude 5.5 and earlier, are 16 parameters with a union type and 24 optional ones in a request. `submit_proposals` has 23 fields that may be null, and each is a union. So Claude Haiku 5.5 would most likely have refused every request for cards with a 400. No real request had been made; this came from the docs.
+
+- **`submit_proposals` is sent to Anthropic without `strict`.** The call is still forced. The recap (`submit_recap`) and the memory reader (`submit_answer`) are well within the limits and stay strict.
+- **A loose answer goes through what Groq's does** (ADR-0066): a missing or empty field becomes null, an unknown field is dropped, and anything else is asked for once more with the problems listed.
+- **A call that was cut off is always asked for again.** Claude sends what it had, and the repair would have read the fields it never reached as not said.
+- **A test counts the union types and optional fields** in every request to Claude and fails above the limits (`packages/agent/test/requests.test.ts`).
+- **If real runs show Haiku often gets the shape wrong,** the next step is a schema with fewer union types.
 
 ## More information
 

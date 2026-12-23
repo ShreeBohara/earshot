@@ -3,6 +3,8 @@ import type { LlmProvider } from "@earshot/core";
 import { describe, expect, it } from "vitest";
 import { strictSchema } from "../src/ask";
 import { createProposalExtractor } from "../src/extractor";
+import { createMemoryReader } from "../src/memory";
+import { createRecapper } from "../src/recap";
 import { SUBMIT_PROPOSALS_JSON_SCHEMA } from "../src/schema";
 import { cassette, SCENARIO_API_KEY, scenario } from "../src/testing";
 import { runTurn } from "../src/turn";
@@ -33,7 +35,7 @@ function capturing(provider: LlmProvider) {
 }
 
 describe("the Anthropic request", () => {
-  it("forces one strict submit_proposals call on claude-haiku-5-5, with no sampling settings", async () => {
+  it("forces one submit_proposals call, not a strict one, on claude-haiku-5-5, with no sampling settings", async () => {
     const { seen, fetch, turn } = capturing("anthropic");
     await createProposalExtractor({ provider: "anthropic", fetch }).extract({
       ...turn,
@@ -52,12 +54,91 @@ describe("the Anthropic request", () => {
       disable_parallel_tool_use: true,
     });
     const tools = body.tools as { name: string; strict?: boolean }[];
-    expect(tools.map((tool) => [tool.name, tool.strict])).toEqual([["submit_proposals", true]]);
+    expect(tools.map(({ name }) => name)).toEqual(["submit_proposals"]);
+    expect(tools[0]).not.toHaveProperty("strict");
     // Haiku 5.5 refuses non-default sampling, and skips thinking on a forced tool call.
     expect(body).not.toHaveProperty("temperature");
     expect(body).not.toHaveProperty("thinking");
     // No cache markers unless asked: the committed cassettes key on these exact bytes.
     expect(JSON.stringify(body)).not.toContain("cache_control");
+  });
+});
+
+/**
+ * What Claude 5.5 and earlier take in one request's strict schemas together, from Anthropic's
+ * "Structured outputs schema rules" (read 2026-12-22). One more is a 400 for every request.
+ */
+const STRICT_LIMITS = { unions: 16, optional: 24 };
+
+/** The union types and the optional fields anywhere in a schema. */
+function strictCost(node: unknown): { unions: number; optional: number } {
+  const cost = { unions: 0, optional: 0 };
+  if (typeof node !== "object" || node === null) return cost;
+  if (!Array.isArray(node)) {
+    const { anyOf, type, properties, required = [] } = node as Record<string, unknown>;
+    if (Array.isArray(anyOf) || Array.isArray(type)) cost.unions += 1;
+    if (typeof properties === "object" && properties !== null) {
+      const names = Object.keys(properties);
+      cost.optional += names.filter((name) => !(required as string[]).includes(name)).length;
+    }
+  }
+  for (const inner of Object.values(node)) {
+    const { unions, optional } = strictCost(inner);
+    cost.unions += unions;
+    cost.optional += optional;
+  }
+  return cost;
+}
+
+describe("Anthropic's limits on strict schemas", () => {
+  const signal = new AbortController().signal;
+  const { utterances, callTime, timeZone } = scenario("anthropic", "demo-turn-4").turn;
+  const call = { apiKey: SCENARIO_API_KEY, signal };
+  /** Every request Earshot makes to Claude. A new one belongs here. */
+  const REQUESTS: Record<string, (fetch: typeof globalThis.fetch) => Promise<unknown>> = {
+    submit_proposals: (fetch) =>
+      createProposalExtractor({ provider: "anthropic", fetch }).extract({
+        ...call,
+        utterances,
+        callTime,
+        timeZone,
+      }),
+    submit_recap: (fetch) =>
+      createRecapper({ provider: "anthropic", fetch }).write({
+        ...call,
+        utterances,
+        proposals: [],
+        lens: null,
+      }),
+    submit_answer: (fetch) =>
+      createMemoryReader({ provider: "anthropic", fetch }).ask({
+        ...call,
+        prompt: { instructions: "Call submit_answer.", prompt: "Question: when?", turns: [] },
+      }),
+  };
+
+  it.each(Object.entries(REQUESTS))("%s stays within them", async (name, ask) => {
+    let body: { tools?: Record<string, unknown>[]; output_config?: unknown } = {};
+    await ask(async (_, init) => {
+      body = JSON.parse(String(init?.body));
+      return Response.json({ type: "error", error: { type: "api_error" } }, { status: 500 });
+    }).catch(() => {});
+    expect(body.tools?.map((tool) => tool.name)).toEqual([name]);
+    const strict = body.tools?.filter((tool) => tool.strict === true) ?? [];
+    expect(strict).toHaveLength(name === "submit_proposals" ? 0 : 1);
+    const cost = strictCost([strict.map((tool) => tool.input_schema), body.output_config]);
+    expect(cost.unions).toBeLessThanOrEqual(STRICT_LIMITS.unions);
+    expect(cost.optional).toBeLessThanOrEqual(STRICT_LIMITS.optional);
+  });
+
+  it("counts union types and optional fields, which is why submit_proposals isn't strict", () => {
+    const text = { type: "string" };
+    const schema = {
+      properties: { a: { type: ["string", "null"] }, b: { anyOf: [text] }, c: text },
+      required: ["a", "b"],
+    };
+    expect(strictCost(schema)).toEqual({ unions: 2, optional: 1 });
+    expect(strictCost(SUBMIT_PROPOSALS_JSON_SCHEMA).unions).toBeGreaterThan(STRICT_LIMITS.unions);
   });
 });
 

@@ -7,6 +7,7 @@ import { createMemoryReader, SUBMIT_ANSWER_JSON_SCHEMA } from "../src/memory";
 import { createRecapper, SUBMIT_RECAP_JSON_SCHEMA } from "../src/recap";
 import { SUBMIT_PROPOSALS_JSON_SCHEMA, submitProposalsInput } from "../src/schema";
 import {
+  anthropicToolUse,
   DEMO_CALL_TIME,
   DEMO_TIME_ZONE,
   DEMO_UTTERANCES,
@@ -219,6 +220,70 @@ describe("an answer whose only fault is an empty field", () => {
     });
     expect(result).toMatchObject({ drafts: answer(null).proposals, attempts: 1 });
     expect(fetch).toHaveBeenCalledTimes(1);
+  });
+});
+
+// Claude's tool for cards isn't strict (ADR-0025), so its answers can be as loose as Groq's.
+describe("Claude's answer when it doesn't fit the schema", () => {
+  const stage = quoted("Closed won");
+  const right = deal({ stage, amount: quoted(81_500), closeDate: null });
+  const contact = {
+    type: "contact",
+    fields: { name: quoted("Ana Ruiz"), title: null, company: null, email: null, phone: null },
+  };
+  const sent = (input: unknown, stop?: string) => {
+    const { body } = anthropicToolUse(input, TOKENS);
+    return Response.json(stop ? { ...(body as object), stop_reason: stop } : body);
+  };
+  const extract = async (...responses: Response[]) => {
+    const fetch = vi.fn<typeof globalThis.fetch>();
+    for (const response of responses) fetch.mockResolvedValueOnce(response);
+    const result = await createProposalExtractor({ provider: "anthropic", fetch }).extract({
+      utterances: DEMO_UTTERANCES,
+      openAccount: null,
+      callTime: DEMO_CALL_TIME,
+      timeZone: DEMO_TIME_ZONE,
+      apiKey: "key",
+      signal: new AbortController().signal,
+    });
+    return { result, asked: fetch.mock.calls.map(([, init]) => String(init?.body)) };
+  };
+
+  it.each([
+    ["a missing field", deal({ stage, amount: quoted(81_500) }), right],
+    ["an empty object", deal({ stage, amount: quoted(81_500), closeDate: {} }), right],
+    [
+      "a target of null on a contact",
+      { proposals: [{ ...contact, target: null }] },
+      { proposals: [contact] },
+    ],
+  ])("is put right on the first request: %s", async (_, given, output) => {
+    const { result } = await extract(sent(given));
+    expect(result).toMatchObject({ drafts: output.proposals, attempts: 1 });
+    expect(result.rejections).toBeUndefined();
+  });
+
+  it.each([
+    [
+      "a number sent as text",
+      deal({ stage, amount: quoted("81500"), closeDate: null }),
+      { field: "amount.value", rule: "wrong_type" },
+    ],
+    ["the list sent as text", { proposals: "[]" }, { field: "proposals", rule: "wrong_type" }],
+    ["no list", {}, { field: "proposals", rule: "missing" }],
+  ])("is asked for once more, with the problem: %s", async (_, given, rejection) => {
+    const { result, asked } = await extract(sent(given), sent(right));
+    expect(result).toMatchObject({ drafts: right.proposals, attempts: 2 });
+    expect(result.rejections).toEqual([{ attempt: 1, by: "earshot", ...rejection }]);
+    expect(asked[1]).toContain("Your previous submit_proposals call was rejected");
+  });
+
+  it("is asked for once more when it was cut off, not taken with its last fields empty", async () => {
+    const { result } = await extract(sent(deal({ stage }), "max_tokens"), sent(right));
+    expect(result).toMatchObject({ drafts: right.proposals, attempts: 2 });
+    expect(result.rejections).toEqual([
+      { attempt: 1, by: "earshot", field: null, rule: "truncated" },
+    ]);
   });
 });
 
