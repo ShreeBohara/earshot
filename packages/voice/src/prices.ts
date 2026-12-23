@@ -145,7 +145,7 @@ export const LLM_PRICES: readonly LlmPrice[] = [
     inputUsdPerMTok: 0.17,
     outputUsdPerMTok: 0.36,
     cachedInputUsdPerMTok: 0.09,
-    checkedAt: "2026-12-21",
+    checkedAt: "2026-12-22",
     source: "console.groq.com/docs/model/openai/gpt-oss-20b",
     note: "A reasoning model: hidden reasoning tokens bill as output.",
   },
@@ -156,8 +156,9 @@ export const LLM_PRICES: readonly LlmPrice[] = [
     inputUsdPerMTok: 0.33,
     outputUsdPerMTok: 0.71,
     cachedInputUsdPerMTok: 0.17,
-    checkedAt: "2026-12-21",
-    source: "console.groq.com/docs/models",
+    checkedAt: "2026-12-22",
+    source: "console.groq.com/docs/model/openai/gpt-oss-120b",
+    note: "A reasoning model: hidden reasoning tokens bill as output.",
   },
 ];
 

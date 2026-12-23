@@ -43,7 +43,7 @@ export function modelChoices(keys: readonly StoredKeyMeta[], scripted: boolean):
       value: SCRIPTED_MODEL,
       label: "Scripted model (offline test double, no key)",
       provider: "groq",
-      model: groq?.model ?? "openai/gpt-oss-20b",
+      model: groq?.model ?? "openai/gpt-oss-120b",
       keyLabel: null,
     });
   }

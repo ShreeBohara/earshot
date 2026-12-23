@@ -26,7 +26,7 @@ This reads no key and makes no request. On v1 it estimates:
 | Provider                   | Questions | Input tokens | Output tokens | Worst case | Ceiling |
 | -------------------------- | --------: | -----------: | ------------: | ---------: | ------: |
 | anthropic/claude-haiku-5-5 |       200 |      355,600 |        27,920 |    $0.1275 | $0.6047 |
-| groq/openai/gpt-oss-20b    |       200 |      355,600 |       107,920 |    $0.1504 | $0.6839 |
+| groq/openai/gpt-oss-120b   |       200 |      355,600 |       107,920 |    $0.4973 | $1.0328 |
 
 Token counts are for one call per question. The worst case assumes every question also needs its validation retry, plus 25%. The ceiling assumes both calls use the whole output limit. Groq's price is what the price table says; its free tier costs nothing.
 

@@ -666,7 +666,7 @@ function groqEdgeScenarios(): Scenario[] {
         groqError(
           429,
           {
-            message: "Rate limit reached for model `openai/gpt-oss-20b`. Please try again in 1s.",
+            message: "Rate limit reached for model `openai/gpt-oss-120b`. Please try again in 1s.",
             type: "tokens",
             code: "rate_limit_exceeded",
           },

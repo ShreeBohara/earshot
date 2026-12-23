@@ -31,7 +31,7 @@ import { recordedFlushes, setTestSetting } from "./worker";
 
 export const ORIGIN = "http://localhost:3000";
 export const ANTHROPIC = { provider: "anthropic", model: "claude-haiku-5-5" } as const;
-export const GROQ = { provider: "groq", model: "openai/gpt-oss-20b" } as const;
+export const GROQ = { provider: "groq", model: "openai/gpt-oss-120b" } as const;
 
 export interface SessionIds {
   readonly sid: string;

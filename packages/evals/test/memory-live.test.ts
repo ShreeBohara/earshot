@@ -215,7 +215,7 @@ describe("the memory reader's live run: the run, on cassettes", () => {
       async (input, init) => {
         const response = await cassetteFetch(provider, question)(input, init);
         const body = (await response.json()) as { usage: Record<string, number> };
-        body.usage.output_tokens = MEMORY_MAX_OUTPUT_TOKENS[provider];
+        body.usage.output_tokens = MEMORY_MAX_OUTPUT_TOKENS;
         return json(response.status, body);
       };
     for (const budgetUsd of [0.004, 0.0123, 0.0171, 0.0258, 0.0333]) {

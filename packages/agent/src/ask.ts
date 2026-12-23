@@ -450,7 +450,7 @@ export function describeShape(schema: SchemaNode): string {
       const items = render((node.items ?? {}) as SchemaNode, indent);
       return { notes: items.notes, text: `Array<${items.text}>` };
     }
-    if (node.type !== "object") return { notes: [], text: String(node.type) };
+    if (node.type !== "object") return { notes: [], text: [node.type].flat().join(" | ") };
     const properties = propertiesOf(node);
     if (properties.every(([, property]) => ["string", "number"].includes(String(property.type)))) {
       return {

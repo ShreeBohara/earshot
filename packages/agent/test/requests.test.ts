@@ -125,7 +125,7 @@ describe("prompt v2 on the wire", () => {
 });
 
 describe("the Groq request", () => {
-  it("asks gpt-oss-20b for strict structured output at the lowest reasoning effort, with no tool", async () => {
+  it("asks gpt-oss-120b for strict structured output at the lowest reasoning effort, with no tool", async () => {
     const { seen, fetch, turn } = capturing("groq");
     await createProposalExtractor({ provider: "groq", fetch }).extract({
       ...turn,
@@ -136,7 +136,7 @@ describe("the Groq request", () => {
     expect(request?.url).toBe("https://api.groq.com/openai/v1/chat/completions");
     expect(request?.headers.get("authorization")).toBe(`Bearer ${SCENARIO_API_KEY}`);
     const body = request?.body ?? {};
-    expect(body.model).toBe("openai/gpt-oss-20b");
+    expect(body.model).toBe("openai/gpt-oss-120b");
     expect(body.reasoning_effort).toBe("low");
     expect(body.response_format).toEqual({
       type: "json_schema",

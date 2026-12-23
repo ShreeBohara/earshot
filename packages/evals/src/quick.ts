@@ -7,7 +7,7 @@
 //   `scoreDebrief` and `turnProblems` score them, as they score the live eval.
 // - It keeps to Groq's free plan by what each answer used, not by a fixed wait, and sits out a 429
 //   itself, so a rate limit can't cost a suggestion.
-// - It can ask a bigger model, or for more reasoning. That's for this check only: the product offers
+// - It can ask the smaller model, or for more reasoning. That's for this check only: the product offers
 //   what `LLM_MODELS` has, at low effort.
 import { EXTRACTION_OUTPUT_TOKENS, LLM_MODELS, type TokenUsage } from "@earshot/agent";
 import type { ModelRejection, ProposalTypeV2, TargetDecision, TurnOutcome } from "@earshot/core";
@@ -30,7 +30,7 @@ import type { FinalProposal, TurnRun } from "./understanding/run";
 import { type DebriefScore, scoreDebrief } from "./understanding/score";
 
 /** Both have the same free limits and take strict schemas (Groq's docs, 2026-12-22). */
-export const QUICK_MODELS = [LLM_MODELS.groq, "openai/gpt-oss-120b"] as const;
+export const QUICK_MODELS = [LLM_MODELS.groq, "openai/gpt-oss-20b"] as const;
 export type QuickModel = (typeof QUICK_MODELS)[number];
 
 export function parseQuickModel(text: string | undefined): QuickModel {

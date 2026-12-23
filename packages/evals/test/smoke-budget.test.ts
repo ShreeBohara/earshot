@@ -30,7 +30,7 @@ import {
 import { ALL_DEBRIEFS, understandingUtterances } from "../src/understanding";
 
 const HAIKU = findLlmPrice(LLM_PRICES, "anthropic", "claude-haiku-5-5") as LlmPriceRow;
-const GPT_OSS = findLlmPrice(LLM_PRICES, "groq", "openai/gpt-oss-20b") as LlmPriceRow;
+const GPT_OSS = findLlmPrice(LLM_PRICES, "groq", "openai/gpt-oss-120b") as LlmPriceRow;
 const SET = smokeScripts(readSmokeSet(), ALL_DEBRIEFS);
 const usage = (input: { uncached: number; read?: number; write?: number; output: number }) => ({
   ...ZERO_USAGE,

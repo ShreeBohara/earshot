@@ -50,12 +50,12 @@ on:
         type: boolean
         default: false
       model:
-        description: The quick check's model (the product uses gpt-oss-20b)
+        description: The quick check's model (the product uses gpt-oss-120b)
         type: choice
         options:
-          - openai/gpt-oss-20b
           - openai/gpt-oss-120b
-        default: openai/gpt-oss-20b
+          - openai/gpt-oss-20b
+        default: openai/gpt-oss-120b
       effort:
         description: How much the quick check's model reasons (the product uses low)
         type: choice

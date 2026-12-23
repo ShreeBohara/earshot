@@ -159,7 +159,7 @@ export function demoState(options: { reviewed?: boolean; lines?: number } = {}) 
     engine: "cascaded",
     mode: "debrief",
     providers: {
-      llm: { model: "openai/gpt-oss-20b", provider: "groq" },
+      llm: { model: "openai/gpt-oss-120b", provider: "groq" },
       speechToText: { model: "universal-streaming-english", provider: "assemblyai" },
     },
     startedAt: "2026-11-10T19:15:00.000Z",
@@ -179,7 +179,7 @@ export function demoState(options: { reviewed?: boolean; lines?: number } = {}) 
       usageId: `01a1c6e2-c000-7000-8000-00000000000${index}`,
       kind: "llm",
       provider: "groq",
-      model: "openai/gpt-oss-20b",
+      model: "openai/gpt-oss-120b",
       inputTokens: 1_480,
       outputTokens: 180,
       costUsd: 0.00021,
