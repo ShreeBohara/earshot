@@ -1,3 +1,4 @@
+import { type HeldContacts, heldContacts } from "@earshot/agent/held";
 import {
   DEV_SESSION_TICKET_SECRET,
   type EntityRef,
@@ -296,6 +297,7 @@ describe("POST /api/sessions", () => {
       "edgeUrl",
       "entities",
       "focusEntityId",
+      "held",
       "keyterms",
       "policy",
       "sessionId",
@@ -392,6 +394,32 @@ describe("POST /api/sessions", () => {
     expect(namesIn(keyterms.assemblyai).slice(0, companyNames.length)).toEqual(companyNames);
     expect(keyterms.assemblyai).toContain("Willowbrook Pharma");
     expect(keyterms.assemblyai).toHaveLength(100);
+  });
+
+  it("says what the CRM holds on each contact as fingerprints only, made for that session", async () => {
+    const viewer = await signIn("ana@acme.example");
+    await loadDemo(viewer);
+    const result = await createSession();
+    const held = result.body.held as HeldContacts;
+    const entities = result.body.entities as EntityRef[];
+    const contacts = entities.filter((entity) => entity.kind === "contact");
+    expect(held.salt).toBe(result.body.sessionId);
+    expect(Object.keys(held.contacts).sort()).toEqual(contacts.map(({ id }) => id).sort());
+
+    const [first] = demoContacts;
+    if (!first) throw new Error("the demo CRM has contacts");
+    const id = await demoEntityId(first.id);
+    const expected = await heldContacts(held.salt, [{ ...first, id }]);
+    expect(expected.contacts[id]).toHaveProperty("title");
+    expect(held.contacts[id]).toEqual(expected.contacts[id]);
+
+    // No title, email address, or phone number anywhere in the answer, nor in what goes to the edge.
+    const answer = JSON.stringify(result.body);
+    for (const { email, phone, title } of demoContacts) {
+      for (const value of [email, phone]) if (value) expect(answer).not.toContain(value);
+      if (title) expect(JSON.stringify(held)).not.toContain(title);
+    }
+    expect(startFrame(entities)).not.toContain(held.contacts[id]?.title);
   });
 
   it("ranks the selected account, its contacts, and its deals first, then the other companies", async () => {

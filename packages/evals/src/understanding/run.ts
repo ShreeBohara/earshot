@@ -15,6 +15,7 @@ import {
   type RetryPolicy,
   runTurn,
   type ToolProposal,
+  withoutKnownContacts,
   witnessTurn,
 } from "@earshot/agent";
 import { type Cassette, createCassetteFetch, SCENARIO_API_KEY } from "@earshot/agent/testing";
@@ -29,7 +30,7 @@ import type {
 } from "@earshot/core";
 import { evalSession, evalTurnId } from "../generate";
 import type { DebriefScript } from "../schema";
-import { sessionContext } from "../session";
+import { demoHeldContacts, sessionContext } from "../session";
 import { type ErrorLabels, understandingDrafts, understandingUtterances } from "./cassettes";
 
 /** A proposal once the second witness has had its say. */
@@ -91,6 +92,8 @@ export interface RunOptions {
   readonly random?: () => number;
   /** Compares the witnesses' possessives as heard: the pilot set's builder only (ADR-0039). */
   readonly witnessAsHeard?: boolean;
+  /** Keeps the contact cards that only repeat the CRM: the pilot set's builder only (ADR-0071). */
+  readonly keepsKnownContacts?: boolean;
   /** Called after each turn, before the next starts: where a caller stops the run early. */
   readonly onTurn?: (turn: TurnRun, turnIndex: number) => void;
 }
@@ -127,15 +130,33 @@ export async function runScriptWith(
   const inner = options.extractor;
   // The drafts each turn's extraction returned, for the metrics: the model's own quotes.
   let drafted: readonly ToolProposal[] = [];
+  const context = sessionContext(script);
+  const held = await demoHeldContacts();
+  const earlier: ProposalCreatedV2[] = [];
+  // The product's browser drops a contact card that only repeats the CRM before the edge sees it.
+  const sent = async (
+    drafts: readonly ToolProposal[],
+    { biased }: TurnUtterances,
+  ): Promise<readonly ToolProposal[]> =>
+    options.keepsKnownContacts
+      ? drafts
+      : withoutKnownContacts(drafts, {
+          utterances: [biased],
+          session,
+          callTime: context.callTime,
+          timeZone: context.timeZone,
+          held,
+          earlier,
+        });
+  let heard: TurnUtterances | undefined;
   const extractor: ProposalExtractor = {
     ...inner,
     async extract(input) {
       const result = await inner.extract(input);
-      drafted = result.drafts;
-      return result;
+      drafted = heard ? await sent(result.drafts, heard) : result.drafts;
+      return { ...result, drafts: drafted };
     },
   };
-  const context = sessionContext(script);
   const signal = options.signal ?? new AbortController().signal;
   const utterancesOf = options.utterances ?? understandingUtterances;
   let session: LinkSession = evalSession(script);
@@ -143,6 +164,8 @@ export async function runScriptWith(
   const turns: TurnRun[] = [];
   for (let index = 0; index < script.turns.length; index++) {
     const utterances = utterancesOf(script, index);
+    heard = utterances;
+    const given = options.drafts && (await sent(options.drafts(index), utterances));
     const missesBefore = options.misses?.() ?? 0;
     drafted = [];
     const result = await runTurn({
@@ -167,7 +190,7 @@ export async function runScriptWith(
       ...(options.witnessAsHeard ? { asHeard: true } : {}),
     });
     const turn: TurnRun = {
-      drafts: options.drafts?.(index) ?? drafted,
+      drafts: given ?? drafted,
       biased: result.proposals,
       final: result.proposals.map((proposal) => applyFlagged(proposal, witness.flagged)),
       flagged: witness.flagged,
@@ -181,6 +204,7 @@ export async function runScriptWith(
     turns.push(turn);
     options.onTurn?.(turn, index);
     session = { ...session, recent: result.recent };
+    earlier.push(...result.proposals);
   }
   return { script, provider: inner.provider, turns };
 }
@@ -195,7 +219,9 @@ export function runScript(
   script: DebriefScript,
   cassette: Cassette,
   labels: ErrorLabels,
-  options: { readonly now?: () => number; readonly witnessAsHeard?: boolean } = {},
+  options: Pick<RunOptions, "witnessAsHeard" | "keepsKnownContacts"> & {
+    readonly now?: () => number;
+  } = {},
 ): Promise<ScriptRun> {
   const fetch = createCassetteFetch(cassette);
   return runScriptWith(script, {
@@ -209,6 +235,7 @@ export function runScript(
     drafts: (index) => understandingDrafts(script, index, labels),
     misses: () => fetch.misses.length,
     ...(options.witnessAsHeard ? { witnessAsHeard: true } : {}),
+    ...(options.keepsKnownContacts ? { keepsKnownContacts: true } : {}),
     sleep: async () => {},
     random: () => 0.5,
   });

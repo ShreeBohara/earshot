@@ -1,5 +1,6 @@
 // The JSON the session and voice-token routes answer with (docs/adr/0023), for the routes and
 // for the browser code that calls them. Pure types: no server or browser imports.
+import type { HeldContacts } from "@earshot/agent/held";
 import type { EntityRef, PolicySnapshot } from "@earshot/core";
 
 /** Speech-to-text providers whose temporary credentials `POST /api/voice/token` mints. */
@@ -36,6 +37,12 @@ export type CreateSessionResponse = {
    * approves nothing: every proposal waits for the rep.
    */
   policy: PolicySnapshot | null;
+  /**
+   * What the CRM holds on the contacts among `entities`, as fingerprints made for this session: a
+   * hash of each title, email, and phone, never the value (ADR-0071). The browser checks a contact
+   * card against them and drops one that says nothing new. It never goes in `start`.
+   */
+  held: HeldContacts;
 };
 
 /** `POST /api/sessions/:id/ticket`: a fresh ticket for reconnecting to an open session. */

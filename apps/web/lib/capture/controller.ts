@@ -11,7 +11,9 @@
 // 3. The browser opens the speech provider socket, calls the selected LLM directly and
 // sends the session a transcript-bound draft. SessionDO verifies evidence and prices usage.
 
-import { deviceModelCall, recapProposals } from "@earshot/agent/browser";
+import { type DeviceCall, deviceModelCall, recapProposals } from "@earshot/agent/browser";
+import type { HeldContacts } from "@earshot/agent/held";
+import { withRecentLinks } from "@earshot/agent/link-context";
 import {
   DEVICE_CALL_LIMITS,
   type EntityRef,
@@ -23,6 +25,7 @@ import {
   uuidv7,
 } from "@earshot/core";
 import type { ProviderId, StoredKeyMeta } from "@earshot/keys";
+import { buildLinkIndex, type LinkIndex } from "@earshot/understanding/link";
 import {
   type CaptureMode,
   type DebriefEngine,
@@ -300,6 +303,10 @@ interface LiveSession {
   unsubscribe: () => void;
   /** The context used to start the session and construct device prompts. */
   readonly begin: ReturnType<SessionPlan["start"]>;
+  /** What the CRM holds on the session's contacts, as fingerprints; null when it isn't known. */
+  readonly held: HeldContacts | null;
+  /** The session's records, indexed on the first turn that needs them. */
+  index: LinkIndex | null;
   readonly modelAbort: AbortController;
   readonly modelFetch: { turn: typeof fetch; recap: typeof fetch };
   modelQueue: Promise<void>;
@@ -312,6 +319,20 @@ interface LiveSession {
   silent: SilentResponse;
   silentTimer: unknown;
   stopTimer: unknown;
+}
+
+/**
+ * What a turn's cards are checked against, so none is made for what the CRM already holds
+ * (ADR-0071): the fingerprints, the records, and the session's cards so far, whose links are the
+ * edge's `link_recent` as closely as this device can tell. Nothing when the CRM's side is unknown.
+ */
+function knownContacts(live: LiveSession): Pick<DeviceCall & { turnId: string }, "known"> {
+  if (live.held === null) return {};
+  live.index ??= buildLinkIndex(live.begin.entities);
+  const earlier = live.store.getState().projections.proposals;
+  const recent = withRecentLinks([], earlier);
+  const session = { index: live.index, focusEntityId: live.begin.focusEntityId, recent };
+  return { known: { held: live.held, session, earlier } };
 }
 
 /** After `end` is acknowledged, late events (the last turn's LLM usage) still arrive this long. */
@@ -747,6 +768,8 @@ export class CaptureController {
         engine: null,
         unsubscribe: () => {},
         begin,
+        held: created.held ?? null,
+        index: null,
         modelAbort: new AbortController(),
         modelFetch: {
           turn: this.#modelFetch(plan, "turn"),
@@ -925,6 +948,7 @@ export class CaptureController {
                 plan.promptAccount !== undefined
                   ? plan.promptAccount
                   : (begin.entities.find((e) => e.id === begin.focusEntityId)?.name ?? null),
+              ...knownContacts(live),
               key: plan.getModelKey,
               fetch: live.modelFetch.turn,
               signal: live.modelAbort.signal,

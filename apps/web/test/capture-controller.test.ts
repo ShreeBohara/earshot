@@ -1,5 +1,6 @@
 // The capture controller end to end on WP8's fakes: an in-memory SessionDO, the fake adapter, a
 // scripted capture source, and a manual clock. No browser, no network, no provider.
+import type { HeldContacts } from "@earshot/agent/held";
 import type { RecapLensId } from "@earshot/core";
 import type { StoredKeyMeta } from "@earshot/keys";
 import {
@@ -55,6 +56,11 @@ const THREE_LINES: FakeScenario = {
   turns: [...SCENARIO.turns, { text: "Dana Lee wants the pricing deck by Friday" }],
 };
 
+type DeviceKnown = Extract<
+  Parameters<NonNullable<CaptureDeps["modelCall"]>>[0],
+  { turnId: string }
+>["known"];
+
 function setup(
   options: {
     keys?: StoredKeyMeta[];
@@ -78,6 +84,8 @@ function setup(
     correct?: FakeSessionServerOptions["correct"];
     /** Runs before the fake model answers a turn, with what the controller asked it. */
     beforeModel?: (call: Parameters<NonNullable<CaptureDeps["modelCall"]>>[0]) => Promise<void>;
+    /** What the route says the CRM holds on the contacts (ADR-0071); absent, as before it did. */
+    held?: HeldContacts;
   } = {},
 ) {
   const clock = new ManualClock();
@@ -130,6 +138,7 @@ function setup(
           entities: [{ id: "crm-1", kind: "company", name: "Real CRM Co", aliases: [] }],
           focusEntityId: "crm-1",
           keyterms: { assemblyai: ["Real CRM Co"], deepgram: ["Real CRM Co"] },
+          ...(options.held ? { held: options.held } : {}),
         },
         { status: 201 },
       );
@@ -415,6 +424,37 @@ describe("CaptureController in fake mode", () => {
     t.controller.reset();
     expect(t.controller.getState()).toMatchObject({ account: null, focusEntityId: null });
     t.controller.dispose();
+  });
+
+  it("checks each turn's cards against what the CRM holds, and never tells the edge", async () => {
+    const held = { salt: SESSION_ID, contacts: { "ct-1": { title: "a-fingerprint" } } };
+    for (const given of [held, undefined]) {
+      const known: DeviceKnown[] = [];
+      const t = setup({
+        ...(given ? { held: given } : {}),
+        beforeModel: async (call) => {
+          if (call.turnId !== null) known.push(call.known);
+        },
+      });
+      const fake = createFakeVoice(SCENARIO);
+      t.controller.start({ selection: null, fake });
+      await settle(100);
+      await t.clock.advance(200);
+      await talk(t, fake.holdMs);
+      await talk(t, fake.holdMs);
+      expect(known).toHaveLength(2);
+      if (given) {
+        const [first, second] = known;
+        expect(first).toMatchObject({ held, earlier: [], session: { focusEntityId: "co_1" } });
+        expect(first?.session.index.byId.has("co_1")).toBe(true);
+        // The first turn's card, so a second one that puts it back isn't dropped.
+        expect(second?.earlier.map(({ type }) => type)).toEqual(["contact"]);
+      } else {
+        expect(known).toEqual([undefined, undefined]);
+      }
+      expect(JSON.stringify(t.server.received)).not.toContain("a-fingerprint");
+      t.controller.dispose();
+    }
   });
 
   it("shows no account, and says why, when the CRM no longer holds the one chosen", async () => {
