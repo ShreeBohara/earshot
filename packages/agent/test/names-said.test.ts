@@ -257,6 +257,122 @@ describe("the name a promise carries", () => {
   });
 });
 
+describe("a target whose quote says more than a name", () => {
+  const index = buildLinkIndex([
+    company("harbor", "Blue Harbor Analytics", ["Blue Harbor"]),
+    child("contact", "omar", "Omar Haddad", "harbor"),
+    child("deal", "harbor-deal", "Blue Harbor Analytics - Site rollout", "harbor"),
+    company("tidewater", "Tidewater Biotech", ["Tidewater"]),
+    company("tidewatch", "Tidewatch Group", ["Tidewatch"]),
+    company("lumen", "Lumen Foundry"),
+    company("lumin", "Lumin Foundry"),
+  ]);
+  const read = (
+    text: string,
+    { quote = text, kind = "company", focus = null as string | null } = {},
+  ) => {
+    const draft = note(text, { quote, kind: kind as "company" | "contact", company: null });
+    const [proposal] = targets(text, [draft], focus, index);
+    if (!proposal) throw new Error("expected a proposal");
+    return {
+      decision: proposal.target.decision,
+      entityId: proposal.target.entityId,
+      quote: proposal.target.mention?.quote,
+      records: proposal.target.candidates.flatMap(({ entityId }) => entityId ?? []).sort(),
+      flags: proposal.riskFlags.flatMap(({ kind, field }) => (field === "target" ? [kind] : [])),
+    };
+  };
+
+  it("links the name inside, and marks it", () => {
+    for (const quote of [
+      "Tidewater Biotech in Denver",
+      "Tidewater Biotech, the Denver one",
+      "Tidewater Biotech renewal call went well.",
+      "At Tidewater Biotech, nobody signs before March.",
+    ]) {
+      expect(read(`${quote} They want more.`, { quote }), quote).toMatchObject({
+        decision: "linked",
+        entityId: "tidewater",
+        quote: "Tidewater Biotech",
+        flags: ["link_uncertain"],
+      });
+    }
+  });
+
+  it("has nothing to mark when it's the open account", () => {
+    const found = read("Tidewater Biotech in Denver wants more", { focus: "tidewater" });
+    expect(found).toMatchObject({ decision: "linked", entityId: "tidewater", flags: [] });
+    expect(found.quote).toBe("Tidewater Biotech");
+  });
+
+  it("reads the kind the model gave: the person, not their company", () => {
+    const text = "Omar Haddad at Blue Harbor wants a demo";
+    expect(read(text, { kind: "contact" })).toMatchObject({ entityId: "omar" });
+    expect(read(text)).toMatchObject({ entityId: "harbor" });
+  });
+
+  it("asks when two records are named, whichever account is open", () => {
+    for (const focus of [null, "tidewater", "harbor"]) {
+      const found = read("Tidewater, not to be mixed up with Tidewatch Group", { focus });
+      expect(found.decision, String(focus)).toBe("ask");
+      expect(found.records).toEqual(expect.arrayContaining(["tidewatch", "tidewater"]));
+    }
+  });
+
+  it("asks between names that sound alike", () => {
+    const found = read("Lumen Foundry in Denver wants more");
+    expect(found.decision).toBe("ask");
+    expect(found.records).toEqual(["lumen", "lumin"]);
+  });
+
+  it("asks when another account is open", () => {
+    const found = read("They're leaving Tidewater Biotech for us", { focus: "harbor" });
+    expect(found.decision).toBe("ask");
+    expect(found.records).toEqual(["harbor", "tidewater"]);
+  });
+
+  it("never takes part of a longer name, or the second person said", () => {
+    for (const text of [
+      "Tidewater Biotech Marine wants a demo",
+      "Tidewater Biotech & Sons wants a demo",
+      "North Tidewater wants a demo",
+    ]) {
+      expect(read(text).entityId, text).toBeNull();
+    }
+    const stranger = read("Priya, who works with Omar Haddad, wants a demo", { kind: "contact" });
+    expect(stranger.entityId).toBeNull();
+  });
+});
+
+describe("a note on a company's own name", () => {
+  const text = "Blue Harbor Analytics wants three more sites";
+  const read = (kind: "company" | "contact" | "deal", focus: string | null) =>
+    target(text, note(text, { quote: "Blue Harbor Analytics", kind, company: null }), focus);
+
+  it("is about the company, whatever kind the model gave", () => {
+    for (const kind of ["company", "contact", "deal"] as const) {
+      for (const focus of [null, "harbor"]) {
+        const found = read(kind, focus);
+        expect(found, `${kind} ${focus}`).toMatchObject({
+          decision: "linked",
+          entityId: "harbor",
+          kind: "company",
+          flags: [],
+        });
+      }
+    }
+  });
+
+  it("leaves other cards' deals alone: a task may be about the deal", () => {
+    const task: ToolProposal = {
+      type: "task",
+      target: { quote: "Blue Harbor Analytics", kind: "deal", company: null },
+      fields: { title: { value: text, quote: text }, dueDate: null },
+    };
+    expect(target(text, task)).toMatchObject({ entityId: "harbor-deal", kind: "deal" });
+  });
+});
+
 describe("namesSaid", () => {
   const names = (text: string) =>
     namesSaid([said(text)], INDEX).map(({ location, kinds }) => [
