@@ -251,6 +251,7 @@ jobs:
           HUBSPOT_USER_CLIENT_ID: ${{ vars.HUBSPOT_USER_CLIENT_ID }}
           HUBSPOT_USER_CLIENT_SECRET: ${{ secrets.HUBSPOT_USER_CLIENT_SECRET }}
           BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
+          EARSHOT_INVITED_EMAILS: ${{ secrets.EARSHOT_INVITED_EMAILS }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           EMAIL_FROM: ${{ vars.EMAIL_FROM }}
           GITHUB_CLIENT_ID: ${{ vars.AUTH_GITHUB_CLIENT_ID }}

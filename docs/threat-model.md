@@ -1,4 +1,4 @@
-# Threat model (v1.4)
+# Threat model (v1.5)
 
 Phase 6 adds a second destination for a reviewed debrief. The selected AI providers receive audio or text directly from the browser. The CRM receives the approved fields and record links from a server-side job. This model covers the Phase 6 implementation across its work packages. Hosted verification is pending. [Project status and release gates](../STATUS.md)
 
@@ -41,8 +41,10 @@ Phase 6 adds a second destination for a reviewed debrief. The selected AI provid
   - the review pilot's kit: a static `/pilot` page with no account, and the results files participants hand to the maintainer (ADR-0039).
 
 - **New in v1.4** — device provider calls, CRM credentials, review previews, outbox delivery and reconciliation, shared mirror polling, local flush and deploy configuration.
+- **New in v1.5** — what a stranger can reach on a hosted copy:
+  - only invited people can create an account (ADR-0072).
 
-**Out of scope for v1.4**
+**Out of scope for v1.5**
 
 - The Conversation engine (speech-to-speech). It was cut from Phase 3.
 - Team workspaces. Every workspace has one member in Phase 5; per-member rules come with team workspaces (see Known gaps).
@@ -59,6 +61,7 @@ Phase 6 adds a second destination for a reviewed debrief. The selected AI provid
 | Legacy AI vault entries | Envelope-encrypted rows in `credentials`. The signed-in user can list their workspace’s key metadata and delete a slot. Beta capture has no use for the legacy vault master key. |
 | CRM secrets | Workspace keys and personal grant tokens are envelope-encrypted in `crm_connections`. Both Workers need the environment’s independent `EARSHOT_CRM_MASTER_KEY` for their CRM operations. |
 | `BETTER_AUTH_SECRET`, the Resend API key, OAuth client secrets | Worker secrets, and GitHub environment secrets for deploys |
+| The invited people's email addresses, `EARSHOT_INVITED_EMAILS` (new in v1.5) | A secret on the web Worker, and a GitHub environment secret for deploys. Never in the repo, and redacted from logs |
 | The audit signing key, `EARSHOT_AUDIT_SIGNING_KEY` (new in v1.3) | A Worker secret on both Workers: an Ed25519 private JWK with a key id, imported non-extractable. No deployment has one yet. Development signs with a committed key, refused anywhere else |
 | Retired audit keys, `EARSHOT_AUDIT_RETIRED_KEYS` (new in v1.3) | A public variable on the web Worker: public JWKs only, each with when it was retired |
 | The audit chain (new in v1.3) | `audit_log`'s rows chained per workspace by SHA-256 (`chain_seq`, `prev_hash`, `entry_hash`), and `audit_checkpoints`: an Ed25519 signature over the chain's head per review request, flush with reviews, policy change, and export. Copied into each account export, with the public keys |
@@ -128,6 +131,8 @@ Phase 6 adds a second destination for a reviewed debrief. The selected AI provid
 | Threat | Mitigation now |
 |---|---|
 | A stolen or intercepted magic link | Links work once and expire after 5 minutes. Only a hash of each token is stored, so a database leak reveals no working link. |
+| A stranger creating an account on a hosted copy (new in v1.5) | Better Auth's user-creation hook, which every sign-in method goes through, lets in only the verified addresses in `EARSHOT_INVITED_EMAILS`. With no list, a server on a public address or with a deploy label lets nobody new in. The deploy preflight refuses a production with no list. Tests try magic link, GitHub, Google and a Google ID token, with the list set and missing (ADR-0072). |
+| Probing who is invited (new in v1.5) | The list is read only when a link is opened or a provider vouches for an address, so asking for a magic link gets the same answer for everyone. An unverified provider address gets one answer whether it has an account, an invitation or neither. |
 | Email bombing, or probing which addresses have accounts | Rate limits are stored in Postgres, so every isolate shares them. They key on `cf-connecting-ip`. On top of that, each address gets at most 5 links per 10 minutes, and a request over the cap still looks like success. |
 | Brute force on the sign-in endpoints | Per-IP limits on magic-link verification, passkey authentication, and OAuth callbacks |
 | Session cookie theft or CSRF | Better Auth's cookies are HttpOnly, SameSite=Lax, and Secure on https, and only trusted origins are accepted. The export route also refuses cross-site requests. |
@@ -332,6 +337,7 @@ The deploy workflow requires environment opt-in. Its offline preflight validates
 - **Corrections can only say what the normalizers and the linker read** (new in v1.3). A value they can't read is refused, and a record the index doesn't hold (`start`'s records live, the mirror after the seal) can't be linked by typing it; Edit and Reject remain. A dictation's words, once the inbox sends them, are the client's claim, under the typed words' budget.
 - **Pilot results files live outside Earshot** (new in v1.3). Once handed over, a file is the maintainer's to keep and delete as the consent says: after Phase 8's report, within 12 months, or on request. Earshot can't enforce that. The files hold no name, email, or address, but a participant's decisions and timings are still theirs. Whether `/pilot` may be hosted publicly, or runs only on the maintainer's laptop, is the maintainer's call; it's static and holds no data either way.
 - **Rate limits key on IP**, so users behind one shared IP share a budget.
+- **Strangers can still trigger sign-in emails** (new in v1.5). Anyone can ask a hosted copy for a magic link, invited or not, up to 5 per address and 5 per IP address in 10 minutes. From many addresses that can use up the email plan's allowance, and then invited people can't get links either. GitHub, Google and passkey sign-in don't depend on it.
 - **Nothing has run on real Neon or Cloudflare yet.** Unverified so far:
   - the role grant;
   - the pooled connection per request;

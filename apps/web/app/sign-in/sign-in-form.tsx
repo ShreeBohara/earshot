@@ -20,6 +20,7 @@ type Pending = null | "email" | "passkey" | SocialProviderId;
 export function SignInForm({
   next,
   providers,
+  emailLinks,
   initialError,
   devMailHint,
 }: {
@@ -27,6 +28,8 @@ export function SignInForm({
   next: string;
   /** OAuth providers this server configures, decided on the server. */
   providers: SocialProviderId[];
+  /** Whether this server can send sign-in links. */
+  emailLinks: boolean;
   initialError: string | null;
   /** `next dev` without an email provider: links go to the terminal. */
   devMailHint: boolean;
@@ -75,7 +78,7 @@ export function SignInForm({
     const result = await authClient.signIn.passkey();
     if (result?.error) {
       setPending(null);
-      setError(describeAuthError(result.error, "Passkey sign-in didn't work. Try email instead."));
+      setError(describeAuthError(result.error, "Passkey sign-in didn't work. Try another way."));
       return;
     }
     // A full navigation, so every server component renders for the new session.
@@ -150,29 +153,33 @@ export function SignInForm({
     <div className="flex flex-col gap-6">
       {error && <ErrorNotice message={error} />}
 
-      <form onSubmit={onEmailSubmit} className="flex flex-col gap-3">
-        <Field>
-          <FieldLabel>Email</FieldLabel>
-          <Input
-            ref={emailInput}
-            type="email"
-            name="email"
-            autoComplete="email"
-            inputMode="email"
-            spellCheck={false}
-            required
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            placeholder="you@company.com"
-            className="h-9"
-          />
-        </Field>
-        <Button type="submit" size="lg" disabled={pending !== null}>
-          {pending === "email" ? "Sending…" : "Email me a sign-in link"}
-        </Button>
-      </form>
+      {emailLinks && (
+        <>
+          <form onSubmit={onEmailSubmit} className="flex flex-col gap-3">
+            <Field>
+              <FieldLabel>Email</FieldLabel>
+              <Input
+                ref={emailInput}
+                type="email"
+                name="email"
+                autoComplete="email"
+                inputMode="email"
+                spellCheck={false}
+                required
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                placeholder="you@company.com"
+                className="h-9"
+              />
+            </Field>
+            <Button type="submit" size="lg" disabled={pending !== null}>
+              {pending === "email" ? "Sending…" : "Email me a sign-in link"}
+            </Button>
+          </form>
 
-      <FieldSeparator>or</FieldSeparator>
+          <FieldSeparator>or</FieldSeparator>
+        </>
+      )}
 
       <div className="flex flex-col gap-2">
         <Button variant="outline" size="lg" disabled={pending !== null} onClick={signInWithPasskey}>

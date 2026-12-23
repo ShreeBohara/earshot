@@ -35,6 +35,10 @@ EDGE_DEV_URL=http://localhost:8787
 # RESEND_API_KEY=re_your_resend_api_key
 # EMAIL_FROM=Earshot <sign-in@mail.example.com>
 
+# Who may create an account (docs/adr/0072). On your own machine anyone can when this is unset. On
+# a public address nobody new can: list the addresses to let in, or set * for anyone.
+# EARSHOT_INVITED_EMAILS=ana@example.com,bob@example.com
+
 # AI keys are entered in Settings on the device.
 # CRM connection settings for both Workers are documented in docs/beta-hosting.md.
 

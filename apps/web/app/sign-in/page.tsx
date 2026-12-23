@@ -2,9 +2,11 @@ import { getCloudflareContext } from "@opennextjs/cloudflare";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { MODE, readAuthConfig, socialProviderIds } from "@/lib/auth/config";
+import { type AuthConfig, MODE, readAuthConfig, socialProviderIds } from "@/lib/auth/config";
+import { NOT_INVITED } from "@/lib/auth/invites";
 import { safeNextPath } from "@/lib/auth/redirects";
 import { getViewer } from "@/lib/auth/viewer";
+import { NotInvited } from "./not-invited";
 import { SignInForm } from "./sign-in-form";
 
 export const metadata: Metadata = {
@@ -31,7 +33,9 @@ function errorMessage(code: string | undefined): string | null {
     case "ACCESS_DENIED":
       return "Sign-in was cancelled.";
     case "ACCOUNT_NOT_LINKED":
-      return "An account with this email already exists. Sign in with an email link first; the provider links once the emails match and are verified.";
+      // Also what a sign-up with an unconfirmed address gets (lib/auth/invites.ts), so it can't say
+      // whether that address has an account.
+      return "We couldn't confirm that this email address is yours. Confirm it with GitHub or Google and try again, or sign in another way.";
     case "NEW_USER_SIGNUP_DISABLED":
     case "SIGNUP_DISABLED":
       return "New sign-ups are closed on this server.";
@@ -40,13 +44,12 @@ function errorMessage(code: string | undefined): string | null {
   }
 }
 
-/** Whether `next dev` prints magic links to the terminal (no email provider configured). */
-function devMailHint(env: CloudflareEnv): boolean {
-  if (MODE !== "development") return false;
+/** This server's sign-in settings, or null when they're incomplete and every attempt will fail. */
+function signInConfig(env: CloudflareEnv): AuthConfig | null {
   try {
-    return readAuthConfig(env, MODE).email === null;
+    return readAuthConfig(env, MODE);
   } catch {
-    return false;
+    return null;
   }
 }
 
@@ -55,10 +58,18 @@ export default async function SignInPage({ searchParams }: { searchParams: Searc
   const next = safeNextPath(first(params.next));
   // ?reauth=1 shows the form even when signed in: sensitive actions need a recent sign-in.
   const reauth = first(params.reauth) === "1";
+  const error = first(params.error);
+  // Before the redirect below: someone signed in, who tried another address, should hear why
+  // nothing changed.
+  if (error === NOT_INVITED) return <NotInvited next={next} />;
+
   const viewer = await getViewer();
   if (viewer && !reauth) redirect(next);
 
   const { env } = getCloudflareContext();
+  const config = signInConfig(env);
+  const inviteOnly = config?.signUp.kind !== "open";
+  const hasMailProvider = config?.email !== null;
 
   return (
     <main
@@ -78,15 +89,19 @@ export default async function SignInPage({ searchParams }: { searchParams: Searc
         <p className="text-pretty text-muted-foreground">
           {reauth
             ? "Deleting your account, adding a passkey, and changing your approval policy need a recent sign-in. Sign in again to continue."
-            : "No passwords. New here? The same sign-in link creates your account."}
+            : inviteOnly
+              ? "Earshot is invite-only for now. Use the email address you were invited at, or the one you signed in with before."
+              : "No passwords. New here? The same sign-in link creates your account."}
         </p>
       </header>
 
       <SignInForm
         next={next}
         providers={socialProviderIds(env)}
-        initialError={errorMessage(first(params.error))}
-        devMailHint={devMailHint(env)}
+        // `next dev` prints links to its terminal; a built bundle needs a provider to send them.
+        emailLinks={hasMailProvider || MODE === "development"}
+        initialError={errorMessage(error)}
+        devMailHint={!hasMailProvider && MODE === "development"}
       />
 
       <p className="text-muted-foreground text-xs">

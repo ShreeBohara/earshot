@@ -78,13 +78,14 @@ export function testAuth({
 /** A request to the auth API, as the browser would send it from the app's own origin. */
 export function authRequest(
   path: string,
-  init: { method?: string; body?: unknown; cookie?: string; ip?: string } = {},
+  init: { method?: string; body?: unknown; cookie?: string; ip?: string; origin?: string } = {},
 ): Request {
-  const headers = new Headers({ origin: ORIGIN });
+  const origin = init.origin ?? ORIGIN;
+  const headers = new Headers({ origin });
   if (init.body !== undefined) headers.set("content-type", "application/json");
   if (init.cookie) headers.set("cookie", init.cookie);
   if (init.ip) headers.set("cf-connecting-ip", init.ip);
-  return new Request(`${ORIGIN}/api/auth${path}`, {
+  return new Request(`${origin}/api/auth${path}`, {
     method: init.method ?? (init.body === undefined ? "GET" : "POST"),
     headers,
     ...(init.body === undefined ? {} : { body: JSON.stringify(init.body) }),

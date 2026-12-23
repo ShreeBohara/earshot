@@ -1,6 +1,7 @@
 // Auth configuration read from the Worker's environment (env.d.ts), checked once per isolate.
 // Pure: no Cloudflare or Next imports, so tests pass whatever environment they need.
 import { auditKeySecretValues } from "@earshot/keys/server";
+import { parseInvitedEmails, type SignUpPolicy, signUpPolicy } from "./invites";
 
 /** `development` is `next dev` only. Every built bundle, previews included, is `production`. */
 export type Mode = "development" | "production";
@@ -18,6 +19,8 @@ export type AuthEnv = {
   GOOGLE_CLIENT_SECRET?: string | undefined;
   RESEND_API_KEY?: string | undefined;
   EMAIL_FROM?: string | undefined;
+  EARSHOT_INVITED_EMAILS?: string | undefined;
+  DEPLOY_ENV?: string | undefined;
 };
 
 export type SocialProviderId = "github" | "google";
@@ -32,6 +35,8 @@ export type AuthConfig = {
   social: Partial<Record<SocialProviderId, { clientId: string; clientSecret: string }>>;
   /** Resend credentials, or null when magic-link email has no provider. */
   email: { resendApiKey: string; from: string } | null;
+  /** Who may create an account (./invites.ts). People who already have one always may sign in. */
+  signUp: SignUpPolicy;
 };
 
 /** Thrown at startup when the environment can't run auth safely. The message names the fix. */
@@ -55,6 +60,18 @@ function value(raw: string | undefined): string | undefined {
 /** Whether a URL's hostname is this machine, which may use plain http even outside development. */
 export function isLoopback(hostname: string): boolean {
   return hostname === "localhost" || hostname === "127.0.0.1" || hostname === "[::1]";
+}
+
+/**
+ * Whether people other than the person running it can reach this server: a built bundle on a public
+ * address, or one that a deploy labelled (`production`, `pr-12`). `next dev`, and a built bundle on
+ * localhost (`pnpm preview`), aren't hosted. The template's `DEPLOY_ENV` is `development` whoever
+ * deploys it, so the address counts too.
+ */
+function isHosted(env: AuthEnv, mode: Mode, baseURL: string): boolean {
+  const label = value(env.DEPLOY_ENV);
+  if (label && label !== "development") return true;
+  return mode === "production" && !isLoopback(new URL(baseURL).hostname);
 }
 
 function parseOrigin(raw: string, name: string, mode: Mode): string {
@@ -141,10 +158,11 @@ export function readAuthConfig(env: AuthEnv, mode: Mode = MODE): AuthConfig {
     trustedOrigins: [...new Set([baseURL, ...extraOrigins])],
     social: configuredSocialProviders(env),
     email: resendApiKey && from ? { resendApiKey, from } : null,
+    signUp: signUpPolicy(env.EARSHOT_INVITED_EMAILS, { hosted: isHosted(env, mode, baseURL) }),
   };
 }
 
-/** Values the logger must redact if they ever reach a log line. */
+/** Values the logger must redact if they ever reach a log line: secrets, and invited people. */
 export function secretValues(
   env: AuthEnv & {
     DATABASE_URL?: string | undefined;
@@ -163,5 +181,7 @@ export function secretValues(
     env.EARSHOT_SESSION_TICKET_SECRET,
     // The whole JWK and its private "d" alone, which survives JSON escaping.
     ...auditKeySecretValues(env.EARSHOT_AUDIT_SIGNING_KEY),
+    env.EARSHOT_INVITED_EMAILS,
+    ...parseInvitedEmails(env.EARSHOT_INVITED_EMAILS ?? "").emails,
   ].filter((secret): secret is string => Boolean(secret?.trim()));
 }
