@@ -77,7 +77,7 @@ The report is at the bottom of the run's page. It gives p50 and p95 (the usual t
 
 **Quote the bold line at the top,** the total without `d018`. That's Run A's script, and Earshot's prompt quotes how it was misheard. Every total so far leaves it out, so they can be compared.
 
-**Earshot is now tuned on all 8 of these scripts.** On 2026-12-22 its rules for choosing the kind of card were written from their mistakes in Run B (ADR-0067). A better score on them shows those mistakes were fixed, not that Earshot does better on new debriefs. For that, type `next` in the **scripts** box: 7 scripts nobody has used yet. With both kinds in one run, the report leads with the total for the scripts Earshot wasn't tuned on.
+**Earshot is now tuned on all 8 of these scripts.** On 2026-12-22 its rules for choosing the kind of card were written from their mistakes in Run B (ADR-0067). A better score on them shows those mistakes were fixed, not that Earshot does better on new debriefs. The same goes for the 7 in `next`, since a change to how a deal is found came from them (ADR-0070). Only the 7 in `holdout` are still new, and they're for the final check. With both kinds in one run, the report leads with the total for the scripts Earshot wasn't tuned on.
 
 **Your keys stay out of the report.** Before anything is uploaded or shown on the page, the run reads all of it for the keys. If it finds one, the run fails, uploads nothing, and names the file but not the key. Replace that key at its provider.
 

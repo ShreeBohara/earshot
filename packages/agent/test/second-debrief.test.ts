@@ -234,15 +234,26 @@ describe('"The final amount on the Coastal rollout was 81,500 …"', () => {
     expect(tierOf(card)).toMatchObject({ tier: "quiet", nameNote: "context" });
   });
 
-  it("still asks when a word isn't in the deal's name", () => {
+  // Coastal has one deal, so its name is enough (ADR-0070). These two asked until then.
+  it("links it when a word isn't in the deal's name", () => {
     const said = "The final amount on the Coastal rollup was 81,500.";
     const misheard = { ...answer, target: { ...answer.target, quote: "Coastal rollup" } };
-    expect(turn([misheard as ToolProposal], said)[0]?.target.decision).toBe("ask");
+    const [card] = turn([misheard as ToolProposal], said);
+    expect(card?.target).toMatchObject({ decision: "linked", entityId: SITE_ROLLOUT });
+    expect(card?.riskFlags).toContainEqual({ kind: "link_uncertain", field: "target" });
   });
 
-  it("still asks with no account open, or another one", () => {
+  it("links it with no account open, or one with a site rollout of its own", () => {
     for (const focus of [null, AKME]) {
-      expect(turn([answer], AMOUNT, focus)[0]?.target.decision).toBe("ask");
+      const [card] = turn([answer], AMOUNT, focus);
+      expect(card?.target).toMatchObject({ decision: "linked", entityId: SITE_ROLLOUT });
+      expect(card?.riskFlags).toContainEqual({ kind: "link_uncertain", field: "target" });
     }
+  });
+
+  it("still asks when the company isn't one the CRM holds word for word", () => {
+    const said = "The final amount on the Costel rollup was 81,500.";
+    const misheard = { ...answer, target: { ...answer.target, quote: "Costel rollup" } };
+    expect(turn([misheard as ToolProposal], said)[0]?.target.entityId).toBeNull();
   });
 });

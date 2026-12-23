@@ -2,6 +2,7 @@
 // above all, when they must not. The understanding eval has no turn like these, so the risk of a
 // wrong account is tested here.
 import { type EntityRef, ProposalCreatedV2, type UtteranceFinalV2 } from "@earshot/core";
+import { companies, deals } from "@earshot/demo-crm";
 import { buildLinkIndex } from "@earshot/understanding/link";
 import { describe, expect, it } from "vitest";
 import { namesSaid } from "../src/names-said";
@@ -341,6 +342,187 @@ describe("a target whose quote says more than a name", () => {
     }
     const stranger = read("Priya, who works with Omar Haddad, wants a demo", { kind: "contact" });
     expect(stranger.entityId).toBeNull();
+  });
+});
+
+describe("a deal named by its company, with more words around it", () => {
+  const index = buildLinkIndex([
+    // One deal.
+    company("tidewater", "Tidewater Biotech", ["Tidewater"]),
+    child("deal", "tide-expansion", "Tidewater Biotech - Expansion", "tidewater"),
+    // Several.
+    company("harbor", "Blue Harbor Analytics", ["Blue Harbor"]),
+    child("deal", "harbor-renewal", "Blue Harbor Analytics - Annual renewal", "harbor"),
+    child("deal", "harbor-rollout", "Blue Harbor Analytics - Site rollout", "harbor"),
+    // None.
+    company("larkspur", "Larkspur Farms", ["Larkspur"]),
+    // Other companies' pilots, which share only that word.
+    company("quillon", "Quillon Freight", ["Quillon"]),
+    child("deal", "quillon-pilot", "Quillon Freight - Pilot program", "quillon"),
+    company("oxbow", "Oxbow Telecom", ["Oxbow"]),
+    child("deal", "oxbow-pilot", "Oxbow Telecom - Pilot program", "oxbow"),
+    // Two that sound alike.
+    company("lumen", "Lumen Foundry", ["Lumen"]),
+    child("deal", "lumen-deal", "Lumen Foundry - Expansion", "lumen"),
+    company("lumin", "Lumin Foundry", ["Lumin"]),
+    child("deal", "lumin-deal", "Lumin Foundry - Starter plan", "lumin"),
+  ]);
+  type Kind = "company" | "contact" | "deal";
+  const read = (
+    type: "deal_update" | "note" | "task" | "commitment" | "meeting",
+    quote: string,
+    { kind = "deal" as Kind, focus = null as string | null, text = `${quote} is up in May` } = {},
+  ) => {
+    const target = { quote, kind, company: null };
+    const said = { value: "is up in May", quote: "is up in May" };
+    const drafts: Record<typeof type, ToolProposal> = {
+      deal_update: {
+        type: "deal_update",
+        target,
+        fields: { stage: null, amount: null, closeDate: { value: "2027-05-31", quote: "in May" } },
+      },
+      note: { type: "note", target, fields: { body: said } },
+      task: { type: "task", target, fields: { title: said, dueDate: null } },
+      commitment: {
+        type: "commitment",
+        target,
+        fields: { text: said, counterpart: null, dueDate: null },
+      },
+      meeting: {
+        type: "meeting",
+        target,
+        fields: { title: said, date: null, time: null, attendees: null },
+      },
+    };
+    const [proposal] = targets(text, [drafts[type]], focus, index);
+    if (!proposal) throw new Error("expected a proposal");
+    return {
+      decision: proposal.target.decision,
+      entityId: proposal.target.entityId,
+      kind: proposal.target.kind,
+      quote: proposal.target.mention?.quote,
+      records: proposal.target.candidates.flatMap(({ entityId }) => entityId ?? []).sort(),
+      flags: proposal.riskFlags.flatMap(({ kind, field }) => (field === "target" ? [kind] : [])),
+    };
+  };
+  const OPEN = [null, "tidewater", "harbor", "larkspur", "quillon"];
+
+  it("links the company's only deal, and marks it", () => {
+    for (const focus of OPEN) {
+      for (const quote of ["The Tidewater close date", "Tidewater's budget", "Tidewater pilot"]) {
+        expect(read("deal_update", quote, { focus }), `${quote}, ${focus}`).toMatchObject({
+          decision: "linked",
+          entityId: "tide-expansion",
+          quote: "Tidewater",
+          flags: ["link_uncertain"],
+        });
+      }
+    }
+  });
+
+  it("reads a deal update as about a deal, whatever kind the model gave", () => {
+    for (const kind of ["company", "contact", "deal"] as const) {
+      for (const quote of ["Tidewater", "The Tidewater close date"]) {
+        const found = read("deal_update", quote, { kind, focus: "tidewater" });
+        expect(found, `${quote}, ${kind}`).toMatchObject({
+          decision: "linked",
+          entityId: "tide-expansion",
+          kind: "deal",
+        });
+      }
+    }
+  });
+
+  it("asks between the company's own deals when it has several", () => {
+    for (const focus of OPEN) {
+      const found = read("deal_update", "The Blue Harbor close date", { focus });
+      expect(found, String(focus)).toMatchObject({ decision: "ask", flags: ["ambiguous_target"] });
+      expect(found.records).toEqual(["harbor-renewal", "harbor-rollout"]);
+    }
+  });
+
+  it("links the one whose own words are in the quote", () => {
+    for (const [quote, entityId] of [
+      ["The Blue Harbor renewal close date", "harbor-renewal"],
+      ["The close date on the Blue Harbor rollout", "harbor-rollout"],
+    ] as const) {
+      const found = read("deal_update", quote, { focus: "harbor" });
+      expect(found, quote).toMatchObject({ decision: "linked", entityId });
+      expect(found.flags, quote).toEqual(["link_uncertain"]);
+    }
+  });
+
+  it("gives the card to a company with no deal, marked, and never another company's", () => {
+    for (const type of ["note", "task", "commitment", "meeting"] as const) {
+      for (const focus of OPEN) {
+        for (const quote of ["Larkspur pilot", "the Larkspur pilot", "Larkspur"]) {
+          // A note on the bare name is about the company outright (below), so it isn't marked.
+          if (type === "note" && quote === "Larkspur") continue;
+          const found = read(type, quote, { focus });
+          expect(found, `${type}, ${quote}, ${focus}`).toMatchObject({
+            decision: "linked",
+            entityId: "larkspur",
+            kind: "company",
+            flags: ["link_uncertain"],
+          });
+        }
+      }
+    }
+  });
+
+  it("leaves a deal update no record then, for the rep to choose, and offers nobody else's", () => {
+    for (const focus of OPEN) {
+      for (const quote of ["Larkspur pilot", "The Larkspur close date", "Larkspur"]) {
+        expect(read("deal_update", quote, { focus }), `${quote}, ${focus}`).toMatchObject({
+          decision: "none",
+          entityId: null,
+          quote: "Larkspur",
+          records: [],
+        });
+      }
+    }
+  });
+
+  it("asks when two companies are named, and offers only their deals", () => {
+    const found = read("deal_update", "Tidewater and Blue Harbor renewal dates");
+    expect(found.decision).toBe("ask");
+    expect(["tide-expansion", "harbor-renewal", "harbor-rollout"]).toEqual(
+      expect.arrayContaining(found.records),
+    );
+  });
+
+  it("still asks when the company sounds like another", () => {
+    const found = read("deal_update", "The Lumen close date");
+    expect(found.decision).toBe("ask");
+    expect(found.records).toEqual(expect.arrayContaining(["lumen-deal", "lumin-deal"]));
+  });
+
+  it("doesn't take that as leave to offer a third company's deal", () => {
+    // "Peer Logistics" has no deal and sounds like Pier Logistics. Juniper Bay has a pilot.
+    const records = [
+      ...companies.map((row) => company(row.id, row.name, [...row.aliases])),
+      ...deals.map((row) => child("deal", row.id, row.name, row.companyId)),
+    ];
+    const demo = buildLinkIndex(records);
+    const name = (id: string | null) => records.find((record) => record.id === id)?.name;
+    const quote = "Peer pilot program";
+    const text = `The ${quote} is up in May`;
+    const draft = note("is up in May", { quote, kind: "deal", company: null });
+    const [proposal] = targets(text, [draft], null, demo);
+    const offered = proposal?.target.candidates.filter(({ p }) => p >= 0.05) ?? [];
+    expect(offered.length).toBeGreaterThan(0);
+    for (const { entityId } of offered) expect(name(entityId)).toMatch(/^(Peer|Pier) Logistics/);
+  });
+
+  it("never takes part of a longer name, or a name after a stranger's", () => {
+    for (const quote of [
+      "Tidewater Marine close date",
+      "Tidewater & Sons close date",
+      "North Tidewater close date",
+    ]) {
+      expect(read("deal_update", quote).entityId, quote).toBeNull();
+      expect(read("note", quote).entityId, quote).toBeNull();
+    }
   });
 });
 

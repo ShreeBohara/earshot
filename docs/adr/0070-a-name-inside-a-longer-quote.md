@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (2026-12-22). It extends ADR-0060's "a record named elsewhere in the turn" to a target the model did quote. The linker and its parameters (ADR-0028) are unchanged.
+Accepted (2026-12-22), amended the same day: a deal named by its company (below). It extends ADR-0060's "a record named elsewhere in the turn" to a target the model did quote. The linker and its parameters (ADR-0028) are unchanged.
 
 ## Context
 
@@ -33,3 +33,35 @@ A new record for a company the CRM already holds is the worst of these: accepted
 
 - A sentence whose first known name follows an unknown capitalized word still becomes a new record, which Earshot asks about.
 - **Not changed: a company named after an earlier card on its own deal.** The two share the odds and Earshot asks, as ADR-0027 records for `d009` and `d026`. Leaving deals out when a note names the company fixes four of the 200 debriefs, but `d026` expects the question in two places, so that waits for a decision on its labels.
+
+## Amendment: a deal named by its company, with more words around it (2026-12-22)
+
+Claude Haiku's first real runs asked which record was meant in plain sentences, with the account open. The linker scores the whole quote as a name, so words that aren't in the deal's name count against it.
+
+| Quoted as the record | Card | Was | Now |
+|---|---|---|---|
+| "The Sparrow close date", as a deal | deal update | asks, with Sparrow's only deal at 0.01 | that deal, marked |
+| "Sparrow", as a company | deal update | asks, with the same deal at 0.11 | that deal |
+| "Verdant pilot", as a deal | note | asks: Verdant Agritech, or two other companies' pilots | Verdant Agritech, marked: it has no deal |
+
+**A deal update is about a deal,** whatever kind the model gave.
+
+**When the linker links nothing to a deal's quote, and the quote holds a company's name word for word** (`dealOfCompany`):
+
+- **The company has one deal:** that one, marked `link_uncertain`.
+- **Several:** the one whose own words are also in the quote ("the Acme renewal date"), marked. Otherwise a question between that company's deals.
+- **None:** a note, task, promise or meeting goes to the company, marked. A deal update has no record, and the inbox asks the rep to choose one.
+- **Another company's deal is never offered for sharing a word** like "pilot".
+
+**What still holds:**
+
+- **A link the linker makes stands,** even to another company's deal. The stream may have misheard the name: "Acmi expansion", when only Acme has an expansion. Overriding those lost 3 of the 726 turns.
+- **Companies that sound alike still make a question,** between those companies' records only. Every company in the demo CRM was tried with six deal phrases and three open accounts, and none was offered a deal for a shared word alone.
+- **An unknown capitalized word before the name, or a capital right after it,** still means it isn't that record.
+- **A company's bare name** on a task, promise or meeting may mean the company or its deal, so the linker still weighs the two.
+
+**This changes two answers ADR-0063 kept as questions.** "Coastal rollup", a misheard word, and "Coastal rollout" with another account open both link Coastal's only deal now, marked.
+
+**Measured:** the 200 debriefs score as before on both providers, 669 of 726 turns and 2 wrong accounts. The sentences above are in `d027` and `d029`, so the `next` scripts now count as tuned on.
+
+**Consequence:** a rep who names a deal the CRM doesn't hold ("the Sparrow pilot", when Sparrow has only an expansion) gets the company's only deal. It's marked, so "accept all" leaves it for a look.

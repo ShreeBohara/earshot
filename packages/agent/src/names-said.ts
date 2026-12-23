@@ -108,6 +108,21 @@ const LONGER_NAME = /^\s+[\p{Lu}\p{N}&]/u;
  */
 export function namesInside(quote: QuoteLocation, kind: EntityKind, index: LinkIndex): NameSaid[] {
   if (kindsNamed(spanText(quote), index).length > 0) return [];
+  return knownInside(quote, index).filter(({ kinds }) => kinds.includes(kind));
+}
+
+/**
+ * The companies named inside a quote, or by all of it: how a rep names a deal ("the Sparrow close
+ * date"). None when another name may be meant, as for `namesInside`.
+ */
+export function companiesInside(quote: QuoteLocation, index: LinkIndex): NameSaid[] {
+  return knownInside(quote, index).filter(
+    ({ kinds }) => kinds.length === 1 && kinds[0] === "company",
+  );
+}
+
+/** Every name the session holds inside a quote; none when another name may be meant. */
+function knownInside(quote: QuoteLocation, index: LinkIndex): NameSaid[] {
   const { text } = quote.utterance;
   const inside = namesSaid([quote.utterance], index).filter((name) => within(name, quote));
   const [first] = inside;
@@ -117,7 +132,7 @@ export function namesInside(quote: QuoteLocation, kind: EntityKind, index: LinkI
     .map(([start, end]) => before.slice(start, end))
     .some((word) => CAPITAL.test(word) && !BEFORE_A_NAME.test(word));
   const longer = inside.some(({ location }) => LONGER_NAME.test(text.slice(location.span[1])));
-  return stranger || longer ? [] : inside.filter(({ kinds }) => kinds.includes(kind));
+  return stranger || longer ? [] : inside;
 }
 
 /** Whether a name sits inside a quote. */

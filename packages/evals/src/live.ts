@@ -60,9 +60,10 @@ export const QUOTED_SCRIPT = "d018";
 
 /**
  * Scripts Earshot was tuned on, so a good score on them proves less: all of the first live run's,
- * whose mistakes the prompt's rules 9 to 13 and `kinds.ts` were written from (ADR-0067), and the eight
- * that chose between models on 2026-12-22, whose mistakes the next rules are written from. Add a
- * script when a prompt, rule or threshold is changed to fit it.
+ * whose mistakes the prompt's rules 9 to 13 and `kinds.ts` were written from (ADR-0067), the eight
+ * that chose between models on 2026-12-22, whose mistakes the next rules are written from, and the
+ * `next` set, whose questions about deals changed how a record is found (ADR-0070). Add a script when
+ * a prompt, rule or threshold is changed to fit it.
  */
 export const TUNED_SCRIPTS: readonly string[] = [
   "d001",
@@ -77,13 +78,20 @@ export const TUNED_SCRIPTS: readonly string[] = [
   "d010",
   "d011",
   "d012",
+  "d013",
+  "d015",
   "d016",
   QUOTED_SCRIPT,
+  "d019",
   "d021",
+  "d022",
   "d023",
+  "d025",
+  "d027",
+  "d029",
 ];
 
-/** The hand-written scripts no live run had used on 2026-12-22, in order. */
+/** The hand-written scripts no live run had used before 2026-12-22, in order. */
 const UNUSED_SCRIPTS = [
   "d013",
   "d014",
