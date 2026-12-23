@@ -66,6 +66,14 @@ interface CloudflareEnv {
   EMAIL_FROM?: string;
 
   /**
+   * Who may create an account (docs/adr/0072): email addresses separated by commas, or `*` for
+   * anyone. A secret, since addresses are personal data. Unset, a server on this machine lets
+   * anyone in and a hosted one lets nobody new in. People who already have an account can always
+   * sign in.
+   */
+  EARSHOT_INVITED_EMAILS?: string;
+
+  /**
    * Turns on the optional server vault (docs/adr/0021): 32 random bytes, base64-encoded, which
    * wrap the data key of every AI key stored in `credentials` and every CRM token. Generate one
    * with `generateMasterKey()` from `@earshot/keys/server` or `openssl rand -base64 32`. Unset,

@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { readAuthConfig } from "../apps/web/lib/auth/config";
+import { signUpPolicy } from "../apps/web/lib/auth/invites";
 import { isDevTicketSecret, MIN_TICKET_SECRET_BYTES } from "../packages/core/src/session-ticket";
 import { loadAuditSigningKey, parseRetiredAuditKeys } from "../packages/keys/src/audit-signing";
 import { crmMasterKey, twentyOrigin } from "../packages/keys/src/crm";
@@ -10,6 +11,9 @@ import { parseTarget, renderDeployment, type Target, webOrigin } from "./render-
 
 type Env = Readonly<Record<string, string | undefined>>;
 type Bindings = Record<string, string>;
+
+/** Cloudflare's limit for one variable or secret of a Worker is 5 KB. */
+const MAX_SECRET_BYTES = 5_000;
 
 export class DeployConfigError extends Error {}
 
@@ -141,13 +145,38 @@ export async function prepareDeployment(target: Target, env: Env) {
     throw new DeployConfigError("Invalid or missing deployment setting: BETTER_AUTH_SECRET");
   }
   web.BETTER_AUTH_SECRET = auth;
+  let signInMethods = 0;
   for (const [a, b] of [
     ["RESEND_API_KEY", "EMAIL_FROM"],
     ["GITHUB_CLIENT_ID", "GITHUB_CLIENT_SECRET"],
     ["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"],
   ] as const) {
     const pair = matchedPair(env, a, b);
-    if (pair) [web[a], web[b]] = pair;
+    if (!pair) continue;
+    [web[a], web[b]] = pair;
+    signInMethods += 1;
+  }
+  // The beta is invite-only (docs/adr/0072). Production needs a way to sign in and somebody to
+  // invite, or nobody gets in. A preview may leave both out, and then nobody new gets in there.
+  const invited = env.EARSHOT_INVITED_EMAILS?.trim();
+  if (target.kind === "production") {
+    need(
+      signInMethods > 0,
+      "a way to sign in (EMAIL_FROM with RESEND_API_KEY, or a GitHub or Google client)",
+    );
+    need(invited, "EARSHOT_INVITED_EMAILS");
+  }
+  if (invited) {
+    // Stricter than the Worker, which skips an entry it can't read and lets `*` admit anyone.
+    const policy = signUpPolicy(invited, { hosted: true });
+    need(
+      policy.kind === "invited" &&
+        policy.emails.size > 0 &&
+        policy.ignored === 0 &&
+        Buffer.byteLength(invited) <= MAX_SECRET_BYTES,
+      "EARSHOT_INVITED_EMAILS",
+    );
+    web.EARSHOT_INVITED_EMAILS = invited;
   }
   const retired = env.EARSHOT_AUDIT_RETIRED_KEYS?.trim();
   if (retired) {

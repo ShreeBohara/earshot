@@ -25,6 +25,7 @@ import {
   type SendMagicLink,
 } from "./email";
 import { FRESH_SESSION_SECONDS } from "./fresh";
+import { NOT_INVITED, signUpRefusal, UNVERIFIED_EMAIL } from "./invites";
 import { signInMethodFor } from "./sign-in-method";
 import { allowMagicLinkFor } from "./throttle";
 
@@ -54,6 +55,12 @@ export const RATE_LIMIT_RULES = {
   "/passkey/generate-authenticate-options": { window: 60, max: 20 },
   "/passkey/verify-authentication": { window: 60, max: 10 },
   "/delete-user": { window: 600, max: 5 },
+} as const;
+
+/** Said to an API client. A browser gets the sign-in page's own words for each code. */
+const SIGN_UP_REFUSALS = {
+  [NOT_INVITED]: "This Earshot is invite-only, and that email address isn't invited.",
+  [UNVERIFIED_EMAIL]: "The provider hasn't confirmed that this email address is yours.",
 } as const;
 
 /**
@@ -96,6 +103,15 @@ export function createAuth({
       ttlMinutes: MAGIC_LINK_TTL_SECONDS / 60,
       ...(fetch ? { fetch } : {}),
     });
+
+  // Said once per isolate, with counts and never an address.
+  const { signUp } = config;
+  if (signUp.kind === "invited" && signUp.ignored > 0) {
+    log.warn("EARSHOT_INVITED_EMAILS has entries that aren't email addresses; they're ignored", {
+      ignored: signUp.ignored,
+      invited: signUp.emails.size,
+    });
+  }
 
   return betterAuth({
     appName: "Earshot",
@@ -155,6 +171,24 @@ export function createAuth({
       },
       user: {
         create: {
+          // Every way to get an account ends here, whatever the sign-in method: Better Auth writes
+          // no user row without running this first (docs/adr/0072). Throwing stops the sign-up
+          // before anything is stored, and the browser returns to the sign-in page with the code.
+          before: async (user) => {
+            const refusal = signUpRefusal(signUp, user);
+            if (!refusal) return;
+            const nobody = signUp.kind === "invited" && signUp.emails.size === 0;
+            log.warn(
+              nobody
+                ? "sign-up refused: EARSHOT_INVITED_EMAILS names nobody, so nobody new can join"
+                : "sign-up refused",
+              { reason: refusal },
+            );
+            throw new APIError("FORBIDDEN", {
+              code: refusal,
+              message: SIGN_UP_REFUSALS[refusal],
+            });
+          },
           // Runs after the user row commits. If it fails, sign-in still succeeds and the next
           // request repairs it: getViewer calls ensureWorkspace when a user has no workspace.
           after: async (user) => {
@@ -170,6 +204,9 @@ export function createAuth({
         },
       },
     },
+    // Where a failed sign-in goes when the request that began it named no page. Better Auth's own
+    // error page is off-brand and quotes its codes.
+    onAPIError: { errorURL: `${config.baseURL}/sign-in` },
     rateLimit: {
       enabled: limited,
       storage: "database",
@@ -209,7 +246,7 @@ export function createAuth({
             if (error instanceof EmailUnavailableError) {
               throw new APIError("SERVICE_UNAVAILABLE", {
                 code: "EMAIL_UNAVAILABLE",
-                message: "Email sign-in isn't available on this server. Use a passkey instead.",
+                message: "Email sign-in isn't available on this server. Sign in another way.",
               });
             }
             if (error instanceof EmailDeliveryError) {

@@ -30,7 +30,7 @@ export function describeAuthError(
     case "SESSION_NOT_FRESH":
       return "For your security, sign in again before doing this.";
     case "PASSKEY_NOT_FOUND":
-      return "That passkey isn't registered with Earshot. Try email instead.";
+      return "That passkey isn't registered with Earshot. Sign in another way.";
     default:
       return error.message || fallback || "Something went wrong. Try again.";
   }

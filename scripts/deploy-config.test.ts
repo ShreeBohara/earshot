@@ -44,6 +44,9 @@ async function env() {
     EARSHOT_TWENTY_ORIGINS: "https://twenty.example.test, https://crm.example.test",
     HUBSPOT_USER_CLIENT_ID: "synthetic-client",
     HUBSPOT_USER_CLIENT_SECRET: "SYNTHETIC_HUBSPOT_CREDENTIAL",
+    EMAIL_FROM: "Earshot <sign-in@mail.example.test>",
+    RESEND_API_KEY: "SYNTHETIC_RESEND_CREDENTIAL",
+    EARSHOT_INVITED_EMAILS: "ana@example.test, bob@example.test",
     EARSHOT_VAULT_MASTER_KEY: "LEGACY_VAULT_CANARY",
   };
 }
@@ -66,6 +69,8 @@ describe("hosted deployment preflight", () => {
       expect(prepared.web).toMatchObject(prepared.edge);
       expect(prepared.edge).not.toHaveProperty("BETTER_AUTH_SECRET");
       expect(prepared.web).toHaveProperty("BETTER_AUTH_SECRET", input.BETTER_AUTH_SECRET);
+      expect(prepared.edge).not.toHaveProperty("EARSHOT_INVITED_EMAILS");
+      expect(prepared.web).toHaveProperty("EARSHOT_INVITED_EMAILS", input.EARSHOT_INVITED_EMAILS);
       for (const bindings of [prepared.web, prepared.edge]) {
         expect(bindings).not.toHaveProperty("EARSHOT_VAULT_MASTER_KEY");
         expect(bindings).not.toHaveProperty("CLOUDFLARE_API_TOKEN");
@@ -92,6 +97,7 @@ describe("hosted deployment preflight", () => {
         expect(worker.vars).not.toHaveProperty("EARSHOT_CRM_MASTER_KEY");
         expect(worker.vars).not.toHaveProperty("EARSHOT_AUDIT_SIGNING_KEY");
         expect(JSON.stringify(worker)).not.toContain(input.HUBSPOT_USER_CLIENT_SECRET);
+        expect(JSON.stringify(worker)).not.toContain("ana@example.test");
       }
     },
   );
@@ -102,9 +108,14 @@ describe("hosted deployment preflight", () => {
       EARSHOT_TWENTY_ORIGINS: "",
       HUBSPOT_USER_CLIENT_ID: "",
       HUBSPOT_USER_CLIENT_SECRET: "",
+      EMAIL_FROM: "",
+      RESEND_API_KEY: "",
+      EARSHOT_INVITED_EMAILS: "",
     });
     expect(prepared.twentyOrigins).toBe("");
-    expect(prepared.web).not.toHaveProperty("HUBSPOT_USER_CLIENT_SECRET");
+    for (const name of ["HUBSPOT_USER_CLIENT_SECRET", "RESEND_API_KEY", "EARSHOT_INVITED_EMAILS"]) {
+      expect(prepared.web).not.toHaveProperty(name);
+    }
     const template = {
       name: "edge",
       vars: { EARSHOT_TWENTY_ORIGINS: "https://old.example.test" },
@@ -137,12 +148,46 @@ describe("hosted deployment preflight", () => {
     ["DATABASE_URL_DEV_DIRECT", direct],
     ["DATABASE_URL_DEV_DIRECT", pooled],
     ["DATABASE_URL_PRODUCTION_DIRECT", pooled],
+    ["RESEND_API_KEY", ""],
+    ["EARSHOT_INVITED_EMAILS", ""],
+    ["EARSHOT_INVITED_EMAILS", " ,; "],
+    ["EARSHOT_INVITED_EMAILS", "ana@example.test, BAD_CANARY"],
+    ["EARSHOT_INVITED_EMAILS", "ana@example..test"],
+    ["EARSHOT_INVITED_EMAILS", "*"], // the beta is invite-only
+    ["EARSHOT_INVITED_EMAILS", "ana@example.test, *"],
+    ["EARSHOT_INVITED_EMAILS", `${"a".repeat(5_000)}@example.test`],
   ])("fails closed for malformed %s with a fixed error", async (field, value) => {
     const report = await prepareDeployment(production, { ...(await env()), [field]: value }).then(
       () => "passed",
       (error: Error) => error.message,
     );
     expect(report).toBe(`Invalid or missing deployment setting: ${field}`);
+  });
+
+  it("refuses a production that nobody could sign in to, and accepts any one way in", async () => {
+    const { EMAIL_FROM, RESEND_API_KEY, ...none } = await env();
+    await expect(prepareDeployment(production, none)).rejects.toThrow(
+      /^Invalid or missing deployment setting: a way to sign in /,
+    );
+    for (const method of [
+      { EMAIL_FROM, RESEND_API_KEY },
+      { GITHUB_CLIENT_ID: "synthetic-github", GITHUB_CLIENT_SECRET: "SYNTHETIC_GITHUB" },
+      { GOOGLE_CLIENT_ID: "synthetic-google", GOOGLE_CLIENT_SECRET: "SYNTHETIC_GOOGLE" },
+    ]) {
+      const { web } = await prepareDeployment(production, { ...none, ...method });
+      expect(web).toMatchObject(method);
+    }
+  });
+
+  it("holds a preview's list to the same rules when it has one", async () => {
+    const report = await prepareDeployment(preview, {
+      ...(await env()),
+      EARSHOT_INVITED_EMAILS: "*",
+    }).then(
+      () => "passed",
+      (error: Error) => error.message,
+    );
+    expect(report).toBe("Invalid or missing deployment setting: EARSHOT_INVITED_EMAILS");
   });
 
   it("accepts retired public keys and refuses a pasted private key or duplicate active kid", async () => {

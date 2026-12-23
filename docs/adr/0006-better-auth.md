@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (2026-11-15). Implemented in Phase 2 (2026-11-16); see "Implementation" below. Amended for Phase 5 (2026-11-25): each sign-in session records how it began, and changing an approval policy needs a sign-in from the last 5 minutes. See "Amendment: Phase 5" below, ADR-0033, and ADR-0034.
+Accepted (2026-11-15). Implemented in Phase 2 (2026-11-16); see "Implementation" below. Amended for Phase 5 (2026-11-25): each sign-in session records how it began, and changing an approval policy needs a sign-in from the last 5 minutes. See "Amendment: Phase 5" below, ADR-0033, and ADR-0034. Amended on 2026-12-23: a hosted deployment creates accounts only for invited people (ADR-0072).
 
 ## Context and problem
 
@@ -109,7 +109,7 @@ Playwright checks `/sign-in` and `/demo` with axe, in light and dark.
 - Phase 9 needs to check whether Better Auth can act as the OAuth server for the MCP server, which uses OAuth 2.1.
 - The earlier plan named Clerk, so that choice is replaced.
 - Without a cookie cache, rate-limited endpoints cost two or three extra queries for the limiter, and every signed-in page costs a session lookup. A short cookie cache would save queries, but a revoked session would stay usable until the cache expired.
-- Email sign-in needs an email provider in every deployment, previews included. Without one, only passkeys work, and only for users who already have an account.
+- Email sign-in needs an email provider in every deployment, previews included. Without one the sign-in page leaves the email form out, and passkeys work only for users who already have an account. The production preflight asks for at least one of email, GitHub and Google (ADR-0072).
 - Server components can't set cookies, so a session extended during a page render keeps its cookie's original expiry until an auth request or server action refreshes it. Expect a re-sign-in about a week after signing in.
 
 ## Amendment: Phase 5 (2026-11-25)

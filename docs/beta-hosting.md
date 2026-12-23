@@ -17,8 +17,9 @@ Use protected GitHub environments named `production` and `preview` with the owne
 | `EARSHOT_CRM_MASTER_KEY` | Environment secret. Generate a separate 32-byte base64 value with `openssl rand -base64 32`. Use the same value on both Workers and a distinct value for each environment. |
 | `EARSHOT_TWENTY_ORIGINS` | Environment secret used as a validated source for the same non-secret allowlist on both Workers. Supply comma-separated, canonical HTTPS origins without trailing slashes, ports, paths or credentials. Leave empty to disable Twenty for that environment. Use only an approved test Twenty origin in preview. |
 | `HUBSPOT_USER_CLIENT_ID`, `HUBSPOT_USER_CLIENT_SECRET` | Optional environment variable and secret. Set both for the registered user-level HubSpot app. Register the exact web Worker callback URI. Its path is `/api/crm/hubspot/callback` on `earshot-web.<subdomain>.workers.dev` in production or `earshot-web-pr-N.<subdomain>.workers.dev` in preview. The workflow derives this URL and sets it with the pair on both Workers. Keep the pair unset when testing only Service Keys or Attio workspace tokens. |
-| `EMAIL_FROM`, `RESEND_API_KEY` | Optional sign-in sender variable and secret. Set both for magic links. |
-| `AUTH_GITHUB_CLIENT_ID` and `AUTH_GITHUB_CLIENT_SECRET`, or `AUTH_GOOGLE_CLIENT_ID` and `AUTH_GOOGLE_CLIENT_SECRET` | Optional production sign-in variables and secrets. Set both values for each provider you use. |
+| `EARSHOT_INVITED_EMAILS` | Environment secret, required for production. The email addresses that may create an account, separated by commas. Without a list nobody new gets in, so set it for a preview too if someone will test there. [Invite people](#invite-people) |
+| `EMAIL_FROM`, `RESEND_API_KEY` | Sign-in sender variable and secret. Set both for magic links. Production needs these, or a GitHub or Google client. |
+| `AUTH_GITHUB_CLIENT_ID` and `AUTH_GITHUB_CLIENT_SECRET`, or `AUTH_GOOGLE_CLIENT_ID` and `AUTH_GOOGLE_CLIENT_SECRET` | Production sign-in variables and secrets. Set both values for each provider you use. |
 | `EARSHOT_AUDIT_RETIRED_KEYS` | Optional environment secret with the JSON array of retired **public** audit JWKs. Delivered to the web Worker for audit verification. |
 
 The offline preflight checks format and completeness before any provider write. It imports the audit and CRM keys with the application validators, uses the same staged settings for both Workers, and rejects mismatched database endpoints. It cannot verify account access, permissions or live acceptance of the credentials. Preview checks out the PR head it stamps. Its launcher reads the pinned Neon action’s input defaults and entry point from its manifest, then runs it with a private output file for the database URIs. Only the private staging directory holds the generated URIs, and cleanup removes its files on success or failure. The workflow prints status and binding names without credentials.
@@ -28,6 +29,16 @@ Run the preflight tests without credentials or network access.
 ```sh
 pnpm --filter @earshot/scripts test
 ```
+
+## Invite people
+
+Only the addresses in `EARSHOT_INVITED_EMAILS` can create an account on a hosted Earshot. Start with your own.
+
+- **Write the address they'll sign in with.** For GitHub that's the public email on their profile, or their primary one if they show none. Capital letters don't matter. The provider must have verified the address.
+- **To add someone,** change the environment secret and deploy again. To add them without waiting for a deploy, also run `pnpm --filter @earshot/web exec wrangler secret put EARSHOT_INVITED_EMAILS --name earshot-web` and paste the whole new list. Do both: the next deploy puts back whatever the environment secret says.
+- **Taking an address off the list** stops it from creating an account. Someone who already has one can still sign in.
+- **Someone who isn't on the list** can ask for a sign-in link like anyone else. When they open it, a page says that they aren't invited and points to the demo.
+- **The deploy refuses** an empty list, an entry that isn't an email address, more than 5 KB (about 150 addresses), and `*`, which on a copy you deploy by hand lets anyone in. [Why it works this way](adr/0072-invite-only-accounts.md)
 
 ## Verify the authorized deploy
 
@@ -45,7 +56,7 @@ Use synthetic data and the owner-approved sandbox checks to verify a held approv
 
 ## Verify capture and CRM from the product
 
-Use an isolated account, synthetic company and short synthetic debrief. Get the owner's approval for each real provider and any associated spend before starting. Configure the Workers through the protected environment above. For a fresh preview, set `EMAIL_FROM` and `RESEND_API_KEY` so the tester can sign in. Production also supports the configured GitHub or Google sign-in.
+Use an isolated account, synthetic company and short synthetic debrief. Get the owner's approval for each real provider and any associated spend before starting. Configure the Workers through the protected environment above. For a fresh preview, set `EMAIL_FROM` and `RESEND_API_KEY`, and put the tester's address in that environment's `EARSHOT_INVITED_EMAILS`, so they can sign in. Production also supports the configured GitHub or Google sign-in.
 
 1. In **Settings → Keys**, add a speech key (Deepgram) and one model key (Groq or Anthropic) to this browser. The browser checks each provider directly. If a provider blocks a browser check, record that limitation. Saving an unchecked key gives no evidence that capture will work. Enable the Groq second witness only for an authorized witness check. [AI key handling](adr/0048-device-provider-calls.md)
 2. In **Settings → CRM**, confirm a recent sign-in and verify the destination. For Twenty, allow the exact HTTPS workspace origin on both Workers and verify its API key. For HubSpot, start with a scoped workspace Service Key. Attio needs a scoped workspace token. The HubSpot and Attio adapters use fixed vendor origins. Confirm the account name and required permissions. The optional personal HubSpot flow starts from a verified portal and needs a registered user-level app. [Workspace permissions and user grants](adr/0051-provider-connections.md)
