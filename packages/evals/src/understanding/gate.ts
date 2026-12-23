@@ -10,9 +10,8 @@
 // - the end-to-end wrong-account rate is above 2%;
 // - a cassette couldn't answer a request (the cassettes are stale: regenerate them);
 // - the baseline was recorded on other scripts or other seeded errors (re-record it on purpose);
-// - the likely-edit tiers break their budgets (Phase 5 WP4, spec §4.4): loud on more than the
-//   interim ceiling's share of final proposals (17%, until false witness conflicts fall and the
-//   spec's 15% can hold; tiers.ts), any card marker on more than 35%, or fewer than 95% of the
+// - the likely-edit tiers break their budgets (Phase 5 WP4, spec §4.4): loud on more than
+//   15% of final proposals (an interim ceiling until ADR-0075; tiers.ts), any card marker on more than 35%, or fewer than 95% of the
 //   seeded errors marked, the name note included.
 import { RiskKindV2 } from "@earshot/core";
 import { z } from "zod";
@@ -29,10 +28,7 @@ export const UNDERSTANDING_GATE = {
   maxDrop: 0.03,
   minEvidenceCoverage: 1,
   maxWrongAccountRate: 0.02,
-  /**
-   * The loud share's gate: the interim ceiling, not the spec's 15% (`LOUD_SHARE_TARGET`), which
-   * asks, conflicts, and unsupported values alone exceed (`LOUD_SHARE_INTERIM_CEILING`).
-   */
+  /** The loud share's gate: the spec's 15% since ADR-0075, an interim ceiling before (tiers.ts). */
   maxLoudShare: LOUD_SHARE_INTERIM_CEILING,
   maxMarkedShare: MARKED_SHARE_BUDGET,
   minSurfacingRecall: SURFACING_RECALL_BUDGET,

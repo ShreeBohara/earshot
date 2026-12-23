@@ -6,7 +6,7 @@
 //
 // | Metric | Definition | Budget |
 // |---|---|---|
-// | Loud share | Final proposals with a loud reason ÷ final proposals | ≤ 15% (target); gated at the interim ceiling, 17% |
+// | Loud share | Final proposals with a loud reason ÷ final proposals | ≤ 15% (target); gated there too, and at an interim ceiling before |
 // | Marked share | Final proposals with a loud reason or a quiet note on the card ÷ final proposals | ≤ 35%, gated |
 // | Name-note share | Final proposals whose only marker is the name note ÷ final proposals | Reported |
 // | Loud floor | Final proposals with an ask, a witness conflict, or an unsupported value ÷ final proposals: what stays loud whatever the display rules | Reported; sets the interim ceiling |
@@ -35,12 +35,11 @@ export const LOUD_SHARE_TARGET = 0.15;
  * possessive only one witness wrote is no conflict (ADR-0064), so the ceiling is 17%. The same on both
  * adapters.
  *
- * Every loud card together is 113 of 751, 15.05%: still over the budget, by one card. The fix is
- * fewer false witness conflicts (15 still turn right links into asks), a linker or witness change,
- * not a change to the tiers. Lower this to `LOUD_SHARE_TARGET` when the loud share allows it; a test
- * in understanding.test.ts fails when the floor moves.
+ * It's the spec's budget now: every loud card together is 111 of 751, 14.78%, since a note that names
+ * a company no longer asks about the company's deal (ADR-0075). If that decision is undone, this goes
+ * back to 17%.
  */
-export const LOUD_SHARE_INTERIM_CEILING = 0.17;
+export const LOUD_SHARE_INTERIM_CEILING = LOUD_SHARE_TARGET;
 
 /** The spec's budget for any marker on the card, loud or quiet (the name note doesn't count). */
 export const MARKED_SHARE_BUDGET = 0.35;

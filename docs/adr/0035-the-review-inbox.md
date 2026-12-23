@@ -65,6 +65,7 @@ On the 200 debriefs' 751 final proposals, both adapters alike (spec WP4 step 2):
 
 - **The loud gate is an interim ceiling, 18%:** the floor plus 2 points, rounded up to a whole percent (`LOUD_SHARE_INTERIM_CEILING` in `packages/evals/src/understanding/tiers.ts`). A test fails when the floor moves, so the ceiling is set again, or dropped for 15%, on purpose.
 - **Now 17%** (2026-12-22): the floor is 14.9% (112 of 751) since a possessive only one witness wrote is no conflict ([ADR-0064](0064-answered-questions-and-two-readings.md)). Every loud card together is 15.05% (113 of 751).
+- **Now 15%, the spec's budget** (2026-12-23): the loud share is 14.8% (111 of 751) since a note that names a company no longer asks about its deal ([ADR-0075](0075-a-note-that-names-a-company.md)).
 - **The real fix is fewer false witness conflicts:** 22 of the 68 conflicts aren't ones the scripts expect, and 19 of those turned right links into asks (ADR-0031). That's a linker or witness change, after Phase 4's mined set runs (its WP6). WP4 changed no linker or witness threshold.
 - **The loud `new_entity` bar stays at p ≥ 0.05.** The spec raises it to 0.20 only when the floor is under 15% and loud isn't; here it would quiet one proposal and change nothing about the budget.
 - The 200 debriefs over-represent hard cases by design (48 snapped names, 20 paraphrased targets), so their loud share is an upper reference for real use.

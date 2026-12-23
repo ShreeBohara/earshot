@@ -301,7 +301,45 @@ function resolveTarget(
   }
   const company = drafted.company ? locateQuote(drafted.company.quote, ctx.utterances) : null;
   const linked = linkedTarget(draft.type, mention, kind, company, ctx);
-  return (kind === "deal" ? dealOfCompany(draft.type, mention, linked, ctx) : null) ?? linked;
+  const read = (kind === "deal" ? dealOfCompany(draft.type, mention, linked, ctx) : null) ?? linked;
+  return companyOfNote(draft, mention, read, ctx) ?? read;
+}
+
+/** Words for a deal, whatever its name in the CRM. */
+const SAYS_DEAL = /\b(?:deals?|renewals?|pilots?|opportunity|opportunities)\b/iu;
+
+/**
+ * The company a note names, where the linker asks between it and its own deals (ADR-0075): a note
+ * that names a company and no deal is about the company. Null to keep the question: another company
+ * may be meant, or something said in the turn points to a deal.
+ */
+function companyOfNote(
+  draft: ToolProposal,
+  quote: QuoteLocation,
+  asked: Resolved,
+  ctx: UnderstandContext,
+): Resolved | null {
+  if (draft.type !== "note" || asked.target.decision !== "ask") return null;
+  const { index } = ctx.session;
+  const [name, ...others] = companiesInside(quote, index);
+  if (name === undefined || others.length > 0) return null;
+  // Among companies alone, one that sounds like it is still a rival, and keeps the question.
+  const read = linkedTarget(draft.type, name.location, "company", null, ctx, ["company"]);
+  const id = read.target.entityId;
+  if (id === null) return null;
+  const deals = (index.children.get(id) ?? []).filter(({ entity }) => entity.kind === "deal");
+  const own = new Set([id, ...deals.map(({ entity }) => entity.id)]);
+  if (recordsOf(asked.target).some((record) => !own.has(record))) return null;
+
+  if ((ctx.turnMentions ?? []).some(({ kind }) => kind === "deal")) return null;
+  const said = ctx.utterances.map(({ text }) => text).join("\n");
+  if (SAYS_DEAL.test(said)) return null;
+  const words = new Set(contentWords(said));
+  const company = new Set(contentWords(index.byId.get(id)?.entity.name ?? ""));
+  const named = deals.some(({ entity }) =>
+    contentWords(entity.name).some((word) => words.has(word) && !company.has(word)),
+  );
+  return named ? null : read;
 }
 
 /** The kind of record a target names: a deal update is about a deal, whatever the model called it. */
@@ -411,13 +449,11 @@ function linkedTarget(
   kind: MentionInput["kind"],
   company: QuoteLocation | null,
   ctx: UnderstandContext,
+  kinds: readonly EntityKind[] = TARGET_KINDS[type],
 ): { target: TargetV2; flags: RiskFlagV2[] } {
   const text = spanText(mention);
   const companyText = company ? spanText(company) : null;
-  const result: LinkResult = link(
-    linkerMention(text, kind, companyText),
-    linkContext(ctx, TARGET_KINDS[type]),
-  );
+  const result: LinkResult = link(linkerMention(text, kind, companyText), linkContext(ctx, kinds));
   const target: TargetV2 = {
     decision: result.decision,
     entityId: result.entityId,

@@ -32,7 +32,7 @@ A new record for a company the CRM already holds is the worst of these: accepted
 ## Consequences
 
 - A sentence whose first known name follows an unknown capitalized word still becomes a new record, which Earshot asks about.
-- **Not changed: a company named after an earlier card on its own deal.** The two share the odds and Earshot asks, as ADR-0027 records for `d009` and `d026`. Leaving deals out when a note names the company fixes four of the 200 debriefs, but `d026` expects the question in two places, so that waits for a decision on its labels.
+- **Not changed: a company named after an earlier card on its own deal.** The two share the odds and Earshot asks, as ADR-0027 records for `d009` and `d026`. Leaving deals out when a note names the company fixes four of the 200 debriefs, but `d026` expects the question in two places, so that waits for a decision on its labels. [ADR-0075](0075-a-note-that-names-a-company.md) settles it for a note that says nothing of a deal.
 
 ## Amendment: a deal named by its company, with more words around it (2026-12-22)
 

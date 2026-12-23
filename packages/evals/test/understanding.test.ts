@@ -150,17 +150,12 @@ describe("the understanding eval over all 200 debriefs", () => {
     }
   });
 
-  it("keeps the tiers in their budgets, with the interim ceiling where the loud floor puts it", () => {
+  it("keeps the tiers in their budgets, with the loud share at the spec's", () => {
     for (const provider of EVAL_PROVIDERS) {
       const { tiers } = metrics[provider] as UnderstandingMetrics;
-      const floor = tiers.loudFloor.rate ?? 0;
-      // The interim ceiling stands only while the loud share is over the spec's 15%: the share of
-      // asks, conflicts, and unsupported values alone plus 2 points, rounded up to a whole percent.
-      // When a linker or witness change moves it, this fails until the ceiling is set again (or
-      // dropped for the 15% budget).
-      expect(tiers.loud.rate ?? 0, provider).toBeGreaterThan(LOUD_SHARE_TARGET);
-      expect(Math.ceil((floor + 0.02) * 100) / 100, provider).toBe(LOUD_SHARE_INTERIM_CEILING);
-      expect(tiers.loud.rate ?? 1, provider).toBeLessThanOrEqual(LOUD_SHARE_INTERIM_CEILING);
+      // The loud share meets the spec's 15%, so the gate is that budget and no interim ceiling.
+      expect(LOUD_SHARE_INTERIM_CEILING).toBe(LOUD_SHARE_TARGET);
+      expect(tiers.loud.rate ?? 1, provider).toBeLessThanOrEqual(LOUD_SHARE_TARGET);
       expect(tiers.surfacing, provider).toEqual({ n: 40, of: 40, rate: 1 });
       expect(tiers.surfacing.of, provider).toBe(labels.errors.length);
     }
