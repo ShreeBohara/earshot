@@ -533,7 +533,7 @@ describe("answerQuestion", () => {
       scenarioOf(
         "anthropic",
         [
-          memoryResponse("anthropic", { answer: "", citations: [] }, TOKENS, "1"),
+          memoryResponse("anthropic", { ...ANSWER, answer: "" }, TOKENS, "1"),
           memoryResponse("anthropic", ANSWER, TOKENS, "2"),
         ],
         { status: "answered", attempts: 2 },
@@ -547,7 +547,7 @@ describe("answerQuestion", () => {
   });
 
   it("fails as invalid_output after two invalid answers, with the usage spent", async () => {
-    const bad = memoryResponse("groq", { answer: "", citations: [] }, TOKENS, "1");
+    const bad = memoryResponse("groq", { ...ANSWER, answer: "" }, TOKENS, "1");
     const { result } = await recordMemory(
       scenarioOf("groq", [bad, bad], { status: "failed", attempts: 2 }),
     );

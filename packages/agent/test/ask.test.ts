@@ -2,11 +2,17 @@
 // requests.test.ts, and the waits between them in browser.test.ts.
 import { describe, expect, it, vi } from "vitest";
 import { describeShape, repaired, strictSchema } from "../src/ask";
-import { LLM_MODELS } from "../src/extractor";
+import { createProposalExtractor, LLM_MODELS } from "../src/extractor";
 import { createMemoryReader, SUBMIT_ANSWER_JSON_SCHEMA } from "../src/memory";
 import { createRecapper, SUBMIT_RECAP_JSON_SCHEMA } from "../src/recap";
 import { SUBMIT_PROPOSALS_JSON_SCHEMA, submitProposalsInput } from "../src/schema";
-import { DEMO_UTTERANCES, groqAnswer, groqToolCall } from "../src/testing/scenarios";
+import {
+  DEMO_CALL_TIME,
+  DEMO_TIME_ZONE,
+  DEMO_UTTERANCES,
+  groqAnswer,
+  groqToolCall,
+} from "../src/testing/scenarios";
 import { descriptions } from "./helpers";
 
 type Node = Record<string, unknown>;
@@ -96,7 +102,80 @@ describe("repaired", () => {
     expect(fix({ proposals: [extra, ...deal(fields).proposals] }).valid).toBe(true);
   });
 
+  // The seven turns of the first quick check whose answers Groq refused (2026-12-22), by the fields
+  // it named. The answers weren't kept, so each is tried with every way to say nothing.
+  const contact = (fields: object) => ({ proposals: [{ type: "contact", fields }] });
+  const nair = { name: quoted("Priya Nair"), title: quoted("managing director") };
+  const REFUSED: [string, (nothing: unknown) => object][] = [
+    [
+      "d009 turn 1 and d018 turn 2, an amount",
+      (nothing) => deal({ stage: nothing, amount: quoted(22_000), closeDate: nothing }),
+    ],
+    [
+      "d009 turn 2 and d016 turn 2, a close date",
+      (nothing) => deal({ stage: nothing, amount: nothing, closeDate: quoted("2027-01-15") }),
+    ],
+    [
+      "d010 turn 1, an amount",
+      (nothing) => deal({ stage: nothing, amount: quoted(185_000), closeDate: nothing }),
+    ],
+    [
+      "d010 turn 2, a stage and a close date",
+      (nothing) =>
+        deal({ stage: quoted("Contract sent"), amount: nothing, closeDate: quoted("2027-01-20") }),
+    ],
+    [
+      "d021 turn 4, a contact's title",
+      (nothing) => contact({ ...nair, company: nothing, email: nothing, phone: nothing }),
+    ],
+  ];
+  const NOTHING = [
+    { value: null, quote: null },
+    { value: null, quote: "" },
+    { value: null, quote: "some words" },
+    { value: null },
+    { value: "", quote: null },
+    { quote: "some words" },
+    {},
+  ];
+
+  it.each(REFUSED)("counts a field that says nothing as left out: %s", (_, answer) => {
+    for (const nothing of NOTHING) {
+      expect(fix(answer(nothing))).toEqual({ out: answer(null), valid: true });
+    }
+  });
+
+  it("does the same for an amount that's an empty text, and a record with no name", () => {
+    const fields = { stage: quoted("Closed won"), amount: null, closeDate: null };
+    expect(fix(deal({ ...fields, amount: { value: "", quote: "" } })).out).toEqual(deal(fields));
+    const target = { quote: null, kind: "deal", company: { quote: null } };
+    expect(fix(deal(fields, { target })).out).toEqual(deal(fields));
+  });
+
+  it("leaves an empty text that quotes words for `understand` to flag", () => {
+    const fields = { amount: quoted(500), closeDate: { value: "", quote: "after the holidays" } };
+    const { out, valid } = fix(deal(fields));
+    expect(valid).toBe(true);
+    expect(out).toEqual(deal({ stage: null, ...fields }));
+  });
+
+  it("asks again when an empty field's words are all the card has, or it holds more", () => {
+    const amount = { value: null, quote: "a bit under forty grand" };
+    expect(fix(deal({ stage: null, amount, closeDate: null })).out).toBeUndefined();
+    const stray = { value: null, quote: "", text: "Closed won" };
+    expect(fix(deal({ stage: stray, amount: quoted(500), closeDate: null })).valid).toBe(false);
+    const named = { quote: null, kind: "deal", company: { quote: "Acme" } };
+    expect(fix(deal({ amount: quoted(500) }, { target: named })).valid).toBe(false);
+  });
+
   it.each([
+    ["a value with an empty quote field", deal({ stage: { value: "Closed won", quote: null } })],
+    [
+      "a note with nothing in it",
+      {
+        proposals: [{ type: "note", target: null, fields: { body: { value: null, quote: null } } }],
+      },
+    ],
     ["a missing quote", deal({ stage: { value: "Closed won" } })],
     ["a missing required field", { proposals: [{ type: "note", target: null, fields: {} }] }],
     ["a type there isn't", { proposals: [{ type: "reminder", fields: {} }] }],
@@ -105,6 +184,36 @@ describe("repaired", () => {
     ["no list", {}],
   ])("makes nothing up for %s", (_, input) => {
     expect(fix(input).valid).toBe(false);
+  });
+});
+
+/** Groq's 400 for an answer that doesn't fit the schema, which carries the answer. */
+const refusedWith = (answer: unknown) =>
+  Response.json(
+    { error: { code: "json_validate_failed", failed_generation: JSON.stringify(answer) } },
+    { status: 400 },
+  );
+const TOKENS = { input: 40, output: 8 };
+
+describe("an answer whose only fault is an empty field", () => {
+  const empty = { value: null, quote: "" };
+  const answer = (nothing: unknown) =>
+    deal({ stage: nothing, amount: quoted(81_500), closeDate: nothing });
+  it.each([
+    ["Groq refused", () => refusedWith(answer(empty))],
+    ["Groq sent", () => Response.json(groqAnswer(answer(empty), TOKENS).body)],
+  ])("becomes cards on the first request when %s it", async (_, response) => {
+    const fetch = vi.fn<typeof globalThis.fetch>(async () => response());
+    const result = await createProposalExtractor({ provider: "groq", fetch }).extract({
+      utterances: DEMO_UTTERANCES,
+      openAccount: null,
+      callTime: DEMO_CALL_TIME,
+      timeZone: DEMO_TIME_ZONE,
+      apiKey: "key",
+      signal: new AbortController().signal,
+    });
+    expect(result).toMatchObject({ drafts: answer(null).proposals, attempts: 1 });
+    expect(fetch).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -132,15 +241,39 @@ describe("the recap and the memory reader on Groq", () => {
     });
 
   it.each([
+    ["submit_recap", recapper, { ...recap, lens: { fields: null } }, recap],
+    ["submit_answer", reader, { answer: "", citations: [] }, answer],
+    ["submit_answer", reader, { citations: [] }, answer],
+  ] as const)(
+    "%s: reads one with an empty field, refused or not",
+    async (_, ask, given, output) => {
+      const fetch = vi
+        .fn<typeof globalThis.fetch>()
+        .mockResolvedValueOnce(refusedWith(given))
+        .mockResolvedValueOnce(Response.json(groqAnswer(given, TOKENS).body));
+      expect(await ask(fetch)).toMatchObject({ output, attempts: 1 });
+      expect(await ask(fetch)).toMatchObject({ output, attempts: 1 });
+    },
+  );
+
+  it("keeps an empty lens quote as not mentioned, and asks again about an answer lost beside its citations", () => {
+    const lens = (quote: unknown) => ({ ...recap, lens: { fields: [{ field: "pain", quote }] } });
+    expect(repaired(lens(""), SUBMIT_RECAP_JSON_SCHEMA)).toEqual(lens(null));
+    const cited = { answer: "", citations: [{ turn: "T1", quote: "some words" }] };
+    expect(repaired(cited, SUBMIT_ANSWER_JSON_SCHEMA)).toBeUndefined();
+    expect(repaired({ citations: cited.citations }, SUBMIT_ANSWER_JSON_SCHEMA)).toBeUndefined();
+    expect(repaired({ sentences: recap.sentences }, SUBMIT_RECAP_JSON_SCHEMA)).toEqual(recap);
+  });
+
+  it.each([
     ["submit_recap", recapper, recap],
     ["submit_answer", reader, answer],
   ] as const)("%s: a strict JSON answer, or the tool if Groq won't", async (name, ask, output) => {
-    const tokens = { input: 40, output: 8 };
     const fetch = vi
       .fn<typeof globalThis.fetch>()
-      .mockResolvedValueOnce(Response.json(groqAnswer(output, tokens).body))
+      .mockResolvedValueOnce(Response.json(groqAnswer(output, TOKENS).body))
       .mockResolvedValueOnce(Response.json({ error: { message: "no" } }, { status: 400 }))
-      .mockResolvedValueOnce(Response.json(groqToolCall(output, tokens, "01", name).body));
+      .mockResolvedValueOnce(Response.json(groqToolCall(output, TOKENS, "01", name).body));
     expect(await ask(fetch)).toMatchObject({ output, attempts: 1 });
     expect(await ask(fetch)).toMatchObject({ output, attempts: 2 });
     const bodies = fetch.mock.calls.map(([, init]) => JSON.parse(String(init?.body)));
