@@ -411,6 +411,19 @@ export const TITLES = [
   "Office Manager",
 ];
 
+/**
+ * People whose CRM record is out of date, by full name: the scripted debriefs say what changed
+ * ("Ingrid Dalgaard's email changed to…"), which is news only if the CRM holds something else.
+ * An email is the part before the company's domain.
+ */
+export const OUT_OF_DATE: Readonly<Record<string, { title?: string; email?: string }>> = {
+  "Ingrid Dalgaard": { email: "idalgaard" },
+  "Ingrid Sandoval": { email: "isandoval" },
+  "Kathryn Moore": { email: "kmoore" },
+  "Kwame Fontaine": { title: "Operations Manager" },
+  "Zoe Park": { email: "zpark" },
+};
+
 export const CITIES = [
   "Austin",
   "Denver",
