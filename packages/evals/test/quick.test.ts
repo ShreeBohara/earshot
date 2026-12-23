@@ -6,11 +6,13 @@ import { describe, expect, it } from "vitest";
 import { debrief } from "../src/debriefs";
 import { LIVE_SCRIPTS } from "../src/live";
 import {
+  type AnswerTime,
   askModel,
   estimateQuick,
   heardIn,
   heardRight,
   keepRefused,
+  parseQuickEffort,
   parseQuickModel,
   perfectAnswers,
   QUICK_MODELS,
@@ -20,6 +22,7 @@ import {
   quickMarkdown,
   quickReport,
   type RefusedAnswers,
+  timeAnswers,
   tokenPacedFetch,
 } from "../src/quick";
 import { EvalReport } from "../src/report";
@@ -60,7 +63,7 @@ async function check(
     scripts,
     recap: false,
     apiKey: SCENARIO_API_KEY,
-    fetchFor: (script) => askModel(fetchFor(script), model),
+    fetchFor: (script) => askModel(fetchFor(script), model, options.effort ?? "low"),
     budgetUsd: 1,
     perCallUsd: 0.001,
     promptCache: false,
@@ -73,6 +76,7 @@ async function check(
     ownWords: new Set(),
     createdAt: "2026-12-22T00:00:00.000Z",
     source: "test",
+    effort: "low",
     rehearsal: true,
     ...options,
   });
@@ -106,7 +110,11 @@ describe("the quick check", () => {
       bodies.push(String(init?.body));
       return answers(input, init);
     }) as Fetch;
-    const report = await check([script], () => spy, BIG);
+    const report = await check([script], () => spy, BIG, { effort: "medium" });
+    expect(bodies.map((body) => JSON.parse(body).reasoning_effort)).toEqual(
+      Array(4).fill("medium"),
+    );
+    expect(quickMarkdown(report, "Run B")).toContain(`on ${BIG}, medium effort`);
     expect(bodies.map((body) => JSON.parse(body).model)).toEqual([BIG, BIG, BIG, BIG]);
     expect(bodies[1]).toContain(
       "expansion deal to $42,000. And move it to presentation scheduled.",
@@ -204,12 +212,49 @@ describe("the quick check", () => {
 
   it("fits a day of Groq's free plan on either model, and knows no other", () => {
     for (const model of QUICK_MODELS) {
-      const estimate = estimateQuick(SCRIPTS, model);
+      const estimate = estimateQuick(SCRIPTS, model, "low");
       expect(estimate).toMatchObject({ requests: 31, tokens: 136_400, fitsFreeDay: true });
       expect(estimate.totalUsd).toBeLessThan(0.07);
+      // Medium effort counts all 1,024 tokens of a first answer.
+      expect(estimateQuick(SCRIPTS, model, "medium")).toMatchObject({
+        tokens: 155_744,
+        fitsFreeDay: true,
+      });
     }
     expect(parseQuickModel("")).toBe(SMALL);
     expect(() => parseQuickModel("openai/gpt-oss-7b")).toThrow(/--model is/);
+    expect(parseQuickEffort("")).toBe("low");
+    expect(() => parseQuickEffort("high")).toThrow(/--effort is low or medium/);
+  });
+});
+
+describe("timeAnswers", () => {
+  it("times Groq's answers, without the waits for its limits", async () => {
+    const clock = fakeClock();
+    const times: AnswerTime[] = [];
+    const took = [900, 50, 400, 2_600];
+    let calls = 0;
+    const groq = (async () => {
+      const call = calls++;
+      await clock.sleep(took[call] ?? 0);
+      if (call === 1) return new Response("{}", { status: 429, headers: { "retry-after": "20" } });
+      if (call === 2) return new Response("{}", { status: 400 });
+      return Response.json({ usage: { prompt_tokens: 6_000, completion_tokens: 100 + call } });
+    }) as Fetch;
+    const paced = tokenPacedFetch(timeAnswers(groq, times, clock.now), {
+      tokensPerMinute: 8_000,
+      ...clock,
+    });
+    for (let n = 0; n < 3; n++) await paced("https://groq.test");
+    expect(times).toEqual([
+      { ms: 900, outputTokens: 100 },
+      { ms: 400, outputTokens: null },
+      { ms: 2_600, outputTokens: 103 },
+    ]);
+    const report = await check([heardRight(debrief("d023"))], perfectAnswers, SMALL, { times });
+    expect(quickMarkdown(report, "Run B")).toContain(
+      "Groq took 0.9 s to answer at the median and 2.6 s at the longest, without the waits for its limits. The longest answer used 103 tokens, reasoning included; Earshot allows 1,024 on the first try.",
+    );
   });
 });
 

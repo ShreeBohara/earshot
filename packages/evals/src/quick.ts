@@ -7,14 +7,22 @@
 //   `scoreDebrief` and `turnProblems` score them, as they score the live eval.
 // - It keeps to Groq's free plan by what each answer used, not by a fixed wait, and sits out a 429
 //   itself, so a rate limit can't cost a suggestion.
-// - It can ask a bigger model. That's for this check only: the product offers what `LLM_MODELS` has.
+// - It can ask a bigger model, or for more reasoning. That's for this check only: the product offers
+//   what `LLM_MODELS` has, at low effort.
 import { EXTRACTION_OUTPUT_TOKENS, LLM_MODELS, type TokenUsage } from "@earshot/agent";
 import type { ModelRejection, ProposalTypeV2, TargetDecision, TurnOutcome } from "@earshot/core";
 import { priceLlm } from "@earshot/voice/prices";
 import { type ActualTurn, actualProposal, turnProblems } from "./check";
 import { evalResponse, toolProposal } from "./generate";
 import { GROQ_FREE_PLAN, LIVE_ESTIMATE } from "./live";
-import { cell, type EvalReport, headlineLines, rejectionText, scoreCells } from "./report";
+import {
+  cell,
+  type EvalReport,
+  headlineLines,
+  percentile,
+  rejectionText,
+  scoreCells,
+} from "./report";
 import type { DebriefScript } from "./schema";
 import { demoEntity, turnTranscript } from "./session";
 import type { SmokeRun, SmokeStop } from "./smoke";
@@ -30,6 +38,17 @@ export function parseQuickModel(text: string | undefined): QuickModel {
   const model = QUICK_MODELS.find((candidate) => candidate === wanted);
   if (!model) throw new Error(`--model is ${QUICK_MODELS.join(" or ")}, not "${wanted}"`);
   return model;
+}
+
+/** `reasoning_effort`: the product sends the first. Both models take both (Groq's docs, 2026-12-22). */
+export const QUICK_EFFORTS = ["low", "medium"] as const;
+export type QuickEffort = (typeof QUICK_EFFORTS)[number];
+
+export function parseQuickEffort(text: string | undefined): QuickEffort {
+  const wanted = text?.trim() || QUICK_EFFORTS[0];
+  const effort = QUICK_EFFORTS.find((candidate) => candidate === wanted);
+  if (!effort) throw new Error(`--effort is ${QUICK_EFFORTS.join(" or ")}, not "${wanted}"`);
+  return effort;
 }
 
 /** What `usage` costs on a Groq model, from the price table. */
@@ -54,8 +73,15 @@ export interface QuickEstimate {
 }
 
 /** The most a run should use, by the live eval's assumptions, when no answer needs a retry. */
-export function estimateQuick(scripts: readonly DebriefScript[], model: QuickModel): QuickEstimate {
-  const { inputTokensPerTurn, outputTokensPerTurn, safetyFactor } = LIVE_ESTIMATE;
+export function estimateQuick(
+  scripts: readonly DebriefScript[],
+  model: QuickModel,
+  effort: QuickEffort,
+): QuickEstimate {
+  const { inputTokensPerTurn, safetyFactor } = LIVE_ESTIMATE;
+  // No run has shown what medium effort uses, so it counts all a first answer may.
+  const outputTokensPerTurn =
+    effort === "low" ? LIVE_ESTIMATE.outputTokensPerTurn : EXTRACTION_OUTPUT_TOKENS.groq.first;
   const requests = scripts.reduce((sum, script) => sum + script.turns.length, 0);
   const tokens = requests * (inputTokensPerTurn + outputTokensPerTurn);
   const perCallUsd =
@@ -98,11 +124,45 @@ export function heardRight(script: DebriefScript): DebriefScript {
   };
 }
 
-/** The `fetch` the extractor gets when another model answers: the same request, that model's name. */
-export function askModel(fetch: typeof globalThis.fetch, model: string): typeof globalThis.fetch {
+/** The `fetch` the extractor gets: the product's request, for this model at this effort. */
+export function askModel(
+  fetch: typeof globalThis.fetch,
+  model: QuickModel,
+  effort: QuickEffort,
+): typeof globalThis.fetch {
   return (async (input: Parameters<typeof globalThis.fetch>[0], init?: RequestInit) => {
     if (typeof init?.body !== "string") throw new TypeError("expected a JSON request body");
-    return fetch(input, { ...init, body: JSON.stringify({ ...JSON.parse(init.body), model }) });
+    const body = { ...JSON.parse(init.body), model, reasoning_effort: effort };
+    return fetch(input, { ...init, body: JSON.stringify(body) });
+  }) as typeof globalThis.fetch;
+}
+
+/** One answer from Groq, refused ones included. */
+export interface AnswerTime {
+  readonly ms: number;
+  /** Reasoning included; null when a refused answer doesn't say. */
+  readonly outputTokens: number | null;
+}
+
+/**
+ * A `fetch` that times each answer, to its last byte. It goes inside `tokenPacedFetch`, so the waits
+ * for Groq's limits aren't in it, and leaves out the 429s.
+ */
+export function timeAnswers(
+  fetch: typeof globalThis.fetch,
+  times: AnswerTime[],
+  now: () => number = Date.now,
+): typeof globalThis.fetch {
+  return (async (input: Parameters<typeof globalThis.fetch>[0], init?: RequestInit) => {
+    const asked = now();
+    const response = await fetch(input, init);
+    if (response.status === 429) return response;
+    const body = (await response
+      .clone()
+      .json()
+      .catch(() => null)) as GroqUsage | null;
+    times.push({ ms: now() - asked, outputTokens: body?.usage?.completion_tokens ?? null });
+    return response;
   }) as typeof globalThis.fetch;
 }
 
@@ -302,6 +362,14 @@ export interface QuickReport {
   readonly version: 1;
   readonly createdAt: string;
   readonly model: string;
+  readonly effort: QuickEffort;
+  /** How long Groq took to answer, without the waits for its limits; null when it never did. */
+  readonly answers: {
+    readonly medianMs: number;
+    readonly longestMs: number;
+    /** The most an answer used, reasoning included. */
+    readonly mostOutputTokens: number | null;
+  } | null;
   /** The commit and the run. */
   readonly source: string;
   /** Answers came from the scripts, not a model: it checks the plumbing only. */
@@ -352,7 +420,22 @@ function quickCard({ type, target, fields }: FinalProposal): QuickCard {
   };
 }
 
+function answerTimes(times: readonly AnswerTime[]): QuickReport["answers"] {
+  const ms = times.map((time) => time.ms);
+  const medianMs = percentile(ms, 50);
+  if (medianMs === null) return null;
+  const tokens = times.flatMap(({ outputTokens }) => outputTokens ?? []);
+  return {
+    medianMs,
+    longestMs: Math.max(...ms),
+    mostOutputTokens: tokens.length > 0 ? Math.max(...tokens) : null,
+  };
+}
+
 export interface QuickReportOptions {
+  readonly effort: QuickEffort;
+  /** What `timeAnswers` kept. */
+  readonly times?: readonly AnswerTime[];
   /** What `keepRefused` kept. */
   readonly refused?: RefusedAnswers;
   readonly before: EvalReport;
@@ -390,6 +473,8 @@ export function quickReport(run: SmokeRun, options: QuickReportOptions): QuickRe
     version: 1,
     createdAt: options.createdAt,
     model: run.model,
+    effort: options.effort,
+    answers: answerTimes(options.times ?? []),
     source: options.source,
     rehearsal: options.rehearsal,
     results,
@@ -452,7 +537,7 @@ export function quickMarkdown(report: QuickReport, beforeName: string): string {
   const compared = report.results.some(({ before }) => before !== null);
   const own = report.results.filter(({ words }) => words === "script").length;
   const lines = [
-    `### Quick check on ${report.model}${report.rehearsal ? ": a rehearsal, not a model's score" : ""}`,
+    `### Quick check on ${report.model}, ${report.effort} effort${report.rehearsal ? ": a rehearsal, not a model's score" : ""}`,
     "",
     ...headlineLines(report.results, beforeName),
     ...(report.complete
@@ -481,11 +566,18 @@ export function quickMarkdown(report: QuickReport, beforeName: string): string {
       `| ${script}${words === "script" ? " (its own words)" : ""} | ${scoreCells(score, before)} | ${cell(each((turn) => turn.problems))} | ${cell(each((turn) => turn.rejections.map(rejectionText)))} |`,
     );
   }
-  const { usage } = report;
+  const { usage, answers } = report;
+  const seconds = (ms: number) => `${(ms / 1_000).toFixed(1)} s`;
   lines.push(
     ...turnLines(report.results),
     "",
     `${report.requests} requests in ${(report.durationMs / 60_000).toFixed(1)} minutes; ${count(usage.inputTokens)} tokens in (${count(usage.cachedInputTokens)} cached), ${count(usage.outputTokens)} out; $${report.costUsd.toFixed(4)} at list price. Answers Groq refused don't report their tokens.`,
+    ...(answers
+      ? [
+          "",
+          `Groq took ${seconds(answers.medianMs)} to answer at the median and ${seconds(answers.longestMs)} at the longest, without the waits for its limits.${answers.mostOutputTokens === null ? "" : ` The longest answer used ${count(answers.mostOutputTokens)} tokens, reasoning included; Earshot allows ${count(EXTRACTION_OUTPUT_TOKENS.groq.first)} on the first try.`}`,
+        ]
+      : []),
     "",
   );
   return lines.join("\n");

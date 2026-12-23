@@ -56,6 +56,13 @@ on:
           - openai/gpt-oss-20b
           - openai/gpt-oss-120b
         default: openai/gpt-oss-20b
+      effort:
+        description: How much the quick check's model reasons (the product uses low)
+        type: choice
+        options:
+          - low
+          - medium
+        default: low
 
 permissions:
   contents: read
@@ -173,6 +180,7 @@ jobs:
     env:
       BUDGET: ${{ vars.EVAL_LIVE_BUDGET_USD || '1.00' }}
       MODEL: ${{ inputs.model }}
+      EFFORT: ${{ inputs.effort }}
       SCRIPTS: ${{ inputs.scripts }}
       EVAL_LIVE_GROQ_TPM: ${{ vars.EVAL_LIVE_GROQ_TPM }}
     steps:
@@ -187,7 +195,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Budget guard (refuses to start above EVAL_LIVE_BUDGET_USD)
         run: >-
-          pnpm --filter @earshot/evals eval:quick --estimate --budget "$BUDGET" --model "$MODEL"
+          pnpm --filter @earshot/evals eval:quick --estimate --budget "$BUDGET" --model "$MODEL" --effort "$EFFORT"
           --scripts "$SCRIPTS" --summary "$GITHUB_STEP_SUMMARY"
       - name: Quick check (text only, on Groq)
         id: live
@@ -197,7 +205,7 @@ jobs:
         # Without the job summary's path: this step has the key, and nothing checks what it writes there.
         run: >-
           env -u GITHUB_STEP_SUMMARY
-          pnpm --filter @earshot/evals eval:quick --budget "$BUDGET" --model "$MODEL"
+          pnpm --filter @earshot/evals eval:quick --budget "$BUDGET" --model "$MODEL" --effort "$EFFORT"
           --scripts "$SCRIPTS" --out "$OUT"
       - name: Check the folder for the key, then publish the summary
         id: keycheck

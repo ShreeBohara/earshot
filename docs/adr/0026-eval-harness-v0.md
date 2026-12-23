@@ -228,6 +228,7 @@ Harness v1 (ADR-0031) builds on this harness rather than replacing it:
 
 - **The words and the cards.** A problem such as "is a note, not a contact" didn't say what the note was. The quick check's report now has what was heard, each card's type, target and fields, and what Groq refused (`failed_generation`, cut short). Its scripts are made up and public. `keepRefused` reads the answers in the check's own `fetch`, so the product's events still hold fixed codes only.
 - **`TUNED_SCRIPTS` is all 8 of Run B's,** since ADR-0067's rules were written from their mistakes. When a run has others too, their total leads. The total without `d018` stays, to compare with earlier runs.
+- **Reasoning effort is an input,** `low` as the product sends or `medium`, swapped in the request like the model. The report says which, how long Groq took to answer without the waits, and the most tokens an answer used.
 
 ## More information
 
