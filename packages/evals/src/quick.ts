@@ -41,6 +41,7 @@ import {
   sonnetBody,
 } from "./quick-claude";
 import { PRODUCT_RULES, withRules } from "./quick-rules";
+import { type SpendTotals, spendText } from "./quick-spend";
 import { cell, type EvalReport, headlineLines, percentile, rejectionText } from "./report";
 import type { DebriefScript } from "./schema";
 import { demoEntity, turnTranscript } from "./session";
@@ -501,7 +502,10 @@ export interface QuickReport {
   readonly calls: number;
   readonly requests: number;
   readonly usage: TokenUsage;
+  /** By the usage the provider reported. */
   readonly costUsd: number;
+  /** The same, request by request, with what was never reported (./quick-spend.ts). */
+  readonly spend: SpendTotals | null;
   readonly durationMs: number;
 }
 
@@ -590,12 +594,18 @@ export interface QuickReportOptions {
   readonly createdAt: string;
   readonly source: string;
   readonly rehearsal: boolean;
+  /** What every request cost; the runs' own count of it when left out. */
+  readonly spend?: SpendTotals;
 }
+
+/** Why a run stopped. The guard on the budget stops one from outside, which `runSmoke` can't tell apart. */
+const stopOf = ({ stop }: SmokeRun, spend: SpendTotals | undefined): SmokeRun["stop"] =>
+  stop?.reason === "aborted" && spend?.full ? { reason: "budget", detail: "budget" } : stop;
 
 function quickRun(
   run: SmokeRun,
   refused: RefusedAnswers | undefined,
-  { before, ownWords }: QuickReportOptions,
+  { before, ownWords, spend }: QuickReportOptions,
 ): QuickRun {
   const results = run.runs.map(({ script, turns }): QuickScript => {
     const actual = turns.map(actualTurn);
@@ -619,7 +629,7 @@ function quickRun(
       before: own ? null : (earlier?.score ?? null),
     };
   });
-  return { results, complete: run.complete, stop: run.stop };
+  return { results, complete: run.complete, stop: stopOf(run, spend) };
 }
 
 /** The report on one pass over the scripts, or several. */
@@ -627,6 +637,7 @@ export function quickReport(runs: readonly SmokeRun[], options: QuickReportOptio
   const [first] = runs;
   if (!first) throw new RangeError("a report needs a run");
   const repeat = options.repeat ?? runs.length;
+  const spend = options.spend ?? null;
   const sum = (of: (run: SmokeRun) => number) => runs.reduce((total, run) => total + of(run), 0);
   return {
     version: 2,
@@ -643,9 +654,10 @@ export function quickReport(runs: readonly SmokeRun[], options: QuickReportOptio
     complete: runs.length === repeat && runs.every((run) => run.complete),
     stoppedBy: runs.at(-1)?.stop?.reason === "provider" ? (options.errors?.at(-1) ?? null) : null,
     calls: sum((run) => run.calls),
-    requests: sum((run) => run.requests),
-    usage: runs.reduce((total, run) => addUsage(total, run.usage), ZERO_USAGE),
-    costUsd: sum((run) => run.spentUsd),
+    requests: spend?.requests ?? sum((run) => run.requests),
+    usage: spend?.usage ?? runs.reduce((total, run) => addUsage(total, run.usage), ZERO_USAGE),
+    costUsd: spend?.usd ?? sum((run) => run.spentUsd),
+    spend,
     durationMs: sum((run) => run.durationMs),
   };
 }
@@ -851,7 +863,9 @@ export function quickMarkdown(report: QuickReport, beforeName: string): string {
   lines.push(
     ...turnLines(scripts, provider),
     "",
-    `${report.requests} requests in ${(report.durationMs / 60_000).toFixed(1)} minutes; ${count(usage.inputTokens)} tokens in (${cached}), ${count(usage.outputTokens)} out; $${report.costUsd.toFixed(4)} at list price.${provider === "groq" ? " Answers Groq refused don't report their tokens." : ""}`,
+    `${report.requests} requests in ${(report.durationMs / 60_000).toFixed(1)} minutes; ${count(usage.inputTokens)} tokens in (${cached}), ${count(usage.outputTokens)} out.`,
+    "",
+    `**Cost: ${report.spend ? spendText(report.spend) : `$${report.costUsd.toFixed(4)} at list price`}.**${report.rehearsal ? " A rehearsal, so nothing was spent." : ""}`,
     ...(answers
       ? [
           "",

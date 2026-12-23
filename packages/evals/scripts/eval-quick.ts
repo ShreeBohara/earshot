@@ -1,6 +1,7 @@
 // The quick live check: the live eval's debriefs as text on a model, in minutes (src/quick.ts).
-// It spends money on a paid key, so it estimates first, refuses to start above the budget, and
-// stops if it passes it. The eval-live workflow runs it when "quick" is ticked.
+// It spends money on a paid key, so it estimates first, refuses to start above the budget, and sends
+// no request that might not fit in what's left of it (src/quick-spend.ts). However it ends, its last
+// line is what it cost. The eval-live workflow runs it when "quick" is ticked.
 //
 //   pnpm --filter @earshot/evals eval:quick --budget 1.00 [--model claude-sonnet-5-6] [--effort medium]
 //     [--scripts d001,d002 | next | holdout] [--repeat 3] [--rules <name>] [--words heard|script]
@@ -46,6 +47,7 @@ import {
   tokenPacedFetch,
 } from "../src/quick";
 import { keepClaudeErrors, sitOutClaudeLimits } from "../src/quick-claude";
+import { createSpend, spendText } from "../src/quick-spend";
 import { EvalReport } from "../src/report";
 import { createPacer, runSmoke } from "../src/smoke";
 import { appendSummary, flag, parseArgs, userPath } from "./args";
@@ -121,69 +123,94 @@ async function main(): Promise<void> {
   };
   let answering: typeof globalThis.fetch = globalThis.fetch;
   const times: AnswerTime[] = [];
-  const timed = timeAnswers((input, init) => answering(input, init), times, now);
+  const controller = new AbortController();
+  for (const signal of ["SIGINT", "SIGTERM"] as const) {
+    process.once(signal, () => controller.abort(new DOMException("cancelled", "AbortError")));
+  }
+  const spend = createSpend({
+    budgetUsd,
+    costUsd: (usage) => quickCostUsd(model, usage),
+    onFull: () => controller.abort(new DOMException("budget", "AbortError")),
+    // Printed first, so the log still says the most it can have cost if the job is killed.
+    onRequest: ({ requests, usd: spent, unreportedUsd }, most) =>
+      console.log(
+        `Request ${requests + 1}: ${usd(spent + unreportedUsd)} so far, and at most ${usd(most)} for this one`,
+      ),
+  });
+  const timed = timeAnswers(
+    spend.guard((input, init) => answering(input, init)),
+    times,
+    now,
+  );
   const errors: string[] = [];
   const paced =
     provider === "groq"
       ? tokenPacedFetch(timed, { tokensPerMinute, now, sleep })
       : sitOutClaudeLimits(keepClaudeErrors(timed, errors), sleep);
   const pacer = createPacer({ ...PACE[provider], now, sleep });
-  const controller = new AbortController();
-  for (const signal of ["SIGINT", "SIGTERM"] as const) {
-    process.once(signal, () => controller.abort(new DOMException("cancelled", "AbortError")));
-  }
-  const createdAt = new Date().toISOString();
-  const refused: RefusedAnswers[] = [];
-  const runs = await repeatRuns(repeat, budgetUsd, (index, leftUsd) => {
-    const kept: RefusedAnswers = new Map();
-    refused.push(kept);
-    if (repeat > 1) console.log(`Run ${index + 1} of ${repeat}, with ${usd(leftUsd)} left`);
-    return runSmoke({
-      provider,
-      asked: { model, costUsd: (usage) => quickCostUsd(model, usage) },
-      scripts,
-      recap: false,
-      apiKey,
-      fetchFor: (script) => {
-        if (offline) answering = perfectAnswers(script, provider);
-        return keepRefused(askModel(paced, asked), script, kept);
-      },
-      budgetUsd: leftUsd,
-      perCallUsd: estimate.perCallUsd,
-      promptCache: quickCaches(model),
-      pacer,
-      // The waits for a limit happen inside a call, so the product's 8 s would never do.
-      retry: { maxAttempts: 3, deadlineMs: 600_000, baseDelayMs: 1_000, maxDelayMs: 15_000 },
-      now,
-      signal: controller.signal,
-      onScript: ({ script, done, of, spentUsd }) =>
-        console.log(`${script} (${done} of ${of}); ${usd(spentUsd)} spent`),
-    });
-  });
-  const report = quickReport(runs, {
-    before,
-    ownWords,
-    refused,
-    errors,
-    effort,
-    rules: rules?.name ?? null,
-    repeat,
-    times,
-    createdAt,
-    source: runSource(),
-    rehearsal: offline,
-  });
-  const markdown = quickMarkdown(report, BEFORE_NAME);
-  console.log(`\n${markdown}`);
   const out = flag(args, "out");
-  if (out) {
+  const save = (name: string, text: string) => {
+    if (!out) return;
     const dir = userPath(out);
     mkdirSync(dir, { recursive: true });
-    writeFileSync(path.join(dir, "quick-report.json"), `${JSON.stringify(report, null, 2)}\n`);
-    writeFileSync(path.join(dir, "summary.md"), `${markdown}\n`);
+    writeFileSync(path.join(dir, name), `${text}\n`);
+  };
+  const cost = () =>
+    `Cost: ${spendText(spend.totals)}.${offline ? " A rehearsal, so nothing was spent." : ""}`;
+  try {
+    const createdAt = new Date().toISOString();
+    const refused: RefusedAnswers[] = [];
+    const runs = await repeatRuns(repeat, budgetUsd, (index, leftUsd) => {
+      const kept: RefusedAnswers = new Map();
+      refused.push(kept);
+      if (repeat > 1) console.log(`Run ${index + 1} of ${repeat}`);
+      return runSmoke({
+        provider,
+        asked: { model, costUsd: (usage) => quickCostUsd(model, usage) },
+        scripts,
+        recap: false,
+        apiKey,
+        fetchFor: (script) => {
+          if (offline) answering = perfectAnswers(script, provider);
+          return keepRefused(askModel(paced, asked), script, kept);
+        },
+        budgetUsd: leftUsd,
+        perCallUsd: estimate.perCallUsd,
+        promptCache: quickCaches(model),
+        pacer,
+        // The waits for a limit happen inside a call, so the product's 8 s would never do.
+        retry: { maxAttempts: 3, deadlineMs: 600_000, baseDelayMs: 1_000, maxDelayMs: 15_000 },
+        now,
+        signal: controller.signal,
+        onScript: ({ script, done, of }) => console.log(`${script} done, ${done} of ${of}`),
+      });
+    });
+    const report = quickReport(runs, {
+      before,
+      ownWords,
+      refused,
+      errors,
+      effort,
+      rules: rules?.name ?? null,
+      repeat,
+      times,
+      createdAt,
+      source: runSource(),
+      rehearsal: offline,
+      spend: spend.totals,
+    });
+    const markdown = quickMarkdown(report, BEFORE_NAME);
+    console.log(`\n${markdown}`);
+    save("quick-report.json", JSON.stringify(report, null, 2));
+    save("summary.md", markdown);
+    // A wrong suggestion is a measurement. A run that stopped, or a turn no one answered, isn't one.
+    if (!report.complete) process.exitCode = 1;
+  } catch (error) {
+    save("summary.md", `### Quick check on ${model}: it broke down\n\n**${cost()}**`);
+    throw error;
+  } finally {
+    console.log(cost());
   }
-  // A wrong suggestion is a measurement. A run that stopped, or a turn no one answered, isn't one.
-  if (!report.complete) process.exit(1);
 }
 
 main().catch((error: unknown) => {
