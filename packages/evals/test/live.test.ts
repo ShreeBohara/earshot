@@ -162,9 +162,10 @@ describe("the default run on Groq's free plan", () => {
     // Every other one, whatever is in them.
     const unused = [...next, ...holdout].sort();
     expect(unused.filter((_, place) => place % 2 === 0)).toEqual(next);
-    // With the ones Earshot was tuned on, they're all 30 written by hand, each once.
+    // `next` has been tuned on since. With `holdout`, they're all 30 written by hand, each once.
     const all = DEBRIEFS.map((script) => script.id).sort();
-    expect([...TUNED_SCRIPTS, ...unused].sort()).toEqual(all);
+    expect(TUNED_SCRIPTS).toEqual(expect.arrayContaining([...next]));
+    expect([...TUNED_SCRIPTS, ...holdout].sort()).toEqual(all);
     expect(parseLiveScripts("next")).toEqual(next);
     expect(parseLiveScripts(" holdout ")).toEqual(holdout);
     expect(parseLiveScripts("d001,next")).toEqual(["d001", ...next]);

@@ -25,6 +25,9 @@
 //      company, so it takes the open account's only deal; with no deal or several, no target.
 // - A target whose quote says more than a name (ADR-0070), "Acme in Denver wants more", is read by
 //   the names inside it, as in 2: marked, and a question when they name two records.
+// - A deal named by its company with more words around it, "the Sparrow close date", is that
+//   company's deal (ADR-0070): marked, or a question between its own deals. A company with no deal
+//   takes the card itself, unless it's a deal update, which then has no record.
 // - A name the session holds as one kind of record is that kind, whatever the model called it.
 // - A contact proposal links on its `name` field, with its `company` field as context.
 // - A deal named only by its company resolves to that company's only deal (the linker's
@@ -77,6 +80,7 @@ import { evidenceFor, locateQuote, type QuoteLocation, spanText } from "./eviden
 import { settleKinds } from "./kinds";
 import { linkedMention, linkerMention, TARGET_KINDS, withRecentLinks } from "./link-context";
 import {
+  companiesInside,
   companiesSaid,
   kindsNamed,
   type NameSaid,
@@ -283,7 +287,8 @@ function resolveTarget(
       flags: [flag("unsupported", TARGET_FIELD)],
     };
   }
-  const inside = namesInside(mention, drafted.kind, ctx.session.index);
+  const kind = targetKind(draft, drafted.kind);
+  const inside = namesInside(mention, kind, ctx.session.index);
   if (inside.length > 0) {
     const context = { ...ctx, turnMentions: turnMentionsFor(draft, ctx) };
     const found = inferredTarget(
@@ -295,7 +300,96 @@ function resolveTarget(
     if (found !== null) return found;
   }
   const company = drafted.company ? locateQuote(drafted.company.quote, ctx.utterances) : null;
-  return linkedTarget(draft.type, mention, drafted.kind, company, ctx);
+  const linked = linkedTarget(draft.type, mention, kind, company, ctx);
+  return (kind === "deal" ? dealOfCompany(draft.type, mention, linked, ctx) : null) ?? linked;
+}
+
+/** The kind of record a target names: a deal update is about a deal, whatever the model called it. */
+function targetKind(draft: ToolProposal, kind: EntityKind): EntityKind {
+  return draft.type === "deal_update" ? "deal" : kind;
+}
+
+/**
+ * The record of a deal named by its company (ADR-0070), where the linker linked nothing to the whole
+ * quote (`linked`): "the Atmos close date" scores badly against every name, and "Verdant pilot" best
+ * against other companies' pilots. Null to keep the linker's answer.
+ */
+function dealOfCompany(
+  type: ProposalTypeV2,
+  quote: QuoteLocation,
+  linked: Resolved,
+  ctx: UnderstandContext,
+): Resolved | null {
+  // Linked to another company's deal, the name was misheard: "Acmi expansion", and only Acme has one.
+  if (linked.target.decision === "linked") return null;
+  const { index } = ctx.session;
+  const names = companiesInside(quote, index);
+  const [name] = names;
+  if (name === undefined) return null;
+  const companies = [
+    ...new Set(
+      names.flatMap(({ location }) => index.byForm.get(normalizeName(spanText(location))) ?? []),
+    ),
+  ].filter(({ entity }) => entity.kind === "company");
+  const deals = companies.flatMap(({ entity }) =>
+    (index.children.get(entity.id) ?? []).filter((record) => record.entity.kind === "deal"),
+  );
+  // The company's name and nothing more may mean the company or its deal: the linker weighs them.
+  const bare = kindsNamed(spanText(quote), index).length > 0;
+  if (bare && type !== "deal_update" && deals.length > 0) return null;
+  const own = new Set([...companies, ...deals].map(({ entity }) => entity.id));
+  const kind = deals.length > 0 || type === "deal_update" ? "deal" : "company";
+  const read = linkedTarget(type, name.location, kind, null, ctx);
+  const known = read.target.decision === "linked" ? asInferred(read) : read;
+  // A company that sounds like it may have been said instead, and the words around it can help say
+  // which, unless what they fit best is a deal of neither ("Peer pilot": Juniper Bay's).
+  const heard = recordsOf(read.target);
+  if (heard.some((id) => !own.has(id))) {
+    const [best] = recordsOf(linked.target);
+    return best !== undefined && (own.has(best) || heard.includes(best)) ? null : known;
+  }
+  if (kind === "company") return known;
+  if (deals.length === 0) {
+    const { mention } = read.target;
+    return { target: { ...NO_TARGET, kind, mention }, flags: [] };
+  }
+
+  // The words around the name choose between its deals: "the Acme renewal date".
+  const around = new Set(contentWords(spanText(quote)));
+  for (const { entity } of companies) {
+    for (const word of contentWords(entity.name)) around.delete(word);
+  }
+  const shared = deals.map(
+    ({ entity }) => new Set(contentWords(entity.name).filter((word) => around.has(word))).size,
+  );
+  const most = Math.max(...shared);
+  const likeliest = deals.filter((_, n) => shared[n] === most).map(({ entity }) => entity.id);
+  const [entityId, ...others] = likeliest;
+  if (entityId === undefined || others.length > 0 || companies.length > 1) {
+    return askBetween(likeliest, read.target);
+  }
+  const odds = read.target.candidates.filter(({ entityId: id }) => id !== null && own.has(id));
+  const p = odds.find((candidate) => candidate.entityId === entityId)?.p ?? 1 / deals.length;
+  const rest = odds.filter((candidate) => candidate.entityId !== entityId);
+  return asInferred({
+    target: {
+      ...read.target,
+      decision: "linked",
+      entityId,
+      p,
+      candidates: [{ entityId, p }, ...rest],
+    },
+    flags: [],
+  });
+}
+
+/** A link the words don't make outright: its basis is the context, and it's always marked. */
+function asInferred({ target, flags }: Resolved): Resolved {
+  const marked = flags.some((item) => item.kind === "link_uncertain");
+  return {
+    target: { ...target, basis: "context" },
+    flags: marked ? flags : [...flags, flag("link_uncertain", TARGET_FIELD)],
+  };
 }
 
 /** The draft, its target's kind as the session holds the name: a company the model called a person. */
@@ -373,7 +467,8 @@ function namesItsRecord(
   const target = toolTarget(draft);
   if (target === null) return false;
   const quote = locateQuote(target.quote, ctx.utterances);
-  return quote === null || namesInside(quote, target.kind, ctx.session.index).length === 0;
+  const kind = targetKind(draft, target.kind);
+  return quote === null || namesInside(quote, kind, ctx.session.index).length === 0;
 }
 
 /** The turn's other named records, and for a draft that names none outright every company said. */
@@ -457,11 +552,7 @@ function inferredTarget(
   if (named.target.decision !== "linked" || named.target.basis === "focus") return named;
   // The words and the open account agree, so there's nothing to doubt.
   if (isImplied(named.target, implied)) return named;
-  const uncertain = named.flags.some((item) => item.kind === "link_uncertain");
-  return {
-    target: { ...named.target, basis: "context" },
-    flags: uncertain ? named.flags : [...named.flags, flag("link_uncertain", TARGET_FIELD)],
-  };
+  return asInferred(named);
 }
 
 /** A carried name the CRM doesn't hold word for word, as the person or company it sounds like. */
