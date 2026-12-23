@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (2026-12-22), after the first eight scripts on real providers. It replaces the forced tool call on Groq in ADR-0025 and ADR-0037. Anthropic's requests are unchanged.
+Accepted (2026-12-22), corrected the same day after the first quick check on Groq, and written after the first eight scripts on real providers. It replaces the forced tool call on Groq in ADR-0025 and ADR-0037. Anthropic's requests are unchanged.
 
 ## Context
 
@@ -23,7 +23,13 @@ ADR-0025 and ADR-0037 passed on Groq's strict structured output because it can't
 
 **If Groq refuses the strict request itself, the same call goes on as the forced tool call.** Any 400 or 422 that carries no model answer counts. It costs one quick request, and the rest of that turn uses the tool. Nobody could try the strict request with a key before this was merged.
 
-**An answer is repaired when that's all it needs:** `null` for a field left out that may be null, and unknown fields dropped. Every check then runs as before. Nothing else changes, and no value is made up. When a dropped field held a value and the field of that name in the same proposal is empty, the value was put in the wrong place, so the model is asked again.
+**An answer is repaired when that's all it needs,** whether Groq sent it or refused it: `null` for a field left out that may be null, or given as an object that says nothing (`{"value": null, "quote": ""}`, `{}`, a target with no name), and unknown fields dropped. Every check then runs as before. Nothing else changes, and no value is made up.
+
+**An empty value whose quote has words counts as left out too.** `null` is how the schema says a field wasn't mentioned, and here it's only one level too deep. Asking again would cost a request for an answer that was refused twice in four of seven turns, and the turn would lose its good card with it. Three cases go another way:
+
+- Nothing else is left on the card, or a memory answer is empty beside its citations: the model is asked again.
+- A dropped field held a value and the field of that name in the same proposal is empty: the value was put in the wrong place, so the model is asked again.
+- An empty *text* (`""`) with a quote still fits the schema, so the card comes through and is flagged, as before.
 
 **A turn remembers across a rate limit** why its last answer was refused and whether Groq took the strict request. All six requests can be used.
 
@@ -35,6 +41,8 @@ ADR-0025 and ADR-0037 passed on Groq's strict structured output because it can't
 
 ## Consequences
 
-- A live check should see no 400 from Groq. A turn with one more attempt than its `rejections` explain, and no rate limit, is the sign that Groq refused the strict request.
-- Strict decoding guarantees the shape, not the sense. A wrong card type, a weekday for a date or a quote that isn't in the transcript is caught where it was before.
+- **Strict mode doesn't guarantee the shape.** Groq's docs say it does. In the first quick check (`openai/gpt-oss-20b`, 31 turns) it refused 11 answers in 7 turns, each for a value of the wrong type, nearly all on fields the card didn't need. The answers weren't kept, so the empty object is inferred from the fields and rules recorded. A refused answer comes back in `failed_generation`, so one that's wrong only in that way now becomes cards on the first request. It leaves no rejection, and Groq doesn't report its tokens, so that turn's count and cost read low.
+- **The schema doesn't accept the empty object.** Reading it costs no request, and a wider schema would change every request with nobody able to try it first.
+- A turn with one more attempt than its `rejections` explain, and no rate limit, is the sign that Groq refused the strict request.
+- The shape says nothing of the sense. A wrong card type, a weekday for a date or a quote that isn't in the transcript is caught where it was before.
 - Every recorded Groq request changed, so its cassettes were regenerated offline from the same answers. Anthropic's are byte for byte the same, so the pilot's set is too.

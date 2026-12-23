@@ -2,14 +2,15 @@
 // extractor, the recap and the memory reader share it.
 //
 // - Anthropic is forced to call one strict tool, as before.
-// - Groq is asked for strict structured output instead: a JSON answer whose decoding is held to the
-//   schema. Its forced tool call isn't held to it, so the model could leave out an empty field, and
-//   Groq then refused the whole answer. Groq's docs don't say whether the schema's descriptions
-//   reach the model, so they go in the prompt, once, and the schema goes without them.
+// - Groq is asked for strict structured output instead. Its docs say the answer always fits the
+//   schema; live, it doesn't always, and Groq then refuses the whole answer, as it did for a forced
+//   tool call. The refused answer comes with the error, so it's read and repaired all the same.
+//   The docs don't say whether the schema's descriptions reach the model, so they go in the prompt,
+//   once, and the schema goes without them.
 // - If Groq refuses the strict request itself, the same call goes on as the forced tool call.
-// - An answer that only leaves out fields that may be null, or only adds fields the schema doesn't
-//   have, is repaired (`repaired`). Anything else that's wrong is asked for once more, with the
-//   problems listed.
+// - An answer that only leaves out fields that may be null, gives one as an object that says nothing,
+//   or adds fields the schema doesn't have, is repaired (`repaired`). Anything else that's wrong is
+//   asked for once more, with the problems listed.
 import type { LlmProvider, ModelRejection, ModelRejectionRule } from "@earshot/core";
 import {
   APICallError,
@@ -497,42 +498,82 @@ const isObject = (value: unknown): value is Record<string, unknown> =>
 
 const mayBeNull = (node: SchemaNode): boolean =>
   node.type === "null" ||
+  (Array.isArray(node.type) && node.type.includes("null")) ||
   (Array.isArray(node.anyOf) && (node.anyOf as SchemaNode[]).some(mayBeNull));
 
+const isBlank = (value: unknown): boolean =>
+  value === null || value === undefined || (typeof value === "string" && value.trim() === "");
+
 /**
- * The answer with `null` for each field it left out that may be null, and without the fields the
- * schema doesn't have. Nothing else changes, and no value is made up. Undefined when a dropped
- * field held a value and the same item's field of that name is empty: the value was put in the
- * wrong place, so the model is asked again rather than losing it.
+ * Whether an object that could have been `null` says no more than `null` would: a field with no
+ * value (`{ value: null, quote: "…" }`), or a record with no name (`{ quote: null, kind: "deal" }`).
+ * An empty text beside a quote with words isn't one: it fits the schema, and `understand` flags it.
+ */
+function saysNothing(value: Record<string, unknown>, node: SchemaNode): boolean {
+  const properties = propertiesOf(node);
+  const known = new Set(properties.map(([name]) => name));
+  if (Object.entries(value).some(([name, extra]) => !known.has(name) && !isBlank(extra)))
+    return false;
+  const held = properties.find(([name]) => name === "value")?.[1];
+  // A record nobody named: what kind it is says nothing on its own.
+  if (held === undefined)
+    return properties.every(
+      ([name, property]) => property.enum !== undefined || value[name] == null,
+    );
+  return (
+    value.value == null ||
+    (isBlank(value.value) && (held.type === "number" || isBlank(value.quote)))
+  );
+}
+
+/**
+ * The answer with `null` for each field that may be null and was left out or says nothing, and
+ * without the fields the schema doesn't have. Nothing else changes, and no value is made up.
+ * Undefined, so the model is asked again, when that would lose something: a dropped field held a
+ * value and the same item's field of that name is empty, nothing is left beside the words an
+ * emptied field quoted, or an empty answer came with its citations.
  */
 export function repaired(input: unknown, schema: SchemaNode): unknown {
-  let misplaced = false;
+  let lost = false;
   const scoped = (value: unknown, node: SchemaNode): unknown => {
     const notes: RepairNotes = { empty: new Set(), dropped: new Set() };
     const out = walk(value, node, notes);
-    if ([...notes.dropped].some((name) => notes.empty.has(name))) misplaced = true;
+    if ([...notes.dropped].some((name) => notes.empty.has(name))) lost = true;
     return out;
   };
   const walk = (value: unknown, node: SchemaNode, notes: RepairNotes): unknown => {
     if (Array.isArray(node.anyOf)) {
       const branch = branchFor(value, node.anyOf as SchemaNode[]);
-      return branch ? walk(value, branch, notes) : value;
+      if (branch === undefined || !isObject(value)) return value;
+      const out = walk(value, branch, notes) as Record<string, unknown>;
+      return mayBeNull(node) && saysNothing({ ...value, ...out }, branch) ? null : out;
     }
     if (node.type === "array") {
       return Array.isArray(value)
         ? value.map((item) => scoped(item, (node.items ?? {}) as SchemaNode))
         : value;
     }
-    if (node.type !== "object" || !isObject(value)) return value;
+    if (node.type !== "object") return mayBeNull(node) && isBlank(value) ? null : value;
+    if (!isObject(value)) return value;
     const out: Record<string, unknown> = {};
     const properties = propertiesOf(node);
+    let words = false;
+    let text = false;
     for (const [name, property] of properties) {
       const missing = !Object.hasOwn(value, name) || value[name] === undefined;
       if (missing && !mayBeNull(property)) continue;
       const kept = missing ? null : walk(value[name], property, notes);
-      if (kept === null) notes.empty.add(name);
+      if (kept === null) {
+        notes.empty.add(name);
+        const given = value[name];
+        words ||= isObject(given) && !isBlank(given.quote);
+        text ||= Array.isArray(property.type) && given !== null;
+      }
       out[name] = kept;
     }
+    const left = Object.values(out);
+    if (words && left.every((kept) => kept === null)) lost = true;
+    if (text && left.some((kept) => Array.isArray(kept) && kept.length > 0)) lost = true;
     const known = new Set(properties.map(([name]) => name));
     for (const [name, extra] of Object.entries(value)) {
       if (!known.has(name) && extra !== null && extra !== undefined) notes.dropped.add(name);
@@ -540,7 +581,7 @@ export function repaired(input: unknown, schema: SchemaNode): unknown {
     return out;
   };
   const out = scoped(input, schema);
-  return misplaced ? undefined : out;
+  return lost ? undefined : out;
 }
 
 /** The union branch an object belongs to: the only object one, or the one its literals match. */

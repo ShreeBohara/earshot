@@ -279,7 +279,7 @@ export function scriptedMemoryInput(
   question: string,
   mode: ScriptedMemoryMode = "answer",
 ): SubmitAnswerInput {
-  if (mode === "invalid") return { answer: "", citations: [] };
+  if (mode === "invalid") return { answer: "", citations: [{ turn: "T1", quote: "x" }] };
   if (mode === "abstain") return { answer: null, citations: [] };
   const wanted = keywords(question);
   let best: { label: string; sentence: string; score: number } | null = null;
