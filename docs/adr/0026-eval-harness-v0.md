@@ -6,7 +6,7 @@ Accepted (2026-11-19). The first half of WP11 built the scripts, the renderer, t
 
 ## Context and problem
 
-Phase 3's gate needs the fake-microphone end-to-end test running in CI (G3), and a latency baseline (G1a in CI, G1b in one live run). ADR-0014 commits to evals first: CI replays recorded model responses, and only an opt-in run uses live keys. The harness has to:
+Phase 3's gate needs the fake-microphone end-to-end test running in CI (G3), and a latency baseline (G1a in CI, G1b in one live run). ADR-0014 commits to evals first: CI replays model answers made in advance, and only an opt-in run uses live keys. The harness has to:
 
 - exercise the real pipeline, from audio in the browser to proposal cards, on fixtures whose correct answer is known;
 - cost $0 in CI, and never touch a real person or company;

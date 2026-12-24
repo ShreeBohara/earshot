@@ -33,7 +33,7 @@ Groq's docs (2026-12-22) give both models the same limits (100 requests and 200,
 | The longest recap of the 200 debriefs, estimated high | 2,446 | 1,536 | 3,982 |
 | A question with a full history, at 3.5 characters a token | about 5,200 | 2,048 | about 7,200 |
 
-A test in `packages/agent/test/memory.test.ts` fails if a question could outgrow the minute. No history in either benchmark reaches 4,000 tokens, so their questions are unchanged. The 200 debriefs score as before, which shows only that nothing broke: their answers are recorded, not the model's.
+A test in `packages/agent/test/memory.test.ts` fails if a question could outgrow the minute. No history in either benchmark reaches 4,000 tokens, so their questions are unchanged. The 200 debriefs score as before, which shows only that nothing broke: their answers were made in advance, not by the model.
 
 ## Consequences
 

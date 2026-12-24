@@ -5,7 +5,7 @@ import { seriousViolations } from "./support/axe";
 import { expect, test } from "./support/test";
 
 // /demo is a static page: no account, no key, no edge Worker, no provider. It runs against
-// `next dev` or a deployed preview (BASE_URL) alike. Most tests play the recorded session at 8×,
+// `next dev` or a deployed preview (BASE_URL) alike. Most tests play the example session at 8×,
 // the speed `?speed=8` adds for tests, which takes about 9 s from start to finish.
 
 test.setTimeout(120_000);
@@ -62,7 +62,7 @@ function playButton(page: Page): Locator {
 /** Opens /demo and waits until it has hydrated (the controls start disabled in the HTML). */
 async function openDemo(page: Page, { testSpeed = true } = {}): Promise<void> {
   await page.goto(testSpeed ? "/demo?speed=8" : "/demo");
-  await expect(page.getByRole("heading", { level: 1, name: "A debrief, replayed" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "An example debrief" })).toBeVisible();
   await expect(playButton(page)).toBeEnabled({ timeout: 30_000 });
   if (testSpeed) {
     await expect(page.getByRole("button", { name: "8×" })).toHaveAttribute("aria-pressed", "true");
@@ -169,7 +169,6 @@ test("plays at 8×: every line and proposal in order, then the reviews, and noth
   await expect(proposalCards(page).locator("header > :last-child")).toHaveText(
     PROPOSALS.map((p) => REVIEWS.find((r) => r.id === p.id)?.status ?? "Proposed"),
   );
-  await expect(page.locator("[data-slot=cost]")).toHaveText("This debrief cost $0.0041");
 
   const { snapshots } = await recording(page);
   const line = (id: string) => snapshots.findIndex((s) => s.lines.includes(id));
@@ -221,6 +220,24 @@ test("plays at 8×: every line and proposal in order, then the reviews, and noth
       (url) => new URL(url).host !== host || !new URL(url).pathname.startsWith("/_next/"),
     ),
   ).toEqual([]);
+});
+
+test("says it's made up, and shows no number or service as if it had been real", async ({
+  page,
+}) => {
+  // A cost, a percentage, a tenth of a second, or a company that never heard any of it.
+  const REAL = /\$\d|\bcost|\d%|\d:\d\d\.\d|deepgram|nova-|groq|gpt/i;
+  await openDemo(page);
+  const main = page.getByRole("main");
+  await expect(main).toContainText("Everything on this page is made up");
+  await page.getByRole("button", { name: /^Skip to the end/ }).click();
+  await expect(status(page)).toHaveText("Replay finished");
+  await expect(main).not.toContainText(REAL);
+
+  await page.getByLabel("Show the whole session").check();
+  await page.getByText(`All ${FIXTURE.length} events, in order`).click();
+  await expect(page.getByText("session.ended")).toBeVisible();
+  await expect(main).not.toContainText(REAL);
 });
 
 test("works from the keyboard, and keeps 8× for tests", async ({ page }) => {
@@ -291,7 +308,7 @@ test("with reduced motion: a still orb that shows the level, and nothing that mo
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce", colorScheme: "light" });
   await openDemo(page);
-  const orb = page.getByRole("img", { name: "Microphone level" });
+  const orb = page.getByRole("img", { name: "Voice level" });
   await expect(orb).toHaveAttribute("data-renderer", "still");
   await expect(orb).toHaveAttribute("data-animating", "false");
 
