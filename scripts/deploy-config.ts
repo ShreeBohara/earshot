@@ -117,17 +117,21 @@ export async function prepareDeployment(target: Target, env: Env) {
       required(env, "DATABASE_URL_PRODUCTION_DIRECT"),
       "DATABASE_URL_PRODUCTION_DIRECT",
     );
-    const dev = databaseUrl(required(env, "DATABASE_URL_DEV_DIRECT"), "DATABASE_URL_DEV_DIRECT");
     need(!direct.hostname.split(".")[0]?.endsWith("-pooler"), "DATABASE_URL_PRODUCTION_DIRECT");
-    need(!dev.hostname.split(".")[0]?.endsWith("-pooler"), "DATABASE_URL_DEV_DIRECT");
     const worker = databaseUrl(pooled, "DATABASE_URL_PRODUCTION");
     need(sameDatabase(direct, worker, false), "DATABASE_URL_PRODUCTION");
-    need(
-      !sameDatabase(dev, worker, false) &&
-        dev.hostname !== direct.hostname &&
-        dev.hostname !== worker.hostname,
-      "DATABASE_URL_DEV_DIRECT",
-    );
+    // The practice database. Previews are copies of it, so production goes without when there's none.
+    const practice = env.DATABASE_URL_DEV_DIRECT?.trim();
+    if (practice) {
+      const dev = databaseUrl(practice, "DATABASE_URL_DEV_DIRECT");
+      need(
+        !dev.hostname.split(".")[0]?.endsWith("-pooler") &&
+          !sameDatabase(dev, worker, false) &&
+          dev.hostname !== direct.hostname &&
+          dev.hostname !== worker.hostname,
+        "DATABASE_URL_DEV_DIRECT",
+      );
+    }
     shared.DATABASE_URL = pooled;
   }
   const hubspot = matchedPair(env, "HUBSPOT_USER_CLIENT_ID", "HUBSPOT_USER_CLIENT_SECRET");

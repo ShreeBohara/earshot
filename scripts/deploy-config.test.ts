@@ -147,6 +147,7 @@ describe("hosted deployment preflight", () => {
     ["DATABASE_URL_PRODUCTION", `${pooled}&sslmode=disable`],
     ["DATABASE_URL_DEV_DIRECT", direct],
     ["DATABASE_URL_DEV_DIRECT", pooled],
+    ["DATABASE_URL_DEV_DIRECT", "BAD_CANARY"],
     ["DATABASE_URL_PRODUCTION_DIRECT", pooled],
     ["RESEND_API_KEY", ""],
     ["EARSHOT_INVITED_EMAILS", ""],
@@ -163,6 +164,17 @@ describe("hosted deployment preflight", () => {
     );
     expect(report).toBe(`Invalid or missing deployment setting: ${field}`);
   });
+
+  it.each([undefined, "", " "])(
+    "deploys production without a practice database (%j)",
+    async (value) => {
+      const prepared = await prepareDeployment(production, {
+        ...(await env()),
+        DATABASE_URL_DEV_DIRECT: value,
+      });
+      for (const worker of [prepared.web, prepared.edge]) expect(worker.DATABASE_URL).toBe(pooled);
+    },
+  );
 
   it("refuses a production that nobody could sign in to, and accepts any one way in", async () => {
     const { EMAIL_FROM, RESEND_API_KEY, ...none } = await env();
