@@ -21,13 +21,13 @@ export interface SettledDeals {
 }
 
 /**
- * The drafts, with each deal update held to its words. `isTrial` says whether the deal a draft is
- * about may itself be a pilot or a trial.
+ * The drafts, with each deal update held to its words. `dealNames` gives the CRM's names for the
+ * deals a draft may be about: a sum for phase two is the whole price of a deal called "Phase 2".
  */
 export function settleDeals(
   drafts: readonly ToolProposal[],
   utterances: readonly UtteranceFinalV2[],
-  isTrial: (draft: DealDraft) => boolean,
+  dealNames: (draft: DealDraft) => readonly string[],
 ): SettledDeals {
   const partAmounts = new Set<ToolProposal>();
   const settled = drafts.flatMap((drafted): readonly ToolProposal[] => {
@@ -39,7 +39,7 @@ export function settleDeals(
 
     const { text } = quote.utterance;
     const { part, said } = partOfPrice(text, sumAt(quote, amount.value), {
-      trialDeal: isTrial(draft),
+      dealNames: dealNames(draft),
     });
     if (part === null) return [draft];
     const body = text.slice(...said);

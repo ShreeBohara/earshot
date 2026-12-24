@@ -46,9 +46,9 @@ const PLAIN_WORDS: Readonly<Record<(typeof DEAL_STAGE_LABELS)[number], string>> 
   "Decision maker bought in": "decided approved approves approval backs signed board buy",
   "Contract sent": "contracts agreement paperwork docusign send sending",
   "Closed won":
-    "close closing win wins winning sign signs signed signing signature countersigned inked",
+    "close closing win wins winning won bought buy buying purchase purchased po done land landed sign signs signed signing signature countersigned inked",
   "Closed lost":
-    "close closing lose loses losing loss dead died declined cancelled canceled passed passing out off no not never cannot isnt arent wont dont didnt",
+    "close closing lose loses losing loss lost dead else elsewhere another competitor competitors rival pulled plug backed walked died declined cancelled canceled passed passing out off no not never cannot isnt arent wont dont didnt",
 };
 /** Words of the stages' names that say nothing of the stage: "agreed to". */
 const SAYS_NOTHING: ReadonlySet<string> = new Set(["to", "in"]);

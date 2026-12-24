@@ -822,14 +822,10 @@ function asPartQuestion(proposal: ProposalDraft): ProposalDraft {
   };
 }
 
-/** A deal that is itself a trial, by the name the CRM or the rep gives it. */
-const TRIAL_DEAL = /\b(?:pilot|trial|proof of concept)\b/iu;
-
-/** Whether a deal update may be about a pilot of its own, rather than one inside a bigger deal. */
-function isTrialDeal(draft: ToolProposal, ctx: UnderstandContext): boolean {
-  const { byId } = ctx.session.index;
+/** The CRM's names for the records a deal update may be about. */
+function dealNames(draft: ToolProposal, ctx: UnderstandContext): string[] {
   const { target } = resolveTarget(draft, ctx);
-  return recordsOf(target).some((id) => TRIAL_DEAL.test(byId.get(id)?.entity.name ?? ""));
+  return recordsOf(target).flatMap((id) => ctx.session.index.byId.get(id)?.entity.name ?? []);
 }
 
 /**
@@ -843,7 +839,7 @@ export function understandTurn(
   const { drafts: held, partAmounts } = settleDeals(
     settleKinds(modelDrafts, ctx.utterances),
     ctx.utterances,
-    (draft) => isTrialDeal(draft, ctx),
+    (draft) => dealNames(draft, ctx),
   );
   const settled = held.map((draft) => asHeld(draft, ctx));
   const { drafts, question } = withSpokenStage(settled, ctx);

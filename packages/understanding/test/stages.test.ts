@@ -47,7 +47,16 @@ describe("hintsAtStage", () => {
   it.each([
     ["Closed won", "they signed this morning"],
     ["Closed won", "market closed one"],
+    ["Closed won", "the purchase order came through"],
+    ["Closed won", "we got the P.O. today"],
+    ["Closed won", "they bought it"],
+    ["Closed won", "it's a done deal"],
+    ["Closed won", "we landed it"],
     ["Closed lost", "they aren't going ahead"],
+    ["Closed lost", "they went with someone else"],
+    ["Closed lost", "they chose a competitor"],
+    ["Closed lost", "they went another way"],
+    ["Closed lost", "their board pulled the plug"],
     ["Contract sent", "the paperwork went out"],
     ["Contract sent", "contact sent over"],
     ["Decision maker bought in", "their CFO approved it"],
@@ -59,6 +68,8 @@ describe("hintsAtStage", () => {
   it.each([
     ["Closed won", "is a go"],
     ["Closed won", "agreed to it on the phone"],
+    ["Closed won", "they said yes"],
+    ["Closed won", "good to go"],
     ["Contract sent", "they're happy with the plan"],
     ["Qualified to buy", "wants to talk again"],
   ])("%s isn't in “%s”", (stage, quote) => {

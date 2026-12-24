@@ -109,10 +109,30 @@ describe("a sum that's one part of the price", () => {
   });
 });
 
+it("the price of phase two is the whole price of a deal called that", () => {
+  const phases = buildLinkIndex([
+    { id: "quill", kind: "company", name: "Quill Dental", aliases: [] },
+    { id: "two", kind: "deal", name: "Quill Dental - Phase 2", aliases: [], parentId: "quill" },
+  ]);
+  const text = "Quill Dental approved phase two at forty thousand.";
+  const { proposals } = understandTurn([deal("Quill Dental", forty)], {
+    utterances: [said(text)],
+    session: { index: phases, focusEntityId: null, recent: [] },
+    callTime: "2026-12-08T19:05:00.000Z",
+    timeZone: "America/New_York",
+  });
+  expect(proposals).toMatchObject([
+    { type: "deal_update", target: { entityId: "two" }, fields: { amount: { value: 40_000 } } },
+  ]);
+  expect(proposals[0]?.riskFlags.map(({ kind }) => kind)).not.toContain("ambiguous_value");
+});
+
 it("a deal's whole price changes it, with no question", () => {
   for (const text of [
     "Blue Harbor agreed to forty thousand for next year.",
     "The first phase went well, so bump the Blue Harbor deal to forty thousand.",
+    "Blue Harbor will convert the trial to a paid plan at forty thousand.",
+    "Blue Harbor is paying the full forty thousand up front.",
   ]) {
     const [update] = cards(text, deal("Blue Harbor", forty));
     expect(update).toMatchObject({ type: "deal_update", fields: { amount: { value: 40_000 } } });
