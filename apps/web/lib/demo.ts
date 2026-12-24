@@ -1,13 +1,10 @@
-// The replay demo's view model: a recorded session log, replayed with the same event store and
+// The replay demo's view model: an example session's log, replayed with the same event store and
 // projections production uses (@earshot/events), shaped for reading.
+//
+// The log was written by hand before Earshot could listen, so its cost, its confidence, its models
+// and its tenths of a second are nobody's measurements. The page doesn't show them.
 import type { FieldValue } from "@earshot/core";
-import {
-  defaultProjections,
-  fromJsonl,
-  type ProposalStatus,
-  replay,
-  type SessionView,
-} from "@earshot/events";
+import { defaultProjections, fromJsonl, type ProposalStatus, replay } from "@earshot/events";
 
 export type DemoUtterance = {
   id: string;
@@ -16,7 +13,6 @@ export type DemoUtterance = {
   at: string;
   witness: string;
   text: string;
-  confidence: number;
 };
 
 export type DemoField = {
@@ -29,7 +25,6 @@ export type DemoField = {
     /** The words the value came from: the evidence span of the utterance's text. */
     quote: string;
     at: string;
-    confidence: number;
   } | null;
 };
 
@@ -45,21 +40,15 @@ export type DemoProposal = {
 export type DemoEvent = { seq: number; type: string; at: string; schemaVersion: number };
 
 export type Demo = {
-  session: SessionView;
   utterances: DemoUtterance[];
   proposals: DemoProposal[];
   events: DemoEvent[];
 };
 
-/** `m:ss` (or `m:ss.s` with tenths) from milliseconds. */
-export function clock(ms: number, tenths = false): string {
-  const total = Math.max(0, ms) / 1000;
-  const minutes = Math.floor(total / 60);
-  const seconds = total - minutes * 60;
-  const text = tenths
-    ? seconds.toFixed(1).padStart(4, "0")
-    : String(Math.floor(seconds)).padStart(2, "0");
-  return `${minutes}:${text}`;
+/** `m:ss` from milliseconds. */
+export function clock(ms: number): string {
+  const seconds = Math.floor(Math.max(0, ms) / 1000);
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 }
 
 /** Replays a JSONL session log into the demo's view model. Deterministic: same file, same view. */
@@ -71,14 +60,12 @@ export function buildDemo(jsonl: string): Demo {
   const byId = new Map(state.utterances.map((utterance) => [utterance.utteranceId, utterance]));
 
   return {
-    session: state.session,
     utterances: state.utterances.map((utterance) => ({
       id: utterance.utteranceId,
       seq: utterance.seq,
       at: clock(utterance.startMs),
       witness: utterance.witness,
       text: utterance.text,
-      confidence: utterance.confidence,
     })),
     proposals: state.proposals.map((proposal) => ({
       id: proposal.proposalId,
@@ -97,8 +84,7 @@ export function buildDemo(jsonl: string): Demo {
             ? {
                 utteranceId: source.utteranceId,
                 quote: source.text.slice(field.evidence.span[0], field.evidence.span[1]),
-                at: clock(field.evidence.audioMs[0], true),
-                confidence: field.evidence.confidence,
+                at: clock(field.evidence.audioMs[0]),
               }
             : null,
         };
@@ -108,7 +94,7 @@ export function buildDemo(jsonl: string): Demo {
       seq: event.seq,
       type: event.type,
       schemaVersion: event.schemaVersion,
-      at: clock(Date.parse(event.ts) - startedAt, true),
+      at: clock(Date.parse(event.ts) - startedAt),
     })),
   };
 }

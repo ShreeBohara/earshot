@@ -30,7 +30,7 @@ The same script was read again with Coastal Power Systems open. Two things went 
 
 ## Measured
 
-All offline, on the same recorded answers.
+All offline, on the same made-in-advance answers.
 
 | | Before | After |
 |---|---|---|
@@ -44,7 +44,7 @@ Both new links are to the right deal. One of them, "Blue Harbor site rollout" in
 
 Shortened names of every demo deal, with each account open in turn: the rule linked 23 of 201 with the right account open, all right, and none of 7,839 with another account open.
 
-The stage check changed nothing in the 200 debriefs: their recorded answers already carry every stage.
+The stage check changed nothing in the 200 debriefs: their made-in-advance answers already carry every stage.
 
 ## Why not
 

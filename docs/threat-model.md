@@ -24,7 +24,7 @@ Phase 6 adds a second destination for a reviewed debrief. The selected AI provid
   - the session socket: a signed, single-use ticket opens a WebSocket to the edge Worker's `SessionDO` (ADR-0023, ADR-0024);
   - the Queue that flushes each session's log to Postgres (ADR-0024);
   - LLM proposal extraction on the device and evidence validation in the session Worker;
-  - the eval harness, which runs in CI on synthetic audio and recorded responses (ADR-0026).
+  - the eval harness, which runs in CI on synthetic audio and model answers made in advance (ADR-0026).
 - **New in v1.2:**
   - proposal schema v2 and the understanding pipeline: the model quotes the names it heard, and `SessionDO` resolves them with a deterministic entity linker against the workspace's records (ADR-0027, ADR-0028);
   - the normalizers and the faithfulness check, which re-read every date and amount from the quoted words (ADR-0030);
