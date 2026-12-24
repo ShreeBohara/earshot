@@ -18,7 +18,7 @@ const CANARY = "sk-proj-CANARYcanary0123456789abcdefghijklmnopqrstuv";
 describe("providers", () => {
   it("define a validation endpoint for every provider", () => {
     for (const id of PROVIDER_IDS) {
-      expect(PROVIDERS[id].validate.url).toMatch(/^https:\/\//);
+      expect(PROVIDERS[id].validate.url()).toMatch(/^https:\/\//);
       expect(isProviderId(id)).toBe(true);
     }
     expect(isProviderId("myspace")).toBe(false);

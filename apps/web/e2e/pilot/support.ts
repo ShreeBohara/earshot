@@ -1,10 +1,11 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { PilotManifest, type SeededError } from "@earshot/evals/pilot";
-import { expect, type Page, type Request, test } from "@playwright/test";
+import type { Page, Request } from "@playwright/test";
 import { settled } from "../inbox/support";
 import { seriousViolations } from "../support/axe";
 import { LOCAL_ORIGIN } from "../support/ports";
+import { expect, test } from "../support/test";
 
 /** pilot.v1's manifest: the seeded errors' right answers, and each participant's order. */
 export const MANIFEST = PilotManifest.parse(

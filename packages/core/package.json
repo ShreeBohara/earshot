@@ -7,6 +7,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./dev-flush": "./src/dev-flush.ts",
+    "./provider-endpoints": "./src/provider-endpoints.ts",
     "./schemas/*": "./schemas/*"
   },
   "scripts": {

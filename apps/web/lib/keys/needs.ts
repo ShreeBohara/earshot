@@ -2,22 +2,9 @@
 // Keys, the capture screen's notice). Only these providers are offered for new keys. A key saved
 // for another provider stays listed and removable, with a line on why it isn't used.
 import { PROVIDERS, type ProviderId } from "@earshot/keys";
+import { type KeyNeed, OFFERED_PROVIDERS, type OfferedProvider } from "./offered";
 
-export type KeyNeed = "stt" | "llm";
-
-export interface OfferedProvider {
-  readonly id: ProviderId;
-  readonly need: KeyNeed;
-  /** Where the provider lists and creates keys. */
-  readonly keyUrl: string;
-}
-
-/** The providers a debrief runs on, in the order the add form offers them. */
-export const OFFERED_PROVIDERS: readonly OfferedProvider[] = [
-  { id: "deepgram", need: "stt", keyUrl: "https://console.deepgram.com/" },
-  { id: "groq", need: "llm", keyUrl: "https://console.groq.com/keys" },
-  { id: "anthropic", need: "llm", keyUrl: "https://platform.claude.com/settings/keys" },
-];
+export { type KeyNeed, OFFERED_PROVIDERS, type OfferedProvider } from "./offered";
 
 export interface NeedCopy {
   readonly need: KeyNeed;

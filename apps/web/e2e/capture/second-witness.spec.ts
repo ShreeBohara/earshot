@@ -1,6 +1,6 @@
-import { expect, test } from "@playwright/test";
 import { FAKE_WITNESS_GLOBAL, type FakeWitnessScript } from "../../lib/capture/fake";
 import { seriousViolations } from "../support/axe";
+import { expect, test } from "../support/test";
 import {
   openFakeCapture,
   proposalCards,

@@ -22,6 +22,8 @@ describe("providerSocketUrl", () => {
 
   it.each([
     "ws://localhost",
+    // On the list too, as the address a key is checked at, but not a socket.
+    "https://api.deepgram.com",
     "wss://earshot.example",
     "wss://api.deepgram.com.evil.example",
     "wss://user@api.deepgram.com",

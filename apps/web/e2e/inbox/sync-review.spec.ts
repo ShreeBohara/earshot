@@ -1,4 +1,3 @@
-import { expect, test } from "@playwright/test";
 import attioNote from "../../../../packages/crm/test/golden/attio/note.linked.json" with {
   type: "json",
 };
@@ -9,6 +8,7 @@ import twentyNote from "../../../../packages/crm/test/golden/twenty/note.linked.
   type: "json",
 };
 import { seriousViolations, settled } from "../support/axe";
+import { expect, test } from "../support/test";
 import { CARDS, card, hydrated, openInboxWithSamples } from "./support";
 
 test.setTimeout(200_000);

@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
 import { seriousViolations } from "../support/axe";
+import { expect, test } from "../support/test";
 import { LINES, openFakeCapture, sayWithSpace, transcript, waitUntilReady } from "./support";
 
 // The recap on the capture screen (Phase 5 spec WP10 step 8): once the debrief ends, SessionDO

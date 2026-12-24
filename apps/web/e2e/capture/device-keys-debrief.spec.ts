@@ -1,6 +1,7 @@
-import { expect, type Page, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { seriousViolations } from "../support/axe";
 import { signInAsNewUser } from "../support/sign-in";
+import { expect, test } from "../support/test";
 import { proposalCards, sayWithSpace, transcript, waitUntilReady } from "./support";
 
 // A new user's first debrief on their own keys: Settings → Keys says which two it needs, a Deepgram

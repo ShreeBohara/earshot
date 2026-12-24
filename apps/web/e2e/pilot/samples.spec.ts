@@ -1,6 +1,6 @@
-import { expect, test } from "@playwright/test";
 import { cards } from "../inbox/support";
 import { signInAsNewUser } from "../support/sign-in";
+import { expect, test } from "../support/test";
 
 // Settings → Data's "Load sample debriefs" loads pilot.v1 (Phase 5 spec WP7 step 4, decision 17):
 // its ten sessions, mapped to the workspace's demo CRM, sealed, in the inbox with all 40 cards,

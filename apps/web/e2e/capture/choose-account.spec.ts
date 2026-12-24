@@ -1,6 +1,7 @@
-import { expect, type Page, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { seriousViolations, settled } from "../support/axe";
 import { signInAsNewUser } from "../support/sign-in";
+import { expect, test } from "../support/test";
 import {
   captureStatus,
   proposalCards,

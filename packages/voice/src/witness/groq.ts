@@ -17,6 +17,7 @@
 // alone returns no segments, so the request asks for both (docs read 2026-12-21). Without segments
 // every word gets `UNKNOWN_CONFIDENCE`.
 import { UtteranceFinalV2, uuidv7 } from "@earshot/core";
+import { PROVIDER_ENDPOINTS } from "@earshot/core/provider-endpoints";
 import { type Clock, systemClock } from "../stt/socket";
 import {
   type TranscribeOptions,
@@ -29,7 +30,7 @@ import {
 } from "./runner";
 import { audioMsOf, encodeWav } from "./wav";
 
-export const GROQ_TRANSCRIPTIONS_URL = "https://api.groq.com/openai/v1/audio/transcriptions";
+export const GROQ_TRANSCRIPTIONS_URL = PROVIDER_ENDPOINTS.groq.transcriptions;
 /** Each attempt gives up after this long (spec WP9). */
 export const GROQ_REQUEST_TIMEOUT_MS = 10_000;
 /** A `retry-after` longer than this isn't waited for: the turn fails as it stands. */

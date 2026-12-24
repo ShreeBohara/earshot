@@ -2,11 +2,9 @@
 // Pure: no Cloudflare or Next imports, so tests pass whatever environment they need.
 import { auditKeySecretValues } from "@earshot/keys/server";
 import { parseInvitedEmails, type SignUpPolicy, signUpPolicy } from "./invites";
+import { isLoopback, MODE, type Mode } from "./mode";
 
-/** `development` is `next dev` only. Every built bundle, previews included, is `production`. */
-export type Mode = "development" | "production";
-
-export const MODE: Mode = process.env.NODE_ENV === "development" ? "development" : "production";
+export { isLoopback, MODE, type Mode } from "./mode";
 
 /** The environment variables auth reads. All optional: `next dev` runs with none of them. */
 export type AuthEnv = {
@@ -55,11 +53,6 @@ const MIN_SECRET_LENGTH = 32;
 function value(raw: string | undefined): string | undefined {
   const trimmed = raw?.trim();
   return trimmed ? trimmed : undefined;
-}
-
-/** Whether a URL's hostname is this machine, which may use plain http even outside development. */
-export function isLoopback(hostname: string): boolean {
-  return hostname === "localhost" || hostname === "127.0.0.1" || hostname === "[::1]";
 }
 
 /**

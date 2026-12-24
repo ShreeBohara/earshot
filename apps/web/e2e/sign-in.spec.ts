@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
 import { seriousViolations } from "./support/axe";
+import { expect, test } from "./support/test";
 
 // Runs against `next dev` (zero-setup PGlite, no secrets) or a deployed server (BASE_URL).
 const deployed = Boolean(process.env.BASE_URL);

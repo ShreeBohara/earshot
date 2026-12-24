@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { expect, test } from "@playwright/test";
+import { expect, test } from "../support/test";
 import { openFakeCapture, proposalCards, sayWithSpace, waitUntilReady } from "./support";
 
 test.setTimeout(180_000);

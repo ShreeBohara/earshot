@@ -1,10 +1,14 @@
 import { initOpenNextCloudflareForDev } from "@opennextjs/cloudflare";
 import type { NextConfig } from "next";
+import { MODE } from "./lib/auth/mode";
+import { headerRules } from "./lib/security/headers";
 
 const nextConfig: NextConfig = {
   // OpenNext bundles the standalone output; `build:worker` reuses turbo's cached `next build`.
   output: "standalone",
   reactCompiler: true,
+  // The security headers. A page's Content Security Policy comes from proxy.ts (docs/adr/0074).
+  headers: async () => headerRules(MODE),
   // Cache Components stays off until OpenNext marks it stable (docs/adr/0010).
   transpilePackages: [
     "@earshot/ui",

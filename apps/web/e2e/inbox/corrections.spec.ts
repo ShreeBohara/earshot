@@ -1,6 +1,7 @@
-import { expect, type Page, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { seriousViolations } from "../support/axe";
 import { signInAsNewUser } from "../support/sign-in";
+import { expect, test } from "../support/test";
 import { cards, focused, hydrated, settled } from "./support";
 
 // Corrections in the inbox (Phase 5 spec WP13; ADR-0038), over pilot.v1's sample debriefs:

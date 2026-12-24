@@ -18,14 +18,17 @@ export type KeyListItem = {
   /** A line of dates, for example "Added Nov 15, 2026 · last passed a check 3 minutes ago". */
   meta: string;
   status: KeyStatus;
-  /** One line under the dates, for example why Earshot doesn't use this key. */
-  note?: string;
+  /**
+   * Set when Earshot doesn't use the key: why, as a line under the dates. It can only be removed.
+   * Pages may call no provider but the ones in use, so there's no checking it (docs/adr/0074).
+   */
+  unused?: string;
 };
 
 /**
  * Keys as rows: provider, label, last four characters, dates, and one status pill. Each row can
- * be checked again (when `onCheck` is given) and removed, with a confirmation step. Presentational:
- * the caller owns the keys and does the work.
+ * be checked again (when `onCheck` is given and Earshot uses the key) and removed, with a
+ * confirmation step. Presentational: the caller owns the keys and does the work.
  */
 export function KeyList({
   items,
@@ -121,7 +124,7 @@ export function KeyList({
               <p suppressHydrationWarning className="text-muted-foreground text-xs">
                 {item.meta}
               </p>
-              {item.note && <p className="mt-1 text-pretty text-sm">{item.note}</p>}
+              {item.unused && <p className="mt-1 text-pretty text-sm">{item.unused}</p>}
               {problem && (
                 <p
                   className={cn(
@@ -154,7 +157,7 @@ export function KeyList({
                 </>
               ) : (
                 <>
-                  {onCheck && (
+                  {onCheck && !item.unused && (
                     <Button
                       size="sm"
                       variant="ghost"

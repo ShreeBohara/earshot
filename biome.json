@@ -38,6 +38,32 @@
       }
     }
   },
+  "overrides": [
+    {
+      "includes": [
+        "apps/web/e2e/**/*.ts",
+        "!apps/web/e2e/eval/**",
+        "!apps/web/e2e/support/test.ts"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "@playwright/test": {
+                    "importNames": ["test"],
+                    "message": "Import `test` from e2e/support/test: it also fails when the page breaks its own security policy."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
   "assist": {
     "actions": {
       "source": {

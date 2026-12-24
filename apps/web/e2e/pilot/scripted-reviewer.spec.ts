@@ -21,8 +21,9 @@ import {
   pilotOracle,
   reviewerMarkdown,
 } from "@earshot/evals/pilot";
-import { expect, type Locator, type Page, test } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { expectFocusOffBody, focused } from "../inbox/support";
+import { expect, test } from "../support/test";
 import {
   expectNoViolations,
   expectOnlyStaticFiles,

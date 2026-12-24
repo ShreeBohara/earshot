@@ -1,5 +1,6 @@
-import { expect, type Locator, type Page, test } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { signInAsNewUser } from "../support/sign-in";
+import { expect, test } from "../support/test";
 
 /**
  * Each fake line is spread over 1.2 s of audio from the start of its press

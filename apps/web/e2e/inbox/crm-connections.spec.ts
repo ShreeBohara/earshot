@@ -1,5 +1,5 @@
 import { readFile, stat } from "node:fs/promises";
-import { expect, type Page, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import type {
   ConnectionSettings,
   ConnectionSummary,
@@ -7,6 +7,7 @@ import type {
 import { seriousViolations, settled } from "../support/axe";
 import { LOCAL_ORIGIN } from "../support/ports";
 import { DEV_SERVER_LOG, signInAsNewUser } from "../support/sign-in";
+import { expect, test } from "../support/test";
 
 test.setTimeout(180_000);
 test.skip(Boolean(process.env.BASE_URL), "Uses the local sign-in server and a synthetic CRM.");

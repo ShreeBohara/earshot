@@ -1,7 +1,8 @@
-import { expect, type Page, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { seriousViolations } from "./support/axe";
 import { saveKeyTheOldWay } from "./support/old-keys";
 import { signInAgain, signInAsNewUser, signOut } from "./support/sign-in";
+import { expect, test } from "./support/test";
 
 // Runs against the zero-setup dev server (in-process PGlite, no secrets, so no vault). Each test
 // signs up its own user from the magic link the server prints, so not against a deployed
