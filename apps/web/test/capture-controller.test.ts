@@ -1174,6 +1174,15 @@ describe("CaptureController when a hands-free debrief goes quiet (ADR 0062)", ()
     t.controller.dispose();
   });
 
+  it("asks when the rep is done with one of the session's companies, by name", async () => {
+    const t = await handsFree({ ...FINISHED, turns: [{ text: "That's all from Acme." }] }, 1);
+    expect(view(t)).toMatchObject({ allDone: "said", suspended: false });
+    t.controller.dispose();
+    const other = await handsFree({ ...FINISHED, turns: [{ text: "That's it for legal." }] }, 1);
+    expect(view(other).allDone).toBeNull();
+    other.controller.dispose();
+  });
+
   it("asks after half a minute of quiet, and stops listening after a minute", async () => {
     const t = await handsFree(FINISHED, 1);
     await t.clock.advance(26_000);

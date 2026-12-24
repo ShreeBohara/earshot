@@ -25,6 +25,7 @@ import {
   uuidv7,
 } from "@earshot/core";
 import type { ProviderId, StoredKeyMeta } from "@earshot/keys";
+import { saysDone } from "@earshot/understanding/closing";
 import { buildLinkIndex, type LinkIndex } from "@earshot/understanding/link";
 import {
   type CaptureMode,
@@ -80,7 +81,7 @@ import type { ReviewWriter } from "../inbox/sinks";
 import type { CreateSessionResponse, VoiceRouteError } from "../voice/types";
 import type { CaptureAccount } from "./accounts";
 import type { ActivityKind, ActivityRow } from "./activity";
-import { type AllDoneReason, QuietWatch, saysDone } from "./all-done";
+import { type AllDoneReason, QuietWatch } from "./all-done";
 import { createSession, mintCredential } from "./api";
 import type { SpokenConfirmations } from "./audio-out";
 import { turnOutcomeText, VOICE_ERROR_COPY } from "./copy";
@@ -1073,7 +1074,8 @@ export class CaptureController {
         this.#countTurn(live, engine, event, at);
         const said = this.#saying?.turnId === event.turnId ? this.#saying.text : "";
         this.#saying = null;
-        if (saysDone(said)) this.#quiet.saidDone(); // hands-free only: otherwise it isn't running
+        live.index ??= buildLinkIndex(live.begin.entities);
+        if (saysDone(said, live.index)) this.#quiet.saidDone(); // hands-free only: otherwise it isn't running
         return;
       }
       case "level":

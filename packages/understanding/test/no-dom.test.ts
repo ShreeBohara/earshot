@@ -18,6 +18,7 @@ const ENTRIES = [
   "src/witness/index.ts",
   "src/normalize/index.ts",
   "src/faithfulness.ts",
+  "src/closing.ts",
   "src/tiers/index.ts",
   "src/timeline/index.ts",
   "src/correct/index.ts",

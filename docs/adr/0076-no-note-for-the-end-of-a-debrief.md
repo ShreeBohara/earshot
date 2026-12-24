@@ -1,0 +1,42 @@
+# ADR 0076. Make no note for words that only end the debrief
+
+## Status
+
+Accepted (2026-12-23). It adds to ADR-0062 ("All done?") and runs beside ADR-0071 (no contact card for what the CRM holds).
+
+## Context
+
+"That's all from Blue Harbor" says nothing to record, but some models make a note of it: in one live check of Groq's free default model, three of the five wrong cards were this. Two of them also asked which record they belonged to. Claude Haiku made none on the same lines, so a prompt that works for one model doesn't settle it for all.
+
+Hands-free already knew the phrases that end a debrief ("That's everything"), but not with a customer's name after them.
+
+## Decision
+
+**A note is dropped when its words only end the debrief, end one company's part of it, or move on to the next.** `withoutClosingNotes` does it in code, for every model, in the browser before the answer goes to the edge.
+
+**What counts,** clause by clause, give or take an "okay", a "today" or a "thanks":
+
+- the phrases ADR-0062 lists: "that's everything", "that's it", "I'm done"
+- "that's all", "that's it" or "that's everything", then from, for, on or about, then a company
+- "that wraps up", then a company
+- "let's move on", or "moving on to", "on to", "next up is" or "next is", then a company
+
+**A company is a name or alias the session holds as one, or its first words, at least two** ("Quiet Stone" for "Quiet Stone Dental"). It has a capital, and nothing after it. So "That's all they'll pay this year", "That's it for the pilot" and "That wraps up their budget" keep their notes.
+
+**In doubt, the note stays.** All of these must hold:
+
+- Every clause of the sentences the note quotes is on the list. The whole sentences are read, so "That's it" cut from "That's it for the pilot, they're out" keeps its note.
+- The note's own text says nothing else either, unless the whole turn is on the list.
+- It isn't a question.
+
+"Moving on from Blue Harbor" and "We're done with Blue Harbor" aren't listed: both may mean giving the customer up.
+
+**One list serves both** (`@earshot/understanding/closing`). Hands-free now also asks "All done?" after "That's all from Blue Harbor". It doesn't after "Moving on to Tidewater", which starts something.
+
+## Consequences
+
+- A rep who sums up one customer and goes on to the next sees "All done?" in between. Talking takes it away, as before, but listening now pauses after 10 s of quiet there instead of 60 s.
+- "That's it for Blue Harbor", said alone to mean the customer is lost, makes no note.
+- A customer the CRM doesn't hold, or whose name was misheard, keeps the note.
+- A session started before ADR-0071's `held` field existed keeps every card, these included.
+- The pilot's committed set was built before this rule, so its builder leaves the rule off, as for ADR-0071.
