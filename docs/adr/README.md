@@ -78,3 +78,4 @@ Earshot records architectural decisions as short MADR files, one per decision. S
 | [0072](0072-invite-only-accounts.md) | On a hosted Earshot, let only invited people create an account, and nobody new when there's no list | Accepted |
 | [0073](0073-saved-keys-belong-to-a-person.md) | Keep each person's saved AI keys apart in a shared browser, offer to remove them at sign-out, and remove them with the account | Accepted |
 | [0074](0074-content-security-policy.md) | Let a page run only Earshot's own scripts and call only the services in use, with a nonce per response and one list of provider addresses | Accepted |
+| [0076](0076-no-note-for-the-end-of-a-debrief.md) | Make no note for words that only end the debrief or move on from a company, and ask "All done?" after them too | Accepted |

@@ -3,6 +3,7 @@
 // faithfulness check, and from WP9 the second witness's comparison (`witnessTurn`); from Phase 5
 // (WP10) the debrief's recap at the end (`runRecap`). Runs in workerd and Node. Cassettes and test scenarios live in `@earshot/agent/testing`, which
 // production code doesn't import.
+export { withoutClosingNotes } from "./closing-notes";
 export { matchEntity } from "./entities";
 export {
   type CallFailure,

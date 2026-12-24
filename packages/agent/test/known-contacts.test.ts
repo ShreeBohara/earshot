@@ -175,6 +175,71 @@ describe("a contact card that repeats the CRM", () => {
   });
 });
 
+describe("a company quoted loosely", () => {
+  const FIELDS = { name: "Erin Vale", title: "facilities manager", company: "Blue Harbor" };
+  const kept = async (text: string, company: string, more: Fields = {}) => {
+    const draft = contact({ ...FIELDS, ...more }, { company });
+    return (await left(text, [draft])).length > 0;
+  };
+
+  it("is still the person's own, so the card goes", async () => {
+    const text =
+      "Blue Harbor in Denver, spelled B L U E. Their facilities manager, Erin Vale, came.";
+    for (const quote of [
+      "Blue Harbor in Denver",
+      "Blue Harbor in Denver, spelled B L U E",
+      "Their",
+      "Their facilities manager",
+      "Their facilities manager, Erin Vale",
+    ]) {
+      expect(await kept(text, quote), quote).toBe(false);
+    }
+  });
+
+  it("may be its short name, with the CRM's full one on the card", async () => {
+    const text = "Met Erin Vale, facilities manager at Blue Harbor.";
+    expect(await kept(text, "Blue Harbor", { company: "Blue Harbor Analytics" })).toBe(false);
+  });
+
+  it("keeps a card that says something new", async () => {
+    const text = "Blue Harbor in Denver. Their plant director, Erin Vale, came.";
+    expect(await kept(text, "Blue Harbor in Denver", { title: "plant director" })).toBe(true);
+    const email = "Blue Harbor in Denver. Their facilities manager, Erin Vale, is at ev@h.example.";
+    expect(await kept(email, "Their", { email: "ev@h.example" })).toBe(true);
+  });
+
+  it("keeps the card when the words may name a new employer", async () => {
+    for (const [text, quote] of [
+      // One the session doesn't hold, and one it does.
+      ["Blue Harbor called. Erin Vale, facilities manager, is at Quillmark.", "Quillmark"],
+      ["Blue Harbor called. Erin Vale, facilities manager, is at quillmark.", "at quillmark"],
+      ["Blue Harbor and Tidewater met. Their facilities manager, Erin Vale, came.", "Their"],
+      ["Erin Vale, facilities manager, is with Tidewater in Reno.", "Tidewater in Reno"],
+      ["Blue Harbor called. Their Quillmark facilities manager is Erin Vale.", "Their Quillmark"],
+      // A new employer the session doesn't hold, outside the quote and with no word for a change.
+      [
+        "Blue Harbor renewed. Their facilities manager, Erin Vale, accepted a role at Quillmark.",
+        "Their",
+      ],
+      [
+        "Blue Harbor in Denver. Erin Vale, facilities manager, goes to Quillmark.",
+        "Blue Harbor in Denver",
+      ],
+      // The person's own company isn't named at all.
+      ["Quillmark called. Their facilities manager, Erin Vale, came.", "Their"],
+      // Words for a change, anywhere in the turn.
+      [
+        "Erin Vale, facilities manager, left Blue Harbor for Quillmark.",
+        "Blue Harbor for Quillmark",
+      ],
+      ["Blue Harbor in Denver. Erin Vale was their facilities manager, not any more.", "their"],
+      ["Erin Vale, former facilities manager at Blue Harbor in Denver.", "Blue Harbor in Denver"],
+    ] as const) {
+      expect(await kept(text, quote), text).toBe(true);
+    }
+  });
+});
+
 describe("a contact card that stays", () => {
   const stays = async (text: string, fields: Fields, options?: Parameters<typeof left>[2]) =>
     expect(await dropped(text, fields, options), text).toBe(false);

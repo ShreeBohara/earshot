@@ -11,6 +11,7 @@ import {
   type UtteranceFinalV2,
 } from "@earshot/core";
 import type { AskProgress } from "./ask";
+import { withoutClosingNotes } from "./closing-notes";
 import { directProviderFetch } from "./direct";
 import { ExtractionError } from "./errors";
 import { createProposalExtractor } from "./extractor";
@@ -48,7 +49,8 @@ export type DeviceCall = {
       openAccount: string | null;
       /**
        * What the CRM holds on the session's contacts, and the session so far. With it, a contact
-       * card that only repeats the CRM is left out of the answer (ADR-0071).
+       * card that only repeats the CRM is left out of the answer (ADR-0071), and so is a note that
+       * only ends the debrief (ADR-0076).
        */
       known?: Pick<KnownContactsContext, "held" | "session" | "earlier">;
     }
@@ -58,7 +60,7 @@ export type DeviceCall = {
 /** The most LLM requests one result may report, over every run. */
 const MAX_REQUESTS = 6;
 
-/** The model's drafts, less the contact cards the CRM makes pointless. All of them if that fails. */
+/** The model's drafts, less the cards that would say nothing new. All of them if that fails. */
 async function cardsToSend(
   drafts: readonly ToolProposal[],
   input: DeviceCall,
@@ -66,7 +68,8 @@ async function cardsToSend(
   if (input.turnId === null || !input.known) return drafts;
   const { utterances, callTime, timeZone, known } = input;
   try {
-    return await withoutKnownContacts(drafts, { ...known, utterances, callTime, timeZone });
+    const said = withoutClosingNotes(drafts, { utterances, session: known.session });
+    return await withoutKnownContacts(said, { ...known, utterances, callTime, timeZone });
   } catch {
     return drafts;
   }
