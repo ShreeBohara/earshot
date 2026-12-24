@@ -263,7 +263,7 @@ jobs:
             --target production --sha "$GITHUB_SHA" --directory "$RUNNER_TEMP/earshot-deploy"
       # These logs are public. run:quietly shows what a command said only when it fails, without the
       # deploy's settings or an email address (scripts/run-quietly.ts).
-      - name: Migrate dev (the seed-only parent of previews) and production
+      - name: Migrate production, and first dev (the seed-only parent of previews) if there is one
         env:
           DEV_URL: ${{ secrets.DATABASE_URL_DEV_DIRECT }}
           PROD_URL: ${{ secrets.DATABASE_URL_PRODUCTION_DIRECT }}
@@ -274,7 +274,7 @@ jobs:
             pnpm --silent run:quietly packages/db pnpm db:migrate
             pnpm --silent run:quietly packages/db pnpm db:stamp "$2"
           }
-          migrate "$DEV_URL" dev
+          if [ -n "$DEV_URL" ]; then migrate "$DEV_URL" dev; fi
           migrate "$PROD_URL" production
       # The flush queues must exist before the edge Worker that binds them deploys (docs/adr/0024).
       - name: Create the flush queues if they're missing
