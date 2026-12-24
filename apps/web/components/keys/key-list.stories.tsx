@@ -124,7 +124,7 @@ export const RemoveWithConfirmation: Story = {
   },
 };
 
-/** A key saved for a provider debriefs don't run on: still listed, still removable, with the reason. */
+/** A key saved for a provider debriefs don't run on: listed with the reason, and only removable. */
 export const NotUsed: Story = {
   args: {
     items: [
@@ -135,7 +135,8 @@ export const NotUsed: Story = {
         last4: "k3Wd",
         meta: "Added Nov 12, 2026",
         status: { kind: "checked", at: "2026-11-15T12:00:00Z" },
-        note: "Not used: AssemblyAI doesn’t let a browser start live transcription. Debriefs use Deepgram.",
+        unused:
+          "Not used: AssemblyAI doesn’t let a browser start live transcription. Debriefs use Deepgram.",
       },
     ],
   },
@@ -144,6 +145,7 @@ export const NotUsed: Story = {
     await expect(
       canvas.getByRole("button", { name: "Remove the AssemblyAI key “default”" }),
     ).toBeEnabled();
+    await expect(canvas.queryByRole("button", { name: /Check again/ })).not.toBeInTheDocument();
   },
 };
 

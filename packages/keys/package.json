@@ -15,8 +15,10 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },
+  "dependencies": {
+    "@earshot/core": "workspace:*"
+  },
   "devDependencies": {
-    "@earshot/core": "workspace:*",
     "@earshot/tsconfig": "workspace:*",
     "@types/node": "catalog:",
     "fake-indexeddb": "^6.2.0",

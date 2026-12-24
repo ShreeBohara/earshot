@@ -1,5 +1,6 @@
-import { expect, type Page, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { seriousViolations } from "../support/axe";
+import { expect, test } from "../support/test";
 import { captureStatus, openFakeCapture, transcript, waitUntilReady } from "./support";
 
 const microphone = (page: Page) => page.getByRole("button", { name: "Microphone" });

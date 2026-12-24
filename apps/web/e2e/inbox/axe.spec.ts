@@ -1,5 +1,6 @@
-import { expect, type Page, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { seriousViolations } from "../support/axe";
+import { expect, test } from "../support/test";
 import {
   CARDS,
   card,

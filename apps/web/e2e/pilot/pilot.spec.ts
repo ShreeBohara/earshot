@@ -1,7 +1,8 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { analyzePilot, PilotResults } from "@earshot/evals/pilot";
-import { expect, type Page, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { expectFocusOffBody } from "../inbox/support";
+import { expect, test } from "../support/test";
 import {
   decideFocused,
   expectNoViolations,

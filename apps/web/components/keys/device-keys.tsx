@@ -205,10 +205,10 @@ export function DeviceKeysPanel() {
   const keys = device.state.keys;
   const items: KeyListItem[] = keys.map((key) => {
     const id = slotId(key.provider, key.label);
-    const note = unusedKeyNote(key.provider);
+    const unused = unusedKeyNote(key.provider);
     return {
       id,
-      ...(note ? { note } : {}),
+      ...(unused ? { unused } : {}),
       providerName: providerName(key.provider),
       label: key.label,
       last4: key.last4,

@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { expect, type Locator, type Page, test } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { seriousViolations } from "./support/axe";
+import { expect, test } from "./support/test";
 
 // /demo is a static page: no account, no key, no edge Worker, no provider. It runs against
 // `next dev` or a deployed preview (BASE_URL) alike. Most tests play the recorded session at 8×,

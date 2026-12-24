@@ -1,6 +1,7 @@
-import { expect, type Page, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { seriousViolations } from "../support/axe";
 import { signInAsNewUser, signOut } from "../support/sign-in";
+import { expect, test } from "../support/test";
 import { openFakeCapture, proposalCards, sayWithSpace, waitUntilReady } from "./support";
 
 // Evidence clips (Phase 5 spec WP9; ADR-0036) with Chrome's fake microphone: the capture screen says

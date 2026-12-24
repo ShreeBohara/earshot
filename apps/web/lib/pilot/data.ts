@@ -1,7 +1,6 @@
 // What /pilot shows (Phase 5 spec WP7 step 2; ADR-0039): pilot.v1's sessions as the inbox holds
-// debriefs, built once at build time from the set's logs, its manifest, and the demo CRM, so the
-// page ships plain data and needs no database, account, or server. Pure: the page runs it while
-// it's prerendered, and the tests run it on the committed files.
+// debriefs, built once from the set's logs, its manifest, and the demo CRM, so the page ships plain
+// data and needs no database, account, or edge Worker. Pure: the tests run it on the committed files.
 import type { EventEnvelope, FieldValue } from "@earshot/core";
 import { defaultProjections, fromJsonl, type ProposalView, replay } from "@earshot/events";
 import type { InboxEntity, InboxProposal, InboxSession } from "@/lib/inbox/types";

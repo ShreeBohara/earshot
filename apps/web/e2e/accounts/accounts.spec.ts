@@ -1,6 +1,7 @@
-import { expect, type Locator, type Page, test } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { seriousViolations, settled } from "../support/axe";
 import { signInAsNewUser } from "../support/sign-in";
+import { expect, test } from "../support/test";
 
 // The account pages (Phase 7 WP3): the sample account histories (accounts.v1) from the accounts
 // list's empty state; the list, searched as you type; an account's header, with where each value

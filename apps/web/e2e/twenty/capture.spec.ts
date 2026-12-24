@@ -1,9 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
-import { expect, test } from "@playwright/test";
 import { sayWithSpace, waitUntilReady } from "../capture/support";
 import { hydrated } from "../inbox/support";
 import { signInAsNewUser } from "../support/sign-in";
+import { expect, test } from "../support/test";
 
 test("a mirrored Twenty company receives exactly the note and association approved in the browser", async ({
   page,

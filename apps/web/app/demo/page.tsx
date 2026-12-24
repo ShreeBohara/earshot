@@ -18,10 +18,11 @@ export const metadata: Metadata = {
     "A recorded debrief replayed into CRM proposals, with the evidence behind every field.",
 };
 
-// Built once and served as static HTML: no database, no account, no key, no edge Worker, and no
-// provider. The session log is bundled as a string (the *.jsonl rule in next.config.ts); the
-// browser plays it over time, and the whole-session summary is replayed here at build time.
-export const dynamic = "force-static";
+// No database, no account, no key, no edge Worker, and no provider. The session log is bundled as a
+// string (the *.jsonl rule in next.config.ts); the browser plays it over time, and the whole-session
+// summary is replayed here, once, when the page is first asked for.
+const demo = buildDemo(demoLog);
+const log = fromJsonl(demoLog);
 
 const TYPE_LABELS: Record<string, string> = {
   note: "Note",
@@ -222,8 +223,6 @@ function WholeSession({ demo }: { demo: Demo }) {
 }
 
 export default function DemoPage() {
-  const demo = buildDemo(demoLog);
-  const log = fromJsonl(demoLog);
   const { session } = demo;
   const providers = session.providers as {
     speechToText?: { provider: string; model: string };

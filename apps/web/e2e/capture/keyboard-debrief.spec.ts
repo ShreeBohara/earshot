@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
 import { seriousViolations } from "../support/axe";
+import { expect, test } from "../support/test";
 import {
   LINES,
   openFakeCapture,

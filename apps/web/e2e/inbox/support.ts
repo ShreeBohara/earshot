@@ -1,5 +1,6 @@
-import { expect, type Locator, type Page, test } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { signInAsNewUser } from "../support/sign-in";
+import { expect, test } from "../support/test";
 
 /**
  * The test debriefs' proposals (packages/events/fixtures/samples, which Settings → Data loads under

@@ -1,6 +1,12 @@
 // Session creation and direct browser speech credentials.
 import type { SessionProviders } from "@earshot/core";
-import { type TempCredential, VoiceError } from "@earshot/voice";
+import { PROVIDER_ENDPOINTS } from "@earshot/core/provider-endpoints";
+import {
+  ASSEMBLYAI_ORIGIN,
+  DEEPGRAM_ORIGIN,
+  type TempCredential,
+  VoiceError,
+} from "@earshot/voice";
 import type {
   CreateSessionResponse,
   MintProvider,
@@ -70,13 +76,13 @@ export async function mintCredential(
   if (input.provider === "deepgram")
     return {
       provider: "deepgram",
-      url: "wss://api.deepgram.com",
+      url: DEEPGRAM_ORIGIN,
       credential: input.key,
       expiresAt,
     };
   let response: Response;
   try {
-    response = await fetchImpl("https://streaming.assemblyai.com/v3/token?expires_in_seconds=60", {
+    response = await fetchImpl(`${PROVIDER_ENDPOINTS.assemblyai.token}?expires_in_seconds=60`, {
       headers: { authorization: input.key },
       credentials: "omit",
       mode: "cors",
@@ -108,7 +114,7 @@ export async function mintCredential(
     });
   return {
     provider: "assemblyai",
-    url: "wss://streaming.assemblyai.com",
+    url: ASSEMBLYAI_ORIGIN,
     credential: body.token,
     expiresAt,
   };

@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "../support/test";
 import { HOLD_MS, openFakeCapture, waitUntilReady } from "./support";
 
 test.setTimeout(180_000);

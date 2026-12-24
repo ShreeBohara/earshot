@@ -12,12 +12,13 @@
 // answer (CONFIGURE_ALREADY_PENDING), so updates go one at a time, and a newer list replaces one
 // still waiting. An update with no answer counts as applied after a grace period, and a late failure
 // still raises an error event.
+import { PROVIDER_ENDPOINTS } from "@earshot/core/provider-endpoints";
 import { VoiceError } from "../errors";
 import { type CloseMeaning, stringField, WebSocketSttConnection } from "./connection";
 import { DEEPGRAM_KEYTERM_LIMITS, prepareKeyterms } from "./keyterms";
 
 /** The base URL the token route answers with; Nova-3 appends /v1/listen and Flux /v2/listen. */
-export const DEEPGRAM_ORIGIN = "wss://api.deepgram.com";
+export const DEEPGRAM_ORIGIN = new URL(PROVIDER_ENDPOINTS.deepgram.nova3Stream).origin;
 
 /** The subprotocols that carry the user’s Deepgram key directly. */
 export function deepgramProtocols(deviceKey: string): readonly string[] {

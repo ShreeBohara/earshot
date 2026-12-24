@@ -16,6 +16,7 @@
 // Settled by WP1, not here: which parameter selects Universal-Streaming English (`speechModel`),
 // whether to wait for formatted turns (`formatTurns`), and the close codes for a refused token or
 // the free tier's stream limit.
+import { PROVIDER_ENDPOINTS } from "@earshot/core/provider-endpoints";
 import { TARGET_SAMPLE_RATE } from "../capture/dsp";
 import type { SttAdapter, SttConnection, SttConnectOptions, SttLimits } from "./adapter";
 import {
@@ -32,7 +33,7 @@ import { type ProviderWord, toUtterances } from "./normalize";
 import { type Clock, createBrowserSocket, type SocketFactory, systemClock } from "./socket";
 
 /** The base URL the token route answers with; the adapter appends ASSEMBLYAI_PATH. */
-export const ASSEMBLYAI_ORIGIN = "wss://streaming.assemblyai.com";
+export const ASSEMBLYAI_ORIGIN = new URL(PROVIDER_ENDPOINTS.assemblyai.stream).origin;
 export const ASSEMBLYAI_PATH = "/v3/ws";
 /** The price table's name for the model. */
 export const ASSEMBLYAI_MODEL = "universal-streaming-english";

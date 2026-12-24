@@ -127,7 +127,7 @@ Nothing in WP9 called Groq or any other paid API. The tests use a fake `fetch`, 
 **Bad**
 
 - The user's long-lived Groq key is in the page's memory for each request, as device keys are when they're decrypted for a mint, and leaves the browser for a third party. ADR-0002's short-lived-credential rule doesn't hold for this provider.
-- A Content Security Policy, if one is added, must allow `connect-src https://api.groq.com`.
+- The Content Security Policy has to allow Groq's transcription address. It does, from the list the code uses ([ADR-0074](0074-content-security-policy.md)).
 - A witness for a turn still running holds its message on the client, and its ack on `SessionDO`, until extraction finishes. A deploy in between loses both, and the client resends them in order.
 - Groq bills 10 s per request, so short turns cost more than their audio. Taps under 1 s are skipped for that reason, among others.
 - `end` can wait up to 12 s on a slow witness, and a slower one is lost when `SessionDO` refuses it after `end`.

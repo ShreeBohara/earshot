@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "../support/test";
 
 test.skip(Boolean(process.env.BASE_URL), "Local development route");
 test.use({ timezoneId: "America/Los_Angeles" });

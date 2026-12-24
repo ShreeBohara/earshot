@@ -40,7 +40,7 @@ The second witness (ADR-0029) adds a second audio path. Still no media server, a
 - **A second provider, browser-direct.** With the rep's consent, asked once per device, each turn's audio also goes from the browser to Groq's Whisper, which transcribes it without the keyterm bias. Only the transcript reaches Earshot, through the session socket.
 - **Batches, not a stream.** The page posts one WAV per turn once the turn ends: from the press to the release plus 200 ms, or, hands-free, the audio since the last turn, capped at 120 s.
 - **A long-lived key, not a minted one.** Groq has no short-lived credential, so the page sends the rep's own Groq key in an `Authorization` header on each request, which Groq's CORS allows. This is the one exception to the short-lived tokens in this ADR's title. On this path the key never goes through Earshot (ADR-0021's Phase 4 amendment), and threat model v1.2 covers the exposure: an XSS could use it, as it could the other device keys.
-- **A future Content Security Policy** must allow `connect-src https://api.groq.com`.
+- **The Content Security Policy** allows the addresses in `packages/core/src/provider-endpoints.ts`, Groq's among them ([ADR-0074](0074-content-security-policy.md)).
 
 ## More information
 

@@ -1,6 +1,6 @@
-import { expect, test } from "@playwright/test";
 import { seriousViolations } from "../support/axe";
 import { signInAsNewUser } from "../support/sign-in";
+import { expect, test } from "../support/test";
 import { cards, hydrated, reviewsSent, settled } from "./support";
 
 // A card with no record, given one in the inbox (ADR-0035's and ADR-0038's amendments): the sample

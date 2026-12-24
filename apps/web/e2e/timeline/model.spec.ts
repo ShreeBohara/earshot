@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
 import { seriousViolations } from "../support/axe";
+import { expect, test } from "../support/test";
 
 // The model reader on /local/timeline (Phase 7 WP1; ADR 0057), on its development-only scripted
 // model (`?model=scripted`): no key, no provider. The answer comes back through `answerOnDevice`

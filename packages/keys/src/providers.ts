@@ -1,4 +1,6 @@
-// The AI providers a user can bring a key for, and how to check that a key works.
+// The AI providers a user can bring a key for, and how to check that a key works. The addresses are
+// @earshot/core's, shared with the pages' Content Security Policy (docs/adr/0074).
+import { PROVIDER_ENDPOINTS } from "@earshot/core/provider-endpoints";
 
 export const PROVIDER_IDS = [
   "openai",
@@ -37,7 +39,7 @@ export const PROVIDERS: Readonly<Record<ProviderId, Provider>> = {
     name: "OpenAI",
     use: "llm+speech",
     validate: {
-      url: "https://api.openai.com/v1/models",
+      url: PROVIDER_ENDPOINTS.openai.models,
       headers: (key) => ({ authorization: `Bearer ${key}` }),
     },
   },
@@ -46,7 +48,7 @@ export const PROVIDERS: Readonly<Record<ProviderId, Provider>> = {
     name: "Anthropic",
     use: "llm",
     validate: {
-      url: "https://api.anthropic.com/v1/models",
+      url: PROVIDER_ENDPOINTS.anthropic.models,
       headers: (key) => ({ "x-api-key": key, "anthropic-version": "2023-06-01" }),
     },
   },
@@ -55,7 +57,7 @@ export const PROVIDERS: Readonly<Record<ProviderId, Provider>> = {
     name: "Google Gemini",
     use: "llm+speech",
     validate: {
-      url: "https://generativelanguage.googleapis.com/v1beta/models",
+      url: PROVIDER_ENDPOINTS.gemini.models,
       headers: (key) => ({ "x-goog-api-key": key }),
     },
   },
@@ -64,7 +66,7 @@ export const PROVIDERS: Readonly<Record<ProviderId, Provider>> = {
     name: "Groq",
     use: "llm",
     validate: {
-      url: "https://api.groq.com/openai/v1/models",
+      url: PROVIDER_ENDPOINTS.groq.models,
       headers: (key) => ({ authorization: `Bearer ${key}` }),
     },
   },
@@ -76,7 +78,7 @@ export const PROVIDERS: Readonly<Record<ProviderId, Provider>> = {
       // Deepgram's management API refuses browsers (no CORS, checked 2026-12-21), so this asks its
       // transcription endpoint, which allows them, to transcribe nothing: a refused key is a
       // readable 401, and an accepted one a complaint about the missing audio, which costs nothing.
-      url: "https://api.deepgram.com/v1/listen?model=nova-3",
+      url: `${PROVIDER_ENDPOINTS.deepgram.listen}?model=nova-3`,
       method: "POST",
       incomplete: true,
       headers: (key) => ({ authorization: `Token ${key}`, "content-type": "audio/wav" }),
@@ -87,7 +89,7 @@ export const PROVIDERS: Readonly<Record<ProviderId, Provider>> = {
     name: "AssemblyAI",
     use: "stt",
     validate: {
-      url: "https://api.assemblyai.com/v2/transcript?limit=1",
+      url: `${PROVIDER_ENDPOINTS.assemblyai.transcripts}?limit=1`,
       headers: (key) => ({ authorization: key }),
     },
   },
@@ -96,7 +98,7 @@ export const PROVIDERS: Readonly<Record<ProviderId, Provider>> = {
     name: "Speechmatics",
     use: "stt",
     validate: {
-      url: "https://asr.api.speechmatics.com/v2/jobs?limit=1",
+      url: `${PROVIDER_ENDPOINTS.speechmatics.jobs}?limit=1`,
       headers: (key) => ({ authorization: `Bearer ${key}` }),
     },
   },

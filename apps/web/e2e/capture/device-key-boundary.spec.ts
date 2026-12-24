@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "../support/test";
 import { openFakeCapture, proposalCards, sayWithSpace, waitUntilReady } from "./support";
 
 test("an offline device model produces a reviewed draft and recap without a credential on any Earshot request or frame", async ({

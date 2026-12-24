@@ -1,6 +1,7 @@
-import { expect, type Page, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { seriousViolations } from "../support/axe";
 import { signInAsNewUser } from "../support/sign-in";
+import { expect, test } from "../support/test";
 
 // The second witness's consent (Phase 4 spec decision 8): asked once per device, only when a
 // Groq key is on it, with "yes" preselected; Settings → Capture changes the answer. Nothing here

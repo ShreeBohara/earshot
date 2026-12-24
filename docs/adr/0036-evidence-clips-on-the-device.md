@@ -120,7 +120,7 @@ The account menu's Sign out stops capture (so no turn of a running debrief is ke
 **Bad**
 
 - Clips outlive their 24 hours on a device where Earshot isn't opened again: they're never played after it, but deleted only at the next open.
-- An XSS on Earshot's origin could play clips, as it could use the device keys; there's no Content Security Policy until Phase 10.
+- An XSS on Earshot's origin could play clips, as it could use the device keys. Since [ADR-0074](0074-content-security-policy.md) a Content Security Policy stops a script that gets into a page from running.
 - A sign-out that doesn't go through the account menu (a session that expires, or one signed out from another device) doesn't clear clips at once. They stay encrypted until Earshot next opens in that browser. Then they're deleted if they belong to anyone but the viewer, or expire within 24 hours if they're the viewer's own.
 - A clip that couldn't be written (a full disk, a quota), and a debrief recorded here while clips were off, read later as "No audio on this device. It stays where you recorded it."
 - The page has a second polite live region besides the toaster, against ADR-0035's single one, though it speaks only when a clip is pressed and sits outside `<main>`.

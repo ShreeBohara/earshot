@@ -77,3 +77,4 @@ Earshot records architectural decisions as short MADR files, one per decision. S
 | [0071](0071-no-card-for-what-the-crm-holds.md) | Make no contact card when every field on it is what the CRM already holds, checked in the browser against fingerprints | Accepted |
 | [0072](0072-invite-only-accounts.md) | On a hosted Earshot, let only invited people create an account, and nobody new when there's no list | Accepted |
 | [0073](0073-saved-keys-belong-to-a-person.md) | Keep each person's saved AI keys apart in a shared browser, offer to remove them at sign-out, and remove them with the account | Accepted |
+| [0074](0074-content-security-policy.md) | Let a page run only Earshot's own scripts and call only the services in use, with a nonce per response and one list of provider addresses | Accepted |

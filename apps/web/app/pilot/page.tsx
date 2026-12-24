@@ -24,12 +24,10 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-// Built once and served as static HTML, like /demo: no database, account, edge Worker, or
-// provider. pilot.v1's logs and manifest are bundled as text (the *.jsonl rule in next.config.ts)
-// and docs/pilot/consent.md as text (the *.md rule), and both are read here at build time. The
-// participant's number comes from ?p= in the browser, and their progress stays in the tab.
-export const dynamic = "force-static";
-
+// Like /demo: no database, account, edge Worker, or provider. pilot.v1's logs and manifest are
+// bundled as text (the *.jsonl rule in next.config.ts) and docs/pilot/consent.md as text (the *.md
+// rule), and both are read here, once, when the page is first asked for. The participant's number
+// comes from ?p= in the browser, and their progress stays in the tab.
 const LOGS: Readonly<Record<string, string>> = {
   "s01.jsonl": s01,
   "s02.jsonl": s02,
@@ -44,7 +42,9 @@ const LOGS: Readonly<Record<string, string>> = {
   "practice.jsonl": practice,
 };
 
+const data = buildPilotData({ manifest, logs: LOGS, crm: { companies, contacts, deals } });
+const consent = consentBlocks(consentMarkdown);
+
 export default function PilotPage() {
-  const data = buildPilotData({ manifest, logs: LOGS, crm: { companies, contacts, deals } });
-  return <PilotApp data={data} consent={consentBlocks(consentMarkdown)} />;
+  return <PilotApp data={data} consent={consent} />;
 }

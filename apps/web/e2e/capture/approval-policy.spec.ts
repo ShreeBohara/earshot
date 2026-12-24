@@ -1,6 +1,6 @@
-import { expect, test } from "@playwright/test";
 import { seriousViolations } from "../support/axe";
 import { signInAsNewUser } from "../support/sign-in";
+import { expect, test } from "../support/test";
 import { captureStatus, proposalCards, sayWithSpace, transcript, waitUntilReady } from "./support";
 
 // next dev compiles each page on first visit, and each line is held in real time.

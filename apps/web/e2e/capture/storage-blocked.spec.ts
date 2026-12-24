@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "../support/test";
 import { openFakeCapture, proposalCards, sayWithSpace, waitUntilReady } from "./support";
 
 // A browser that blocks site storage throws on reading `window.localStorage` itself. The tray reads
