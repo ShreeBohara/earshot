@@ -48,8 +48,10 @@ const BESIDE = [
 /** The clauses, in full words: "They're" is "They are", and an "um" or a word said twice is gone. */
 const clausesOf = (text: string): string[] =>
   text
-    .replace(/[’]/g, "'")
-    .replace(/,?\s*\b(?:uh|um|er|you know)\b,?/giu, "")
+    // One space at a time from here on, so no pattern below has a run of them to go over again.
+    .replace(/\s+/g, " ")
+    .replace(/’/g, "'")
+    .replace(/,? ?\b(?:uh|um|er|you know)\b,?/giu, "")
     .replace(/\b(\p{L}+) \1\b/giu, "$1")
     .replace(/n't\b/gu, " not")
     .replace(/'re\b/gu, " are")

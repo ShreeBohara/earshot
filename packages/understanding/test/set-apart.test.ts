@@ -38,7 +38,7 @@ describe("onlySetsApart", () => {
 
   it("answers at once, however long the clause", () => {
     const started = performance.now();
-    for (const words of ["in of ", "In of ", "Quill in ", "the at "]) {
+    for (const words of ["in of ", "In of ", "Quill in ", "the at ", "    ", "you "]) {
       const run = words.repeat(5_000);
       for (const text of [`nothing for ${run}?!`, `nothing for ${run}`, `${run}is a different`]) {
         expect(onlySetsApart(text.replace("?", ""))).toBe(false);
