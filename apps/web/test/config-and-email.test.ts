@@ -7,13 +7,8 @@ import {
   secretValues,
   socialProviderIds,
 } from "@/lib/auth/config";
-import {
-  createMagicLinkSender,
-  EmailDeliveryError,
-  EmailUnavailableError,
-  RESEND_ENDPOINT,
-} from "@/lib/auth/email";
-import { memoryLogger, TEST_SECRET } from "./support/harness";
+import { createMagicLinkSender, EmailDeliveryError, RESEND_ENDPOINT } from "@/lib/auth/email";
+import { TEST_SECRET } from "./support/harness";
 
 const URL_TO_SEND = "https://earshot.example/api/auth/magic-link/verify?token=TOKENxyzTOKENxyz";
 
@@ -137,49 +132,24 @@ describe("OAuth providers on the sign-in page", () => {
 describe("createMagicLinkSender", () => {
   it("prints the link in development, marked development-only", async () => {
     const printed: string[] = [];
-    const log = memoryLogger();
     const send = createMagicLinkSender({
       mode: "development",
       email: null,
-      log,
       ttlMinutes: 5,
       devConsole: (text) => printed.push(text),
     });
 
-    await send({ email: "ana@acme.example", url: URL_TO_SEND });
+    await send?.({ email: "ana@acme.example", url: URL_TO_SEND });
 
     expect(printed).toHaveLength(1);
     expect(printed[0]).toContain("DEVELOPMENT ONLY");
     expect(printed[0]).toContain(URL_TO_SEND);
-    // The address stays out even of the dev console; the server log gets nothing.
+    // The address stays out even of the dev console.
     expect(printed[0]).not.toContain("ana@acme.example");
-    expect(log.lines).toEqual([]);
   });
 
-  it("refuses to send in production without a provider, and never writes the link anywhere", async () => {
-    const printed: string[] = [];
-    const log = memoryLogger();
-    const consoleCalls: unknown[] = [];
-    for (const method of ["log", "info", "warn", "error", "debug"] as const) {
-      vi.spyOn(console, method).mockImplementation((...args) => void consoleCalls.push(args));
-    }
-    const send = createMagicLinkSender({
-      mode: "production",
-      email: null,
-      log,
-      ttlMinutes: 5,
-      devConsole: (text) => printed.push(text),
-    });
-
-    const failure = await send({ email: "ana@acme.example", url: URL_TO_SEND }).catch((e) => e);
-
-    expect(failure).toBeInstanceOf(EmailUnavailableError);
-    expect(String(failure.message)).toMatch(/RESEND_API_KEY and EMAIL_FROM/);
-    expect(String(failure.message)).not.toContain("TOKEN");
-    expect(printed).toEqual([]);
-    const everything = JSON.stringify([log.lines, consoleCalls]);
-    expect(everything).not.toContain("TOKENxyz");
-    expect(everything).not.toContain("ana@acme.example");
+  it("is no sender at all in production without a provider", () => {
+    expect(createMagicLinkSender({ mode: "production", email: null, ttlMinutes: 5 })).toBeNull();
   });
 
   it("posts the message to Resend with the API key, and only the recipient", async () => {
@@ -187,12 +157,11 @@ describe("createMagicLinkSender", () => {
     const send = createMagicLinkSender({
       mode: "production",
       email: { resendApiKey: "re_key", from: "Earshot <sign-in@mail.example>" },
-      log: memoryLogger(),
       ttlMinutes: 5,
       fetch: fetchMock as unknown as typeof fetch,
     });
 
-    await send({ email: "ana@acme.example", url: URL_TO_SEND });
+    await send?.({ email: "ana@acme.example", url: URL_TO_SEND });
 
     const [endpoint, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
     expect(endpoint).toBe(RESEND_ENDPOINT);
@@ -211,12 +180,11 @@ describe("createMagicLinkSender", () => {
     const send = createMagicLinkSender({
       mode: "production",
       email: { resendApiKey: "re_key", from: "a@mail.example" },
-      log: memoryLogger(),
       ttlMinutes: 5,
       fetch: fetchMock as unknown as typeof fetch,
     });
 
-    const failure = await send({ email: "ana@acme.example", url: URL_TO_SEND }).catch((e) => e);
+    const failure = await send?.({ email: "ana@acme.example", url: URL_TO_SEND }).catch((e) => e);
 
     expect(failure).toBeInstanceOf(EmailDeliveryError);
     expect(failure.message).toBe("The email provider refused the message (HTTP 422)");
@@ -226,13 +194,12 @@ describe("createMagicLinkSender", () => {
     const send = createMagicLinkSender({
       mode: "production",
       email: { resendApiKey: "re_key", from: "a@mail.example" },
-      log: memoryLogger(),
       ttlMinutes: 5,
       fetch: (async () => {
         throw new Error(`connect failed for ${URL_TO_SEND}`);
       }) as unknown as typeof fetch,
     });
-    const failure = await send({ email: "ana@acme.example", url: URL_TO_SEND }).catch((e) => e);
+    const failure = await send?.({ email: "ana@acme.example", url: URL_TO_SEND }).catch((e) => e);
     expect(failure).toBeInstanceOf(EmailDeliveryError);
     expect(failure.message).not.toContain("TOKEN");
   });

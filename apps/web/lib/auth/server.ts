@@ -18,13 +18,9 @@ import type { Logger } from "../log";
 import { betterAuthLog } from "./better-auth-log";
 import type { AuthConfig } from "./config";
 import { COOKIE_PREFIX } from "./cookies";
-import {
-  createMagicLinkSender,
-  EmailDeliveryError,
-  EmailUnavailableError,
-  type SendMagicLink,
-} from "./email";
+import { createMagicLinkSender, EmailDeliveryError, type SendMagicLink } from "./email";
 import { FRESH_SESSION_SECONDS } from "./fresh";
+import { type AttemptLimiter, emailUnavailable, gate } from "./gate";
 import { NOT_INVITED, signUpRefusal, UNVERIFIED_EMAIL } from "./invites";
 import { signInMethodFor } from "./sign-in-method";
 import { allowMagicLinkFor } from "./throttle";
@@ -43,7 +39,8 @@ export const MAGIC_LINKS_PER_ADDRESS = { max: 5, windowMs: 10 * 60 * 1000 };
 
 /**
  * Per client IP and path, stored in Postgres so every Worker isolate shares the counters
- * (rate_limit, migration 0011). Paths are relative to /api/auth.
+ * (rate_limit, migration 0011). Paths are relative to /api/auth. With Cloudflare's limiter bound,
+ * the gate does this counting instead (./gate.ts, docs/adr/0078).
  */
 export const RATE_LIMIT_RULES = {
   // Read-only and frequent; limiting it would cost a database round trip per call for nothing.
@@ -82,6 +79,8 @@ export type AuthDeps = {
   fetch?: typeof fetch;
   /** Overrides the default: on in production, off in development. */
   rateLimit?: boolean;
+  /** Cloudflare's rate limiter, where the Worker has one. */
+  limiter?: AttemptLimiter | undefined;
 };
 
 export function createAuth({
@@ -92,6 +91,7 @@ export function createAuth({
   sendMagicLink,
   fetch,
   rateLimit,
+  limiter,
 }: AuthDeps) {
   const limited = rateLimit ?? config.mode === "production";
   const send =
@@ -99,7 +99,6 @@ export function createAuth({
     createMagicLinkSender({
       mode: config.mode,
       email: config.email,
-      log,
       ttlMinutes: MAGIC_LINK_TTL_SECONDS / 60,
       ...(fetch ? { fetch } : {}),
     });
@@ -207,12 +206,23 @@ export function createAuth({
     // Where a failed sign-in goes when the request that began it named no page. Better Auth's own
     // error page is off-brand and quotes its codes.
     onAPIError: { errorURL: `${config.baseURL}/sign-in` },
+    account: {
+      // Starting a GitHub or Google sign-in keeps its state in an encrypted cookie, so it needs no
+      // database. Only somebody the provider vouches for gets that far (docs/adr/0078).
+      storeStateStrategy: "cookie",
+    },
     rateLimit: {
       enabled: limited,
       storage: "database",
       window: 60,
       max: 100,
-      customRules: { ...RATE_LIMIT_RULES },
+      customRules: limiter
+        ? {
+            // Longer than Cloudflare's limiter can count. A link is stored in the database anyway.
+            ...(send ? { "/sign-in/magic-link": RATE_LIMIT_RULES["/sign-in/magic-link"] } : {}),
+            "/**": false,
+          }
+        : { ...RATE_LIMIT_RULES },
     },
     advanced: {
       cookiePrefix: COOKIE_PREFIX,
@@ -224,11 +234,18 @@ export function createAuth({
     // Level and scrubbed message only; of any arguments, just an Error's name and code.
     logger: { level: "warn", log: betterAuthLog(log) },
     plugins: [
+      gate({
+        baseURL: config.baseURL,
+        limiter: limited ? limiter : undefined,
+        emailLinks: Boolean(send),
+        log,
+      }),
       magicLink({
         expiresIn: MAGIC_LINK_TTL_SECONDS,
         // Only a hash of each token is stored, so a database leak reveals no working links.
         storeToken: "hashed",
         sendMagicLink: async ({ email, url }) => {
+          if (!send) throw emailUnavailable();
           const allowed =
             !limited ||
             (await allowMagicLinkFor(db, email, {
@@ -243,12 +260,6 @@ export function createAuth({
           try {
             await send({ email, url });
           } catch (error) {
-            if (error instanceof EmailUnavailableError) {
-              throw new APIError("SERVICE_UNAVAILABLE", {
-                code: "EMAIL_UNAVAILABLE",
-                message: "Email sign-in isn't available on this server. Sign in another way.",
-              });
-            }
             if (error instanceof EmailDeliveryError) {
               // The message is ours: it carries the provider's HTTP status and nothing else.
               log.error(`magic link not sent: ${error.message}`);

@@ -60,6 +60,7 @@ The inbox’s write preview and delivery states live in `apps/web/lib/sync` and 
 - **The security policy** (`apps/web/lib/security/policy.ts`, ADR-0074) refuses whatever isn't listed, under `next dev` too:
   - A page that calls a new address or loads a new kind of file needs a line there. An AI provider's address goes in `packages/core/src/provider-endpoints.ts`, which the provider code reads too.
   - No page can be static. Its scripts would have no nonce, and the browser would refuse them. `build:worker` fails on one.
+- **Sign-in endpoints** (`apps/web/lib/auth/gate.ts`, ADR-0078): Better Auth's endpoints answer 404 to a browser until they're on the list there. A test tries them all as a stranger, and fails when one that's new to the list queries the database.
 - **Browser tests:**
   - Import `test` and `expect` from `e2e/support/test`, not from Playwright. That `test` also fails when a page breaks its security policy.
   - Playwright's dev servers use ports 3100 and 8787. Set `EARSHOT_WEB_PORT` and `EARSHOT_EDGE_PORT` to run two checkouts at once. Run with `CI=1` so a busy port fails instead of reusing another checkout's server.

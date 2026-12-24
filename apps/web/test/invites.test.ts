@@ -271,8 +271,6 @@ describe("other ways in, on a hosted build", { timeout: 120_000 }, () => {
     const auth = hostedAuth(INVITED);
     const noState = await auth.handler(authRequest("/callback/github?code=x", { origin: HOSTED }));
     expect(landsOn(noState)).toBe(`${HOSTED}/sign-in?error=state_not_found`);
-    const direct = await auth.handler(authRequest("/error?error=anything", { origin: HOSTED }));
-    expect(landsOn(direct)).toBe(`${HOSTED}/sign-in?error=anything`);
   });
 });
 

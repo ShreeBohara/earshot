@@ -3,16 +3,10 @@
 // response. The one exception is `next dev` without an email provider, where it's printed to the
 // developer's own terminal, marked as development-only.
 
-import type { Logger } from "../log";
 import type { AuthConfig, Mode } from "./config";
 
 export type MagicLinkMessage = { email: string; url: string };
 export type SendMagicLink = (message: MagicLinkMessage) => Promise<void>;
-
-/** Production has no email provider configured. Signing in by email is unavailable. */
-export class EmailUnavailableError extends Error {
-  override name = "EmailUnavailableError";
-}
 
 /** The provider refused or couldn't be reached. Carries the HTTP status, never the request. */
 export class EmailDeliveryError extends Error {
@@ -24,7 +18,6 @@ export const RESEND_ENDPOINT = "https://api.resend.com/emails";
 type SenderOptions = {
   mode: Mode;
   email: AuthConfig["email"];
-  log: Logger;
   /** How long the link stays valid, for the email's wording. */
   ttlMinutes: number;
   fetch?: typeof fetch;
@@ -71,17 +64,16 @@ function defaultDevConsole(text: string) {
  * Picks how magic links leave the server:
  * - Resend's HTTP API when RESEND_API_KEY and EMAIL_FROM are set, in any mode;
  * - otherwise, in development, the server console, clearly marked development-only;
- * - otherwise (production), nowhere: sending throws EmailUnavailableError, so the sign-in request
- *   fails closed with a clear error and the link is never written anywhere.
+ * - otherwise (production), nowhere: there's no sender, so the gate (./gate.ts) refuses a request
+ *   for a link with a clear error, and no link is made.
  */
 export function createMagicLinkSender({
   mode,
   email,
-  log,
   ttlMinutes,
   fetch: fetchImpl = globalThis.fetch,
   devConsole = defaultDevConsole,
-}: SenderOptions): SendMagicLink {
+}: SenderOptions): SendMagicLink | null {
   if (email) {
     return async ({ email: to, url }) => {
       const message = magicLinkEmail(url, ttlMinutes);
@@ -126,10 +118,5 @@ export function createMagicLinkSender({
     };
   }
 
-  return async () => {
-    log.error("magic link not sent: RESEND_API_KEY and EMAIL_FROM are not set");
-    throw new EmailUnavailableError(
-      "Email sign-in isn't configured on this server: set RESEND_API_KEY and EMAIL_FROM.",
-    );
-  };
+  return null;
 }

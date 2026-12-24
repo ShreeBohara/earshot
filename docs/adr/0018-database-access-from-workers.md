@@ -57,7 +57,7 @@ A production build must run in workerd, through `pnpm preview` or a deploy. `nex
 - Opening a WebSocket costs more round trips than one HTTP query, on every request that does tenant work.
 - Every request that creates a pool has to end it.
 - There are two ways to reach the database. Code must pick the right one, and `withTenant` over `neon-http` fails at run time, not at compile time.
-- Requests that touch the database pay the WebSocket handshake once each. Rate-limited auth endpoints add two or three queries for the limiter (ADR-0006).
+- Requests that touch the database pay the WebSocket handshake once each. Counting email links adds two or three queries, and so does counting on any auth endpoint of a server without Cloudflare's rate limiter (ADR-0078).
 
 ## More information
 
