@@ -107,6 +107,10 @@ describe("production configs", () => {
     expect(() => renderEdge({ ...edgeTemplate, workflows: [] }, target, "abc1234")).toThrow(/SYNC/);
   });
 
+  it("minify the web Worker, and give its old versions no address of their own", () => {
+    expect(web).toMatchObject({ minify: true, preview_urls: false });
+  });
+
   it("use the base names", () => {
     expect(web.name).toBe("earshot-web");
     expect(service(web, "EDGE")).toBe("earshot-edge");

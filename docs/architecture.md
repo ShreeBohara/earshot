@@ -77,7 +77,7 @@ flowchart LR
   NeonP -->|"parent of"| Dev
 ```
 
-The `/api/health` route on each web Worker checks two paths: web to edge to Durable Object, and web to Postgres. The database check reads the branch name stored in the database, which shows the Worker is connected to the right branch.
+The `/api/health` route on each web Worker checks web to edge to Durable Object. Asked with `?db=1`, as a deploy's smoke test asks it, it checks web to Postgres too: it reads the branch name stored in the database, which shows the Worker is connected to the right branch. A plain visit leaves the database alone, because it would wake it.
 
 When a PR closes, the web Worker, the edge Worker, and the Neon branch are deleted, in that order. A daily janitor removes anything left behind, and Neon branch expiry is the last backstop.
 

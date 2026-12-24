@@ -65,5 +65,5 @@ class HealthResponse(BaseModel):
     version: str
     env: str
     edge: Annotated[Edge, Field(title='EdgeHealth')]
-    db: Annotated[Db, Field(title='DbHealth')]
+    db: Annotated[Db | None, Field(title='DbHealth')] = None
     audit: Annotated[Audit | None, Field(title='AuditHealth')] = None

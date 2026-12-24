@@ -32,14 +32,17 @@ const AuditHealth = z
   })
   .meta({ title: "AuditHealth" });
 
-/** Response of `GET /api/health`: proves web → edge → Durable Object and web → Postgres. */
+/**
+ * Response of `GET /api/health`: proves web → edge → Durable Object, and with `?db=1` web → Postgres.
+ */
 export const HealthResponse = z
   .strictObject({
     status: z.enum(["ok", "degraded"]),
     version: z.string(),
     env: z.string(),
     edge: EdgeHealth,
-    db: DbHealth,
+    /** Only with `?db=1`: asking the database wakes it when it's asleep. */
+    db: DbHealth.optional(),
     /** Reported, not part of `status`: optional because older web Workers don't send it. */
     audit: AuditHealth.optional(),
   })
