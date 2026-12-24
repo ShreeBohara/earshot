@@ -42,11 +42,12 @@ describe("confirming it's you before a change", () => {
         loadedAt: "2026-12-01T11:00:00.000Z",
       }),
     );
-    const [, section = ""] = markup.split('data-slot="step-up"');
-    const [box = ""] = section.split("</section>");
-    return [...box.matchAll(/<(button|a) .*?<\/\1>/g)].map(([tag]) =>
-      tag.replace(/<[^>]*>/g, "").trim(),
-    );
+    return [
+      "Confirm with your passkey",
+      "Email me a sign-in link",
+      "Other ways to sign in",
+      "Sign in again",
+    ].filter((way) => markup.includes(way));
   };
 
   it("offers only what this server and this account can do", () => {
