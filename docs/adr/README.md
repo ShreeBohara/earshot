@@ -81,3 +81,4 @@ Earshot records architectural decisions as short MADR files, one per decision. S
 | [0075](0075-let-the-database-sleep.md) | Look for lost sync jobs and CRM changes only while somebody is using Earshot, and once an hour otherwise, so the database can sleep | Accepted |
 | [0076](0076-no-note-for-the-end-of-a-debrief.md) | Make no note for words that only end the debrief or move on from a company, and ask "All done?" after them too | Accepted |
 | [0077](0077-a-part-is-not-the-price.md) | Never set a deal's amount to one part of its price, or its stage to one nobody said | Accepted |
+| [0080](0080-contacts-and-deals-name-their-company.md) | Give every contact and deal in the copy the id of its company, for HubSpot from a page's associations read together, and for accounts already connected from one more full read | Accepted |

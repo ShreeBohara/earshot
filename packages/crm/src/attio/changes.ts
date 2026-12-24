@@ -4,8 +4,25 @@ import { CrmError } from "../errors";
 import { call, invalid, type Kind, kinds, list, obj, path, ref, slug, str, uuid } from "./api";
 import { current, read } from "./values";
 
+/** The attribute that links a person or a deal to its company. */
+const link = { contact: "company", deal: "associated_company" } as const;
+
+/**
+ * The company a person or a deal belongs to. Attio answers it with the record's other values, as a
+ * reference: https://docs.attio.com/rest-api/attribute-types/attribute-types-record-reference
+ * Both attributes hold one company as Attio makes them. Should a workspace's hold several, the
+ * lowest id is the one, so that every scan gives the same answer.
+ */
+function companyOf(k: keyof typeof link, row: Record<string, unknown>): string | null {
+  const companies = current(row, link[k]).flatMap((v) =>
+    v.target_object === slug.company ? [uuid(v.target_record_id)] : [],
+  );
+  return companies.sort()[0] ?? null;
+}
+
 function changed(k: Kind, row: Record<string, unknown>, ctx: CrmContext): CrmChange {
   const values: Record<string, FieldValue> = {};
+  if (k !== "company") values.companyId = companyOf(k, row);
   const columns =
     k === "deal"
       ? { stage: "stage", amount: "value", closeDate: "close_date" }

@@ -1,10 +1,12 @@
 // The conformance suite fails adapters it should (Phase 6 WP2's mutation tests): one that lands a
 // write twice on a retry, one that leaks the credential in an error, one that ignores a page
-// boundary in `changes`, and one whose `requests()` isn't what `execute` sends. Each is MemoryCrm's
-// own adapter with one thing broken; the unbroken adapter passes the same checks, as the control.
+// boundary in `changes`, one that loses which company a record belongs to, and one whose
+// `requests()` isn't what `execute` sends. Each is MemoryCrm's own adapter with one thing broken;
+// the unbroken adapter passes the same checks, as the control.
 import { describe, expect, it } from "vitest";
 import {
   type CrmAdapter,
+  type CrmChange,
   CrmError,
   type CrmValue,
   outcomeRef,
@@ -150,7 +152,38 @@ describe("the suite fails an adapter that ignores a page boundary in changes", (
 
   it("passes it unbroken", async () => {
     const control = await suiteWith({}, unbroken);
-    expect(await outcomes(control.checks("changes"))).toEqual([null]);
+    expect(await outcomes(control.checks("changes"))).toEqual([null, null]);
+  });
+});
+
+describe("the suite fails an adapter that loses the company of a contact or a deal", () => {
+  /** An adapter whose changes hold what `values` makes of each record's. */
+  const reporting =
+    (values: (from: CrmChange["values"]) => CrmChange["values"]) =>
+    (adapter: CrmAdapter): CrmAdapter => ({
+      ...adapter,
+      async changes(cursor, ctx) {
+        const page = await adapter.changes(cursor, ctx);
+        return { ...page, changes: page.changes.map((c) => ({ ...c, values: values(c.values) })) };
+      },
+    });
+
+  it("fails when the link is left out", async () => {
+    const broken = await suiteWith(
+      {},
+      reporting(({ companyId: _, ...rest }) => rest),
+    );
+    const [, failure] = await outcomes(broken.checks("changes"));
+    expect(failure).toMatch(/the linked contact's companyId: expected undefined/);
+  });
+
+  it("fails when a record with no company doesn't say so", async () => {
+    const broken = await suiteWith(
+      {},
+      reporting(({ companyId, ...rest }) => (companyId == null ? rest : { companyId, ...rest })),
+    );
+    const [, failure] = await outcomes(broken.checks("changes"));
+    expect(failure).toMatch(/the companyId of a contact with no company: expected undefined/);
   });
 });
 

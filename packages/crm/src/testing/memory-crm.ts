@@ -1310,7 +1310,12 @@ export function memoryCrmAdapter(config: {
         ref: refFrom(record),
         kind: record.kind,
         name: recordName(record.object, record.properties),
-        values: mirrorValues(record.object, record.properties, record.labels.dealstage ?? null),
+        values: {
+          ...mirrorValues(record.object, record.properties, record.labels.dealstage ?? null),
+          ...(record.object === "company"
+            ? {}
+            : { companyId: record.associations.find((a) => a.object === "company")?.id ?? null }),
+        },
         at: record.modifiedAt,
       }));
       return { changes, cursor: body.next ?? cursor ?? "", more: body.more };

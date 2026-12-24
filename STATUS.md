@@ -79,6 +79,8 @@ Before anybody but the owner can reach a hosted copy, it has to be safe for them
 
 A hosted copy also has to cost little while nobody uses it (from December 23, 2026). The database used to be opened every minute, so it could never sleep. Now Earshot looks for lost deliveries and CRM changes every minute only while somebody is there, and otherwise once an hour. Tested with simulated outages, not on a real deployment. [Decision](docs/adr/0075-let-the-database-sleep.md)
 
+Real HubSpot and Attio accounts come next (from December 23, 2026). The local copy of either CRM never said which company a person or a deal belongs to, so their account pages were empty and names weren't matched inside an account. It does now, also for accounts that are already connected. Tested with stand-ins made as strict as the providers' documentation, not on a real account. [Decision](docs/adr/0080-contacts-and-deals-name-their-company.md)
+
 ### Phase 6 gate evidence
 
 | Gate | Observed outcome | Evidence |

@@ -71,6 +71,19 @@ function map(value: CrmValue | undefined): Data {
   return value as Data;
 }
 const json = (v: unknown, status = 200) => Response.json(v, { status });
+/** The attribute that holds a record's company, which its value names by object and record id. */
+const companyAttribute: Partial<Record<CrmObject, string>> = {
+  contact: "company",
+  deal: "associated_company",
+};
+const reference = (company: ExternalRef): Data => ({
+  target_object: "companies",
+  target_record_id: company.id,
+});
+/**
+ * Attio in memory. A record's company is a value of the record, as a record reference:
+ * https://docs.attio.com/rest-api/attribute-types/attribute-types-record-reference
+ */
 export class FakeAttio implements ConformanceHarness {
   readonly stageForm = "id";
   readonly secret = "7e11ad4398b2b1c7bfe421a99d";
@@ -117,7 +130,18 @@ export class FakeAttio implements ConformanceHarness {
         seen = { amount: f.amount, stage: f.stage.stageId, closeDate: f.closeDate };
         break;
     }
-    return { ref: this.add(f.object, p, "company" in f && f.company ? [f.company] : []).ref, seen };
+    const { ref } = this.add(f.object, p);
+    if ("company" in f && f.company) this.link(ref, f.company);
+    return { ref, seen };
+  }
+  /** Links a person or a deal to these companies instead, as an Attio user would. */
+  link(ref: ExternalRef, ...companies: ExternalRef[]) {
+    const r = this.rows.get(ref.id),
+      attribute = companyAttribute[ref.object];
+    if (!r || !attribute) throw Error("fixture missing");
+    r.links = companies;
+    r.properties[attribute] = companies.map(reference);
+    r.updated = new Date().toISOString();
   }
   async edit(ref: ExternalRef, e: FixtureEdit) {
     const r = this.rows.get(ref.id);
@@ -150,6 +174,12 @@ export class FakeAttio implements ConformanceHarness {
   respond(a: HarnessAnswer) {
     this.next = a;
   }
+  /**
+   * What the token may do, as Attio tells: https://docs.attio.com/rest-api/endpoint-reference/meta/identify
+   * These are the permissions Earshot asks for (docs/adr/0051).
+   */
+  scope =
+    "record_permission:read-write object_configuration:read user_management:read note:read-write task:read-write";
   refusedContext = () => ({ ...this.context(), fetch: async () => json({ active: false }) });
   context(): CrmContext {
     return { connection, fetch: async (req) => this.fetch(req) };
@@ -173,10 +203,10 @@ export class FakeAttio implements ConformanceHarness {
     const s = (Object.keys(objects) as Slug[]).find((s) => objects[s] === k);
     if (!s) throw Error("invalid fixture object");
     const values = Object.fromEntries(
-      Object.entries(p).map(([field, value]) => [
+      Object.entries(fields[s]).map(([field, attribute_type]) => [
         field,
-        (value == null ? [] : Array.isArray(value) ? value : [value]).map((v) => {
-          const base = { active_from: r.updated, active_until: null };
+        [p[field] ?? []].flat().map((v) => {
+          const base = { active_from: r.updated, active_until: null, attribute_type };
           if (field === "stage") return { ...base, status: { id: { status_id: v } } };
           if (field === "email_addresses")
             return { ...base, email_address: typeof v === "string" ? v : map(v).email_address };
@@ -215,7 +245,7 @@ export class FakeAttio implements ConformanceHarness {
     if (u.pathname === "/v2/self")
       return json({
         active: true,
-        scope: "note:read-write task:read-write",
+        scope: this.scope,
         workspace_id: connection.accountId,
         workspace_name: "Example",
         token_level: "workspace",

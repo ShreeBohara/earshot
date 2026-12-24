@@ -1,5 +1,7 @@
 # ADR-0044. HubSpot CRM adapter on the 2026-09 API
 
+Amended on December 23, 2026: a page of changes also reads which company each contact and deal belongs to. [ADR-0080](0080-contacts-and-deals-name-their-company.md)
+
 ## Status
 
 Implemented and tested against local HTTP fixtures. A credentialed HubSpot run and OAuth setup remain open. The Worker registry can import `hubspotAdapter()` from `@earshot/crm/hubspot`.

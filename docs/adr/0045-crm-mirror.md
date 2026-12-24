@@ -1,6 +1,6 @@
 # 0045. Poll the verified CRM connection into the local mirror
 
-Amended on December 23, 2026: the minute cron no longer polls. `WatchDO`'s checks read the CRMs of the workspaces in use, page after page for up to 45 seconds. [ADR-0075](0075-let-the-database-sleep.md)
+Amended on December 23, 2026: the minute cron no longer polls. `WatchDO`'s checks read the CRMs of the workspaces in use, page after page for up to 45 seconds. [ADR-0075](0075-let-the-database-sleep.md) Every CRM's contacts and deals now name their company, as Twenty's did. [ADR-0080](0080-contacts-and-deals-name-their-company.md)
 
 ## Decision
 

@@ -9,6 +9,7 @@ import { normalizeName } from "@earshot/understanding/names";
 import { expect } from "vitest";
 import type {
   CrmAdapter,
+  CrmChange,
   CrmContext,
   CrmSchema,
   PlannedWrite,
@@ -907,6 +908,19 @@ export function conformanceSuite(
 
   // ── 8. Changes ──
 
+  /** Every change since a cursor, and the cursor after them. */
+  const readAll = async (from: string | null) => {
+    const seen: CrmChange[] = [];
+    let cursor = from;
+    for (let page = 0; page < 1_000; page += 1) {
+      const next = await adapter().changes(cursor, ctx());
+      seen.push(...next.changes);
+      cursor = next.cursor;
+      if (!next.more) return { seen, cursor };
+    }
+    throw new Error("changes never said there were no more");
+  };
+
   const changes: CheckGroup = {
     id: "changes",
     title: "changes",
@@ -917,24 +931,6 @@ export function conformanceSuite(
           : "records made, edited, and deleted come back in order, across page boundaries, none lost or repeated",
         null,
         async () => {
-          const readAll = async (from: string | null) => {
-            const seen: { ref: ExternalRef; kind: string; name: string | null; at: string }[] = [];
-            let cursor = from;
-            for (let page = 0; page < 1_000; page += 1) {
-              const next = await adapter().changes(cursor, ctx());
-              seen.push(
-                ...next.changes.map((change) => ({
-                  ref: change.ref,
-                  kind: change.kind,
-                  name: change.name,
-                  at: change.at,
-                })),
-              );
-              cursor = next.cursor;
-              if (!next.more) return { seen, cursor };
-            }
-            throw new Error("changes never said there were no more");
-          };
           const start = await readAll(null);
           const run = tag();
           const count = options.changesPageSize * 2 + 1;
@@ -969,6 +965,54 @@ export function conformanceSuite(
           }
           const editedChange = seen.find((item) => item.ref.id === edited.id);
           expect(editedChange?.name, "the edited record's new name").toBe(`Changes ${run} edited`);
+        },
+      ),
+      // The mirror finds an account's people and deals by this one value, so an adapter that leaves
+      // it out empties every account page (docs/adr/0080).
+      check(
+        "a contact and a deal name the company they belong to by its own id, or say they have none",
+        null,
+        async () => {
+          const start = await readAll(null);
+          const run = tag();
+          const company = (await harness.make({ object: "company", name: `Linked ${run}` })).ref;
+          const contact = (name: string, to: ExternalRef | null) =>
+            harness.make({
+              object: "contact",
+              name: `${name} ${run}`,
+              title: "Buyer",
+              email: `${name.toLowerCase()}.${run}@example.test`,
+              phone: "+13125550102",
+              company: to,
+            });
+          const linked: ExternalRef[] = [(await contact("Linked", company)).ref];
+          const alone: ExternalRef[] = [(await contact("Alone", null)).ref];
+          if (capabilities.objects.deal) {
+            const source = theSchema();
+            const { from } = stagesOf(source, mappingFor(source).mapping.newDeals.pipelineId);
+            const deal = (name: string, to: ExternalRef | null) =>
+              harness.make({
+                object: "deal",
+                name: `${name} ${run}`,
+                stage: from,
+                amount: 1200,
+                closeDate: "2027-03-31",
+                company: to,
+              });
+            linked.push((await deal("Linked deal", company)).ref);
+            alone.push((await deal("Deal alone", null)).ref);
+          }
+
+          const { seen } = await readAll(start.cursor);
+          const companyOf = (ref: ExternalRef) => {
+            const change = seen.find((c) => c.ref.object === ref.object && c.ref.id === ref.id);
+            expect(change, `the ${ref.object} came back`).toBeDefined();
+            return change?.values.companyId;
+          };
+          for (const ref of linked)
+            expect(companyOf(ref), `the linked ${ref.object}'s companyId`).toBe(company.id);
+          for (const ref of alone)
+            expect(companyOf(ref), `the companyId of a ${ref.object} with no company`).toBeNull();
         },
       ),
     ],
