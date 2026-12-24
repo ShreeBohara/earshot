@@ -57,7 +57,7 @@ export function PasskeysPanel({ passkeys, fresh }: { passkeys: PasskeyRow[]; fre
       {passkeys.length === 0 ? (
         <p className="text-muted-foreground text-sm">No passkeys yet.</p>
       ) : (
-        <ul className="flex flex-col divide-y rounded-lg border">
+        <ul className="plate flex flex-col divide-y">
           {passkeys.map((passkey) => (
             <li key={passkey.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
               <KeyRoundIcon aria-hidden="true" className="size-4 text-muted-foreground" />

@@ -188,9 +188,9 @@ The UI matters as much as the backend. Earshot should feel clean, fast, and mode
 - light and dark themes both first-class.
 
 **Built so far:**
-- OKLCH color tokens generated from three inputs, with contrast checks (`packages/tokens`);
+- OKLCH color tokens generated from four inputs, with contrast checks (`packages/tokens`);
 - Base UI components with Storybook stories and axe tests (`packages/ui`);
-- Geist, Geist Mono, and Instrument Serif;
+- the "Plug In" look, in one typeface, on a green ground, where red marks the rep's own words and nothing else ([ADR-0081](docs/adr/0081-red-means-these-words-caused-this.md)). So far it has its colors and type;
 - the WebGL orb, with a still version for reduced motion;
 - review cards that take a record choice on 1 to 3;
 - View Transitions in the capture tray;
@@ -201,7 +201,7 @@ The UI matters as much as the backend. Earshot should feel clean, fast, and mode
 - performance budgets in CI (Lighthouse, INP, and bundle size), planned for Phase 10;
 - visual regression tests (publishing Storybook waited on Chromatic);
 - a ⌘K command palette;
-- evidence threads (hover a field, and a line draws to the words it came from);
+- the cords of the new look, from the rep's words to the field they fill, then the landing page, the review card, the demo and Capture built around them;
 - the session scrubber;
 - the Today screen, which belongs to Phase 7.
 

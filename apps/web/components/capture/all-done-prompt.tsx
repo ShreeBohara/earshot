@@ -94,7 +94,7 @@ export function AllDonePrompt({
       aria-label={title}
       data-slot="all-done"
       className={cn(
-        "flex flex-col gap-4 rounded-xl border border-foreground/20 bg-card p-5 text-card-foreground shadow-sm motion-safe:fade-in-0 motion-safe:slide-in-from-top-1 motion-safe:animate-in motion-safe:duration-200 sm:flex-row sm:items-center",
+        "flex flex-col gap-4 plate p-5 motion-safe:fade-in-0 motion-safe:slide-in-from-top-1 motion-safe:animate-in motion-safe:duration-200 sm:flex-row sm:items-center",
         className,
       )}
     >
@@ -105,7 +105,7 @@ export function AllDonePrompt({
         <Icon className="size-5" />
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <h2 className="font-medium text-lg leading-tight">{title}</h2>
+        <h2 className="headline text-2xl">{title}</h2>
         <p className="text-pretty text-muted-foreground text-sm">{body}</p>
         <p className="hidden text-muted-foreground text-xs sm:block">
           <Kbd>Esc</Kbd> ends it · <Kbd>Space</Kbd> goes on

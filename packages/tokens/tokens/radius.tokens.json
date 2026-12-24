@@ -11,18 +11,27 @@
     "md": {
       "$type": "dimension",
       "$value": {
-        "value": 6,
+        "value": 5,
         "unit": "px"
       }
     },
     "lg": {
       "$type": "dimension",
       "$value": {
-        "value": 10,
+        "value": 7,
         "unit": "px"
-      }
+      },
+      "$description": "Buttons and fields."
     },
     "xl": {
+      "$type": "dimension",
+      "$value": {
+        "value": 10,
+        "unit": "px"
+      },
+      "$description": "Plates: cards, panels, dialogs."
+    },
+    "2xl": {
       "$type": "dimension",
       "$value": {
         "value": 14,

@@ -53,11 +53,11 @@ export function magicLinkEmail(url: string, ttlMinutes: number) {
   ].join("\n");
   const html = `<!doctype html>
 <html lang="en">
-  <body style="margin:0;padding:24px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#1c1917;background:#faf9f7">
+  <body style="margin:0;padding:24px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#0c2a1e;background:#ecf5f1">
     <p style="font-size:16px;margin:0 0 16px">Sign in to Earshot with this link:</p>
-    <p style="margin:0 0 24px"><a href="${escapeHtml(url)}" style="display:inline-block;padding:10px 16px;border-radius:8px;background:#1c1917;color:#faf9f7;text-decoration:none;font-weight:600">Sign in to Earshot</a></p>
-    <p style="font-size:14px;color:#57534e;margin:0 0 8px">It works once and expires in ${ttlMinutes} minutes.</p>
-    <p style="font-size:14px;color:#57534e;margin:0">If you didn't ask to sign in, you can ignore this email.</p>
+    <p style="margin:0 0 24px"><a href="${escapeHtml(url)}" style="display:inline-block;padding:10px 16px;border-radius:7px;background:#0c2a1e;color:#ecf5f1;text-decoration:none;font-weight:600">Sign in to Earshot</a></p>
+    <p style="font-size:14px;color:#385447;margin:0 0 8px">It works once and expires in ${ttlMinutes} minutes.</p>
+    <p style="font-size:14px;color:#385447;margin:0">If you didn't ask to sign in, you can ignore this email.</p>
   </body>
 </html>`;
   return { subject, text, html };

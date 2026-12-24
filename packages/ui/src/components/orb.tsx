@@ -74,8 +74,8 @@ void main() {
 }`;
 
 type Rgb = readonly [number, number, number];
-const FALLBACK_INK: Rgb = [0.15, 0.18, 0.24];
-const FALLBACK_GLOW: Rgb = [0.42, 0.67, 0.92];
+const FALLBACK_INK: Rgb = [0.05, 0.16, 0.12];
+const FALLBACK_GLOW: Rgb = [0.46, 0.58, 0.52];
 
 let colorProbe: CanvasRenderingContext2D | null | undefined;
 
@@ -102,7 +102,7 @@ function themeColors(element: HTMLElement): { ink: Rgb; glow: Rgb } {
   const style = getComputedStyle(element);
   return {
     ink: toRgb(style.getPropertyValue("--es-accent-9").trim(), FALLBACK_INK),
-    glow: toRgb(style.getPropertyValue("--es-proposed-7").trim(), FALLBACK_GLOW),
+    glow: toRgb(style.getPropertyValue("--es-neutral-7").trim(), FALLBACK_GLOW),
   };
 }
 
@@ -326,11 +326,11 @@ function CssOrb({ levels }: { levels: LevelSource }) {
     <div
       ref={blobRef}
       aria-hidden="true"
-      className="absolute inset-[12%] rounded-full bg-[radial-gradient(circle_at_35%_30%,color-mix(in_oklab,var(--es-accent-9)_70%,white),var(--es-accent-9)_65%)] shadow-[0_0_calc(var(--orb-glow,0.2)*40px)_calc(var(--orb-glow,0.2)*12px)_var(--es-proposed-7)]"
+      className="absolute inset-[12%] rounded-full bg-[radial-gradient(circle_at_35%_30%,color-mix(in_oklab,var(--es-accent-9)_70%,white),var(--es-accent-9)_65%)] shadow-[0_0_calc(var(--orb-glow,0.2)*40px)_calc(var(--orb-glow,0.2)*12px)_var(--es-neutral-7)]"
       style={{ transform: "scale(var(--orb-scale, 0.82))" }}
     >
       <div
-        className="absolute inset-0 rounded-full bg-(--es-proposed-7)"
+        className="absolute inset-0 rounded-full bg-(--es-neutral-7)"
         style={{ opacity: "var(--orb-agent, 0)" }}
       />
     </div>
@@ -385,7 +385,7 @@ function StillOrb({ levels }: { levels: LevelSource }) {
         cy="50"
         r={RING_RADIUS}
         fill="none"
-        stroke="var(--es-proposed-9)"
+        stroke="var(--es-accent-9)"
         strokeWidth="4"
         strokeLinecap="round"
         strokeDasharray={RING_LENGTH.toFixed(2)}

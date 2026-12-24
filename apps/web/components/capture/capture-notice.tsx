@@ -21,9 +21,15 @@ import { CaptureLink } from "./link";
 type Tone = "info" | "warning" | "error";
 
 const TONES: Record<Tone, string> = {
-  info: "border-border bg-card text-card-foreground",
-  warning: "border-state-conflict-border bg-state-conflict-bg text-state-conflict-text",
-  error: "border-state-failed-border bg-state-failed-bg text-state-failed-text",
+  info: "plate",
+  warning: "border-state-conflict-border bg-state-conflict-bg",
+  error: "border-state-failed-border bg-state-failed-bg",
+};
+
+const TITLES: Record<Tone, string> = {
+  info: "",
+  warning: "text-state-conflict-text",
+  error: "text-state-failed-text",
 };
 
 /**
@@ -53,9 +59,9 @@ export function CaptureNotice({
       data-slot="capture-notice"
       className={cn("flex gap-3 rounded-xl border p-4", TONES[tone], className)}
     >
-      <Icon aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
+      <Icon aria-hidden="true" className={cn("mt-0.5 size-5 shrink-0", TITLES[tone])} />
       <div className="flex min-w-0 flex-col gap-2">
-        <p className="font-medium">{title}</p>
+        <p className={cn("font-medium", TITLES[tone])}>{title}</p>
         <div className="text-pretty text-sm">{children}</div>
         {action ? <div className="flex flex-wrap gap-2 pt-1">{action}</div> : null}
       </div>

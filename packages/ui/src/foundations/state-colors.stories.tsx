@@ -62,8 +62,9 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /**
- * Earshot reserves color for meaning: blue proposed, amber conflict, green synced, red failed.
- * Each solid is at least 3:1 on the background and its foreground at least 4.5:1 on the solid.
+ * Earshot reserves color for meaning: amber conflict, green synced, violet failed. What is only
+ * proposed has no color yet, and red is the cord's alone. Each solid is at least 3:1 and each text
+ * at least 4.5:1 on every surface.
  * Both themes render side by side (data-theme works on any element), so the page theme is
  * pinned to light.
  */

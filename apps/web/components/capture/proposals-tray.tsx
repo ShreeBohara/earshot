@@ -160,8 +160,9 @@ function TargetDetails({
   return (
     <div className="grid gap-1 text-xs" data-slot="target">
       {target.mention ? (
-        <p className="font-mono text-muted-foreground">
-          <span className="sr-only">Record named as: </span>“{target.mention.quote}”
+        <p className="pb-1 text-sm">
+          <span className="sr-only">Record named as: </span>
+          <span className="evidence">“{target.mention.quote}”</span>
         </p>
       ) : null}
       {candidates.length > 0 ? (
@@ -174,10 +175,7 @@ function TargetDetails({
               {candidate.entityId === null ? "A new record" : nameOf(candidate.entityId)}
               {/* Only odds that compare the records, as on the inbox's card. */}
               {odds ? (
-                <span className="font-mono text-muted-foreground tabular-nums">
-                  {" "}
-                  {percent(candidate.p)}
-                </span>
+                <span className="text-muted-foreground tabular-nums"> {percent(candidate.p)}</span>
               ) : null}
             </li>
           ))}
@@ -203,11 +201,11 @@ function ConflictDetails({ conflicts }: { conflicts: ProposalView["conflicts"] }
           <StatePill state="conflict">{CONFLICT_COPY.pill}</StatePill>
           <span className="text-muted-foreground">
             {CONFLICT_COPY.biased}:{" "}
-            <span className="font-mono text-foreground">“{conflict.biased.text}”</span>
+            <span className="text-foreground">“{conflict.biased.text}”</span>
           </span>
           <span className="text-muted-foreground">
             {CONFLICT_COPY.unbiased}:{" "}
-            <span className="font-mono text-foreground" data-slot="unbiased-reading">
+            <span className="text-foreground" data-slot="unbiased-reading">
               {conflict.unbiased ? `“${conflict.unbiased.text}”` : CONFLICT_COPY.unheard}
             </span>
           </span>
@@ -259,8 +257,8 @@ function ReadOnlyCard({
       onFocus={() => onHighlight?.(proposalId)}
       onBlur={() => onHighlight?.(null)}
       className={cn(
-        "flex flex-col gap-3 rounded-xl border border-l-4 border-l-state-proposed bg-card p-4 text-card-foreground outline-none focus-visible:focus-ring",
-        highlighted && "border-state-proposed-border",
+        "plate flex flex-col gap-3 p-4 outline-none focus-visible:focus-ring",
+        highlighted && "border-foreground",
       )}
     >
       <header className="flex items-start justify-between gap-3">
@@ -303,8 +301,9 @@ function ReadOnlyCard({
                     show(field.value)
                   )}
                   {quote ? (
-                    <span className="block font-mono text-muted-foreground text-xs">
-                      <span className="sr-only">Heard: </span>“{quote}”
+                    <span className="block pt-0.5 pb-1">
+                      <span className="sr-only">Heard: </span>
+                      <span className="evidence">“{quote}”</span>
                     </span>
                   ) : null}
                 </dd>
@@ -486,19 +485,16 @@ function LiveTray({
   return (
     <section aria-labelledby={headingId} className={cn("flex flex-col gap-3", className)}>
       <div className="flex items-baseline justify-between gap-2">
-        <h2 id={headingId} className="font-medium text-sm">
+        <h2 id={headingId} className="headline text-2xl">
           Proposals
         </h2>
         <p className="text-muted-foreground text-xs">
-          <span className="font-mono tabular-nums">{proposals.length}</span>{" "}
+          <span className="tabular-nums">{proposals.length}</span>{" "}
           {proposals.length === 1 ? "proposal" : "proposals"}
         </p>
       </div>
       {review.sealedAt !== null ? (
-        <p
-          className="rounded-xl border bg-muted/40 p-3 text-pretty text-sm"
-          data-slot="handed-over"
-        >
+        <p className="recess p-3 text-pretty text-sm" data-slot="handed-over">
           This debrief is done. Review what&apos;s left in the{" "}
           <CaptureLink
             href="/inbox"
@@ -515,14 +511,14 @@ function LiveTray({
         </p>
       ) : null}
       {shown.length === 0 ? (
-        <p className="rounded-xl border border-dashed p-4 text-muted-foreground text-sm">
+        <p className="recess p-4 text-muted-foreground text-sm">
           Proposed CRM changes appear here, each with the words it came from.
         </p>
       ) : (
         // biome-ignore lint/a11y/noStaticElementInteractions: the list's single-key shortcuts, scoped to it (WCAG 2.1.4)
-        <div className="flex flex-col gap-3" onKeyDown={list.onKeyDown} data-review-list="">
+        <div className="flex flex-col gap-4" onKeyDown={list.onKeyDown} data-review-list="">
           {open.length > 0 ? (
-            <ol aria-labelledby={headingId} className="flex flex-col gap-3">
+            <ol aria-labelledby={headingId} className="flex flex-col gap-4">
               {open.map((proposal) => {
                 const card = list.card(proposal.proposalId);
                 if (!card) return null;
@@ -547,7 +543,7 @@ function LiveTray({
               })}
             </ol>
           ) : (
-            <div className="flex flex-col gap-1 rounded-xl border border-dashed p-4 text-center">
+            <div className="flex flex-col gap-1 recess p-4 text-center">
               <h3
                 ref={list.roving.registerCaughtUp}
                 tabIndex={-1}
@@ -621,20 +617,20 @@ function ReadOnlyTray({
   return (
     <section aria-labelledby={headingId} className={cn("flex flex-col gap-3", className)}>
       <div className="flex items-baseline justify-between gap-2">
-        <h2 id={headingId} className="font-medium text-sm">
+        <h2 id={headingId} className="headline text-2xl">
           Proposals
         </h2>
         <p className="text-muted-foreground text-xs">
-          <span className="font-mono tabular-nums">{proposals.length}</span>{" "}
+          <span className="tabular-nums">{proposals.length}</span>{" "}
           {proposals.length === 1 ? "proposal" : "proposals"}
         </p>
       </div>
       {shown.length === 0 ? (
-        <p className="rounded-xl border border-dashed p-4 text-muted-foreground text-sm">
+        <p className="recess p-4 text-muted-foreground text-sm">
           Proposed CRM changes appear here, each with the words it came from.
         </p>
       ) : (
-        <ol className="flex flex-col gap-3">
+        <ol className="flex flex-col gap-4">
           {shown.map((proposal) => (
             <ViewTransition key={proposal.proposalId} enter="proposal-enter" default="none">
               <li>

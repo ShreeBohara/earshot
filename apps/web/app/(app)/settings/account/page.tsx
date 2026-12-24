@@ -27,7 +27,7 @@ export default async function AccountSettingsPage() {
   return (
     <div className="flex flex-col gap-10">
       <header className="flex flex-col gap-2">
-        <h1 className="font-serif text-4xl tracking-tight">Account</h1>
+        <h1 className="headline text-4xl sm:text-5xl">Account</h1>
         <p className="text-muted-foreground">Your profile, how you sign in, and your data.</p>
       </header>
 

@@ -54,7 +54,7 @@ export function AccountAnswer({
           {view.citations.map((citation, index) => (
             <li
               key={citation.sourceId}
-              className="flex flex-col gap-1 rounded-lg border-state-proposed-border border-s-2 bg-muted/50 px-3 py-2"
+              className="flex flex-col gap-1 border-cord border-s-4 ps-3"
               data-slot="citation"
             >
               <blockquote
@@ -143,7 +143,7 @@ function AskForm({ reader, onAsk }: { reader: ModelReader; onAsk: (question: str
         <label className="mt-1 flex flex-wrap items-center gap-2 text-muted-foreground text-xs">
           Model
           <select
-            className="min-h-8 rounded-md border bg-background px-2 text-foreground text-sm outline-none focus-visible:focus-ring"
+            className="min-h-8 rounded-md border-2 border-input bg-transparent px-2 text-foreground text-sm outline-none focus-visible:focus-ring"
             value={reader.choice?.value ?? ""}
             onChange={(event) => {
               reader.select(event.target.value);
@@ -168,7 +168,7 @@ function AskForm({ reader, onAsk }: { reader: ModelReader; onAsk: (question: str
 function NoForm({ reader }: { reader: ModelReader }) {
   return (
     <p
-      className="flex min-h-28 items-center rounded-lg border border-dashed px-4 py-3 text-muted-foreground text-sm"
+      className="recess flex min-h-28 items-center px-4 py-3 text-muted-foreground text-sm"
       data-slot="ask-no-key"
     >
       {reader.keys.status === "loading" ? (
@@ -224,10 +224,10 @@ export function AccountAsk({
   return (
     <section
       aria-labelledby={`${id}-title`}
-      className="flex flex-col gap-3 rounded-xl border bg-card p-4 text-card-foreground"
+      className="flex flex-col gap-3 plate p-4"
       data-slot="account-ask"
     >
-      <h2 id={`${id}-title`} className="font-medium text-base">
+      <h2 id={`${id}-title`} className="headline text-2xl">
         {ACCOUNT_COPY.ask}
       </h2>
       {reader.choices.length > 0 ? (

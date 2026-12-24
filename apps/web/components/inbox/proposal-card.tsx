@@ -163,8 +163,9 @@ function ThreeWayValue({ row }: { row: ThreeWayRow }) {
 function HeardLine({ heard, play }: { heard: string | null; play: PlayableSpan | undefined }) {
   if (heard) {
     return (
-      <span className="block font-mono text-muted-foreground text-xs">
-        <span className="sr-only">Heard: </span>“{heard}”
+      <span className="block pt-0.5 pb-1">
+        <span className="sr-only">Heard: </span>
+        <span className="evidence">“{heard}”</span>
         {play ? <PlayEvidenceButton span={play} /> : null}
       </span>
     );
@@ -241,7 +242,7 @@ function CorrectionField({ id, correction }: { id: string; correction: Correctio
         value={correction.field}
         disabled={correction.busy || correction.listening}
         onChange={(event) => correction.onField(event.target.value)}
-        className="h-8 w-full min-w-0 rounded-md border border-input bg-transparent px-2 text-sm outline-none focus-visible:focus-ring disabled:opacity-50"
+        className="h-8 w-full min-w-0 rounded-md border-2 border-input bg-transparent px-2 text-sm outline-none focus-visible:focus-ring disabled:opacity-50"
         data-slot="correction-field"
       >
         {correction.fields.map((option) => (
@@ -297,7 +298,7 @@ function CorrectionText({
             event.preventDefault();
             correction.onSubmit(event);
           }}
-          className="h-8 w-full min-w-0 rounded-md border border-input bg-transparent px-2 text-sm outline-none focus-visible:focus-ring disabled:opacity-50 aria-invalid:border-destructive"
+          className="h-8 w-full min-w-0 rounded-md border-2 border-input bg-transparent px-2 text-sm outline-none focus-visible:focus-ring disabled:opacity-50 aria-invalid:border-destructive"
           data-correction-text=""
         />
         {correction.canSpeak ? (
@@ -403,7 +404,7 @@ export function ProposalCard({
       aria-describedby={model.description ? descriptionId : undefined}
       className={cn(
         // The margins keep a focused card clear of the header and the toast as it scrolls in.
-        "flex scroll-mt-24 scroll-mb-36 flex-col gap-3 rounded-xl border bg-card p-4 text-card-foreground outline-none focus-visible:focus-ring",
+        "flex scroll-mt-24 scroll-mb-36 flex-col gap-3 plate p-4 outline-none focus-visible:focus-ring",
         loud && "border-s-4 border-s-state-conflict",
       )}
     >
@@ -426,7 +427,7 @@ export function ProposalCard({
 
       {model.firstPerson ? (
         <p
-          className="flex items-start gap-2 rounded-lg border border-state-conflict-border bg-state-conflict-bg px-3 py-2 text-pretty text-sm text-state-conflict-text"
+          className="flex items-start gap-2 rounded-lg border border-transparent bg-state-conflict-bg px-3 py-2 text-pretty text-sm text-state-conflict-text"
           data-slot="first-person"
         >
           <TriangleAlertIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
@@ -440,8 +441,9 @@ export function ProposalCard({
       ) : null}
 
       {model.mention && !model.firstPerson ? (
-        <p className="font-mono text-muted-foreground text-xs">
-          <span className="sr-only">Record named as: </span>“{model.mention}”
+        <p className="pb-1 text-sm">
+          <span className="sr-only">Record named as: </span>
+          <span className="evidence">“{model.mention}”</span>
           {targetPlay && targetAt === "mention" ? <PlayEvidenceButton span={targetPlay} /> : null}
         </p>
       ) : null}
@@ -529,7 +531,7 @@ export function ProposalCard({
         <fieldset
           ref={correctionRef}
           data-inbox-correction=""
-          className="grid min-w-0 gap-2 rounded-lg border border-dashed p-3"
+          className="recess grid min-w-0 gap-2 p-3"
           onKeyDown={(event) => {
             if (event.key === "Escape") {
               event.preventDefault();

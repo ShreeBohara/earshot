@@ -41,7 +41,7 @@ function Toast({ className, ...props }: ToastPrimitive.Root.Props) {
     <ToastPrimitive.Root
       data-slot="toast"
       className={cn(
-        "group/toast pointer-events-auto absolute end-0 bottom-0 z-[calc(1000-var(--toast-index))] w-full origin-bottom rounded-2xl border bg-popover text-popover-foreground shadow-lg will-change-transform outline-none select-none focus-visible:focus-ring",
+        "group/toast pointer-events-auto absolute end-0 bottom-0 z-[calc(1000-var(--toast-index))] w-full origin-bottom rounded-lg border border-transparent bg-foreground text-background shadow-lg will-change-transform outline-none select-none focus-visible:focus-ring",
         "[--gap:0.75rem] [--height:var(--toast-frontmost-height,var(--toast-height))] [--offset-y:calc(var(--toast-offset-y)*-1+calc(var(--toast-index)*var(--gap)*-1)+var(--toast-swipe-movement-y))] [--peek:0.75rem] [--scale:calc(max(0,1-(var(--toast-index)*0.1)))] [--shrink:calc(1-var(--scale))]",
         "h-(--height) [transform:translateX(var(--toast-swipe-movement-x))_translateY(calc(var(--toast-swipe-movement-y)-(var(--toast-index)*var(--peek))-(var(--shrink)*var(--height))))_scale(var(--scale))] [transition:transform_500ms_cubic-bezier(0.22,1,0.36,1),opacity_500ms,height_150ms]",
         "after:absolute after:start-0 after:top-full after:h-[calc(var(--gap)+1px)] after:w-full after:content-['']",
@@ -72,7 +72,8 @@ function ToastContent({ className, ...props }: ToastPrimitive.Content.Props) {
     <ToastPrimitive.Content
       data-slot="toast-content"
       className={cn(
-        "flex h-full items-center gap-3 overflow-hidden p-4 transition-opacity duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] data-behind:opacity-0 data-expanded:opacity-100 motion-reduce:duration-100",
+        // The bar is ink, so the focus ring of what's in it takes the page's color.
+        "[--ring:var(--background)] flex h-full items-center gap-3 overflow-hidden p-4 transition-opacity duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] data-behind:opacity-0 data-expanded:opacity-100 motion-reduce:duration-100",
         className,
       )}
       {...props}
@@ -94,7 +95,7 @@ function ToastDescription({ className, ...props }: ToastPrimitive.Description.Pr
   return (
     <ToastPrimitive.Description
       data-slot="toast-description"
-      className={cn("text-sm text-muted-foreground", className)}
+      className={cn("text-background/80 text-sm", className)}
       {...props}
     />
   );
@@ -127,7 +128,7 @@ function ToastClose({
       aria-label="Close toast"
       render={render}
       className={cn(
-        "relative shrink-0 text-muted-foreground after:absolute after:-inset-2 after:content-[''] hover:text-foreground",
+        "relative shrink-0 after:absolute after:-inset-2 after:content-[''] hover:bg-background/15",
         className,
       )}
       {...props}
@@ -138,28 +139,42 @@ function ToastClose({
 }
 
 // Toast types speak Earshot's state language: success is synced, warning is conflict, and
-// error is failed.
-const TOAST_ICONS: Record<string, React.ReactNode> = {
-  success: <CircleCheckIcon className="text-state-synced" aria-hidden="true" />,
-  info: <InfoIcon aria-hidden="true" />,
-  warning: <TriangleAlertIcon className="text-state-conflict" aria-hidden="true" />,
-  error: <OctagonXIcon className="text-state-failed" aria-hidden="true" />,
-  loading: <Loader2Icon className="animate-spin motion-reduce:animate-none" aria-hidden="true" />,
+// error is failed. The state's color sits on its own fill, since the bar around it is ink.
+const TOAST_ICONS: Record<string, { icon: React.ReactNode; fill?: string }> = {
+  success: {
+    icon: <CircleCheckIcon aria-hidden="true" />,
+    fill: "bg-state-synced-bg text-state-synced-text",
+  },
+  info: { icon: <InfoIcon aria-hidden="true" /> },
+  warning: {
+    icon: <TriangleAlertIcon aria-hidden="true" />,
+    fill: "bg-state-conflict-bg text-state-conflict-text",
+  },
+  error: {
+    icon: <OctagonXIcon aria-hidden="true" />,
+    fill: "bg-state-failed-bg text-state-failed-text",
+  },
+  loading: {
+    icon: <Loader2Icon className="animate-spin motion-reduce:animate-none" aria-hidden="true" />,
+  },
 };
 
 function ToastIcon({ type }: { type: string | undefined }) {
-  const icon = type ? TOAST_ICONS[type] : undefined;
+  const shown = type ? TOAST_ICONS[type] : undefined;
 
-  if (!icon) {
+  if (!shown) {
     return null;
   }
 
   return (
     <span
       data-slot="toast-icon"
-      className="shrink-0 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4"
+      className={cn(
+        "shrink-0 rounded-full [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4",
+        shown.fill && ["p-1.5", shown.fill],
+      )}
     >
-      {icon}
+      {shown.icon}
     </span>
   );
 }

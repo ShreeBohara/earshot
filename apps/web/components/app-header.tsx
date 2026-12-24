@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { getReviewCount } from "@/lib/inbox/count";
 import { InboxNavLink } from "./inbox-nav-link";
 import { UserMenu } from "./user-menu";
+import { Wordmark } from "./wordmark";
 
 /**
  * "Inbox" with its count, from one count query (lib/inbox/count.ts). It streams in behind the
@@ -26,18 +27,16 @@ export function AppHeader({
   email: string;
 }) {
   return (
-    <header className="border-b">
+    <header>
       <div className="mx-auto flex h-14 w-full max-w-5xl items-center gap-3 px-6">
-        <Link
-          href="/home"
-          className="rounded-sm font-serif text-xl tracking-tight outline-none focus-visible:focus-ring"
-        >
-          Earshot
+        <Link href="/home" className="rounded-sm outline-none focus-visible:focus-ring">
+          <Wordmark />
         </Link>
-        <span aria-hidden="true" className="text-muted-foreground">
+        {/* A phone's header has no room for the workspace, so it's only read out there. */}
+        <span aria-hidden="true" className="text-muted-foreground max-sm:hidden">
           /
         </span>
-        <p className="min-w-0 truncate font-medium text-sm">
+        <p className="min-w-0 truncate font-medium text-sm max-sm:sr-only">
           <span className="sr-only">Workspace: </span>
           {workspaceName}
         </p>

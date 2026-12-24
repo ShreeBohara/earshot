@@ -6,6 +6,7 @@ import { AppHeader } from "@/components/app-header";
 import { CaptureSessionProvider, DockedSession } from "@/components/capture/session-provider";
 import { EvidenceProvider } from "@/components/evidence/evidence-provider";
 import { SavedKeysProvider } from "@/components/keys/saved-keys-provider";
+import { SkipLink } from "@/components/skip-link";
 import { PATHNAME_HEADER, signInPath } from "@/lib/auth/redirects";
 import { displayName, getViewer } from "@/lib/auth/viewer";
 
@@ -27,12 +28,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       <CaptureSessionProvider viewerId={viewer.user.id}>
         <EvidenceProvider viewerId={viewer.user.id}>
           <div className="flex min-h-svh flex-col">
-            <a
-              href="#main"
-              className="sr-only rounded-md bg-background px-3 py-2 text-sm focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 focus-visible:focus-ring"
-            >
-              Skip to content
-            </a>
+            <SkipLink />
             <AppHeader
               viewerId={viewer.user.id}
               workspaceName={viewer.workspaceName}

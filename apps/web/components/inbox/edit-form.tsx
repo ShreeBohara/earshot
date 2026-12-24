@@ -91,7 +91,7 @@ export function EditForm({
       noValidate
       onSubmit={submit}
       onKeyDown={keyDown}
-      className="grid gap-3 rounded-lg border border-dashed p-3"
+      className="recess grid gap-3 p-3"
     >
       {fields.map(([name, field], index) => {
         const id = `${formId}-${name}`;
@@ -136,7 +136,7 @@ export function EditForm({
                   {readings.map((reading) => (
                     <label
                       key={String(reading)}
-                      className="flex min-h-8 items-center gap-2 rounded-lg border px-3 py-1 text-sm has-data-checked:border-primary has-data-checked:bg-muted"
+                      className="flex min-h-8 items-center gap-2 rounded-lg border-2 px-3 py-1 text-sm has-data-checked:border-primary"
                     >
                       <RadioGroupItem value={String(reading)} />
                       {shownValue(name, reading, field.norm?.currency)}
@@ -182,8 +182,8 @@ export function EditForm({
               </>
             )}
             {heard ? (
-              <p id={heardId} className="font-mono text-muted-foreground text-xs">
-                Heard: “{heard}”
+              <p id={heardId} className="pb-1 text-sm">
+                Heard: <span className="evidence">“{heard}”</span>
               </p>
             ) : null}
             {error ? (

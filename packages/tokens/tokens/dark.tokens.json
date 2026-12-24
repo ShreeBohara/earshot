@@ -5,15 +5,19 @@
       "mode": "dark",
       "inputs": {
         "base": {
-          "hue": 85,
-          "chroma": 0.01
+          "hue": 164,
+          "chroma": 0.062
         },
         "accent": {
-          "l": 0.3,
-          "c": 0.03,
-          "h": 265
+          "l": 0.258,
+          "c": 0.042,
+          "h": 166
         },
-        "contrast": 50
+        "contrast": 50,
+        "page": {
+          "light": 0.89,
+          "dark": 0.28
+        }
       }
     }
   },
@@ -23,96 +27,96 @@
         "$type": "color",
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.15, 0.007, 85],
-          "hex": "#0c0b08"
+          "components": [0.235, 0.0391, 164],
+          "hex": "#092419"
         }
       },
       "2": {
         "$type": "color",
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.18, 0.0076, 85],
-          "hex": "#13110e"
+          "components": [0.248, 0.0422, 164],
+          "hex": "#0a271c"
         }
       },
       "3": {
         "$type": "color",
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.215, 0.0082, 85],
-          "hex": "#1b1915"
+          "components": [0.28, 0.0471, 164],
+          "hex": "#0e3023"
         }
       },
       "4": {
         "$type": "color",
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.245, 0.0088, 85],
-          "hex": "#22201c"
+          "components": [0.373, 0.062, 164],
+          "hex": "#1b4b38"
         }
       },
       "5": {
         "$type": "color",
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.275, 0.0094, 85],
-          "hex": "#2a2722"
+          "components": [0.405, 0.062, 164],
+          "hex": "#245440"
         }
       },
       "6": {
         "$type": "color",
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.325, 0.01, 85],
-          "hex": "#36342e"
+          "components": [0.46, 0.0601, 164],
+          "hex": "#36634f"
         }
       },
       "7": {
         "$type": "color",
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.44, 0.01, 85],
-          "hex": "#55524c"
+          "components": [0.56, 0.0552, 164],
+          "hex": "#567f6c"
         }
       },
       "8": {
         "$type": "color",
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.555, 0.0094, 85],
-          "hex": "#75736d"
+          "components": [0.69, 0.0496, 164],
+          "hex": "#7fa593"
         }
       },
       "9": {
         "$type": "color",
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.62, 0.0088, 85],
-          "hex": "#888680"
+          "components": [0.72, 0.0453, 164],
+          "hex": "#8bae9d"
         }
       },
       "10": {
         "$type": "color",
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.66, 0.0082, 85],
-          "hex": "#94928d"
+          "components": [0.76, 0.0422, 164],
+          "hex": "#99baaa"
         }
       },
       "11": {
         "$type": "color",
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.8, 0.0076, 85],
-          "hex": "#c0bdb8"
+          "components": [0.825, 0.0391, 164],
+          "hex": "#afcebf"
         }
       },
       "12": {
         "$type": "color",
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.95, 0.007, 85],
-          "hex": "#f1eee9"
+          "components": [0.955, 0.018, 164],
+          "hex": "#e6f4ed"
         }
       }
     },
@@ -121,194 +125,194 @@
         "$type": "color",
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.15, 0.003, 265],
-          "hex": "#0a0b0c"
+          "components": [0.235, 0.0042, 166],
+          "hex": "#1c1f1e"
         }
       },
       "2": {
         "$type": "color",
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.18, 0.0054, 265],
-          "hex": "#101214"
+          "components": [0.248, 0.0076, 166],
+          "hex": "#1e2220"
         }
       },
       "3": {
         "$type": "color",
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.215, 0.009, 265],
-          "hex": "#17191e"
+          "components": [0.28, 0.0126, 166],
+          "hex": "#232b27"
         }
       },
       "4": {
         "$type": "color",
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.245, 0.012, 265],
-          "hex": "#1e2026"
+          "components": [0.373, 0.0168, 166],
+          "hex": "#38433e"
         }
       },
       "5": {
         "$type": "color",
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.275, 0.015, 265],
-          "hex": "#24282f"
+          "components": [0.405, 0.021, 166],
+          "hex": "#3f4d46"
         }
       },
       "6": {
         "$type": "color",
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.325, 0.018, 265],
-          "hex": "#30343e"
+          "components": [0.46, 0.0252, 166],
+          "hex": "#4b5d55"
         }
       },
       "7": {
         "$type": "color",
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.44, 0.0216, 265],
-          "hex": "#4d535f"
+          "components": [0.56, 0.0302, 166],
+          "hex": "#647a70"
         }
       },
       "8": {
         "$type": "color",
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.555, 0.0258, 265],
-          "hex": "#6c7383"
+          "components": [0.69, 0.0361, 166],
+          "hex": "#87a396"
         }
       },
       "9": {
         "$type": "color",
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.9491, 0.0265, 262.19],
-          "hex": "#e5efff"
+          "components": [0.955, 0.0186, 166],
+          "hex": "#e5f4ed"
         }
       },
       "10": {
         "$type": "color",
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.91, 0.03, 265],
-          "hex": "#d8e2f6"
+          "components": [0.915, 0.0186, 166],
+          "hex": "#d8e7e0"
         }
       },
       "11": {
         "$type": "color",
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.8, 0.027, 265],
-          "hex": "#b5bed0"
+          "components": [0.825, 0.0378, 166],
+          "hex": "#b0cec0"
         }
       },
       "12": {
         "$type": "color",
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.95, 0.015, 265],
-          "hex": "#eaeff9"
+          "components": [0.955, 0.021, 166],
+          "hex": "#e4f5ed"
         }
       }
     },
-    "proposed": {
+    "cord": {
       "1": {
         "$type": "color",
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.15, 0.016, 250],
-          "hex": "#060c12"
+          "components": [0.235, 0.0182, 33],
+          "hex": "#261b19"
         }
       },
       "2": {
         "$type": "color",
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.18, 0.0288, 250],
-          "hex": "#07121e"
+          "components": [0.248, 0.0328, 33],
+          "hex": "#2f1b17"
         }
       },
       "3": {
         "$type": "color",
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.215, 0.048, 250],
-          "hex": "#061a2f"
+          "components": [0.28, 0.0546, 33],
+          "hex": "#401e17"
         }
       },
       "4": {
         "$type": "color",
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.245, 0.064, 250],
-          "hex": "#03213d"
+          "components": [0.373, 0.0728, 33],
+          "hex": "#613127"
         }
       },
       "5": {
         "$type": "color",
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.275, 0.08, 250],
-          "hex": "#00284d"
+          "components": [0.405, 0.091, 33],
+          "hex": "#723427"
         }
       },
       "6": {
         "$type": "color",
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.325, 0.096, 250],
-          "hex": "#003563"
+          "components": [0.46, 0.1092, 33],
+          "hex": "#8a3d2e"
         }
       },
       "7": {
         "$type": "color",
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.44, 0.1152, 250],
-          "hex": "#10558f"
+          "components": [0.56, 0.131, 33],
+          "hex": "#b4533f"
         }
       },
       "8": {
         "$type": "color",
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.555, 0.1376, 250],
-          "hex": "#2476c0"
+          "components": [0.7, 0.1565, 33],
+          "hex": "#ef755c"
         }
       },
       "9": {
         "$type": "color",
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.62, 0.16, 250],
-          "hex": "#2389e2"
+          "components": [0.713, 0.182, 33],
+          "hex": "#ff6f52"
         }
       },
       "10": {
         "$type": "color",
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.66, 0.16, 250],
-          "hex": "#3496ef"
+          "components": [0.753, 0.182, 33],
+          "hex": "#ff7f63"
         }
       },
       "11": {
         "$type": "color",
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.7937, 0.1215, 245.22],
-          "hex": "#75c3ff"
+          "components": [0.8218, 0.1301, 34.48],
+          "hex": "#ffa68d"
         }
       },
       "12": {
         "$type": "color",
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.9454, 0.0351, 231.32],
-          "hex": "#d6f2ff"
+          "components": [0.9437, 0.038, 39.84],
+          "hex": "#ffe5da"
         }
       }
     },
@@ -317,96 +321,96 @@
         "$type": "color",
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.15, 0.016, 75],
-          "hex": "#0f0a05"
+          "components": [0.235, 0.016, 72],
+          "hex": "#231d16"
         }
       },
       "2": {
         "$type": "color",
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.18, 0.0288, 75],
-          "hex": "#191004"
+          "components": [0.248, 0.0288, 72],
+          "hex": "#2a1f11"
         }
       },
       "3": {
         "$type": "color",
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.215, 0.048, 75],
-          "hex": "#261500"
+          "components": [0.28, 0.048, 72],
+          "hex": "#37250b"
         }
       },
       "4": {
         "$type": "color",
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.2454, 0.0603, 72.19],
-          "hex": "#321b00"
+          "components": [0.373, 0.064, 72],
+          "hex": "#553a15"
         }
       },
       "5": {
         "$type": "color",
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.2761, 0.0695, 67.85],
-          "hex": "#3e2000"
+          "components": [0.405, 0.08, 72],
+          "hex": "#63410c"
         }
       },
       "6": {
         "$type": "color",
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.3264, 0.0826, 67.21],
-          "hex": "#502a00"
+          "components": [0.46, 0.096, 72],
+          "hex": "#784e06"
         }
       },
       "7": {
         "$type": "color",
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.4408, 0.1083, 72.1],
-          "hex": "#764600"
+          "components": [0.56, 0.1152, 72],
+          "hex": "#9d680f"
         }
       },
       "8": {
         "$type": "color",
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.5553, 0.1351, 74.17],
-          "hex": "#a16400"
+          "components": [0.69, 0.1376, 72],
+          "hex": "#cf8b22"
         }
       },
       "9": {
         "$type": "color",
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.6209, 0.1521, 72.66],
-          "hex": "#bd7400"
+          "components": [0.72, 0.16, 72],
+          "hex": "#e19100"
         }
       },
       "10": {
         "$type": "color",
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.66, 0.16, 75],
-          "hex": "#c98000"
+          "components": [0.76, 0.16, 72],
+          "hex": "#ee9e10"
         }
       },
       "11": {
         "$type": "color",
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.8, 0.144, 75],
-          "hex": "#f3af43"
+          "components": [0.825, 0.144, 72],
+          "hex": "#ffb54f"
         }
       },
       "12": {
         "$type": "color",
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.9411, 0.0743, 83.62],
-          "hex": "#ffe8b3"
+          "components": [0.9437, 0.0702, 83.25],
+          "hex": "#ffe9b7"
         }
       }
     },
@@ -415,96 +419,96 @@
         "$type": "color",
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.15, 0.016, 150],
-          "hex": "#070d08"
+          "components": [0.235, 0.016, 154],
+          "hex": "#18201b"
         }
       },
       "2": {
         "$type": "color",
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.18, 0.0288, 150],
-          "hex": "#08150b"
+          "components": [0.248, 0.0288, 154],
+          "hex": "#16251b"
         }
       },
       "3": {
         "$type": "color",
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.215, 0.048, 150],
-          "hex": "#061f0d"
+          "components": [0.28, 0.048, 154],
+          "hex": "#14301e"
         }
       },
       "4": {
         "$type": "color",
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.245, 0.064, 150],
-          "hex": "#02280f"
+          "components": [0.373, 0.064, 154],
+          "hex": "#224a31"
         }
       },
       "5": {
         "$type": "color",
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.275, 0.08, 150],
-          "hex": "#003210"
+          "components": [0.405, 0.08, 154],
+          "hex": "#1f5535"
         }
       },
       "6": {
         "$type": "color",
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.325, 0.096, 150],
-          "hex": "#004116"
+          "components": [0.46, 0.096, 154],
+          "hex": "#22673e"
         }
       },
       "7": {
         "$type": "color",
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.44, 0.1152, 150],
-          "hex": "#0d632d"
+          "components": [0.56, 0.1152, 154],
+          "hex": "#318854"
         }
       },
       "8": {
         "$type": "color",
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.555, 0.1376, 150],
-          "hex": "#228845"
+          "components": [0.69, 0.1376, 154],
+          "hex": "#48b473"
         }
       },
       "9": {
         "$type": "color",
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.62, 0.16, 150],
-          "hex": "#20a04e"
+          "components": [0.72, 0.16, 154],
+          "hex": "#3ac175"
         }
       },
       "10": {
         "$type": "color",
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.66, 0.16, 150],
-          "hex": "#33ac5a"
+          "components": [0.76, 0.16, 154],
+          "hex": "#4ace81"
         }
       },
       "11": {
         "$type": "color",
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.8, 0.144, 150],
-          "hex": "#73d78b"
+          "components": [0.825, 0.144, 154],
+          "hex": "#71e19a"
         }
       },
       "12": {
         "$type": "color",
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.95, 0.08, 150],
-          "hex": "#c9fed3"
+          "components": [0.9549, 0.0799, 154.01],
+          "hex": "#c7ffd8"
         }
       }
     },
@@ -513,96 +517,96 @@
         "$type": "color",
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.15, 0.016, 25],
-          "hex": "#110908"
+          "components": [0.235, 0.016, 306],
+          "hex": "#201c24"
         }
       },
       "2": {
         "$type": "color",
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.18, 0.0288, 25],
-          "hex": "#1d0c0b"
+          "components": [0.248, 0.0288, 306],
+          "hex": "#251e2c"
         }
       },
       "3": {
         "$type": "color",
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.215, 0.048, 25],
-          "hex": "#2c0f0e"
+          "components": [0.28, 0.048, 306],
+          "hex": "#2f223c"
         }
       },
       "4": {
         "$type": "color",
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.245, 0.064, 25],
-          "hex": "#391210"
+          "components": [0.373, 0.064, 306],
+          "hex": "#49375b"
         }
       },
       "5": {
         "$type": "color",
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.275, 0.08, 25],
-          "hex": "#471312"
+          "components": [0.405, 0.08, 306],
+          "hex": "#543d6b"
         }
       },
       "6": {
         "$type": "color",
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.325, 0.096, 25],
-          "hex": "#5c1a19"
+          "components": [0.46, 0.096, 306],
+          "hex": "#654982"
         }
       },
       "7": {
         "$type": "color",
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.44, 0.1152, 25],
-          "hex": "#873330"
+          "components": [0.56, 0.1152, 306],
+          "hex": "#8561aa"
         }
       },
       "8": {
         "$type": "color",
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.555, 0.1376, 25],
-          "hex": "#b64d48"
+          "components": [0.695, 0.1376, 306],
+          "hex": "#b285e0"
         }
       },
       "9": {
         "$type": "color",
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.62, 0.16, 25],
-          "hex": "#d55753"
+          "components": [0.72, 0.16, 306],
+          "hex": "#be87f3"
         }
       },
       "10": {
         "$type": "color",
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.66, 0.16, 25],
-          "hex": "#e3645e"
+          "components": [0.76, 0.16, 306],
+          "hex": "#ca94ff"
         }
       },
       "11": {
         "$type": "color",
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.8, 0.144, 25],
-          "hex": "#ff9890"
+          "components": [0.8203, 0.131, 308.9],
+          "hex": "#ddacff"
         }
       },
       "12": {
         "$type": "color",
         "$value": {
           "colorSpace": "oklch",
-          "components": [0.9386, 0.0402, 28.14],
-          "hex": "#ffe1dc"
+          "components": [0.9504, 0.0395, 316.35],
+          "hex": "#f9e7ff"
         }
       }
     }
@@ -610,33 +614,38 @@
   "semantic": {
     "bg": {
       "$type": "color",
-      "$value": "{color.neutral.1}",
-      "$description": "Page background."
-    },
-    "bg-subtle": {
-      "$type": "color",
-      "$value": "{color.neutral.2}",
-      "$description": "Subtle background: sidebars, table stripes, code blocks."
+      "$value": "{color.neutral.3}",
+      "$description": "The page."
     },
     "surface": {
       "$type": "color",
-      "$value": "{color.neutral.2}",
-      "$description": "Cards and panels."
+      "$value": "{color.neutral.4}",
+      "$description": "Plates: cards, panels, fields. Lighter than the page in both themes."
     },
     "surface-raised": {
       "$type": "color",
-      "$value": "{color.neutral.3}",
+      "$value": "{color.neutral.5}",
       "$description": "Popovers, menus, dialogs, and toasts."
+    },
+    "quiet": {
+      "$type": "color",
+      "$value": "{color.neutral.2}",
+      "$description": "Quiet buttons, chips, and hovered rows. Darker than the page and the plates."
+    },
+    "well": {
+      "$type": "color",
+      "$value": "{color.neutral.1}",
+      "$description": "What is sunk into a plate or the page: sockets and tracks."
     },
     "border": {
       "$type": "color",
       "$value": "{color.neutral.6}",
-      "$description": "Hairlines: card edges and dividers."
+      "$description": "Hairlines and dividers."
     },
     "border-strong": {
       "$type": "color",
       "$value": "{color.neutral.8}",
-      "$description": "Input borders and other component edges. At least 3:1 on bg."
+      "$description": "Input borders and other component edges. At least 3:1 on every surface."
     },
     "text": {
       "$type": "color",
@@ -646,12 +655,12 @@
     "text-muted": {
       "$type": "color",
       "$value": "{color.neutral.11}",
-      "$description": "Secondary text. At least 4.5:1 on bg, surface, and surface-raised."
+      "$description": "Secondary text. At least 4.5:1 on every surface."
     },
     "accent": {
       "$type": "color",
       "$value": "{color.accent.9}",
-      "$description": "Primary actions: ink on paper in light, paper on ink in dark."
+      "$description": "Primary actions: ink in light, the light text color in dark."
     },
     "accent-hover": {
       "$type": "color",
@@ -660,37 +669,42 @@
     },
     "on-accent": {
       "$type": "color",
-      "$value": "{color.neutral.1}",
-      "$description": "Text and icons on accent. At least 4.5:1."
+      "$value": "{color.neutral.3}",
+      "$description": "Text and icons on accent, as if cut out of it. At least 4.5:1."
     },
     "focus-ring": {
       "$type": "color",
-      "$value": "{color.accent.8}",
-      "$description": "Focus rings. At least 3:1 on bg."
+      "$value": "{color.neutral.12}",
+      "$description": "Focus rings, in ink. At least 3:1 on every surface."
+    },
+    "cord": {
+      "$type": "color",
+      "$value": "{color.cord.9}",
+      "$description": "The red cord: these words caused this. Never anything else. At least 3:1 on every surface."
     },
     "state-proposed-bg": {
       "$type": "color",
-      "$value": "{color.proposed.3}",
-      "$description": "Proposed (blue): soft background."
+      "$value": "{color.neutral.2}",
+      "$description": "Proposed (quiet ink): soft background."
     },
     "state-proposed-border": {
       "$type": "color",
-      "$value": "{color.proposed.7}",
-      "$description": "Proposed (blue): border."
+      "$value": "{color.neutral.7}",
+      "$description": "Proposed (quiet ink): border."
     },
     "state-proposed-text": {
       "$type": "color",
-      "$value": "{color.proposed.11}",
-      "$description": "Proposed (blue): text on its soft background, at least 4.5:1."
+      "$value": "{color.neutral.11}",
+      "$description": "Proposed (quiet ink): text, at least 4.5:1 on its soft background and on every surface."
     },
     "state-proposed-solid": {
       "$type": "color",
-      "$value": "{color.proposed.9}",
-      "$description": "Proposed (blue): solid fill for dots, icons, and strong pills, at least 3:1 on bg."
+      "$value": "{color.neutral.9}",
+      "$description": "Proposed (quiet ink): solid fill for dots, icons, and strong pills, at least 3:1 on every surface."
     },
     "state-conflict-bg": {
       "$type": "color",
-      "$value": "{color.conflict.3}",
+      "$value": "{color.conflict.2}",
       "$description": "Conflict (amber): soft background."
     },
     "state-conflict-border": {
@@ -701,16 +715,16 @@
     "state-conflict-text": {
       "$type": "color",
       "$value": "{color.conflict.11}",
-      "$description": "Conflict (amber): text on its soft background, at least 4.5:1."
+      "$description": "Conflict (amber): text, at least 4.5:1 on its soft background and on every surface."
     },
     "state-conflict-solid": {
       "$type": "color",
       "$value": "{color.conflict.9}",
-      "$description": "Conflict (amber): solid fill for dots, icons, and strong pills, at least 3:1 on bg."
+      "$description": "Conflict (amber): solid fill for dots, icons, and strong pills, at least 3:1 on every surface."
     },
     "state-synced-bg": {
       "$type": "color",
-      "$value": "{color.synced.3}",
+      "$value": "{color.synced.2}",
       "$description": "Synced (green): soft background."
     },
     "state-synced-border": {
@@ -721,32 +735,32 @@
     "state-synced-text": {
       "$type": "color",
       "$value": "{color.synced.11}",
-      "$description": "Synced (green): text on its soft background, at least 4.5:1."
+      "$description": "Synced (green): text, at least 4.5:1 on its soft background and on every surface."
     },
     "state-synced-solid": {
       "$type": "color",
       "$value": "{color.synced.9}",
-      "$description": "Synced (green): solid fill for dots, icons, and strong pills, at least 3:1 on bg."
+      "$description": "Synced (green): solid fill for dots, icons, and strong pills, at least 3:1 on every surface."
     },
     "state-failed-bg": {
       "$type": "color",
-      "$value": "{color.failed.3}",
-      "$description": "Failed (red): soft background."
+      "$value": "{color.failed.2}",
+      "$description": "Failed (violet): soft background."
     },
     "state-failed-border": {
       "$type": "color",
       "$value": "{color.failed.7}",
-      "$description": "Failed (red): border."
+      "$description": "Failed (violet): border."
     },
     "state-failed-text": {
       "$type": "color",
       "$value": "{color.failed.11}",
-      "$description": "Failed (red): text on its soft background, at least 4.5:1."
+      "$description": "Failed (violet): text, at least 4.5:1 on its soft background and on every surface."
     },
     "state-failed-solid": {
       "$type": "color",
       "$value": "{color.failed.9}",
-      "$description": "Failed (red): solid fill for dots, icons, and strong pills, at least 3:1 on bg."
+      "$description": "Failed (violet): solid fill for dots, icons, and strong pills, at least 3:1 on every surface."
     }
   },
   "shadcn": {
@@ -785,7 +799,7 @@
     },
     "secondary": {
       "$type": "color",
-      "$value": "{color.neutral.3}"
+      "$value": "{semantic.quiet}"
     },
     "secondary-foreground": {
       "$type": "color",
@@ -793,7 +807,7 @@
     },
     "muted": {
       "$type": "color",
-      "$value": "{color.neutral.3}"
+      "$value": "{semantic.quiet}"
     },
     "muted-foreground": {
       "$type": "color",
@@ -801,8 +815,8 @@
     },
     "accent": {
       "$type": "color",
-      "$value": "{color.neutral.4}",
-      "$description": "shadcn's subtle hover fill (neutral step 4), not the brand color. That's --primary."
+      "$value": "{semantic.quiet}",
+      "$description": "shadcn's subtle hover fill, not the brand color. That's --primary."
     },
     "accent-foreground": {
       "$type": "color",
@@ -828,65 +842,48 @@
   "elevation": {
     "1": {
       "$type": "shadow",
-      "$value": [
-        {
-          "color": "{color.neutral.6}",
-          "offsetX": {
-            "value": 0,
-            "unit": "px"
-          },
-          "offsetY": {
-            "value": 0,
-            "unit": "px"
-          },
-          "blur": {
-            "value": 0,
-            "unit": "px"
-          },
-          "spread": {
-            "value": 1,
-            "unit": "px"
-          }
+      "$value": {
+        "color": {
+          "colorSpace": "oklch",
+          "components": [0, 0, 0],
+          "alpha": 0.34,
+          "hex": "#000000"
         },
-        {
-          "color": {
-            "colorSpace": "oklch",
-            "components": [1, 0, 0],
-            "alpha": 0.04,
-            "hex": "#ffffff"
-          },
-          "offsetX": {
-            "value": 0,
-            "unit": "px"
-          },
-          "offsetY": {
-            "value": 1,
-            "unit": "px"
-          },
-          "blur": {
-            "value": 0,
-            "unit": "px"
-          },
-          "spread": {
-            "value": 0,
-            "unit": "px"
-          },
-          "inset": true
+        "offsetX": {
+          "value": 0,
+          "unit": "px"
+        },
+        "offsetY": {
+          "value": 6,
+          "unit": "px"
+        },
+        "blur": {
+          "value": 0,
+          "unit": "px"
+        },
+        "spread": {
+          "value": 0,
+          "unit": "px"
         }
-      ],
-      "$description": "Cards and other resting surfaces."
+      },
+      "$description": "Plates: cards and panels."
     },
     "2": {
       "$type": "shadow",
       "$value": [
         {
-          "color": "{color.neutral.7}",
+          "color": {
+            "colorSpace": "oklch",
+            "components": [0, 0, 0],
+            "alpha": 0.34,
+            "hex": "#000000"
+          },
           "offsetX": {
             "value": 0,
             "unit": "px"
           },
           "offsetY": {
-            "value": 0,
+            "value": 6,
             "unit": "px"
           },
           "blur": {
@@ -894,34 +891,33 @@
             "unit": "px"
           },
           "spread": {
-            "value": 1,
+            "value": 0,
             "unit": "px"
           }
         },
         {
           "color": {
             "colorSpace": "oklch",
-            "components": [1, 0, 0],
-            "alpha": 0.06,
-            "hex": "#ffffff"
+            "components": [0, 0, 0],
+            "alpha": 0.5,
+            "hex": "#000000"
           },
           "offsetX": {
             "value": 0,
             "unit": "px"
           },
           "offsetY": {
-            "value": 1,
+            "value": 16,
             "unit": "px"
           },
           "blur": {
-            "value": 0,
+            "value": 32,
             "unit": "px"
           },
           "spread": {
-            "value": 0,
+            "value": -4,
             "unit": "px"
-          },
-          "inset": true
+          }
         }
       ],
       "$description": "Popovers, menus, dialogs, and toasts."

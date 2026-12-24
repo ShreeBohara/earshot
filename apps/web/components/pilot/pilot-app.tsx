@@ -4,6 +4,8 @@ import { Button } from "@earshot/ui/components/button";
 import { Toaster } from "@earshot/ui/components/toast";
 import { DownloadIcon } from "lucide-react";
 import { type ReactNode, useCallback, useEffect, useId, useRef, useState } from "react";
+import { SkipLink } from "@/components/skip-link";
+import { Wordmark } from "@/components/wordmark";
 import type { ConsentBlock } from "@/lib/pilot/consent";
 import type { PilotData } from "@/lib/pilot/data";
 import { participantOf } from "@/lib/pilot/participant";
@@ -66,7 +68,7 @@ function Practice({
   return (
     <div className="flex flex-col gap-8">
       <header className="flex flex-col gap-2">
-        <h1 className="font-serif text-4xl tracking-tight">Practice</h1>
+        <h1 className="headline text-4xl sm:text-5xl">Practice</h1>
         <p className="max-w-prose text-pretty text-muted-foreground">
           Three cards to try the buttons and keys on before the 40. They aren&apos;t counted.
         </p>
@@ -157,7 +159,7 @@ function Review({
   return (
     <div className="flex flex-col gap-8">
       <header className="flex flex-col gap-2">
-        <h1 className="font-serif text-4xl tracking-tight">Review</h1>
+        <h1 className="headline text-4xl sm:text-5xl">Review</h1>
         <p className="max-w-prose text-pretty text-muted-foreground">
           {total} proposed CRM changes from {ordered.length} sales debriefs. Review them as if they
           were your own.
@@ -172,7 +174,7 @@ function Review({
         caughtUpDetail="That's every card. Download your results below."
       >
         <section aria-labelledby={resultsHeading} className="flex flex-col gap-3 border-t pt-8">
-          <h2 id={resultsHeading} className="font-medium text-base">
+          <h2 id={resultsHeading} className="headline text-2xl">
             Results
           </h2>
           <p className="max-w-prose text-pretty text-muted-foreground text-sm">
@@ -263,7 +265,7 @@ export function PilotApp({ data, consent }: { data: PilotData; consent: readonly
   if (ready && (!participant || !order)) {
     body = (
       <div className="flex flex-col gap-3">
-        <h1 className="font-serif text-4xl tracking-tight">Review pilot</h1>
+        <h1 className="headline text-4xl sm:text-5xl">Review pilot</h1>
         <p className="max-w-prose text-pretty text-muted-foreground">
           This page needs a participant number. Open it as /pilot?p=1 through /pilot?p=5, one number
           per participant.
@@ -294,21 +296,18 @@ export function PilotApp({ data, consent }: { data: PilotData; consent: readonly
 
   return (
     <div className="flex min-h-svh flex-col">
-      <a
-        href="#main"
-        className="sr-only rounded-md bg-background px-3 py-2 text-sm focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 focus-visible:focus-ring"
-      >
-        Skip to content
-      </a>
-      <header className="border-b">
+      <SkipLink />
+      <header>
         <div className="mx-auto flex h-14 w-full max-w-5xl items-center gap-3 px-6">
-          <p className="font-serif text-xl tracking-tight">Earshot</p>
+          <p>
+            <Wordmark />
+          </p>
           <span aria-hidden="true" className="text-muted-foreground">
             /
           </span>
           <p className="text-sm">Review pilot</p>
           {participant && phase ? (
-            <p className="ms-auto font-mono text-muted-foreground text-xs">{participant.label}</p>
+            <p className="ms-auto text-muted-foreground text-sm">{participant.label}</p>
           ) : null}
         </div>
       </header>

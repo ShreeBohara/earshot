@@ -179,7 +179,7 @@ export function DeviceKeysPanel() {
     return (
       <p
         role="status"
-        className="rounded-lg border border-state-conflict-border bg-state-conflict-bg px-3 py-2 text-sm text-state-conflict-text"
+        className="rounded-lg border border-state-conflict-border bg-state-conflict-bg px-4 py-3 text-sm"
       >
         You signed out in another tab, or somebody else signed in there, so your keys are closed
         here.{" "}
@@ -194,7 +194,7 @@ export function DeviceKeysPanel() {
   }
   if (device.state.status === "unavailable") {
     return (
-      <p className="rounded-lg border border-state-conflict-border bg-state-conflict-bg px-3 py-2 text-sm text-state-conflict-text">
+      <p className="rounded-lg border border-state-conflict-border bg-state-conflict-bg px-4 py-3 text-sm">
         This browser can&apos;t store keys: its storage is turned off, as in some private windows.
         Open Earshot in a regular window to keep keys on this device.
       </p>

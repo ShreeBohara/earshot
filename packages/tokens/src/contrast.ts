@@ -9,18 +9,31 @@ export interface ContrastPair {
   readonly min: number;
 }
 
+/** Everything text or a control can sit on. */
+export const SURFACES = [
+  "bg",
+  "surface",
+  "surface-raised",
+  "quiet",
+  "well",
+] as const satisfies readonly SemanticName[];
+
+const onEverySurface = (fg: SemanticName, min: number): ContrastPair[] =>
+  SURFACES.map((bg) => ({ fg, bg, min }));
+
 export const CONTRAST_PAIRS: readonly ContrastPair[] = [
-  ...(["text", "text-muted"] as const).flatMap((fg) =>
-    (["bg", "surface", "surface-raised"] as const).map((bg) => ({ fg, bg, min: 4.5 })),
-  ),
+  ...onEverySurface("text", 4.5),
+  ...onEverySurface("text-muted", 4.5),
   { fg: "on-accent", bg: "accent", min: 4.5 },
-  ...STATE_NAMES.map(
-    (state) => ({ fg: `state-${state}-text`, bg: `state-${state}-bg`, min: 4.5 }) as const,
-  ),
-  ...STATE_NAMES.map((state) => ({ fg: `state-${state}-text`, bg: "bg", min: 4.5 }) as const),
-  { fg: "border-strong", bg: "bg", min: 3 },
-  { fg: "focus-ring", bg: "bg", min: 3 },
-  ...STATE_NAMES.map((state) => ({ fg: `state-${state}-solid`, bg: "bg", min: 3 }) as const),
+  { fg: "on-accent", bg: "accent-hover", min: 4.5 },
+  ...onEverySurface("border-strong", 3),
+  ...onEverySurface("focus-ring", 3),
+  ...onEverySurface("cord", 3),
+  ...STATE_NAMES.flatMap((state) => [
+    { fg: `state-${state}-text`, bg: `state-${state}-bg`, min: 4.5 } as const,
+    ...onEverySurface(`state-${state}-text`, 4.5),
+    ...onEverySurface(`state-${state}-solid`, 3),
+  ]),
 ];
 
 export interface ContrastResult extends ContrastPair {

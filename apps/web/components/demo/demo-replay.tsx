@@ -138,7 +138,7 @@ export function DemoReplay({
           <section
             aria-label="Replay controls"
             onKeyDown={onKeyDown}
-            className="flex flex-col items-center gap-6 rounded-xl border bg-card p-6 text-card-foreground sm:flex-row sm:items-center"
+            className="flex flex-col items-center gap-6 plate p-6 sm:flex-row sm:items-center"
           >
             <Orb levels={driver.levels} size={128} label="Voice level" />
             <div className="flex w-full min-w-0 flex-1 flex-col gap-3">
@@ -147,7 +147,7 @@ export function DemoReplay({
               </p>
               <div
                 data-slot="replay-clock"
-                className="flex items-center gap-3 font-mono text-muted-foreground text-xs tabular-nums"
+                className="flex items-center gap-3 text-muted-foreground text-xs tabular-nums"
               >
                 <span>
                   <span className="sr-only">Replay position </span>
@@ -155,10 +155,10 @@ export function DemoReplay({
                 </span>
                 <span
                   aria-hidden="true"
-                  className="h-1 flex-1 overflow-hidden rounded-full bg-muted"
+                  className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted"
                 >
                   <span
-                    className="block h-full rounded-full bg-state-proposed"
+                    className="block h-full rounded-full bg-foreground"
                     style={{ width: `${(progress * 100).toFixed(2)}%` }}
                   />
                 </span>
@@ -201,7 +201,6 @@ export function DemoReplay({
                       aria-pressed={view.speed === speed}
                       aria-keyshortcuts={String(speed)}
                       onClick={() => driver.setSpeed(speed)}
-                      className="aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background aria-pressed:hover:bg-foreground/90 aria-pressed:hover:text-background"
                     >
                       {speed}×
                     </Button>

@@ -24,7 +24,7 @@ function Block({ block }: { block: ConsentBlock }) {
   }
   if (block.kind === "h1") {
     return (
-      <h1 className="font-serif text-4xl tracking-tight">
+      <h1 className="headline text-4xl sm:text-5xl">
         <Inline parts={block.inline} />
       </h1>
     );

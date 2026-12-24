@@ -109,7 +109,7 @@ export function SignInForm({
           id="sent-heading"
           ref={sentHeading}
           tabIndex={-1}
-          className="font-serif text-3xl tracking-tight outline-none"
+          className="headline text-3xl outline-none"
         >
           Check your email
         </h2>
@@ -118,7 +118,7 @@ export function SignInForm({
           works once and expires in 5 minutes.
         </p>
         {devMailHint && (
-          <p className="rounded-lg border border-dashed px-3 py-2 font-mono text-muted-foreground text-xs">
+          <p className="recess px-3 py-2 text-muted-foreground text-xs">
             Development: no email provider is set, so the link is printed in the terminal running
             pnpm dev.
           </p>
@@ -210,9 +210,12 @@ function ErrorNotice({ message }: { message: string }) {
   return (
     <div
       role="alert"
-      className="flex items-start gap-2 rounded-lg border border-state-failed-border bg-state-failed-bg px-3 py-2 text-sm text-state-failed-text"
+      className="flex items-start gap-2 rounded-lg border border-state-failed-border bg-state-failed-bg px-3 py-2 text-sm"
     >
-      <CircleAlertIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+      <CircleAlertIcon
+        aria-hidden="true"
+        className="mt-0.5 size-4 shrink-0 text-state-failed-text"
+      />
       <p>{message}</p>
     </div>
   );

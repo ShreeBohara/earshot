@@ -119,7 +119,7 @@ export function BatchCheckpoint({
       id={id}
       aria-labelledby={titleId}
       data-inbox-checkpoint=""
-      className="grid min-w-0 gap-3 rounded-xl border border-dashed bg-card p-4 text-card-foreground"
+      className="plate grid min-w-0 gap-3 p-4"
       onKeyDown={(event) => {
         if (event.key === "Escape") {
           event.preventDefault();

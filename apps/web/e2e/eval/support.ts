@@ -286,7 +286,7 @@ export async function signInWithDemoCrm(page: Page): Promise<void> {
 export async function openFakeCapture(page: Page, fx: Fixture, llm: string): Promise<void> {
   await page.goto(`/capture?voice=fake&script=${fx.script.id}&llm=${llm}`);
   await expect(page.getByRole("heading", { level: 1, name: "Debrief" })).toBeVisible();
-  await expect(page.getByText("Fake voice (development)")).toBeVisible();
+  await expect(page.getByRole("main").getByText("Fake voice (development)")).toBeVisible();
   await expect(page.getByRole("button", { name: "Start debrief" })).toBeEnabled({
     timeout: 30_000,
   });

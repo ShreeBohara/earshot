@@ -9,6 +9,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { DemoReplay } from "@/components/demo/demo-replay";
 import { linkButton } from "@/components/link-button";
+import { SkipLink } from "@/components/skip-link";
+import { Wordmark } from "@/components/wordmark";
 import { RISK_LABELS } from "@/lib/capture/copy";
 import { buildDemo, type Demo, type DemoField, type DemoProposal } from "@/lib/demo";
 
@@ -109,9 +111,7 @@ function ProposalCard({ proposal }: { proposal: DemoProposal }) {
             return (
               <div key={field.name} className="flex flex-col gap-1">
                 <dt className="flex items-center gap-2">
-                  <span className="font-mono text-muted-foreground text-xs uppercase tracking-wider">
-                    {fieldLabel(field.name)}
-                  </span>
+                  <span className="text-muted-foreground text-sm">{fieldLabel(field.name)}</span>
                   {risk && <Badge variant="conflict">{riskText(risk.kind)}</Badge>}
                 </dt>
                 <dd className="flex flex-col gap-1.5">
@@ -133,11 +133,11 @@ function ProposalCard({ proposal }: { proposal: DemoProposal }) {
                     <span className="text-sm">
                       <a
                         href={`#u-${field.evidence.utteranceId}`}
-                        className="border-state-proposed-border border-l-2 ps-2 text-muted-foreground italic outline-none hover:text-foreground focus-visible:focus-ring"
+                        className="evidence rounded-sm font-medium outline-none hover:text-muted-foreground focus-visible:focus-ring"
                       >
                         <span className="sr-only">Evidence: </span>“{field.evidence.quote}”
                       </a>{" "}
-                      <span className="font-mono text-muted-foreground text-xs tabular-nums">
+                      <span className="text-muted-foreground text-xs tabular-nums">
                         at {field.evidence.at}
                       </span>
                     </span>
@@ -160,7 +160,7 @@ function WholeSession({ demo }: { demo: Demo }) {
     <div className="flex flex-col gap-10">
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
         <section aria-labelledby="transcript-heading" className="flex flex-col gap-4">
-          <h2 id="transcript-heading" className="font-medium text-sm">
+          <h2 id="transcript-heading" className="headline text-2xl">
             Transcript
           </h2>
           <ol className="flex flex-col gap-1">
@@ -168,9 +168,9 @@ function WholeSession({ demo }: { demo: Demo }) {
               <li
                 key={utterance.id}
                 id={`u-${utterance.id}`}
-                className="grid scroll-mt-6 grid-cols-[3.5rem_1fr] gap-3 rounded-lg px-3 py-2 target:bg-state-proposed-bg target:ring-1 target:ring-state-proposed-border"
+                className="grid scroll-mt-6 grid-cols-[3.5rem_1fr] gap-3 rounded-lg px-3 py-2 target:bg-muted"
               >
-                <span className="pt-0.5 font-mono text-muted-foreground text-xs tabular-nums">
+                <span className="pt-1 text-muted-foreground text-xs tabular-nums">
                   {utterance.at}
                 </span>
                 <p className="text-pretty leading-relaxed">{utterance.text}</p>
@@ -180,7 +180,7 @@ function WholeSession({ demo }: { demo: Demo }) {
         </section>
 
         <section aria-labelledby="proposals-heading" className="flex flex-col gap-4">
-          <h2 id="proposals-heading" className="font-medium text-sm">
+          <h2 id="proposals-heading" className="headline text-2xl">
             Proposals <span className="text-muted-foreground">({demo.proposals.length})</span>
           </h2>
           <ul className="flex flex-col gap-4">
@@ -194,10 +194,10 @@ function WholeSession({ demo }: { demo: Demo }) {
       </div>
 
       <section aria-labelledby="log-heading" className="flex flex-col gap-3">
-        <h2 id="log-heading" className="font-medium text-sm">
+        <h2 id="log-heading" className="headline text-2xl">
           Event log
         </h2>
-        <details className="group rounded-lg border">
+        <details className="plate group">
           <summary className="flex min-h-10 cursor-pointer items-center rounded-lg px-4 text-sm outline-none focus-visible:focus-ring">
             All {demo.events.length} events, in order
           </summary>
@@ -220,19 +220,11 @@ function WholeSession({ demo }: { demo: Demo }) {
 export default function DemoPage() {
   return (
     <div className="flex min-h-svh flex-col">
-      <a
-        href="#main"
-        className="sr-only rounded-md bg-background px-3 py-2 text-sm focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 focus-visible:focus-ring"
-      >
-        Skip to content
-      </a>
-      <header className="border-b">
+      <SkipLink />
+      <header>
         <div className="mx-auto flex h-14 w-full max-w-5xl items-center gap-3 px-6">
-          <Link
-            href="/"
-            className="rounded-sm font-serif text-xl tracking-tight outline-none focus-visible:focus-ring"
-          >
-            Earshot
+          <Link href="/" className="rounded-sm outline-none focus-visible:focus-ring">
+            <Wordmark />
           </Link>
           <span aria-hidden="true" className="text-muted-foreground">
             /
@@ -249,10 +241,8 @@ export default function DemoPage() {
 
       <main id="main" className="mx-auto flex w-full max-w-5xl flex-col gap-10 px-6 py-10">
         <header className="flex flex-col gap-3">
-          <p className="font-mono text-muted-foreground text-xs uppercase tracking-wider">
-            Made-up example · read only
-          </p>
-          <h1 className="font-serif text-5xl tracking-tight">An example debrief</h1>
+          <p className="text-muted-foreground">Made-up example · read only</p>
+          <h1 className="headline text-5xl">An example debrief</h1>
           <p className="max-w-prose text-pretty text-lg text-muted-foreground leading-relaxed">
             Everything on this page is made up, the timing too. Nobody said these words, and no AI
             wrote the proposals. It shows how a debrief goes, in the same panels a live one uses:

@@ -215,7 +215,7 @@ export function InboxView({
     <div className="flex flex-col gap-10" data-inbox="" data-sending={list.sending}>
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-col gap-2">
-          <h1 className="font-serif text-4xl tracking-tight">Inbox</h1>
+          <h1 className="headline text-4xl sm:text-5xl">Inbox</h1>
           <p className="max-w-prose text-pretty text-muted-foreground">
             {sections.openCount === 0
               ? "Nothing waits for your review."
@@ -229,7 +229,7 @@ export function InboxView({
       </header>
 
       <section aria-labelledby={headingId} className="flex flex-col gap-4">
-        <h2 id={headingId} className="font-medium text-base">
+        <h2 id={headingId} className="headline text-2xl">
           {SECTION_TITLES.review}
         </h2>
         {/* biome-ignore lint/a11y/noStaticElementInteractions: the list's single-key shortcuts, scoped to it (WCAG 2.1.4) */}
@@ -246,7 +246,7 @@ export function InboxView({
             const plan = batch.plans.get(group.sessionId);
             const open = batch.open === group.sessionId;
             return (
-              <div key={group.sessionId} className="flex flex-col gap-3" data-slot="session-group">
+              <div key={group.sessionId} className="flex flex-col gap-4" data-slot="session-group">
                 <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
                   <h3 id={groupHeadingId} className="font-medium text-sm">
                     <AccountNameLink entities={data.entities} accountId={group.accountId} />{" "}
@@ -304,7 +304,7 @@ export function InboxView({
                         aria-labelledby={
                           group.byAccount ? `${groupHeadingId} ${accountHeadingId}` : groupHeadingId
                         }
-                        className="flex flex-col gap-3"
+                        className="flex flex-col gap-4"
                       >
                         {account.proposals.map((proposal) => {
                           const card = list.card(proposal.proposalId);
@@ -335,7 +335,7 @@ export function InboxView({
             );
           })}
           {caughtUp ? (
-            <div className="flex flex-col gap-1 rounded-xl border border-dashed p-6 text-center">
+            <div className="flex flex-col gap-1 recess p-6 text-center">
               <h3
                 ref={list.roving.registerCaughtUp}
                 tabIndex={-1}

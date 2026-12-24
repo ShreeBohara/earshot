@@ -18,7 +18,7 @@ export function ReviewShortcutsSetting() {
   const descriptionId = useId();
   return (
     <div className="grid gap-4">
-      <div className="flex items-start justify-between gap-4 rounded-lg border px-4 py-3">
+      <div className="plate flex items-start justify-between gap-4 px-5 py-4">
         <div className="grid gap-1">
           <p id={labelId} className="font-medium text-sm">
             Single-key shortcuts

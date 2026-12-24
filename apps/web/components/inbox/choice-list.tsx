@@ -45,13 +45,13 @@ export function ChoiceList({
         {options.map((option, index) => (
           <label
             key={option.kind === "record" ? (option.entityId ?? "new") : `${option.field}:${index}`}
-            className="flex min-h-9 cursor-default items-center gap-2.5 rounded-lg border px-3 py-1.5 text-sm transition-colors hover:bg-muted/60 has-data-checked:border-primary has-data-checked:bg-muted motion-reduce:transition-none"
+            className="flex min-h-9 cursor-default items-center gap-2.5 rounded-lg border-2 px-3 py-1.5 text-sm transition-colors hover:bg-muted/60 has-data-checked:border-primary motion-reduce:transition-none"
           >
             <RadioGroupItem value={String(index)} />
             {shortcuts ? <Kbd className="shrink-0">{index + 1}</Kbd> : null}
             <span className="min-w-0 flex-1 text-pretty">{option.label}</span>
             {option.detail ? (
-              <span className="shrink-0 font-mono text-muted-foreground text-xs tabular-nums">
+              <span className="shrink-0 text-muted-foreground text-xs tabular-nums">
                 {option.detail}
               </span>
             ) : null}

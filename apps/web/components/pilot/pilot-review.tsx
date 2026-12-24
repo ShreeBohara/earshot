@@ -89,7 +89,7 @@ export function PilotReview({
     <div className="flex flex-col gap-10" data-inbox="" data-sending={list.sending}>
       <section aria-labelledby={headingId} className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 id={headingId} className="font-medium text-base">
+          <h2 id={headingId} className="headline text-2xl">
             {SECTION_TITLES.review}
           </h2>
           <Button variant="outline" size="sm" onClick={() => list.setHelpOpen(true)}>
@@ -177,7 +177,7 @@ export function PilotReview({
             );
           })}
           {caughtUp ? (
-            <div className="flex flex-col gap-1 rounded-xl border border-dashed p-6 text-center">
+            <div className="flex flex-col gap-1 recess p-6 text-center">
               <h3
                 ref={roving.registerCaughtUp}
                 tabIndex={-1}

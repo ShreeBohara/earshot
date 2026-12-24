@@ -32,15 +32,17 @@ export function TalkModePicker({
       className="grid min-w-0 gap-2 sm:max-w-md"
       data-slot="talk-mode-picker"
     >
-      <legend className="mb-2 font-medium text-sm leading-none">{TALK_MODE_COPY.question}</legend>
-      <div className="grid grid-cols-2 gap-1 rounded-lg border bg-muted/50 p-1">
+      <legend className="mb-2 font-medium text-sm leading-tight">{TALK_MODE_COPY.question}</legend>
+      <div className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1">
         {MODES.map(({ mode, icon: Icon }) => (
           <label
             key={mode}
             className={cn(
               "flex h-8 items-center justify-center gap-2 rounded-md border border-transparent text-muted-foreground text-sm transition-colors has-focus-visible:focus-ring motion-reduce:transition-none",
-              "has-checked:border-foreground/50 has-checked:bg-background has-checked:font-medium has-checked:text-foreground",
-              disabled ? "cursor-not-allowed" : "cursor-pointer hover:text-foreground",
+              "has-checked:bg-primary has-checked:font-medium has-checked:text-primary-foreground",
+              disabled
+                ? "cursor-not-allowed"
+                : "cursor-pointer not-has-checked:hover:text-foreground",
             )}
           >
             <input

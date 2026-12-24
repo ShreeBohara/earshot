@@ -50,7 +50,7 @@ export function RecordChooser({
               disabled={busy}
               aria-keyshortcuts={shortcuts ? String(index + 1) : undefined}
               onClick={() => pick(option)}
-              className="flex min-h-11 min-w-0 cursor-default items-center gap-2.5 rounded-lg border px-3 py-1.5 text-start text-sm outline-none transition-colors hover:bg-muted/60 focus-visible:focus-ring disabled:opacity-50 motion-reduce:transition-none"
+              className="flex min-h-11 min-w-0 cursor-default items-center gap-2.5 rounded-lg border-2 px-3 py-1.5 text-start text-sm outline-none transition-colors hover:bg-muted/60 focus-visible:focus-ring disabled:opacity-50 motion-reduce:transition-none"
               data-record-choice=""
             >
               {shortcuts ? (

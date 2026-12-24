@@ -85,7 +85,7 @@ function DebriefEntry({
       id={`debrief-${debrief.sessionId}`}
       tabIndex={-1}
       aria-labelledby={id}
-      className="flex flex-col gap-3 rounded-xl border bg-card p-4 text-card-foreground outline-none focus-visible:focus-ring"
+      className="flex flex-col gap-3 plate p-4 outline-none focus-visible:focus-ring"
       data-slot="timeline-debrief"
       data-session-id={debrief.sessionId}
     >
@@ -103,7 +103,7 @@ function DebriefEntry({
             key={turn.id}
             id={turnElementId(turn.id)}
             tabIndex={-1}
-            className="-mx-2 flex flex-col gap-1.5 rounded-lg px-2 py-2 outline-none ring-state-proposed-border transition-colors duration-200 focus-visible:focus-ring motion-reduce:transition-none data-[highlighted=true]:bg-state-proposed-bg data-[highlighted=true]:ring-1"
+            className="-mx-2 flex flex-col gap-1.5 rounded-lg px-2 py-2 outline-none transition-colors duration-200 focus-visible:focus-ring motion-reduce:transition-none data-[highlighted=true]:bg-muted"
             data-slot="timeline-turn"
             data-highlighted={highlighted === turn.id ? "true" : undefined}
           >
@@ -134,7 +134,7 @@ function ChangeEntry({ change }: { change: TimelineChange }) {
     <div
       id={`change-${change.id}`}
       tabIndex={-1}
-      className="flex gap-3 rounded-xl border border-dashed px-4 py-3 text-sm outline-none focus-visible:focus-ring"
+      className="recess flex gap-3 px-4 py-3 text-sm outline-none focus-visible:focus-ring"
       data-slot="timeline-change"
       data-provenance={change.provenance.kind}
     >
@@ -195,13 +195,11 @@ export function AccountTimelineSection({
   const id = useId();
   return (
     <section aria-labelledby={id} className="flex flex-col gap-4" data-slot="account-timeline">
-      <h2 id={id} className="font-medium text-base">
+      <h2 id={id} className="headline text-2xl">
         {ACCOUNT_COPY.timeline}
       </h2>
       {items.length === 0 && !hasOlder ? (
-        <p className="rounded-xl border border-dashed p-6 text-muted-foreground text-sm">
-          {ACCOUNT_COPY.timelineEmpty}
-        </p>
+        <p className="recess p-6 text-muted-foreground text-sm">{ACCOUNT_COPY.timelineEmpty}</p>
       ) : (
         <ol aria-labelledby={id} className="flex flex-col gap-4">
           {items.map((item) => (

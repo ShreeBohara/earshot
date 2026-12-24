@@ -20,7 +20,7 @@ export function HomeScreenHint({ show }: { show?: boolean }) {
 
   if (!visible) return null;
   return (
-    <p className="flex max-w-prose gap-2.5 rounded-lg border px-4 py-3 text-pretty text-sm">
+    <p className="plate flex max-w-prose gap-2.5 px-4 py-3 text-pretty text-sm">
       <SmartphoneIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
       <span>
         Safari can delete keys kept on this device if you don&apos;t open Earshot for a week. To

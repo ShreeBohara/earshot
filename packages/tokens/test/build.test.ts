@@ -48,13 +48,22 @@ describe("tokens.css", () => {
     }
   });
 
-  it("maps shadcn's --accent to neutral step 4 and --primary to Earshot's accent", () => {
+  it("maps shadcn's --accent to the quiet fill and --primary to Earshot's accent", () => {
     for (const mode of MODES) {
-      expect(theme[mode].shadcn.accent).toEqual({ ramp: "neutral", step: 4 });
+      expect(theme[mode].shadcn.accent).toEqual({ semantic: "quiet" });
       expect(theme[mode].shadcn.primary).toEqual({ semantic: "accent" });
     }
-    expect(css).toContain("  --accent: var(--es-neutral-4);");
+    expect(css).toContain("  --accent: var(--es-quiet);");
     expect(css).toContain("  --primary: var(--es-accent);");
+  });
+
+  it("never paints one of shadcn's names in the cord's red", () => {
+    for (const mode of MODES) {
+      for (const name of SHADCN_NAMES) {
+        const { semantic } = theme[mode].shadcn[name];
+        expect(theme[mode].semantic[semantic].ramp, `${mode} --${name}`).not.toBe("cord");
+      }
+    }
   });
 
   it("caps durations under prefers-reduced-motion", () => {
@@ -65,15 +74,24 @@ describe("tokens.css", () => {
 });
 
 describe("hand-written tokens", () => {
-  it("sets display sizes in Instrument Serif with negative tracking, the rest in Geist", () => {
+  it("sets everything in one family: headings bold, narrow, and tight, the rest at 450", () => {
     for (const [size, { $value }] of Object.entries(typographyTokens.type)) {
       if (isReference($value)) throw new Error(`type.${size} should be a composite, not an alias`);
-      const display = Number(size) >= 30;
-      expect($value.fontFamily, size).toBe(display ? "{font.serif}" : "{font.sans}");
-      if (display) expect($value.letterSpacing, size).toBe(`{font.tracking.${size}}`);
+      const heading = Number(size) >= 30;
+      expect($value.fontFamily, size).toBe("{font.sans}");
+      expect($value.fontWeight, size).toBe(
+        heading ? "{font.weight.bold}" : "{font.weight.regular}",
+      );
+      if (heading) expect($value.letterSpacing, size).toBe(`{font.tracking.${size}}`);
     }
-    expect(css).toContain('--es-font-serif: "Instrument Serif"');
-    expect(css).toContain("--es-font-tracking-60: -1.2px;");
+    expect(css).toContain('--es-font-sans: "Instrument Sans"');
+    expect(css).toContain("--es-font-width-heading: 75;");
+  });
+
+  it("sizes text in rem, so it follows the size people set in their browser", () => {
+    expect(css).toContain("--es-font-size-17: 1.0625rem;");
+    expect(css).toContain("--es-font-line-height-17: 1.625rem;");
+    expect(css).toContain("--es-font-tracking-48: -0.054rem;");
   });
 
   it("keeps tokens.json a single DTCG document with references that resolve", () => {

@@ -72,7 +72,7 @@ export const VariantsDark: Story = {
   globals: { theme: "dark" },
 };
 
-/** The keyboard focus ring: 2px, offset from the button, at least 3:1 on the page. */
+/** The keyboard focus ring: 3px of ink, offset from the button, at least 3:1 on the page. */
 export const FocusRing: Story = {
   render: (args) => (
     <div className="flex items-center gap-3">
@@ -95,7 +95,7 @@ export const FocusRing: Story = {
     await waitFor(() =>
       expect(edit).toHaveStyle({
         outlineStyle: "solid",
-        outlineWidth: "2px",
+        outlineWidth: "3px",
         outlineOffset: "2px",
       }),
     );

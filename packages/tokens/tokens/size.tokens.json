@@ -12,17 +12,17 @@
       "md": {
         "$type": "dimension",
         "$value": {
-          "value": 36,
+          "value": 40,
           "unit": "px"
         }
       },
       "lg": {
         "$type": "dimension",
         "$value": {
-          "value": 44,
+          "value": 46,
           "unit": "px"
         },
-        "$description": "Touch."
+        "$description": "The main action of a screen."
       }
     },
     "target": {

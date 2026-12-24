@@ -42,7 +42,7 @@ export function useClipsNotice(): { readonly due: boolean; readonly seen: () => 
  */
 export function ClipsNotice({ onDismiss }: { onDismiss: () => void }) {
   return (
-    <div data-slot="clips-notice" className="grid gap-3 rounded-lg border border-dashed p-4">
+    <div data-slot="clips-notice" className="grid gap-3 recess p-4">
       <div className="flex gap-3">
         <AudioLinesIcon
           aria-hidden="true"

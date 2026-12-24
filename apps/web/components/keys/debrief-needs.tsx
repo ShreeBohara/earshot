@@ -36,7 +36,7 @@ export function DebriefNeeds({ keys }: { keys: ReadonlyArray<{ provider: string 
           const added = hasKeyFor(need, keys);
           const Icon = added ? CircleCheckIcon : CircleDashedIcon;
           return (
-            <li key={need} className="flex gap-3 rounded-lg border bg-card p-4">
+            <li key={need} className="plate flex gap-3 p-4">
               <Icon
                 aria-hidden="true"
                 className={cn(

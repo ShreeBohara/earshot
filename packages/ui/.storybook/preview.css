@@ -1,15 +1,21 @@
 /*
- * Storybook's stand-ins for what the web app gets from next/font and its root layout:
- * the font variables (Fontsource files instead of next/font/google) and the body font.
+ * Storybook's stand-ins for what the web app gets from app/fonts.ts and its root layout: the basic
+ * letters of the typeface, and the body font.
  */
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("../src/fonts/instrument-sans-basic.woff2") format("woff2");
+  font-weight: 400 700;
+  font-stretch: 75% 100%;
+  font-display: block;
+}
+
 :root {
-  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
-  --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
+  --font-basic: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
 }
 
 body {
-  font-family: var(--font-sans);
+  font-family: "Instrument Sans Accents", var(--font-basic);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }

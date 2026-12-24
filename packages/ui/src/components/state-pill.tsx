@@ -29,8 +29,8 @@ type StatePillProps = Omit<React.ComponentProps<typeof Badge>, "variant"> & {
 };
 
 /**
- * Earshot's state language: proposed (blue), conflict (amber), synced (green), failed (red),
- * and neutral. Server-component safe; pass `render` to make it a trigger, for example the
+ * Earshot's state language: proposed and neutral have no color, conflict is amber, synced green,
+ * and failed violet. Red is the cord's alone (docs/adr/0081). Server-component safe; pass `render` to make it a trigger, for example the
  * button that opens a conflict's alternatives.
  */
 function StatePill({ state, hideIcon = false, className, children, ...props }: StatePillProps) {

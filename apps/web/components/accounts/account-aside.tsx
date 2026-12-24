@@ -8,16 +8,13 @@ export function AccountPeople({ people }: { people: readonly AccountPerson[] }) 
   const id = useId();
   return (
     <section aria-labelledby={id} className="flex flex-col gap-3" data-slot="account-people">
-      <h2 id={id} className="font-medium text-base">
+      <h2 id={id} className="headline text-2xl">
         {ACCOUNT_COPY.people}
       </h2>
       {people.length === 0 ? (
         <p className="text-muted-foreground text-sm">{ACCOUNT_COPY.noPeople}</p>
       ) : (
-        <ul
-          aria-labelledby={id}
-          className="flex flex-col divide-y rounded-xl border bg-card text-card-foreground"
-        >
+        <ul aria-labelledby={id} className="flex flex-col divide-y plate">
           {people.map((person) => (
             <li key={person.id} className="flex min-w-0 flex-col gap-0.5 px-4 py-3">
               <span className="break-words font-medium text-sm">{person.name}</span>
@@ -47,12 +44,10 @@ export function AccountCommitments() {
   const id = useId();
   return (
     <section aria-labelledby={id} className="flex flex-col gap-3" data-slot="account-commitments">
-      <h2 id={id} className="font-medium text-base">
+      <h2 id={id} className="headline text-2xl">
         {ACCOUNT_COPY.commitments}
       </h2>
-      <p className="rounded-xl border border-dashed p-4 text-muted-foreground text-sm">
-        {ACCOUNT_COPY.commitmentsSlot}
-      </p>
+      <p className="recess p-4 text-muted-foreground text-sm">{ACCOUNT_COPY.commitmentsSlot}</p>
     </section>
   );
 }

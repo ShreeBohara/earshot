@@ -16,13 +16,10 @@ export default async function OnboardingPage() {
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-10 py-6">
       <header className="flex flex-col gap-3">
-        <p className="font-mono text-muted-foreground text-xs uppercase tracking-wider">
-          Your workspace is ready
-        </p>
-        <h1 className="font-serif text-5xl tracking-tight">Welcome, {displayName(viewer.user)}</h1>
+        <h1 className="headline text-5xl">Welcome, {displayName(viewer.user)}</h1>
         <p className="text-pretty text-lg text-muted-foreground leading-relaxed">
-          Earshot turns a spoken debrief into CRM updates you approve, with the words that support
-          every field. Pick a way to start.
+          Your workspace is ready. Earshot turns a spoken debrief into CRM updates you approve, with
+          the words that support every field. Pick a way to start.
         </p>
       </header>
 

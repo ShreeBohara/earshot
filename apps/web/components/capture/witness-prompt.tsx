@@ -18,7 +18,7 @@ export function WitnessPrompt({ onAnswer }: { onAnswer: (setting: WitnessSetting
     <form
       aria-labelledby={titleId}
       data-slot="witness-prompt"
-      className="grid gap-3 rounded-lg border border-dashed p-4"
+      className="grid gap-3 recess p-4"
       onSubmit={(event) => {
         event.preventDefault();
         onAnswer(choice);

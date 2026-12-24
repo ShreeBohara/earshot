@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (2026-11-15)
+Accepted (2026-11-15). [ADR-0081](0081-red-means-these-words-caused-this.md) replaces the default look and the color of a failure.
 
 ## Context and problem
 
