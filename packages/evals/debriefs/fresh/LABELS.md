@@ -24,12 +24,12 @@ Each turn is judged by its own words, with two things known besides: when the re
 - **One thing said is one card.** Don't add a note that repeats another card.
 - **Task or commitment?** "I need to", "I have to", "I owe her", "remind me to", "send him": a task. "I told her we'd", "I promised", "I said I'd": a commitment. "She'll send me", "he promised to": the customer's commitment.
 - **Task or meeting?** A call or meeting that somebody wants or that still has to be arranged is a task to set it up, due on the day it's wanted for. Once a day is agreed, it's a meeting. A cancelled meeting is a note.
-- **Notes: one for each record in a turn.** Several facts about the same customer in one turn are one note. A fact said as a sentence of its own is a note even when it's also the reason for another card. A reason given in passing ("since it's her budget") isn't.
+- **Notes: one for each record in a turn.** Several facts about the same customer in one turn are one note. A fact said as a sentence of its own is a note even when it's also the reason for another card. A reason given in passing ("since they liked the trial") isn't.
 - **A deal's amount** is what the deal is worth now, or what the rep says to set it to. A budget, a wish, an offer nobody accepted, or somebody else's price isn't: that's a note.
 - **A deal's stage** counts when it has happened or the rep says to set it. "Once they sign" or "not closed yet" doesn't.
 - **A deal field the CRM already holds** and the rep only repeats ("keep it at contract sent") is not a change. Leave that field out.
 - **A deal the CRM doesn't hold** can't be updated. What's said about it is a note.
-- **A contact card needs something new:** a person the CRM doesn't hold, or a title, email, phone or company that differs from the CRM. Naming someone with the job the CRM already gives them isn't a card. A loose description of a job ("who runs their warehouse") isn't a new title.
+- **A contact card needs something new:** a person the CRM doesn't hold, or a title, email, phone or company that differs from the CRM. Naming someone with the job the CRM already gives them isn't a card. A loose description of a job ("who answers their phones") isn't a new title.
 - **Several changes to one deal, or several details of one person, in one turn** are one card.
 
 **No card for**
