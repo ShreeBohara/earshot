@@ -6,6 +6,8 @@
   "main": ".open-next/worker.js",
   // Next's server code is large: minified, it needs about 79 MB of the 128 MB a Worker gets, not 101.
   "minify": true,
+  // Kept names add a helper to every function. next-themes sends one to the page as text, where there's no such helper.
+  "keep_names": false,
   // Otherwise every version ever uploaded stays reachable at an address of its own, on the real database.
   "preview_urls": false,
   // 2026-11-10: the newest date the test runtime (@cloudflare/vitest-plugin 1.8, workerd 1.20261110) supports; keep tests and production on the same date.

@@ -6,12 +6,13 @@ import { developmentOnly } from "@/lib/development-only";
 
 const APP = path.join(import.meta.dirname, "../app");
 
+/** Hides both the page and its title (lib/development-only.ts). */
+const hidden = (file: string) =>
+  readFileSync(path.join(APP, file), "utf8").split("\n  developmentOnly();").length === 3;
+
 it("is the landing page, the demo and sign-in, unless a new page is meant to be", () => {
   const open = globSync("**/page.tsx", { cwd: APP })
-    .filter((file) => !file.startsWith("(app)/"))
-    .filter(
-      (file) => !readFileSync(path.join(APP, file), "utf8").includes("\n  developmentOnly();"),
-    )
+    .filter((file) => !file.startsWith("(app)/") && !hidden(file))
     .map((file) => `/${path.dirname(file).replace(/^\.$/, "")}`);
   expect(open.sort()).toEqual(["/", "/demo", "/sign-in"]);
 });

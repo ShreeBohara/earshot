@@ -111,6 +111,10 @@ describe("production configs", () => {
     expect(web).toMatchObject({ minify: true, preview_urls: false });
   });
 
+  it("don't keep function names, which would break the script that sets a page's theme", () => {
+    expect(web.keep_names).toBe(false);
+  });
+
   it("use the base names", () => {
     expect(web.name).toBe("earshot-web");
     expect(service(web, "EDGE")).toBe("earshot-edge");

@@ -39,7 +39,10 @@ import type { ReactNode } from "react";
 import { developmentOnly } from "@/lib/development-only";
 import { ApiKeyField, SyncToastButton } from "./demos";
 
-export const metadata: Metadata = { title: "Design system · Earshot" };
+export function generateMetadata(): Metadata {
+  developmentOnly();
+  return { title: "Design system · Earshot" };
+}
 
 const STATES = ["proposed", "conflict", "synced", "failed", "neutral"] as const;
 const BUTTON_VARIANTS = [
