@@ -16,6 +16,11 @@
     { "binding": "WORKER_SELF_REFERENCE", "service": "earshot-web" },
     { "binding": "EDGE", "service": "earshot-edge" }
   ],
+  // Counts each visitor's sign-in attempts without waking the database (docs/adr/0078). Workers of
+  // one account that name the same namespace_id share its counters.
+  "ratelimits": [
+    { "name": "SIGN_IN_LIMITER", "namespace_id": "1001", "simple": { "limit": 20, "period": 60 } }
+  ],
   "vars": { "DEPLOY_ENV": "development", "GIT_SHA": "dev" },
   "observability": { "enabled": true }
 }

@@ -45,6 +45,7 @@ type TestAuthOptions = {
   outbox?: MagicLinkMessage[] | null;
   log?: Logger;
   rateLimit?: boolean;
+  limiter?: AuthDeps["limiter"];
   fetch?: AuthDeps["fetch"];
   /** What account deletion calls to purge session storage; by default it does nothing. */
   purgeSessions?: AuthDeps["purgeSessions"];
@@ -58,6 +59,7 @@ export function testAuth({
   outbox = [],
   log = memoryLogger(),
   rateLimit = false,
+  limiter,
   fetch,
   purgeSessions = async () => {},
 }: TestAuthOptions): Auth {
@@ -69,6 +71,7 @@ export function testAuth({
     db,
     log,
     rateLimit,
+    limiter,
     purgeSessions,
     ...(outbox ? { sendMagicLink: async (message) => void outbox.push(message) } : {}),
     ...(fetch ? { fetch } : {}),

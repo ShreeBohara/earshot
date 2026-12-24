@@ -30,11 +30,15 @@ export async function getAuth(): Promise<Auth> {
   // Under `next dev`, open (and migrate) the local database before Better Auth touches it. In a
   // Worker the request's pool opens lazily, on Better Auth's first query.
   if (process.env.NODE_ENV === "development") await getDb();
-  auth ??= createAuth({
-    config: readAuthConfig(getCloudflareContext().env, MODE),
-    db: requestScopedDb,
-    log,
-    purgeSessions: purgeSessionsViaEdge(log),
-  });
+  if (!auth) {
+    const { env } = getCloudflareContext();
+    auth = createAuth({
+      config: readAuthConfig(env, MODE),
+      db: requestScopedDb,
+      log,
+      purgeSessions: purgeSessionsViaEdge(log),
+      limiter: env.SIGN_IN_LIMITER,
+    });
+  }
   return auth;
 }

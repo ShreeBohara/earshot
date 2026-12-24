@@ -1,6 +1,18 @@
 import { schema } from "@earshot/db";
-import { sql } from "drizzle-orm";
+import { lt, sql } from "drizzle-orm";
 import type { AppDb } from "../db/types";
+
+/** The longest window a rule may have, since a counter is deleted once it's this old. */
+const LONGEST_WINDOW_MS = 10 * 60 * 1000;
+
+/**
+ * Deletes the counters nobody needs any more: their keys can hold an IP address or a user id. Each
+ * counter that starts a window does it, since Better Auth's limiter only does when it counts here.
+ */
+async function forgetOldCounters(db: AppDb, now: number): Promise<void> {
+  const { rateLimit } = schema;
+  await db.delete(rateLimit).where(lt(rateLimit.lastRequest, now - LONGEST_WINDOW_MS));
+}
 
 /** A keyed hash of the address, so the table can't be reversed with a list of emails. */
 async function addressKey(secret: string, email: string): Promise<string> {
@@ -27,8 +39,7 @@ async function addressKey(secret: string, email: string): Promise<string> {
  * can't be checked against a list of them.
  *
  * Returns false when the address is over the limit. The window slides: it resets after `windowMs`
- * without a request. Keep `windowMs` within Better Auth's longest rule window, which is how long
- * it keeps rows.
+ * without a request. Keep `windowMs` within LONGEST_WINDOW_MS.
  */
 export async function allowMagicLinkFor(
   db: AppDb,
@@ -57,7 +68,9 @@ export async function allowMagicLinkFor(
       },
     })
     .returning({ count: rateLimit.count });
-  return (row?.count ?? 1) <= max;
+  const count = row?.count ?? 1;
+  if (count === 1) await forgetOldCounters(db, now);
+  return count <= max;
 }
 
 /** At most `max` requests per `windowMs`. */
@@ -78,8 +91,7 @@ export type RateLimitDecision = {
  * own limiter works. Refused requests are counted but don't move that point, so a client that
  * keeps retrying still gets through once the window ends, and `retryAfterSeconds` is accurate.
  * Namespace `key` (for example `key-check|user:<id>`) so it can't collide with Better Auth's
- * `<ip>|<path>` keys, and keep `windowMs` within Better Auth's longest rule window, which is how
- * long it keeps rows.
+ * `<ip>|<path>` keys, and keep `windowMs` within LONGEST_WINDOW_MS.
  */
 export async function consumeRateLimit(
   db: AppDb,
@@ -103,6 +115,7 @@ export async function consumeRateLimit(
     })
     .returning({ count: rateLimit.count, lastRequest: rateLimit.lastRequest });
   const count = row?.count ?? 1;
+  if (count === 1) await forgetOldCounters(db, now);
   if (count <= max) return { allowed: true, retryAfterSeconds: 0 };
   const resetsAt = Number(row?.lastRequest ?? now) + windowMs;
   return { allowed: false, retryAfterSeconds: Math.max(1, Math.ceil((resetsAt - now) / 1000)) };

@@ -80,3 +80,4 @@ Earshot records architectural decisions as short MADR files, one per decision. S
 | [0074](0074-content-security-policy.md) | Let a page run only Earshot's own scripts and call only the services in use, with a nonce per response and one list of provider addresses | Accepted |
 | [0075](0075-let-the-database-sleep.md) | Look for lost sync jobs and CRM changes only while somebody is using Earshot, and once an hour otherwise, so the database can sleep | Accepted |
 | [0076](0076-no-note-for-the-end-of-a-debrief.md) | Make no note for words that only end the debrief or move on from a company, and ask "All done?" after them too | Accepted |
+| [0078](0078-sign-in-attempts-without-the-database.md) | Count sign-in attempts in Cloudflare's rate limiter, keep OAuth state in a cookie, and answer only the auth endpoints in use, so a stranger's attempts don't wake the database | Accepted |

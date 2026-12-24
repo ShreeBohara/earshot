@@ -38,7 +38,7 @@ Provider errors report only the HTTP status, and response bodies are discarded, 
 
 **Configuration** (`config.ts`, documented in `apps/web/env.d.ts` and `.dev.vars.example`). Outside development, `BETTER_AUTH_SECRET` (at least 32 characters) and `BETTER_AUTH_URL` (https, or localhost for `pnpm preview`) are required. If either is missing, every auth path throws instead of falling back. Trusted origins are the base URL's origin plus `BETTER_AUTH_TRUSTED_ORIGINS`. Cookies are named `earshot.*` and are `Secure` over https. Logs never carry request data. Every line goes through the redacting logger, which strips the auth secret, OAuth client secrets, the Resend key, the database URL, and anything shaped like a provider key, and errors are logged by name and code only, never by message (a database error's message can quote its query parameters). Better Auth's own lines keep just their level and a scrubbed message, with email addresses and long random tokens masked; of the arguments Better Auth passes along, only an `Error`'s name and code survive. Telemetry is off.
 
-**Rate limiting.** In-memory counters don't work on Workers: each isolate would keep its own. Better Auth's database storage keeps them in `rate_limit` (migration 0011). Like Better Auth's other tables, that table has no row-level security and no grant to `earshot_app`, and pgTAP checks both (`80_rate_limit.sql`). Limits are per client IP, read from `cf-connecting-ip`, which Cloudflare sets and clients can't forge (unlike `X-Forwarded-For`):
+**Rate limiting.** On Cloudflare, ADR-0078 replaced this paragraph's limits for everything but email links. They're what a server without Cloudflare's rate limiter uses. In-memory counters don't work on Workers: each isolate would keep its own. Better Auth's database storage keeps them in `rate_limit` (migration 0011). Like Better Auth's other tables, that table has no row-level security and no grant to `earshot_app`, and pgTAP checks both (`80_rate_limit.sql`). Limits are per client IP, read from `cf-connecting-ip`, which Cloudflare sets and clients can't forge (unlike `X-Forwarded-For`):
 
 | Path | Limit |
 |---|---|
@@ -108,7 +108,7 @@ Playwright checks `/sign-in` and `/demo` with axe, in light and dark.
 - Earshot owns more of the auth surface, including session handling and its security review.
 - Phase 9 needs to check whether Better Auth can act as the OAuth server for the MCP server, which uses OAuth 2.1.
 - The earlier plan named Clerk, so that choice is replaced.
-- Without a cookie cache, rate-limited endpoints cost two or three extra queries for the limiter, and every signed-in page costs a session lookup. A short cookie cache would save queries, but a revoked session would stay usable until the cache expired.
+- Without a cookie cache, every signed-in page costs a session lookup. Without Cloudflare's rate limiter, rate-limited endpoints cost two or three extra queries for the counting (ADR-0078). A short cookie cache would save queries, but a revoked session would stay usable until the cache expired.
 - Email sign-in needs an email provider in every deployment, previews included. Without one the sign-in page leaves the email form out, and passkeys work only for users who already have an account. The production preflight asks for at least one of email, GitHub and Google (ADR-0072).
 - Server components can't set cookies, so a session extended during a page render keeps its cookie's original expiry until an auth request or server action refreshes it. Expect a re-sign-in about a week after signing in.
 
