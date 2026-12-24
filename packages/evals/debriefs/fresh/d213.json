@@ -1,0 +1,107 @@
+{
+  "version": 2,
+  "id": "d213",
+  "title": "Glovex Systems slips into January; a friendly chat at Willowbrook Pharma confirms there is nothing to sell there now",
+  "voice": "af_nova",
+  "callTime": "2026-12-19T00:20:00.000Z",
+  "timeZone": "America/Los_Angeles",
+  "focusEntityId": "co_022",
+  "turns": [
+    {
+      "pauseBeforeMs": 1500,
+      "text": "Glovex Systems. Tobias Moreau says it's not happening this year, which, yeah, it's the eighteenth of December, I could've told you that. He still wants the starter plan, it's just that they froze all spending till the new year. So the close date goes from the twenty-third to January 29th, and leave it at twenty thousand.",
+      "expect": [
+        {
+          "type": "note",
+          "target": {
+            "id": "co_022",
+            "decision": "linked"
+          },
+          "named": {
+            "quote": "Glovex Systems",
+            "kind": "company"
+          },
+          "fields": {
+            "body": {
+              "value": "Tobias Moreau still wants the starter plan, but they've frozen all spending until the new year.",
+              "quote": "He still wants the starter plan, it's just that they froze all spending till the new year"
+            }
+          }
+        },
+        {
+          "type": "deal_update",
+          "target": {
+            "id": "deal_009",
+            "decision": "linked"
+          },
+          "named": {
+            "quote": "starter plan",
+            "kind": "deal",
+            "company": "Glovex Systems"
+          },
+          "fields": {
+            "closeDate": {
+              "value": "2027-01-29",
+              "quote": "January 29th"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "pauseBeforeMs": 1400,
+      "text": "Tobias would like me to ring him when he's back, which is the fifth of January, and in the morning, because he's useless after lunch. His words.",
+      "expect": [
+        {
+          "type": "task",
+          "target": {
+            "id": "ct_081",
+            "decision": "linked"
+          },
+          "named": {
+            "quote": "Tobias",
+            "kind": "contact"
+          },
+          "fields": {
+            "title": {
+              "value": "Ring Tobias in the morning, when he's back",
+              "quote": "ring him when he's back"
+            },
+            "dueDate": {
+              "value": "2027-01-05",
+              "quote": "the fifth of January"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "pauseBeforeMs": 1600,
+      "text": "Then Willowbrook Pharma. I was only dropping off a gift basket, but Petra Kowalski came down and we got talking. They went with somebody else for the analytics back in October and she's happy with it, so that's that. What she does need is alerts for the cold storage. We don't do that, so I gave her the name of a guy who does.",
+      "expect": [
+        {
+          "type": "note",
+          "target": {
+            "id": "co_007",
+            "decision": "linked"
+          },
+          "named": {
+            "quote": "Willowbrook Pharma",
+            "kind": "company"
+          },
+          "fields": {
+            "body": {
+              "value": "They chose somebody else for the analytics in October and Petra Kowalski is happy with it. She needs cold storage alerts, which we don't do, so she was referred to someone who does.",
+              "quote": "They went with somebody else for the analytics back in October and she's happy with it, so that's that. What she does need is alerts for the cold storage. We don't do that, so I gave her the name of a guy who does"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "pauseBeforeMs": 1300,
+      "text": "And that's me finished until after Christmas. If anybody's looking for me, I'm in a cabin with no signal.",
+      "expect": []
+    }
+  ]
+}

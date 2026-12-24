@@ -1,0 +1,125 @@
+{
+  "version": 2,
+  "id": "d205",
+  "title": "Globalex Systems will renew for less and later than planned, and one of the contacts is leaving",
+  "voice": "af_nova",
+  "callTime": "2027-01-12T16:20:00.000Z",
+  "timeZone": "America/New_York",
+  "focusEntityId": "co_015",
+  "turns": [
+    {
+      "pauseBeforeMs": 1500,
+      "text": "Globalex Systems, the little Boston one, not the Chicago people. I just got off the phone with Sara Cohen, and that's Sara without the H.",
+      "expect": []
+    },
+    {
+      "pauseBeforeMs": 1400,
+      "text": "So, the Globalex renewal. They're cutting back, they closed the Worcester office, and she can't do sixty again. We went back and forth a bit and landed on fifty-two. Fifty-two thousand, two-year term, and she'd like net 45 instead of net 30, and I told her I'd ask our finance people about that.",
+      "expect": [
+        {
+          "type": "note",
+          "target": {
+            "id": "co_015",
+            "decision": "linked"
+          },
+          "named": {
+            "quote": "Globalex",
+            "kind": "company"
+          },
+          "fields": {
+            "body": {
+              "value": "Globalex is cutting back and has closed its Worcester office; the renewal is for a two-year term.",
+              "quote": "They're cutting back, they closed the Worcester office, and she can't do sixty again. We went back and forth a bit and landed on fifty-two. Fifty-two thousand, two-year term"
+            }
+          }
+        },
+        {
+          "type": "deal_update",
+          "target": {
+            "id": "deal_033",
+            "decision": "linked"
+          },
+          "named": {
+            "quote": "Globalex renewal",
+            "kind": "deal",
+            "company": "Globalex"
+          },
+          "fields": {
+            "amount": {
+              "value": 52000,
+              "quote": "Fifty-two thousand"
+            }
+          }
+        },
+        {
+          "type": "commitment",
+          "target": {
+            "id": "co_015",
+            "decision": "linked"
+          },
+          "named": {
+            "quote": "Globalex",
+            "kind": "company"
+          },
+          "fields": {
+            "text": {
+              "value": "Ask our finance people about net 45 instead of net 30.",
+              "quote": "she'd like net 45 instead of net 30, and I told her I'd ask our finance people about that"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "pauseBeforeMs": 1600,
+      "text": "And it won't close on the twenty-fifth. The owner's away until the first week of Feb and he has to sign, so put February twelfth.",
+      "expect": [
+        {
+          "type": "deal_update",
+          "target": {
+            "id": "deal_033",
+            "decision": "linked"
+          },
+          "fields": {
+            "closeDate": {
+              "value": "2027-02-12",
+              "quote": "February twelfth"
+            }
+          }
+        },
+        {
+          "type": "note",
+          "target": {
+            "id": "co_015",
+            "decision": "linked"
+          },
+          "fields": {
+            "body": {
+              "value": "The owner has to sign, and he's away until the first week of February.",
+              "quote": "The owner's away until the first week of Feb and he has to sign"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "pauseBeforeMs": 1300,
+      "text": "Eric Nilsson's leaving them, his last day is this Friday. Shame, he was the only one over there who laughed at my jokes. Sara's covering for him till they hire somebody.",
+      "expect": [
+        {
+          "type": "note",
+          "target": {
+            "id": "co_015",
+            "decision": "linked"
+          },
+          "fields": {
+            "body": {
+              "value": "Eric Nilsson is leaving, with his last day this Friday, January 15; Sara covers for him until they hire somebody.",
+              "quote": "Eric Nilsson's leaving them, his last day is this Friday. Shame, he was the only one over there who laughed at my jokes. Sara's covering for him till they hire somebody"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -26,7 +26,7 @@ A new record for a company the CRM already holds is the worst of these: accepted
 
 ## Measured
 
-- **The 200 debriefs score exactly as before,** on both providers: 669 of 726 turns and 694 of 751 records right, 2 wrong accounts. Their recorded answers quote names cleanly, so they show only that nothing broke. The accounts and pilot sets rebuild unchanged.
+- **The 200 debriefs score exactly as before,** on both providers: 669 of 726 turns and 694 of 751 records right, 2 wrong accounts. Their made-in-advance answers quote names cleanly, so they show only that nothing broke. The accounts and pilot sets rebuild unchanged.
 - **The two real runs' targets were replayed.** All four above now link the right record, or ask when "Atmos" could also be Atmas.
 
 ## Consequences

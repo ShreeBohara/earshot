@@ -50,6 +50,7 @@ A CRM's changes now arrive within a minute or so of somebody coming back, howeve
 - Every other way to open the database has the same power over the bill, such as an attempt to sign in, or `GET /api/health?db=1`.
 - A tab somebody leaves open doesn't keep the database awake. A page asks for news every few seconds only while it's visible and a card or a debrief is on its way.
 - The CRMs of workspaces nobody uses aren't read, so their local copy gets old. A write is safe all the same: it's checked against the CRM just before.
+- The first debrief after a long break can start with an old list of records. `POST /api/sessions` takes it from the local copy as it is at that moment, and catching up only starts with the first request. Before, the copy was at most about five minutes old. So a deal made in the CRM that afternoon can be missing, and its card offers a new record. The inbox names the right one once it has arrived, but the capture screen doesn't. It's left for the next work on the CRMs.
 - An import can now read as fast as the CRM's own limit allows. It takes turns with everything else at the connection's limiter, one call at a time.
 - Cloudflare can't roll a Worker back past the deploy that adds a Durable Object class. Nothing is deployed yet, so nothing is lost now.
 - A new kind of background work has to say when it's finished (`settledWorkspaces`), or it's only looked at while somebody is there.

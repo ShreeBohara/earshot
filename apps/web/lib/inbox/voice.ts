@@ -199,6 +199,15 @@ const TEMPLATES: Readonly<Record<LoudReasonKind, Template>> = {
       const deal = entityId === null ? "this deal" : ctx.nameOf(entityId);
       return { lead: `Move ${deal} to ${spokenValue("stage", only)}?`, detail: null };
     }
+    if (reason.field === "amount" && only !== undefined && others.length === 0) {
+      // One sum, and what's in doubt is whether it's the whole price (ADR-0077).
+      const { entityId } = proposal.target;
+      const deal = entityId === null ? "this deal" : ctx.nameOf(entityId);
+      return {
+        lead: `Set ${deal} to ${spokenValue("amount", only, field?.norm?.currency)}?`,
+        detail: "It may be only a part of the price.",
+      };
+    }
     const words = field ? ctx.heard?.(field.evidence) : undefined;
     const readings = (field?.norm?.readings ?? []).map((reading) =>
       typeof reading === "string" && DAY.test(reading)

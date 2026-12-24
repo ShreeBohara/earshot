@@ -24,7 +24,7 @@ Phase 6 adds a second destination for a reviewed debrief. The selected AI provid
   - the session socket: a signed, single-use ticket opens a WebSocket to the edge Worker's `SessionDO` (ADR-0023, ADR-0024);
   - the Queue that flushes each session's log to Postgres (ADR-0024);
   - LLM proposal extraction on the device and evidence validation in the session Worker;
-  - the eval harness, which runs in CI on synthetic audio and recorded responses (ADR-0026).
+  - the eval harness, which runs in CI on synthetic audio and model answers made in advance (ADR-0026).
 - **New in v1.2:**
   - proposal schema v2 and the understanding pipeline: the model quotes the names it heard, and `SessionDO` resolves them with a deterministic entity linker against the workspace's records (ADR-0027, ADR-0028);
   - the normalizers and the faithfulness check, which re-read every date and amount from the quoted words (ADR-0030);
@@ -148,7 +148,7 @@ Phase 6 adds a second destination for a reviewed debrief. The selected AI provid
 | Another site framing a page or loading Earshot's files (new in v1.5) | `frame-ancestors 'none'`, `X-Frame-Options`, and same-origin opener and resource policies, on every response. |
 | An error page telling a visitor how Earshot works inside (new in v1.5) | Every error page says the same few words, and at most the number Next.js gave the error, which the server's log has too. The message and the stack never reach the page: unit tests give each error page an error that quotes a query. An address with nothing at it and a page that only `next dev` has get the same "Page not found". |
 | An open redirect after sign-in | `?next=` is checked after normalization. It must be a single-slash path on our own origin with no backslashes or control characters. Tests cover about 440 generated variants. |
-| Secrets or personal data in logs | Better Auth's log hook writes only the level and a redacted message. Our logger records errors by name and code, never by message, because driver errors quote query parameters. Email addresses are never logged. |
+| Secrets or personal data in logs | Better Auth's log hook writes only the level and a redacted message. Our logger records errors by name and code, never by message, because driver errors quote query parameters. Email addresses are never logged. An error that nobody catches gets past all of this (see Known gaps). |
 | A deployment with a weak or missing auth secret | Outside development, auth refuses to start without a long `BETTER_AUTH_SECRET` and an https base URL. In production it refuses to send magic links without an email provider, rather than printing them. |
 
 ### Tenant data
@@ -341,6 +341,7 @@ The deploy workflow requires environment opt-in. Its offline preflight validates
   - **Inline styles** are allowed. An attacker's style could change how a page looks, though it can't load anything from another site.
   - **Nobody hears about a violation** on a real person's browser. Only the tests and that browser's own console show it.
   - **Trusted Types aren't used,** and `next dev` allows `eval`, which a built Earshot doesn't.
+- **An error that nobody catches is logged whole** (new in v1.5). Next.js prints it to the server's log, message and all. When a query fails, the message quotes the query's parameters, so a session's token or something a rep said can end up in Cloudflare's log, where whoever runs Earshot can read it for some days. The token alone signs nobody in: the cookie needs a signature too. None of it reaches the page.
 - **Earshot keeps people's saved keys apart, but the computer doesn't** (new in v1.5).
   - **Developer tools:** anybody who can use the same browser profile can open its developer tools and use the wrapping key on every key saved there, whoever is signed in. They can't read the wrapping key itself. On a computer other people use, sign out with "Sign out and remove my keys", or use a separate browser profile.
   - **A page left open:** somebody who walks away without signing out leaves their keys usable on that page, even after their session runs out on the server. That ends when the page is reloaded, another tab signs out, or somebody else signs in.

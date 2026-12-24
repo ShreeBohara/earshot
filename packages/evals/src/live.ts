@@ -109,16 +109,29 @@ const UNUSED_SCRIPTS = [
   "d030",
 ];
 
+/** The scripts written on 2026-12-23 for final checks (`FRESH_DEBRIEFS`), d201 to d216. */
+const FRESH_SCRIPTS = Array.from({ length: 16 }, (_, place) => `d${201 + place}`);
+
 /**
  * Sets of scripts by name, for the workflow's `scripts` box. They split `UNUSED_SCRIPTS` by place, one
  * for `next` and one for `holdout`, so what's in a script had no say. `next` is for choosing between
  * models and prompt rules. `holdout` is for the final check only: once something has been changed
- * because of it, it can't show how Earshot does on debriefs it wasn't fitted to.
+ * because of it, it can't show how Earshot does on debriefs it wasn't fitted to. `fresh-a` and
+ * `fresh-b` split `FRESH_SCRIPTS` the same way, for one final check each, in the quick check only.
  */
 export const SCRIPT_SETS = {
   next: UNUSED_SCRIPTS.filter((_, place) => place % 2 === 0),
   holdout: UNUSED_SCRIPTS.filter((_, place) => place % 2 === 1),
+  "fresh-a": FRESH_SCRIPTS.filter((_, place) => place % 2 === 0),
+  "fresh-b": FRESH_SCRIPTS.filter((_, place) => place % 2 === 1),
 } as const;
+
+/** The sets kept for a final check: a report that plays one says not to change anything because of it. */
+export const FINAL_SETS = [
+  "holdout",
+  "fresh-a",
+  "fresh-b",
+] as const satisfies readonly (keyof typeof SCRIPT_SETS)[];
 
 const isSet = (name: string): name is keyof typeof SCRIPT_SETS => Object.hasOwn(SCRIPT_SETS, name);
 

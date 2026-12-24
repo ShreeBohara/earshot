@@ -1,0 +1,185 @@
+{
+  "version": 2,
+  "id": "d207",
+  "title": "Three Chicago customers in one day: Bay Harbor moves forward, Oakmont is a no for now, Basalt wants prices",
+  "voice": "bf_alice",
+  "callTime": "2027-01-22T00:05:00.000Z",
+  "timeZone": "America/Chicago",
+  "focusEntityId": "co_050",
+  "turns": [
+    {
+      "pauseBeforeMs": 1500,
+      "text": "Three in one day, let me do these while I still remember who said what. Bay Harbor Associates first. Kwame Nakamura loved it, he's sold. Petra Garza, who heads up engineering, she's the one with the hard questions, mostly single sign-on and whether the data stays in the States.",
+      "expect": [
+        {
+          "type": "note",
+          "target": {
+            "id": "co_050",
+            "decision": "linked"
+          },
+          "named": {
+            "quote": "Bay Harbor Associates",
+            "kind": "company"
+          },
+          "fields": {
+            "body": {
+              "value": "Kwame Nakamura is sold; Petra Garza has the hard questions, mostly on single sign-on and whether the data stays in the States.",
+              "quote": "Kwame Nakamura loved it, he's sold. Petra Garza, who heads up engineering, she's the one with the hard questions, mostly single sign-on and whether the data stays in the States"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "pauseBeforeMs": 1400,
+      "text": "For Bay Harbor I'd call that decision maker bought in now, since it's Kwame's budget. Then there's a call with Petra and one of our engineers, that's set for next Thursday, the twenty-eighth, nine a.m. Which is the day it's supposed to close, so, uh, push the close out two weeks. February eleventh.",
+      "expect": [
+        {
+          "type": "deal_update",
+          "target": {
+            "id": "deal_021",
+            "decision": "linked"
+          },
+          "named": {
+            "quote": "Bay Harbor",
+            "kind": "company"
+          },
+          "fields": {
+            "stage": {
+              "value": "decision maker bought in",
+              "quote": "decision maker bought in"
+            },
+            "closeDate": {
+              "value": "2027-02-11",
+              "quote": "February eleventh"
+            }
+          }
+        },
+        {
+          "type": "meeting",
+          "target": {
+            "id": "ct_023",
+            "decision": "linked"
+          },
+          "named": {
+            "quote": "Petra",
+            "kind": "contact",
+            "company": "Bay Harbor"
+          },
+          "fields": {
+            "title": {
+              "value": "Call with Petra and one of our engineers",
+              "quote": "a call with Petra and one of our engineers"
+            },
+            "date": {
+              "value": "2027-01-28",
+              "quote": "next Thursday, the twenty-eighth"
+            },
+            "time": {
+              "value": "09:00",
+              "quote": "nine a.m."
+            },
+            "attendees": {
+              "value": "Petra and one of our engineers",
+              "quote": "Petra and one of our engineers"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "pauseBeforeMs": 1600,
+      "text": "Second was Oakmont, Emeka Abara. Quick one. They're locked in with whoever they've got now until October, so, no. Nice guy. Call him back in, say, August and see. He did mention Signe Tanaka at Oakmont doesn't do facilities any more, she's the office manager now.",
+      "expect": [
+        {
+          "type": "note",
+          "target": {
+            "id": "co_013",
+            "decision": "linked"
+          },
+          "named": {
+            "quote": "Oakmont",
+            "kind": "company"
+          },
+          "fields": {
+            "body": {
+              "value": "Oakmont is locked in with its current supplier until October.",
+              "quote": "They're locked in with whoever they've got now until October"
+            }
+          }
+        },
+        {
+          "type": "task",
+          "target": {
+            "id": "ct_073",
+            "decision": "linked"
+          },
+          "named": {
+            "quote": "Emeka Abara",
+            "kind": "contact",
+            "company": "Oakmont"
+          },
+          "fields": {
+            "title": {
+              "value": "Call Emeka Abara back in August",
+              "quote": "Call him back in, say, August"
+            }
+          }
+        },
+        {
+          "type": "contact",
+          "target": {
+            "id": "ct_071",
+            "decision": "linked"
+          },
+          "fields": {
+            "name": {
+              "value": "Signe Tanaka",
+              "quote": "Signe Tanaka"
+            },
+            "title": {
+              "value": "office manager",
+              "quote": "office manager"
+            },
+            "company": {
+              "value": "Oakmont",
+              "quote": "Oakmont"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "pauseBeforeMs": 1300,
+      "text": "And Basalt. Odette Garza wants pricing for sixty users and for ninety users, side by side, one page. I said tomorrow. Marcus Brandt sat in and didn't say one word the whole time, just ate almonds.",
+      "expect": [
+        {
+          "type": "commitment",
+          "target": {
+            "id": "ct_086",
+            "decision": "linked"
+          },
+          "named": {
+            "quote": "Odette Garza",
+            "kind": "contact",
+            "company": "Basalt"
+          },
+          "fields": {
+            "text": {
+              "value": "Send Odette Garza one page with pricing for sixty and ninety users side by side.",
+              "quote": "pricing for sixty users and for ninety users, side by side, one page"
+            },
+            "counterpart": {
+              "value": "Odette Garza",
+              "quote": "Odette Garza"
+            },
+            "dueDate": {
+              "value": "2027-01-22",
+              "quote": "tomorrow"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
