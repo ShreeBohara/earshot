@@ -21,7 +21,8 @@ permissions:
 
 jobs:
   teardown:
-    if: github.event.pull_request.head.repo.full_name == github.repository && vars.CLOUDFLARE_ACCOUNT_ID != ''
+    # Only once previews have been used: `true` deploys them, `false` only cleans up.
+    if: github.event.pull_request.head.repo.full_name == github.repository && vars.EARSHOT_DEPLOY_PREVIEWS != ''
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: preview
@@ -39,20 +40,24 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
 
+      # These logs are public. run:quietly shows what a command said only when it fails, without an
+      # email address (scripts/run-quietly.ts).
       # --force skips wrangler's confirmation prompts. It's in wrangler's source but not its docs.
       - name: Delete the web Worker
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         continue-on-error: true
-        working-directory: apps/web
-        run: pnpm exec wrangler delete --name "earshot-web-pr-$PR" --force
+        run: |
+          pnpm --silent run:quietly apps/web \
+            pnpm exec wrangler delete --name "earshot-web-pr-$PR" --force
 
       - name: Delete the edge Worker and its Durable Objects
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         continue-on-error: true
-        working-directory: apps/edge
-        run: pnpm exec wrangler delete --name "earshot-edge-pr-$PR" --force
+        run: |
+          pnpm --silent run:quietly apps/edge \
+            pnpm exec wrangler delete --name "earshot-edge-pr-$PR" --force
 
       # After the edge Worker: deleting a Workflow deletes its instances too (docs/adr/0040). Not yet
       # run against a real preview: the first preview deploy that closes checks it.
@@ -60,18 +65,18 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         continue-on-error: true
-        working-directory: apps/edge
-        run: pnpm exec wrangler workflows delete "earshot-sync-pr-$PR"
+        run: |
+          pnpm --silent run:quietly apps/edge \
+            pnpm exec wrangler workflows delete "earshot-sync-pr-$PR"
 
       # After the edge Worker: a queue can't be deleted while a Worker consumes it.
       - name: Delete this PR's flush queues
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         continue-on-error: true
-        working-directory: apps/edge
         run: |
           for queue in "earshot-flush-pr-$PR" "earshot-flush-pr-$PR-dlq"; do
-            pnpm exec wrangler queues delete "$queue" || true
+            pnpm --silent run:quietly apps/edge pnpm exec wrangler queues delete "$queue" || true
           done
 
       - name: Delete the Neon branch

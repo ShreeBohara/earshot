@@ -261,20 +261,18 @@ jobs:
         run: |
           pnpm --filter @earshot/scripts exec node --import tsx deploy-config.ts \
             --target production --sha "$GITHUB_SHA" --directory "$RUNNER_TEMP/earshot-deploy"
+      # These logs are public. run:quietly shows what a command said only when it fails, without the
+      # deploy's settings or an email address (scripts/run-quietly.ts).
       - name: Migrate dev (the seed-only parent of previews) and production
         env:
           DEV_URL: ${{ secrets.DATABASE_URL_DEV_DIRECT }}
           PROD_URL: ${{ secrets.DATABASE_URL_PRODUCTION_DIRECT }}
         run: |
           migrate() {
-            if ! (
-              export DATABASE_URL_DIRECT="$1"
-              pnpm --filter @earshot/db db:migrate &&
-                pnpm --filter @earshot/db db:stamp "$2"
-            ) >/dev/null 2>&1; then
-              echo "Database migration or stamp failed for $2."
-              return 1
-            fi
+            export DATABASE_URL_DIRECT="$1"
+            echo "Migrating and stamping $2."
+            pnpm --silent run:quietly packages/db pnpm db:migrate
+            pnpm --silent run:quietly packages/db pnpm db:stamp "$2"
           }
           migrate "$DEV_URL" dev
           migrate "$PROD_URL" production
@@ -282,31 +280,25 @@ jobs:
       - name: Create the flush queues if they're missing
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        working-directory: apps/edge
         run: |
           for queue in earshot-flush earshot-flush-dlq; do
-            pnpm exec wrangler queues info "$queue" > /dev/null 2>&1 || pnpm exec wrangler queues create "$queue"
+            pnpm --filter @earshot/edge exec wrangler queues info "$queue" > /dev/null 2>&1 ||
+              pnpm --silent run:quietly apps/edge pnpm exec wrangler queues create "$queue"
           done
       - name: Deploy the edge Worker with its secrets
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        working-directory: apps/edge
         run: |
-          if ! pnpm exec wrangler deploy --config wrangler.production.jsonc \
-            --secrets-file "$RUNNER_TEMP/earshot-deploy/edge.json" >/dev/null 2>&1; then
-            echo "Edge Worker deployment failed."
-            exit 1
-          fi
+          pnpm --silent run:quietly apps/edge \
+            pnpm exec wrangler deploy --config wrangler.production.jsonc \
+            --secrets-file "$RUNNER_TEMP/earshot-deploy/edge.json"
       - name: Deploy the web Worker with its secrets
-        working-directory: apps/web
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
-          if ! pnpm exec opennextjs-cloudflare deploy --config wrangler.production.jsonc -- \
-            --secrets-file "$RUNNER_TEMP/earshot-deploy/web.json" >/dev/null 2>&1; then
-            echo "Web Worker deployment failed."
-            exit 1
-          fi
+          pnpm --silent run:quietly apps/web \
+            pnpm exec opennextjs-cloudflare deploy --config wrangler.production.jsonc -- \
+            --secrets-file "$RUNNER_TEMP/earshot-deploy/web.json"
       - name: Delete staged deployment secrets
         if: always()
         run: rm -rf "${RUNNER_TEMP:?}/earshot-deploy"
