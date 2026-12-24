@@ -40,6 +40,14 @@ describe("next.config.ts's headers", () => {
       expect((await answer(path)).get(POLICY_HEADER), path).toBeNull();
   });
 
+  it("keeps every page out of search results, and lets crawlers in to read that", async () => {
+    for (const path of ["/", "/demo", "/sign-in", "/no/such/page"])
+      expect((await answer(path)).get("x-robots-tag"), path).toBe("noindex");
+    const robots = readFileSync(new URL("../public/robots.txt", import.meta.url), "utf8");
+    expect(robots).toContain("User-agent: *\nAllow: /\n");
+    expect(robots).not.toMatch(/^Disallow/m);
+  });
+
   it("asks for https only outside next dev", async () => {
     expect((await answer("/", "development")).get("strict-transport-security")).toBeNull();
   });

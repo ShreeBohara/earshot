@@ -44,7 +44,8 @@ Phase 6 adds a second destination for a reviewed debrief. The selected AI provid
 - **New in v1.5** — what a stranger can reach on a hosted copy:
   - only invited people can create an account (ADR-0072);
   - saved AI keys belong to the person who saved them (ADR-0073);
-  - security headers, and a Content Security Policy that lets a page run only Earshot's scripts and call only the services in use (ADR-0074).
+  - security headers, and a Content Security Policy that lets a page run only Earshot's scripts and call only the services in use (ADR-0074);
+  - three pages without an account, none of them listed by search engines.
 
 **Out of scope for v1.5**
 
@@ -109,8 +110,8 @@ Phase 6 adds a second destination for a reviewed debrief. The selected AI provid
 - **`SessionDO` to Postgres.** Events go through a Queue to a consumer that writes them with `withTenant`, as the session's own user and workspace.
 - **Writers after the seal.** Only `SessionDO` originates live session events. Once Postgres holds the seal, the web Worker appends reviews, snoozes, corrections and skipped questions, and the outbox appends sync outcomes. The session advisory lock orders appends. [Seal](adr/0032-reviews-undo-and-the-seal.md) · [Outbox](adr/0040-the-sync-outbox.md)
 - **Web Worker to edge Worker.** The private `EDGE` service binding carries health, purge, seal and sync dispatch operations.
-- **Public internet to Workers.** Preview and production URLs on workers.dev are public. From v1.3, `/api/audit/keys` answers without sign-in, with public keys only.
-- **The pilot page to its participant (new in v1.3).** `/pilot` is static: no sign-in, no database, no edge Worker, and no provider. What it records stays in the tab until the participant downloads a file and hands it over in person.
+- **Public internet to Workers.** Preview and production URLs on workers.dev are public. Without an account, somebody can open the landing page, the demo and the sign-in page there (new in v1.5). `/pilot`, `/design` and `/local/timeline` are for whoever works on Earshot, and only `next dev` has them. Every page asks search engines not to list it. From v1.3, `/api/audit/keys` answers without sign-in, with public keys only.
+- **The pilot page to its participant (new in v1.3).** `/pilot` runs on the maintainer's laptop: no sign-in, no database, no edge Worker, and no provider. What it records stays in the tab until the participant downloads a file and hands it over in person.
 - **Third-party packages and Actions to the build.** Code from outside the repository runs during install and CI.
 
 ## Threats and mitigations
@@ -351,7 +352,7 @@ The deploy workflow requires environment opt-in. Its offline preflight validates
   - **Late:** expired clips are deleted when Earshot next opens on the device, not at the 24-hour mark. They're encrypted and never played after it, but a device Earshot isn't opened on again keeps them.
   - **Sign-out elsewhere:** a session that expires, or is signed out from another device, leaves its clips encrypted in the browser until Earshot next opens there. Then they're deleted, whoever opens it, if the store isn't theirs, and otherwise they expire within 24 hours.
 - **Corrections can only say what the normalizers and the linker read** (new in v1.3). A value they can't read is refused, and a record the index doesn't hold (`start`'s records live, the mirror after the seal) can't be linked by typing it; Edit and Reject remain. A dictation's words, once the inbox sends them, are the client's claim, under the typed words' budget.
-- **Pilot results files live outside Earshot** (new in v1.3). Once handed over, a file is the maintainer's to keep and delete as the consent says: after Phase 8's report, within 12 months, or on request. Earshot can't enforce that. The files hold no name, email, or address, but a participant's decisions and timings are still theirs. Whether `/pilot` may be hosted publicly, or runs only on the maintainer's laptop, is the maintainer's call; it holds nobody's data either way.
+- **Pilot results files live outside Earshot** (new in v1.3). Once handed over, a file is the maintainer's to keep and delete as the consent says: after Phase 8's report, within 12 months, or on request. Earshot can't enforce that. The files hold no name, email, or address, but a participant's decisions and timings are still theirs. `/pilot` itself holds nobody's data, and runs only on the maintainer's laptop: a built copy answers 404 (new in v1.5).
 - **Rate limits key on IP**, so users behind one shared IP share a budget.
 - **Strangers can still trigger sign-in emails** (new in v1.5). Anyone can ask a hosted copy for a magic link, invited or not, up to 5 per address and 5 per IP address in 10 minutes. From many addresses that can use up the email plan's allowance, and then invited people can't get links either. GitHub, Google and passkey sign-in don't depend on it.
 - **Nothing has run on real Neon or Cloudflare yet.** Unverified so far:

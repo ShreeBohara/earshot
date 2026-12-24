@@ -49,12 +49,19 @@ export function securityHeaders(mode: Mode): readonly Header[] {
   ];
 }
 
+/**
+ * Keeps every page out of search results while only invited people can join. public/robots.txt has
+ * to let crawlers in for that: they read this on a page, and can list one they may not open. Take it
+ * out when people should find Earshot.
+ */
+const UNLISTED: Header = { key: "X-Robots-Tag", value: "noindex" };
+
 type HeaderRules = Awaited<ReturnType<NonNullable<NextConfig["headers"]>>>;
 
 /** next.config.ts's `headers()`. */
 export function headerRules(mode: Mode): HeaderRules {
   return [
-    { source: "/:path*", headers: [...securityHeaders(mode)] },
+    { source: "/:path*", headers: [...securityHeaders(mode), UNLISTED] },
     { source: "/api/:path*", headers: [{ key: POLICY_HEADER, value: DATA_POLICY }] },
   ];
 }
