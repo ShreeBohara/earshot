@@ -58,7 +58,7 @@ import type { AuditSigner } from "@earshot/keys/server";
 import type { TablesRelationalConfig } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import { type FlushEvent, FlushMessage } from "./flush-message";
-import type { Logger } from "./log";
+import { errorName, type Logger } from "./log";
 
 /** A Queue message, as the consumer handles it: `Message` in Workers, a fake in Node tests. */
 export interface QueueMessageLike {
@@ -191,10 +191,6 @@ function isRefusedBatch(error: unknown): boolean {
     error instanceof EventValidationError ||
     error instanceof UpcastError
   );
-}
-
-function errorName(error: unknown): string {
-  return error instanceof Error ? error.name : typeof error;
 }
 
 /** True if `events` are exactly `fromSeq..toSeq`, in order. */

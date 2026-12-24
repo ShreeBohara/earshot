@@ -1,11 +1,12 @@
 // The edge Worker (docs/adr/0003): the session socket's front door, the Durable Objects that hold
 // sessions, and the Queue consumer that flushes them to Postgres; from Phase 6 (WP3,
 // docs/adr/0040) also the sync outbox: `SyncWorkflow`, one `ConnectionDO` per CRM connection, the
-// sweep on a cron trigger, and the `dispatchSync` and `retrySync` RPCs.
+// `dispatchSync` and `retrySync` RPCs, `WatchDO`, which follows jobs up while somebody is there, and
+// a sweep every hour for the rest (docs/adr/0075).
 import { WorkerEntrypoint } from "cloudflare:workers";
 import { PRICE_TABLE_DATE, priceStt } from "@earshot/voice/prices";
 import { createApp } from "./app";
-import { runMirrorCron } from "./mirror/cron";
+import { createLogger, errorName } from "./log";
 import {
   handleFlushQueue,
   type PurgeResult,
@@ -17,8 +18,10 @@ import {
 import { SessionRuntime } from "./session-do";
 import { runSweep } from "./sync/cron";
 import { type DispatchResult, dispatchSync, type RetryResult, retrySync } from "./sync/dispatch";
+import { watchWorkspace } from "./sync/watch";
 
 export { ConnectionDO } from "./sync/connection-do";
+export { WatchDO } from "./sync/watch-do";
 export { SyncWorkflow } from "./sync/workflow";
 
 /** One per capture session, with production dependencies: `@earshot/agent` and the Queue. */
@@ -35,9 +38,10 @@ export class SessionDO extends SessionRuntime {
 const app = createApp();
 
 /**
- * The default entrypoint: HTTP (`fetch`), the flush consumer (`queue`), the sync sweep
+ * The default entrypoint: HTTP (`fetch`), the flush consumer (`queue`), the hourly sync sweep
  * (`scheduled`), and RPC methods for the web app's `EDGE` service binding: `purgeSessions`,
- * `sealSessions`, `dispatchSync`, and `retrySync`. RPC methods aren't reachable over HTTP.
+ * `sealSessions`, `dispatchSync`, `retrySync`, and `watchWorkspace`. RPC methods aren't reachable
+ * over HTTP.
  */
 export default class EdgeWorker extends WorkerEntrypoint<Env> {
   override fetch(request: Request): Promise<Response> | Response {
@@ -48,10 +52,14 @@ export default class EdgeWorker extends WorkerEntrypoint<Env> {
     await handleFlushQueue(batch, this.env, this.ctx);
   }
 
-  /** The sync sweep, every minute (wrangler.jsonc's cron trigger; docs/adr/0040). */
+  /** The hourly sync sweep, whatever the watch knows (wrangler.jsonc's cron; docs/adr/0075). */
   override async scheduled(_controller: ScheduledController): Promise<void> {
-    const jobs = await Promise.allSettled([runSweep(this.env, this.ctx), runMirrorCron(this.env)]);
-    if (jobs.some((job) => job.status === "rejected")) throw new Error("Scheduled CRM work failed");
+    try {
+      await runSweep(this.env);
+    } catch (error) {
+      createLogger().error("hourly sync sweep failed", { cause: errorName(error) });
+      throw new Error("The hourly sync sweep failed");
+    }
   }
 
   /**
@@ -81,5 +89,10 @@ export default class EdgeWorker extends WorkerEntrypoint<Env> {
   /** Retry: the next attempt of a failed job, if the caller saw the attempt that failed. */
   async retrySync(job: unknown): Promise<RetryResult> {
     return retrySync(this.env, job);
+  }
+
+  /** Somebody is using a workspace: its jobs and its CRM are followed up while they are. */
+  async watchWorkspace(workspaceId: unknown): Promise<void> {
+    await watchWorkspace(this.env, workspaceId);
   }
 }

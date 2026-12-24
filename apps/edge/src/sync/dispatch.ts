@@ -6,8 +6,9 @@
 import { dispatchList, parseSyncParams, retryableKind, type SyncParams } from "@earshot/crm/outbox";
 import { createPoolDb } from "@earshot/db";
 import { readAuditSigner } from "../config";
-import { createLogger } from "../log";
+import { createLogger, errorName } from "../log";
 import { edgeSyncIO, startJobs } from "./io";
+import { watchWorkspace } from "./watch";
 
 export type DispatchResult =
   | {
@@ -83,9 +84,16 @@ export async function retrySync(env: Env, job: unknown): Promise<RetryResult> {
 /**
  * The flush consumer's starts, for the jobs a seal made: without a signing key they wait for the
  * sweep; a binding that fails throws, and the message is retried as its other failures are.
+ *
+ * It puts their workspace on the watch first (docs/adr/0075): whoever approved them may have closed
+ * the tab before the seal. Without it, a job that's lost waits for the hourly sweep.
  */
 export async function startSealJobs(env: Env, jobs: readonly SyncParams[]): Promise<void> {
-  if (jobs.length === 0) return;
+  const [first] = jobs;
+  if (first === undefined) return;
+  await watchWorkspace(env, first.workspaceId).catch((error: unknown) => {
+    createLogger().warn("the watch didn't hear of the seal's jobs", { cause: errorName(error) });
+  });
   if ((await readAuditSigner(env)) === null) return;
   const report = await startJobs(env.SYNC, jobs);
   if (report.failed > 0) throw new Error(`createBatch refused ${report.failed} of the seal's jobs`);

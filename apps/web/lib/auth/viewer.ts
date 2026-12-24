@@ -9,6 +9,7 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import { getDb } from "../db";
+import { workspaceActive } from "../sync/watch";
 import { hasSessionCookie } from "./cookies";
 import { getAuth } from "./index";
 import { HOME_PATH, signInPath } from "./redirects";
@@ -36,7 +37,9 @@ export type TenantTx = TenantTransaction<
 export const getViewer = cache(async (): Promise<Viewer | null> => {
   if (!hasSessionCookie(await cookies())) return null;
   const [auth, db] = await Promise.all([getAuth(), getDb()]);
-  return loadViewer({ auth, db, headers: await headers() });
+  const viewer = await loadViewer({ auth, db, headers: await headers() });
+  if (viewer) workspaceActive(viewer.workspaceId);
+  return viewer;
 });
 
 /**

@@ -19,7 +19,7 @@ flowchart TB
   subgraph CF["Cloudflare Workers"]
     Web["Next.js 16 app (OpenNext), Hono API,<br/>signed session tickets"]
     DO["SessionDO, one per session:<br/>agent loop, proposals, event log"]
-    Jobs["Queues to Postgres projector<br/>Workflows to CRM sync outbox, Cron"]
+    Jobs["Queues to Postgres projector<br/>Workflows to CRM sync outbox<br/>WatchDO and an hourly cron for lost jobs"]
   end
 
   PG[("Neon Postgres<br/>RLS, pgvector, pg_trgm<br/>events, proposals, memory")]
@@ -47,6 +47,7 @@ flowchart TB
 - **Session brain.** Each session has one Durable Object that runs the agent loop and writes every event to an append-only log ([ADR-0003](adr/0003-durable-object-per-session.md), [ADR-0004](adr/0004-event-sourcing-for-sessions.md)).
 - **Understanding.** Utterances become proposals. The model quotes what it heard, a deterministic linker resolves names to records in two stages, dates and amounts are re-read from the words, a biased and an unbiased transcript are compared, and each field carries its evidence ([ADR-0027](adr/0027-contracts-and-the-understanding-pipeline.md) to [ADR-0030](adr/0030-normalizers-and-faithfulness.md); see "The understanding pipeline (Phase 4)" below).
 - **Verification and sync.** The model can only create proposals. A human approves them in the review inbox, or a policy the rep chose approves unmarked ones, and each decision lands on a hash-chained, signed audit trail. The durable outbox delivers eligible approvals through the selected CRM adapter ([ADR-0007](adr/0007-crm-writes-only-through-approved-proposals.md); see "The trust layer (Phase 5)" below).
+- **While nobody is there.** Lost deliveries and CRM changes are looked for every minute while somebody is using Earshot. Otherwise only an hourly sweep opens the database, so it can sleep ([ADR-0075](adr/0075-let-the-database-sleep.md)).
 - **Keys.** The browser sends AI credentials directly to the selected provider. Session frames carry bounded model results. [Device provider calls](adr/0048-device-provider-calls.md)
 - **Contracts.** Zod schemas in TypeScript export to JSON Schema, which generates the Pydantic models the Python lab uses ([ADR-0011](adr/0011-typescript-product-python-lab.md)).
 

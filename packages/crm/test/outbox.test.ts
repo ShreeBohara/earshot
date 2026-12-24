@@ -23,9 +23,11 @@ import {
   approvalPayload,
   counterUuid,
   debriefDrafts,
+  type EngineFaults,
   type FixtureProposal,
   MemoryCrm,
   MemorySyncWorld,
+  MemoryWatch,
   memoryAccounts,
   memoryConnection,
   SCENARIO_KINDS,
@@ -53,7 +55,12 @@ beforeAll(async () => {
 
 /** An engine running `runSyncJob` over a memory world with one MemoryCrm connection. */
 async function setup(
-  options: { seed?: number; crm?: MemoryCrm; signer?: AuditSigner | null } = {},
+  options: {
+    seed?: number;
+    crm?: MemoryCrm;
+    signer?: AuditSigner | null;
+    faults?: EngineFaults;
+  } = {},
 ) {
   const crm = options.crm ?? new MemoryCrm({ start: START.toISOString() });
   let engine: WorkflowEngine<SyncParams>;
@@ -69,6 +76,7 @@ async function setup(
   engine = new WorkflowEngine<SyncParams>((params, step) => runSyncJob(params, step, world.io), {
     seed: options.seed ?? 1,
     start: START,
+    faults: options.faults ?? {},
   });
   world.workspace(WORKSPACE);
   const connection = await memoryConnection(crm, CONNECTION);
@@ -731,6 +739,134 @@ describe("the sweep", () => {
     ]);
     expect(report).toMatchObject({ started: 0, signing: false });
     expect(env.engine.status(instanceId(job))).toBe("missing");
+  });
+});
+
+describe("the watch", () => {
+  /** A debrief with one approval, watched as the edge Worker watches it, the hourly sweep included. */
+  async function watched(options: Parameters<typeof setup>[0] = {}) {
+    const env = await setup(options);
+    const proposal = scenarioProposal("note.linked", env.accounts, 1, () => env.world.newId());
+    const [job] = await seed(env, [proposal]);
+    if (!job) throw new Error("no job");
+    const { engine, world, crm } = env;
+    const sweep = () =>
+      sweepSync({
+        io: world.io,
+        candidates: (now, limit) => world.sweepCandidates(now, limit),
+        instances: {
+          status: async (params) => engine.status(instanceId(params)),
+          start: async (jobs) => {
+            env.start(jobs);
+            return { started: jobs.length, existing: 0, failed: 0 };
+          },
+        },
+      });
+    const watch = new MemoryWatch(engine, async (workspaceIds) => {
+      await sweep();
+      const open = world.jobs().some(({ state }) => state === "pending" || state === "syncing");
+      return new Set(open ? [] : workspaceIds);
+    });
+    const now = () => world.jobs()[0];
+    /** Somebody's last request, minutes in: they approve, or press Retry, and close the tab. */
+    const leave = (minutes: number, act: () => void = () => {}) =>
+      engine.spawn(
+        "last request",
+        async () => {
+          await watch.active(WORKSPACE);
+          act();
+        },
+        minutes * 60_000,
+      );
+    const minutes = () => (engine.now().getTime() - Date.parse(now()?.notBefore ?? "")) / 60_000;
+    /** The CRM answers nothing for some minutes from now. */
+    const outage = (length: number) => {
+      const back = engine.now().getTime() + length * 60_000;
+      const handle = crm.handle.bind(crm);
+      vi.spyOn(crm, "handle").mockImplementation(async (request, cost) => {
+        if (engine.now().getTime() < back) throw new TypeError("network error");
+        return handle(request, cost);
+      });
+    };
+    const retry = () => env.start([{ ...job, attempt: 2 }]);
+    return { ...env, job, watch, sweep, now, leave, minutes, outage, retry };
+  }
+
+  it("starts a job whose own start was lost, minutes after they've gone", async () => {
+    const env = await watched();
+    env.leave(2);
+    await env.engine.runUntilIdle();
+    expect(env.now()).toMatchObject({ state: "synced", attempt: 1 });
+    expect(env.crm.records("note")).toHaveLength(1);
+    const finished = Date.parse(env.now()?.finishedAt ?? "");
+    expect(finished - Date.parse(env.now()?.notBefore ?? "")).toBeLessThan(4 * 60_000);
+    expect(env.watch.asleep).toBe(true);
+  });
+
+  it("leaves a job to the hourly sweep when nothing told it anybody was there", async () => {
+    const env = await watched();
+    env.engine.spawn("hourly", async () => void (await env.sweep()), 60 * 60_000);
+    await env.engine.runUntilIdle();
+    expect(env.watch.checks).toHaveLength(0);
+    expect(env.now()).toMatchObject({ state: "synced", attempt: 1 });
+    expect(env.crm.records("note")).toHaveLength(1);
+  });
+
+  it("needs nobody when a Worker dies half way: the job carries on where it was", async () => {
+    let restarts = 0;
+    for (let seed = 1; seed <= 8; seed++) {
+      const env = await watched({ seed, faults: { restart: 0.3 } });
+      env.leave(2, () => env.start([env.job]));
+      await env.engine.runUntilIdle();
+      expect(env.now(), `seed ${seed}`).toMatchObject({ state: "synced", attempt: 1 });
+      expect(env.crm.records("note"), `seed ${seed}`).toHaveLength(1);
+      restarts += env.engine.injected.restarts;
+    }
+    expect(restarts).toBeGreaterThan(20);
+  }, 20_000);
+
+  it("offers Retry within minutes when a job's instance is gone for good, and delivers once", async () => {
+    const env = await watched();
+    env.leave(2, () => env.start([env.job]));
+    await env.engine.runUntilIdle({ until: START.getTime() + 125_000 });
+    // Claimed at the window's end, then waiting out a 429 when its instance is lost.
+    env.crm.inject("rate_limited");
+    await env.engine.runUntilIdle({ until: START.getTime() + 150_500 });
+    expect(env.now()?.state).toBe("syncing");
+    env.engine.vanish(instanceId(env.job));
+    await env.engine.runUntilIdle();
+    expect(env.now()).toMatchObject({ state: "failed", errorKind: "unknown" });
+    expect(env.minutes()).toBeLessThan(5);
+    expect(env.watch.asleep).toBe(true);
+    env.leave(1, env.retry);
+    await env.engine.runUntilIdle();
+    expect(env.now()).toMatchObject({ state: "synced", attempt: 2 });
+    expect(env.crm.records("note")).toHaveLength(1);
+    expect(env.watch.asleep).toBe(true);
+  });
+
+  it("delivers by itself after the CRM was down for a few minutes", async () => {
+    const env = await watched();
+    env.outage(5);
+    env.leave(2, () => env.start([env.job]));
+    await env.engine.runUntilIdle();
+    expect(env.now()).toMatchObject({ state: "synced", attempt: 1 });
+    expect(env.crm.records("note")).toHaveLength(1);
+    expect(env.watch.asleep).toBe(true);
+  });
+
+  it("offers Retry when the CRM is down for longer, and delivers once it's back", async () => {
+    const env = await watched();
+    env.outage(60);
+    env.leave(2, () => env.start([env.job]));
+    await env.engine.runUntilIdle();
+    // The CRM never answered, so whether the note got there isn't known until a Retry looks.
+    expect(env.now()).toMatchObject({ state: "failed", lastError: "delivery_unknown" });
+    expect(env.watch.asleep).toBe(true);
+    env.leave(120, env.retry);
+    await env.engine.runUntilIdle();
+    expect(env.now()).toMatchObject({ state: "synced", attempt: 2 });
+    expect(env.crm.records("note")).toHaveLength(1);
   });
 });
 

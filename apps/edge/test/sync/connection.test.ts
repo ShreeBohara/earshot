@@ -313,10 +313,6 @@ describe("the edge Worker's sync RPCs", () => {
   });
 
   it("skips the sweep without a database", async () => {
-    const ctx = {
-      waitUntil: () => {},
-      passThroughOnException: () => {},
-    } as unknown as ExecutionContext;
-    expect(await runSweep(env, ctx)).toBeNull();
+    expect(await runSweep(env)).toBeNull();
   });
 });

@@ -101,3 +101,13 @@ export {
   type SyncInstances,
   sweepSync,
 } from "./sweep";
+export {
+  afterCheck,
+  markActive,
+  runWatch,
+  WATCH_EVERY_MS,
+  WATCH_FOR_MS,
+  type WatchCheck,
+  type Watched,
+  type WatchStore,
+} from "./watch";

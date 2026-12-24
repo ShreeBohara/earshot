@@ -11,19 +11,24 @@
     "bindings": [
       { "name": "SESSION", "class_name": "SessionDO" },
       // One per CRM connection: its rate limits, credential, and health (docs/adr/0040).
-      { "name": "CONNECTION", "class_name": "ConnectionDO" }
+      { "name": "CONNECTION", "class_name": "ConnectionDO" },
+      // One for the whole Worker: which workspaces are in use, and when to look for their lost jobs
+      // and their CRMs' changes (docs/adr/0075).
+      { "name": "WATCH", "class_name": "WatchDO" }
     ]
   },
   "migrations": [
     { "tag": "v1", "new_sqlite_classes": ["SessionDO"] },
-    { "tag": "v2", "new_sqlite_classes": ["ConnectionDO"] }
+    { "tag": "v2", "new_sqlite_classes": ["ConnectionDO"] },
+    { "tag": "v3", "new_sqlite_classes": ["WatchDO"] }
   ],
   // The sync outbox (docs/adr/0040): one instance per job attempt, sync-<jobId>-<attempt>.
   // render-wrangler.ts names it per target (earshot-sync-pr-N for previews), and
   // preview-cleanup.yml deletes a closed PR's.
   "workflows": [{ "binding": "SYNC", "name": "earshot-sync", "class_name": "SyncWorkflow" }],
-  // The sync sweep, every minute: jobs whose own start missed (src/sync/cron.ts).
-  "triggers": { "crons": ["* * * * *"] },
+  // The sync sweep, every hour: jobs whose own start missed, if the watch missed them too
+  // (src/sync/cron.ts). Each run wakes the database for 5 minutes, so more of them cost more.
+  "triggers": { "crons": ["17 * * * *"] },
   // The flush to Postgres (docs/adr/0024). This Worker produces and consumes; render-wrangler.ts
   // names the queues per target (earshot-flush-pr-N for previews), and the preview workflow
   // creates them before deploying.

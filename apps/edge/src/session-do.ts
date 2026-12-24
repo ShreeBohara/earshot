@@ -127,7 +127,7 @@ import { tierOf } from "@earshot/understanding/tiers";
 import type { PriceResult, SttUsageInput } from "@earshot/voice/prices";
 import { readAuditSigning, readTicketKey } from "./config";
 import { type FlushSink, packFlushMessages, type SessionIdentity } from "./flush-message";
-import { createLogger, type Logger } from "./log";
+import { createLogger, errorName, type Logger } from "./log";
 import { hasUnstorableString, toStorable } from "./session/jsonb";
 import {
   FLUSH_TIMING,
@@ -220,11 +220,6 @@ interface PolicyJudgement {
 function readAttachment(ws: WebSocket): Attachment | undefined {
   const value = ws.deserializeAttachment() as Partial<Attachment> | null;
   return value && typeof value.connId === "string" ? (value as Attachment) : undefined;
-}
-
-/** An error's class name: a fixed string, never its message, which could quote input. */
-function errorName(error: unknown): string {
-  return error instanceof Error ? error.name : typeof error;
 }
 
 function msgIdOf(message: ClientMessage): { msgId?: string } {

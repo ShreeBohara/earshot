@@ -84,3 +84,4 @@ export {
   readTwentyRecord,
   twentyHarness,
 } from "./twenty-harness";
+export { MemoryWatch } from "./watch";

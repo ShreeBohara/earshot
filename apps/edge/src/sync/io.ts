@@ -17,7 +17,9 @@ import {
 } from "@earshot/crm/outbox";
 import { externalAdapters } from "@earshot/crm/providers";
 import { createPoolDb, type PoolDb, postgresSyncIO, storedConnection } from "@earshot/db";
-import { readAuditSigner } from "../config";
+import { auditSecrets, readAuditSigner } from "../config";
+import { createLogger } from "../log";
+import type { CheckDeps } from "./check";
 
 /**
  * The database a job's steps run on: a pool opened at a step's first transaction and ended when the
@@ -137,4 +139,28 @@ export function workflowInstances(binding: Workflow<SyncParams>): SyncInstances 
     },
     start: (jobs) => startJobs(binding, jobs),
   };
+}
+
+/**
+ * Runs the sweep, or one of the watch's checks, on a pool of its own, ended after it (ADR-0018);
+ * null without `DATABASE_URL`.
+ */
+export async function onPool<T>(
+  env: Env,
+  work: (deps: CheckDeps) => Promise<T>,
+): Promise<T | null> {
+  const url = env.DATABASE_URL?.trim();
+  if (!url) return null;
+  const db = createPoolDb(url);
+  try {
+    return await work({
+      db,
+      io: edgeSyncIO(env, () => db),
+      instances: workflowInstances(env.SYNC),
+      connect: (connection) => connectionContext(env, connection),
+      log: createLogger([url, ...auditSecrets(env)]),
+    });
+  } finally {
+    await db.$client.end();
+  }
 }

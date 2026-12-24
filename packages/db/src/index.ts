@@ -108,6 +108,7 @@ export {
   type MirrorTarget,
   pollDueMirrors,
   pollMirror,
+  pollWorkspaceMirrors,
 } from "./mirror/poll";
 export {
   type ApprovalPolicyVersion,
@@ -187,3 +188,4 @@ export {
   VaultOpenError,
 } from "./vault";
 export { type RotationReport, rotateVaultKey, VaultRotationError } from "./vault-rotation";
+export { settledWorkspaces } from "./watch";
