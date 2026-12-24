@@ -218,12 +218,14 @@ function mirrorValues(
   switch (kind) {
     case "deal":
       return {
+        companyId: scalar(properties.companyId),
         stage: scalar(properties.stage),
         amount: scalar(properties.amount),
         closeDate: scalar(properties.closeDate),
       };
     case "contact":
       return {
+        companyId: scalar(properties.companyId),
         title: scalar(properties.title),
         email: scalar(properties.email),
         phone: scalar(properties.phone),

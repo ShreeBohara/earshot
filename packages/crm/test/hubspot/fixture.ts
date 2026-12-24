@@ -28,7 +28,23 @@ const types: Record<string, number> = {
   "meeting-company": 188,
   "meeting-deal": 212,
 };
+/** The type that marks a record's primary company, which HubSpot sends beside the unlabeled one. */
+const primary: Record<string, number> = { contact: 1, deal: 5 };
 const marker = "earshot_write_id";
+/** The properties each record type has here, the ones HubSpot answers when none are named first. */
+const known: Record<string, { default: string[]; more: string[] }> = {
+  company: { default: ["name", "domain"], more: [] },
+  contact: { default: ["firstname", "lastname", "email"], more: ["jobtitle", "phone"] },
+  deal: {
+    default: ["dealname", "amount", "closedate", "pipeline", "dealstage"],
+    more: ["deal_currency_code"],
+  },
+  note: { default: ["hs_note_body", "hs_timestamp"], more: [] },
+  task: { default: ["hs_task_body", "hs_timestamp"], more: [] },
+  meeting: { default: ["hs_meeting_body", "hs_timestamp"], more: [] },
+};
+const modified = (object: CrmObject) =>
+  object === "contact" ? "lastmodifieddate" : "hs_lastmodifieddate";
 const stages = [
   { stageId: "appointmentscheduled", pipelineId: "default", label: "Appointment scheduled" },
   { stageId: "qualifiedtobuy", pipelineId: "default", label: "Qualified to buy" },
@@ -54,11 +70,31 @@ export const connection = {
 type Row = {
   ref: ExternalRef;
   properties: Record<string, CrmValue>;
+  /** The records it is linked to; the first company among them is its primary one. */
   links: ExternalRef[];
+  created: number;
   updated: number;
 };
+interface SearchBody {
+  filterGroups?: { filters: { operator: string; propertyName: string; value: string }[] }[];
+  sorts?: { propertyName: string; direction: string }[];
+  properties?: string[];
+  limit?: number;
+  after?: string;
+}
 const key = (r: ExternalRef) => `${r.object}-${r.id}`;
 const json = (body: unknown, status = 200) => Response.json(body, { status });
+const refused = (message: string) =>
+  json({ status: "error", category: "VALIDATION_ERROR", message }, 400);
+/**
+ * HubSpot in memory, as strict as its documentation where Earshot reads it:
+ * - Search answers the named properties and never a record's associations, 200 records a page at
+ *   most, and refuses a body over 3,000 characters, too many filters, or a page past 10,000.
+ *   https://developers.hubspot.com/docs/api-reference/latest/crm/search-the-crm
+ * - A record's companies come from the associations API, up to 1,000 records a call, the primary one
+ *   with its own type. https://developers.hubspot.com/docs/api-reference/latest/crm/associations/associate-records/guide
+ * - A link that changes leaves the record's modified date alone, as integrators report.
+ */
 export class FakeHubSpot implements ConformanceHarness {
   readonly secret = crypto.randomUUID().replaceAll("-", "");
   readonly stageForm = "id";
@@ -67,11 +103,16 @@ export class FakeHubSpot implements ConformanceHarness {
   readonly calls: { method: string; pathname: string; body: unknown }[] = [];
   hideActivities = false;
   dropActivity = false;
+  /** How many of a record's companies one answer holds, before its own cursor. */
+  linksPerPage = 100;
+  /** No company of any record is marked primary, as when every link was made without a label. */
+  noPrimary = false;
   private seq = 0;
   private answer: HarnessAnswer | null = null;
   private add(object: CrmObject, properties: Record<string, CrmValue>, links: ExternalRef[] = []) {
     const ref = { object, id: String(++this.seq), url: null };
-    const row = { ref, properties: { ...properties }, links, updated: Date.now() };
+    const now = Date.now();
+    const row = { ref, properties: { ...properties }, links, created: now, updated: now };
     this.rows.set(key(ref), row);
     return row;
   }
@@ -129,6 +170,12 @@ export class FakeHubSpot implements ConformanceHarness {
   async remove(r: ExternalRef) {
     this.rows.delete(key(r));
   }
+  /** Links a record to these companies instead, the first as its primary, as a HubSpot user would. */
+  link(ref: ExternalRef, ...companies: ExternalRef[]) {
+    const row = this.rows.get(key(ref));
+    if (!row) throw Error("fixture not found");
+    row.links = [...row.links.filter((l) => l.object !== "company"), ...companies];
+  }
   respond(answer: HarnessAnswer) {
     this.answer = answer;
   }
@@ -136,29 +183,141 @@ export class FakeHubSpot implements ConformanceHarness {
   context(): CrmContext {
     return { connection, fetch: async (req) => this.fetch(req) };
   }
-  private shape(row: Row) {
+  /**
+   * A record as HubSpot answers it: the properties asked for, or its type's default ones. A write is
+   * answered with the properties it sent, which HubSpot does but doesn't document.
+   */
+  private shape(row: Row, asked?: readonly string[]) {
+    const { object } = row.ref;
+    const all: Record<string, CrmValue> = {
+      ...row.properties,
+      hs_object_id: row.ref.id,
+      createdate: new Date(row.created).toISOString(),
+      [modified(object)]: new Date(row.updated).toISOString(),
+    };
+    const has = this.properties(object);
+    const names = asked?.length ? asked.filter((name) => has.has(name)) : known[object]?.default;
     return {
       id: row.ref.id,
-      properties: {
-        ...row.properties,
-        [row.ref.object === "contact" ? "lastmodifieddate" : "hs_lastmodifieddate"]: new Date(
-          row.updated,
-        ).toISOString(),
-      },
+      properties: Object.fromEntries(
+        [...(names ?? []), "hs_object_id", "createdate", modified(object)].map((name) => [
+          name,
+          all[name] ?? null,
+        ]),
+      ),
+      createdAt: new Date(row.created).toISOString(),
       updatedAt: new Date(row.updated).toISOString(),
+      archived: false,
     };
+  }
+  private properties(object: CrmObject): Set<string> {
+    const { default: usual = [], more = [] } = known[object] ?? {};
+    return new Set([...usual, ...more, marker, "hs_object_id", "createdate", modified(object)]);
+  }
+  private search(object: CrmObject, b: SearchBody, characters: number): Response {
+    const groups = b.filterGroups ?? [],
+      filters = groups.flatMap((g) => g.filters),
+      limit = b.limit ?? 10,
+      from = Number(b.after ?? 0),
+      has = this.properties(object);
+    if (characters > 3000) return refused("The request body is over 3,000 characters");
+    if (groups.length > 5 || groups.some((g) => g.filters.length > 6) || filters.length > 18)
+      return refused("Too many filters");
+    if (!Number.isInteger(limit) || limit < 0 || limit > 200) return refused("limit is over 200");
+    if (from + limit > 10_000) return refused("Paging past 10,000 results");
+    if ((b.sorts?.length ?? 0) > 1) return refused("Only one sort is supported");
+    const names = [...filters, ...(b.sorts ?? [])].map((f) => f.propertyName);
+    if (names.some((name) => !has.has(name))) return refused("There is no such property");
+    const read = (r: Row, name: string) =>
+      name === "hs_object_id"
+        ? Number(r.ref.id)
+        : name === modified(object)
+          ? r.updated
+          : name === "createdate"
+            ? r.created
+            : String(r.properties[name] ?? "").toLowerCase();
+    const holds = (r: Row, f: (typeof filters)[number]) => {
+      const left = read(r, f.propertyName);
+      const right = typeof left === "number" ? Number(f.value) : f.value.toLowerCase();
+      if (f.operator === "EQ") return left === right;
+      if (f.operator === "GT") return left > right;
+      if (f.operator === "GTE") return left >= right;
+      if (f.operator === "LT") return left < right;
+      if (f.operator === "LTE") return left <= right;
+      throw Error(`the fake has no search operator ${f.operator}`);
+    };
+    const order = b.sorts?.[0]?.propertyName ?? "createdate";
+    const found = [...this.rows.values()]
+      .filter((r) => r.ref.object === object)
+      .filter((r) => !groups.length || groups.some((g) => g.filters.every((f) => holds(r, f))))
+      .sort((a, c) =>
+        read(a, order) < read(c, order) ? -1 : read(a, order) > read(c, order) ? 1 : 0,
+      );
+    const page = found.slice(from, from + limit);
+    return json({
+      total: found.length,
+      results: page.map((r) => this.shape(r, b.properties)),
+      ...(from + limit < found.length ? { paging: { next: { after: String(from + limit) } } } : {}),
+    });
+  }
+  /** `POST /crm/associations/2026-09/{from}/companies/batch/read`. */
+  private companies(object: CrmObject, inputs: { id: string; after?: string }[]): Response {
+    if (inputs.length > 1000) return refused("Over 1,000 inputs");
+    const results: unknown[] = [],
+      errors: unknown[] = [];
+    for (const { id, after } of inputs) {
+      const all = (this.rows.get(`${object}-${id}`)?.links ?? []).filter(
+        (l) => l.object === "company",
+      );
+      if (!all.length) {
+        errors.push({
+          status: "error",
+          category: "OBJECT_NOT_FOUND",
+          subCategory: "crm.associations.NO_ASSOCIATIONS_FOUND",
+          message: `No company is associated with ${object} ${id}.`,
+          context: { fromObjectId: [id], fromObjectType: [object], toObjectType: ["company"] },
+        });
+        continue;
+      }
+      const from = Number(after ?? 0),
+        to = from + this.linksPerPage;
+      results.push({
+        from: { id },
+        to: all.slice(from, to).map((company, i) => ({
+          toObjectId: Number(company.id),
+          associationTypes: [
+            {
+              category: "HUBSPOT_DEFINED",
+              typeId: types[`${object}-company`],
+              label: null,
+            },
+            ...(from + i === 0 && !this.noPrimary
+              ? [{ category: "HUBSPOT_DEFINED", typeId: primary[object], label: "Primary" }]
+              : []),
+          ],
+        })),
+        ...(to < all.length ? { paging: { next: { after: String(to) } } } : {}),
+      });
+    }
+    const status = { status: "COMPLETE", results };
+    return errors.length
+      ? json({ ...status, numErrors: errors.length, errors }, 207)
+      : json(status);
   }
   async fetch(req: Request): Promise<Response> {
     const u = new URL(req.url),
       segments = u.pathname.split("/").slice(1),
       s = segments;
-    const b = (await req.json().catch(() => null)) as {
+    const text = await req.text();
+    const b = (text ? JSON.parse(text) : null) as {
       properties?: Record<string, CrmValue>;
-      inputs?: { id: string; idProperty: string; properties: Record<string, CrmValue> }[];
+      inputs?: {
+        id: string;
+        after?: string;
+        idProperty: string;
+        properties: Record<string, CrmValue>;
+      }[];
       associations?: { to: { id: string }; types: { associationTypeId: number }[] }[];
-      filterGroups?: { filters: { operator: string; propertyName: string; value: string }[] }[];
-      sorts?: { propertyName: string; direction: string }[];
-      limit?: number;
     } | null;
     this.calls.push({ method: req.method, pathname: u.pathname, body: b });
     const answer = this.answer;
@@ -179,6 +338,12 @@ export class FakeHubSpot implements ConformanceHarness {
         results: [{ id: "71", email: "rep@example.test", firstName: "Test", lastName: "Rep" }],
       });
     if (s[1] === "properties") return json({ name: marker, type: "string", hasUniqueValue: true });
+    if (s[1] === "associations" && s[5] === "batch") {
+      const from = objects[s[3] ?? ""];
+      return from && s[4] === "companies" && s[6] === "read"
+        ? this.companies(from, b?.inputs ?? [])
+        : json({}, 404);
+    }
     if (s[1] === "associations") {
       const id = types[`${objects[s[3] ?? ""]}-${objects[s[4] ?? ""]}`];
       return json({
@@ -187,28 +352,8 @@ export class FakeHubSpot implements ConformanceHarness {
     }
     const object = objects[s[3] ?? ""];
     if (s[1] !== "objects" || s[2] !== "2026-09" || !object) return json({}, 404);
-    let rows = [...this.rows.values()].filter((r) => r.ref.object === object);
-    if (s[4] === "search") {
-      for (const f of b?.filterGroups?.[0]?.filters ?? []) {
-        const prop = (r: Row) => (f.propertyName === "hs_object_id" ? Number(r.ref.id) : r.updated);
-        rows = rows.filter((r) =>
-          f.operator === "GT"
-            ? prop(r) > Number(f.value)
-            : f.operator === "LTE"
-              ? prop(r) <= Number(f.value)
-              : prop(r) === Number(f.value),
-        );
-      }
-      rows.sort((a, c) =>
-        b?.sorts?.[0]?.propertyName === "hs_object_id"
-          ? Number(a.ref.id) - Number(c.ref.id)
-          : a.updated - c.updated,
-      );
-      return json({
-        results: rows.slice(0, b?.limit ?? 10).map((r) => this.shape(r)),
-        total: rows.length,
-      });
-    }
+    const rows = [...this.rows.values()].filter((r) => r.ref.object === object);
+    if (s[4] === "search") return this.search(object, (b ?? {}) as SearchBody, text.length);
     const index = u.searchParams.get("idProperty"),
       id = decodeURIComponent(s[4] ?? "");
     const row = rows.find((r) => (index ? r.properties[index] === id : r.ref.id === id));
@@ -235,7 +380,10 @@ export class FakeHubSpot implements ConformanceHarness {
       if (!row.links.some((l) => key(l) === key(target.ref))) row.links.push(target.ref);
       return json({ toObjectId: target.ref.id });
     }
-    if (req.method === "GET") return row ? json(this.shape(row)) : json({}, 404);
+    if (req.method === "GET")
+      return row
+        ? json(this.shape(row, u.searchParams.get("properties")?.split(",")))
+        : json({}, 404);
     const input = b?.inputs?.[0],
       p = input?.properties ?? b?.properties ?? {};
     if (p.email === "invalid")
@@ -253,13 +401,14 @@ export class FakeHubSpot implements ConformanceHarness {
     if (s[4] === "batch" && input?.idProperty === marker) {
       const existing = rows.find((r) => r.properties[marker] === input.id);
       const made = existing ?? this.add(object, p);
-      return json({ status: "COMPLETE", results: [{ ...this.shape(made), new: !existing }] });
+      const answer = { ...this.shape(made, Object.keys(p)), new: !existing };
+      return json({ status: "COMPLETE", results: [answer] });
     }
     if (req.method === "PATCH") {
       if (!row) return json({}, 404);
       Object.assign(row.properties, p);
       row.updated = Date.now();
-      return json(this.shape(row));
+      return json(this.shape(row, Object.keys(p)));
     }
     if (req.method === "POST" && !s[4]) {
       const links = (b?.associations ?? []).map(

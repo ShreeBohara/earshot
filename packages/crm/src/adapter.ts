@@ -264,7 +264,11 @@ export interface CrmChange {
   /** `deleted` when the CRM says the record went; `changed` for one made or edited. */
   readonly kind: "changed" | "deleted";
   readonly name: string | null;
-  /** The fields the mirror keeps, in the form the cards read them. */
+  /**
+   * The fields the mirror keeps, in the form the cards read them. A contact and a deal always have
+   * `companyId`: the id of the company they belong to in this CRM, or null when they have none. It's
+   * how an account finds its people and deals (docs/adr/0080).
+   */
   readonly values: Readonly<Record<string, FieldValue>>;
   /** When the CRM changed it, by its own clock. */
   readonly at: string;

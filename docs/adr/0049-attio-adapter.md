@@ -1,5 +1,7 @@
 # ADR-0049. Attio records, notes, and tasks
 
+Amended on December 23, 2026: a scan also reads which company each person and deal belongs to. [ADR-0080](0080-contacts-and-deals-name-their-company.md)
+
 ## Status
 
 Implemented against Attio's published REST v2 contracts and tested with a local HTTP fixture. `attioAdapter()` is exported from `@earshot/crm/attio`. Account onboarding, registry wiring, and credentialed provider verification are separate.

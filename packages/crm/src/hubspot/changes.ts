@@ -2,6 +2,7 @@ import type { FieldValue } from "@earshot/core";
 import type { ChangePage, CrmChange, CrmContext } from "../adapter";
 import { CrmError } from "../errors";
 import {
+  after,
   call,
   invalid,
   list,
@@ -24,10 +25,16 @@ const columns = {
 const modified = (kind: RecordKind) =>
   kind === "contact" ? "lastmodifieddate" : "hs_lastmodifieddate";
 const overlapMs = 5 * 60_000;
+/**
+ * The cursor's version. Version 1 read contacts and deals without their company, so a cursor of that
+ * version starts over: every record is read once more, and gets its link (docs/adr/0080).
+ */
+const VERSION = 2;
 type Position = { until: number; at: number; kind: number; id: string };
 function start(cursor: string | null): Position {
   const now = Date.now();
-  if (cursor === null) return { until: now, at: 0, kind: 0, id: "0" };
+  const beginning = { until: now, at: 0, kind: 0, id: "0" };
+  if (cursor === null) return beginning;
   let raw: unknown;
   try {
     raw = JSON.parse(cursor);
@@ -35,7 +42,8 @@ function start(cursor: string | null): Position {
     return invalid();
   }
   const p = obj(raw);
-  if (p.v !== 1 || !Number.isSafeInteger(p.until) || Number(p.until) < 0) return invalid();
+  if (p.v === 1) return beginning;
+  if (p.v !== VERSION || !Number.isSafeInteger(p.until) || Number(p.until) < 0) return invalid();
   if (p.finished === true)
     return {
       until: Math.max(now, Number(p.until)),
@@ -125,6 +133,76 @@ function changed(
     values,
   };
 }
+
+/** The association types HubSpot gives a record's primary company, by where they start. */
+const primaryCompany = { contact: 1, deal: 5 } as const;
+/** How many answers a page's links may take: a record with many companies gives them in several. */
+const linkPages = 10;
+
+/**
+ * The company each of these records belongs to; one with none is left out. Search never answers a
+ * record's associations, so a page of records asks for theirs together, up to 1,000 a call:
+ * https://developers.hubspot.com/docs/api-reference/latest/crm/associations/associate-records/guide
+ *
+ * HubSpot marks one company of a record as its primary one, and that is the one. Where a record has
+ * companies and none is marked, the lowest id is, so that every read gives the same answer.
+ */
+async function companiesOf(
+  kind: keyof typeof primaryCompany,
+  ids: readonly string[],
+  ctx: CrmContext,
+): Promise<Map<string, string>> {
+  const links = new Map<string, { company: string; primary: boolean }>();
+  const asked = new Set(ids);
+  let inputs: { id: string; after?: string }[] = ids.map((id) => ({ id }));
+  for (let page = 0; inputs.length > 0 && page < linkPages; page++) {
+    const answer = await call(ctx, {
+      method: "POST",
+      path: `/crm/associations/2026-09/${plural[kind]}/${plural.company}/batch/read`,
+      body: { inputs },
+    });
+    if (answer.status !== "COMPLETE") return invalid();
+    // A record without a company comes back as an error, in a 207. Any other error is a link
+    // HubSpot couldn't read: the page is read again, rather than recording that there is none.
+    for (const error of answer.errors == null ? [] : list(answer.errors))
+      if (error.subCategory !== "crm.associations.NO_ASSOCIATIONS_FOUND")
+        throw new CrmError("transient", "HubSpot couldn't read which company a record belongs to");
+    const rest: typeof inputs = [];
+    for (const row of list(answer.results)) {
+      const id = numericId(obj(row.from).id);
+      if (!asked.has(id)) return invalid();
+      for (const to of list(row.to)) {
+        const company = numericId(to.toObjectId);
+        const primary = list(to.associationTypes).some(
+          (type) => type.category === "HUBSPOT_DEFINED" && type.typeId === primaryCompany[kind],
+        );
+        const best = links.get(id);
+        if (!best || (primary === best.primary ? byId(company, best.company) < 0 : primary))
+          links.set(id, { company, primary });
+      }
+      const next = after(row);
+      if (next !== null && !links.get(id)?.primary) rest.push({ id, after: next });
+    }
+    inputs = rest;
+  }
+  return new Map([...links].map(([id, link]) => [id, link.company]));
+}
+
+/** The page's contacts and deals, each with the company it belongs to. */
+async function linked(changes: readonly CrmChange[], ctx: CrmContext): Promise<CrmChange[]> {
+  const companies = new Map<string, Map<string, string>>();
+  for (const kind of ["contact", "deal"] as const) {
+    const ids = changes.flatMap((c) => (c.ref.object === kind ? [c.ref.id] : []));
+    if (ids.length) companies.set(kind, await companiesOf(kind, ids, ctx));
+  }
+  return changes.map((change) => {
+    const found = companies.get(change.ref.object);
+    return found
+      ? { ...change, values: { companyId: found.get(change.ref.id) ?? null, ...change.values } }
+      : change;
+  });
+}
+
 function byId(a: string, b: string): number {
   const left = BigInt(a),
     right = BigInt(b);
@@ -224,12 +302,16 @@ export async function changes(
   const position =
     more && last
       ? {
-          v: 1,
+          v: VERSION,
           until: pos.until,
           at: Date.parse(last.change.at),
           kind: last.kind,
           id: last.change.ref.id,
         }
-      : { v: 1, until: pos.until, finished: true };
-  return { changes: page.map((p) => p.change), more, cursor: JSON.stringify(position) };
+      : { v: VERSION, until: pos.until, finished: true };
+  const changes = await linked(
+    page.map((p) => p.change),
+    ctx,
+  );
+  return { changes, more, cursor: JSON.stringify(position) };
 }
