@@ -24,9 +24,9 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 /**
  * An account page (Phase 7 WP3): the company, its deal now and where each value came from, a
  * question box over its debriefs, its timeline, its people, and a slot for its commitments. A
- * company the viewer's workspace doesn't hold is a 404, whether it's another workspace's or no
- * one's. `?model=scripted` adds the reader's offline test double (development only, for the
- * end-to-end tests), as on /local/timeline.
+ * company the viewer's workspace doesn't hold is "Account not found", whether it's another
+ * workspace's or no one's. `?model=scripted` adds the reader's offline test double (development
+ * only, for the end-to-end tests), as on /local/timeline.
  */
 export default async function AccountRoute({
   params,
