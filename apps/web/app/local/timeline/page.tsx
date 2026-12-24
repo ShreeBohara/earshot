@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import { SavedKeysProvider } from "@/components/keys/saved-keys-provider";
 import { AccountTimeline } from "@/components/timeline/account-timeline";
 import { getViewer } from "@/lib/auth/viewer";
+import { developmentOnly } from "@/lib/development-only";
 import { SCRIPTED_MODEL } from "@/lib/timeline/model-reader";
 
 export const metadata: Metadata = { title: "Account timeline · Earshot" };
@@ -15,7 +15,7 @@ type SearchParams = Promise<Record<string, string | string[] | undefined>>;
  * double that needs no key, for the e2e test.
  */
 export default async function LocalTimelinePage({ searchParams }: { searchParams: SearchParams }) {
-  if (process.env.NODE_ENV !== "development") notFound();
+  developmentOnly();
   const { model } = await searchParams;
   const { default: fixture } = await import("@earshot/evals/memory/timeline.v1.json");
   const sources = fixture.sources.map(

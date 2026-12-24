@@ -4,7 +4,7 @@ How to run one session of the five-person pilot. The measures and the analysis a
 
 ## Before the first session
 - Fill in the pre-registration's three blanks (the commit, the set's SHA-256, and the reporting decision) and commit them.
-- Check out that commit, and run the pilot page locally: `pnpm dev` in `apps/web`, then open `http://localhost:3000/pilot`. It's a static page with no account and no server writes, so no deploy is needed.
+- Check out that commit, and run the pilot page locally: `pnpm dev` in `apps/web`, then open `http://localhost:3000/pilot`. It has no account and no server writes, so no deploy is needed. Only `pnpm dev` has the page: a built Earshot answers "not found".
 - Give each participant the next number, P1 to P5, in the order they come. Never reuse a number.
 
 ## Setup

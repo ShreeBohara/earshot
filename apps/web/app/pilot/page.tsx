@@ -13,6 +13,7 @@ import s09 from "@earshot/evals/pilot/pilot.v1/s09.jsonl";
 import s10 from "@earshot/evals/pilot/pilot.v1/s10.jsonl";
 import type { Metadata } from "next";
 import { PilotApp } from "@/components/pilot/pilot-app";
+import { developmentOnly } from "@/lib/development-only";
 import { consentBlocks } from "@/lib/pilot/consent";
 import { buildPilotData } from "@/lib/pilot/data";
 import consentMarkdown from "../../../../docs/pilot/consent.md";
@@ -20,14 +21,12 @@ import consentMarkdown from "../../../../docs/pilot/consent.md";
 export const metadata: Metadata = {
   title: "Review pilot · Earshot",
   description: "Earshot's five-person review pilot: synthetic debriefs, reviewed by keyboard.",
-  // A study page, not a product page.
-  robots: { index: false, follow: false },
 };
 
 // Like /demo: no database, account, edge Worker, or provider. pilot.v1's logs and manifest are
 // bundled as text (the *.jsonl rule in next.config.ts) and docs/pilot/consent.md as text (the *.md
-// rule), and both are read here, once, when the page is first asked for. The participant's number
-// comes from ?p= in the browser, and their progress stays in the tab.
+// rule). The participant's number comes from ?p= in the browser, and their progress stays in the
+// tab.
 const LOGS: Readonly<Record<string, string>> = {
   "s01.jsonl": s01,
   "s02.jsonl": s02,
@@ -42,9 +41,9 @@ const LOGS: Readonly<Record<string, string>> = {
   "practice.jsonl": practice,
 };
 
-const data = buildPilotData({ manifest, logs: LOGS, crm: { companies, contacts, deals } });
-const consent = consentBlocks(consentMarkdown);
-
+/** A study page, not a product page. The study runs on a laptop (docs/pilot/protocol.md). */
 export default function PilotPage() {
-  return <PilotApp data={data} consent={consent} />;
+  developmentOnly();
+  const data = buildPilotData({ manifest, logs: LOGS, crm: { companies, contacts, deals } });
+  return <PilotApp data={data} consent={consentBlocks(consentMarkdown)} />;
 }

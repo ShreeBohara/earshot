@@ -1,0 +1,5 @@
+# Nothing is off limits here on purpose. Every page says that it isn't for search results (the
+# X-Robots-Tag header, lib/security/headers.ts), and a crawler has to open a page to read that. A
+# page it may not open can still be listed, when another site links to it.
+User-agent: *
+Allow: /

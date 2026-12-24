@@ -69,7 +69,7 @@ Sign in, and onboarding offers the demo CRM. Then Settings → Data's **Load sam
 
 With zero-setup `pnpm dev`, the edge Worker flushes ended debriefs to the web app’s PGlite store. Review a live debrief in the capture tray, then open `/inbox` after the seal reaches the store. [Local session delivery](docs/adr/0050-local-session-flush-and-twenty-browser.md)
 
-The pilot page needs no sign-in: `/pilot?p=1` to `?p=5` for a participant's order, or `?p=ci` for CI's. It keeps progress in the tab only, and offers a results file at the end. To run the pilot itself, follow `docs/pilot/protocol.md`; the analysis is pre-registered in `docs/pilot/pre-registration.md`:
+Only `pnpm dev` has the pilot page, and it needs no sign-in: `/pilot?p=1` to `?p=5` for a participant's order, or `?p=ci` for CI's. It keeps progress in the tab only, and offers a results file at the end. To run the pilot itself, follow `docs/pilot/protocol.md`; the analysis is pre-registered in `docs/pilot/pre-registration.md`:
 
 ```sh
 pnpm --filter @earshot/evals pilot:analyze results/*.json > docs/pilot/results.md

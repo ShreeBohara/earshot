@@ -36,12 +36,10 @@ import { Toaster } from "@earshot/ui/components/toast";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@earshot/ui/components/tooltip";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { developmentOnly } from "@/lib/development-only";
 import { ApiKeyField, SyncToastButton } from "./demos";
 
-export const metadata: Metadata = {
-  title: "Design system · Earshot",
-  robots: { index: false },
-};
+export const metadata: Metadata = { title: "Design system · Earshot" };
 
 const STATES = ["proposed", "conflict", "synced", "failed", "neutral"] as const;
 const BUTTON_VARIANTS = [
@@ -67,6 +65,7 @@ function Section({ id, title, children }: { id: string; title: string; children:
 // A server component: it renders all ten components from @earshot/ui, so client components get
 // server-rendered props and children here, and only ./demos ships its own client code.
 export default function DesignPage() {
+  developmentOnly();
   return (
     <main className="mx-auto flex min-h-svh max-w-3xl flex-col gap-12 px-6 py-16">
       <header className="flex flex-col gap-3">
