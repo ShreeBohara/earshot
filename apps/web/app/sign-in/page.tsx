@@ -2,7 +2,13 @@ import { getCloudflareContext } from "@opennextjs/cloudflare";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { type AuthConfig, MODE, readAuthConfig, socialProviderIds } from "@/lib/auth/config";
+import {
+  type AuthConfig,
+  MODE,
+  readAuthConfig,
+  sendsSignInLinks,
+  socialProviderIds,
+} from "@/lib/auth/config";
 import { NOT_INVITED } from "@/lib/auth/invites";
 import { safeNextPath } from "@/lib/auth/redirects";
 import { getViewer } from "@/lib/auth/viewer";
@@ -87,7 +93,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Searc
         </h1>
         <p className="text-pretty text-muted-foreground">
           {reauth
-            ? "Deleting your account, adding a passkey, and changing your approval policy need a recent sign-in. Sign in again to continue."
+            ? "Deleting your account, adding a passkey, and changing your approval policy or a CRM connection need a recent sign-in. Sign in again to continue."
             : inviteOnly
               ? "Earshot is invite-only for now. Use the email address you were invited at, or the one you signed in with before."
               : "No passwords. New here? The same sign-in link creates your account."}
@@ -97,8 +103,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Searc
       <SignInForm
         next={next}
         providers={socialProviderIds(env)}
-        // `next dev` prints links to its terminal; a built bundle needs a provider to send them.
-        emailLinks={Boolean(config?.email) || MODE === "development"}
+        emailLinks={config !== null && sendsSignInLinks(config)}
         initialError={errorMessage(error)}
         devMailHint={config?.email === null && MODE === "development"}
       />

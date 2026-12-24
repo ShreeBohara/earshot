@@ -155,6 +155,11 @@ export function readAuthConfig(env: AuthEnv, mode: Mode = MODE): AuthConfig {
   };
 }
 
+/** Whether this server can send sign-in links. `next dev` prints them to its terminal instead. */
+export function sendsSignInLinks({ mode, email }: AuthConfig): boolean {
+  return mode === "development" || email !== null;
+}
+
 /** Values the logger must redact if they ever reach a log line: secrets, and invited people. */
 export function secretValues(
   env: AuthEnv & {

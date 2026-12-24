@@ -5,6 +5,7 @@ import {
   DEV_SECRET,
   readAuthConfig,
   secretValues,
+  sendsSignInLinks,
   socialProviderIds,
 } from "@/lib/auth/config";
 import {
@@ -92,6 +93,15 @@ describe("readAuthConfig", () => {
     expect(
       readAuthConfig({ RESEND_API_KEY: "re_x", EMAIL_FROM: "a@b.example" }, "development").email,
     ).toEqual({ resendApiKey: "re_x", from: "a@b.example" });
+  });
+
+  it("offers sign-in links only where they can be sent", () => {
+    const hosted = { BETTER_AUTH_SECRET: TEST_SECRET, BETTER_AUTH_URL: "https://earshot.example" };
+    const email = { RESEND_API_KEY: "re_x", EMAIL_FROM: "a@b.example" };
+    expect(sendsSignInLinks(readAuthConfig(hosted, "production"))).toBe(false);
+    expect(sendsSignInLinks(readAuthConfig({ ...hosted, ...email }, "production"))).toBe(true);
+    // `next dev` prints them.
+    expect(sendsSignInLinks(readAuthConfig({}, "development"))).toBe(true);
   });
 
   it("lists the secrets the logger must redact", () => {
