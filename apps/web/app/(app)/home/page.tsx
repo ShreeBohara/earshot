@@ -105,7 +105,7 @@ export default async function HomePage() {
             action="Watch the replay"
             headingLevel="h3"
           >
-            A recorded debrief, replayed into proposals with their evidence.
+            A made-up debrief, played back into proposals with their evidence.
           </StartCard>
         </div>
         {process.env.NODE_ENV === "development" && (

@@ -10,12 +10,12 @@ import Link from "next/link";
 import { DemoReplay } from "@/components/demo/demo-replay";
 import { linkButton } from "@/components/link-button";
 import { RISK_LABELS } from "@/lib/capture/copy";
-import { buildDemo, clock, type Demo, type DemoField, type DemoProposal } from "@/lib/demo";
+import { buildDemo, type Demo, type DemoField, type DemoProposal } from "@/lib/demo";
 
 export const metadata: Metadata = {
   title: "Replay demo · Earshot",
   description:
-    "A recorded debrief replayed into CRM proposals, with the evidence behind every field.",
+    "A made-up debrief, played back into CRM proposals, with the words behind every field.",
 };
 
 // No database, no account, no key, no edge Worker, and no provider. The session log is bundled as a
@@ -45,10 +45,6 @@ function fieldLabel(name: string): string {
 function show(value: DemoField["value"]): string {
   if (value === null) return "None";
   return String(value);
-}
-
-function percent(confidence: number): string {
-  return `${Math.round(confidence * 100)}%`;
 }
 
 function Decision({ status }: { status: DemoProposal["status"] }) {
@@ -142,8 +138,7 @@ function ProposalCard({ proposal }: { proposal: DemoProposal }) {
                         <span className="sr-only">Evidence: </span>“{field.evidence.quote}”
                       </a>{" "}
                       <span className="font-mono text-muted-foreground text-xs tabular-nums">
-                        at {field.evidence.at} · heard with {percent(field.evidence.confidence)}{" "}
-                        confidence
+                        at {field.evidence.at}
                       </span>
                     </span>
                   ) : (
@@ -223,12 +218,6 @@ function WholeSession({ demo }: { demo: Demo }) {
 }
 
 export default function DemoPage() {
-  const { session } = demo;
-  const providers = session.providers as {
-    speechToText?: { provider: string; model: string };
-    llm?: { provider: string; model: string };
-  };
-
   return (
     <div className="flex min-h-svh flex-col">
       <a
@@ -261,47 +250,15 @@ export default function DemoPage() {
       <main id="main" className="mx-auto flex w-full max-w-5xl flex-col gap-10 px-6 py-10">
         <header className="flex flex-col gap-3">
           <p className="font-mono text-muted-foreground text-xs uppercase tracking-wider">
-            Replay · read only
+            Made-up example · read only
           </p>
-          <h1 className="font-serif text-5xl tracking-tight">A debrief, replayed</h1>
+          <h1 className="font-serif text-5xl tracking-tight">An example debrief</h1>
           <p className="max-w-prose text-pretty text-lg text-muted-foreground leading-relaxed">
-            A rep&apos;s spoken notes after a call with Acme Corp, played back from the
-            session&apos;s event log through the screen a live debrief uses: the words as they were
-            said, each proposal as it arrived, then the rep&apos;s review. Every proposed field
+            Everything on this page is made up, the timing too. Nobody said these words, and no AI
+            wrote the proposals. It shows how a debrief goes, in the same panels a live one uses:
+            the words come in, each proposal arrives, then the rep reviews it. Every proposed field
             points to the words it came from.
           </p>
-          <dl className="flex flex-wrap gap-x-6 gap-y-1 pt-1 font-mono text-muted-foreground text-xs">
-            <div className="flex gap-1.5">
-              <dt>Speech to text</dt>
-              <dd className="text-foreground">
-                {providers.speechToText
-                  ? `${providers.speechToText.provider} ${providers.speechToText.model}`
-                  : "n/a"}
-              </dd>
-            </div>
-            <div className="flex gap-1.5">
-              <dt>Model</dt>
-              <dd className="text-foreground">
-                {providers.llm ? `${providers.llm.provider} ${providers.llm.model}` : "n/a"}
-              </dd>
-            </div>
-            <div className="flex gap-1.5">
-              <dt>Length</dt>
-              <dd className="text-foreground tabular-nums">
-                {session.durationMs === null ? "n/a" : clock(session.durationMs)}
-              </dd>
-            </div>
-            <div className="flex gap-1.5">
-              <dt>Cost</dt>
-              <dd className="text-foreground tabular-nums">
-                {session.costUsd === null ? "n/a" : `$${session.costUsd.toFixed(4)}`}
-              </dd>
-            </div>
-            <div className="flex gap-1.5">
-              <dt>Events</dt>
-              <dd className="text-foreground tabular-nums">{demo.events.length}</dd>
-            </div>
-          </dl>
         </header>
 
         <DemoReplay log={log} wholeSession={<WholeSession demo={demo} />} />

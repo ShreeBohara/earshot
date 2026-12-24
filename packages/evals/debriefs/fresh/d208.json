@@ -1,0 +1,93 @@
+{
+  "version": 2,
+  "id": "d208",
+  "title": "Opal Street Studios, lost last spring, wants to come back",
+  "voice": "bm_lewis",
+  "callTime": "2027-02-04T22:30:00.000Z",
+  "timeZone": "America/Denver",
+  "focusEntityId": "co_030",
+  "turns": [
+    {
+      "pauseBeforeMs": 1500,
+      "text": "You remember Opal Street Studios dropped us last spring? Well. Kwame Fontaine rang me out of nowhere. The other tool has been a disaster, they lost a week of footage logs in January, and he wants to know what it would take to come back.",
+      "expect": [
+        {
+          "type": "note",
+          "target": {
+            "id": "co_030",
+            "decision": "linked"
+          },
+          "named": {
+            "quote": "Opal Street Studios",
+            "kind": "company"
+          },
+          "fields": {
+            "body": {
+              "value": "Kwame Fontaine called: the other tool has been a disaster, they lost a week of footage logs in January, and he wants to know what it would take to come back.",
+              "quote": "Kwame Fontaine rang me out of nowhere. The other tool has been a disaster, they lost a week of footage logs in January, and he wants to know what it would take to come back"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "pauseBeforeMs": 1400,
+      "text": "I don't want to get excited. But okay, reopen the Opal Street renewal, put it at qualified to buy. Same number as before, thirty-nine five, don't touch that. Close, I don't know, end of March? Yeah. March 31st.",
+      "expect": [
+        {
+          "type": "deal_update",
+          "target": {
+            "id": "deal_024",
+            "decision": "linked"
+          },
+          "named": {
+            "quote": "Opal Street renewal",
+            "kind": "deal",
+            "company": "Opal Street"
+          },
+          "fields": {
+            "stage": {
+              "value": "qualified to buy",
+              "quote": "qualified to buy"
+            },
+            "closeDate": {
+              "value": "2027-03-31",
+              "quote": "March 31st"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "pauseBeforeMs": 1600,
+      "text": "Kwame's after the old contract and a new one next to each other, with whatever's different marked up. He'll have it by end of day Monday, I gave him my word on that, so there goes my Sunday.",
+      "expect": [
+        {
+          "type": "commitment",
+          "target": {
+            "id": "ct_031",
+            "decision": "linked"
+          },
+          "named": {
+            "quote": "Kwame",
+            "kind": "contact"
+          },
+          "fields": {
+            "text": {
+              "value": "Get Kwame the old contract and a new one side by side, with the differences marked up.",
+              "quote": "the old contract and a new one next to each other, with whatever's different marked up"
+            },
+            "counterpart": {
+              "value": "Kwame",
+              "quote": "Kwame"
+            },
+            "dueDate": {
+              "value": "2027-02-08",
+              "quote": "Monday"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

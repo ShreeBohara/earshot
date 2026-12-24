@@ -1,0 +1,115 @@
+{
+  "version": 2,
+  "id": "d212",
+  "title": "Atmas Group is angry about a faulty report after go-live, and wants a support call today and a written explanation",
+  "voice": "bm_george",
+  "callTime": "2026-12-07T19:05:00.000Z",
+  "timeZone": "America/Chicago",
+  "focusEntityId": "co_014",
+  "turns": [
+    {
+      "pauseBeforeMs": 1500,
+      "text": "Okay, I just got yelled at, so give me a second. Atmas Group, Leilani Tanaka. The expansion went live at the Murfreesboro plant on the first, and since then the morning report has been wrong four days out of, well, five. Four out of five. It counts the night shift twice.",
+      "expect": [
+        {
+          "type": "note",
+          "target": {
+            "id": "co_014",
+            "decision": "linked"
+          },
+          "named": {
+            "quote": "Atmas Group",
+            "kind": "company"
+          },
+          "fields": {
+            "body": {
+              "value": "The expansion went live at the Murfreesboro plant on December 1, and the morning report has been wrong four days out of five since: it counts the night shift twice.",
+              "quote": "The expansion went live at the Murfreesboro plant on the first, and since then the morning report has been wrong four days out of, well, five. Four out of five. It counts the night shift twice"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "pauseBeforeMs": 1400,
+      "text": "I promised Leilani that somebody from support, not me, an actual support engineer, calls Raaj Patel, since he's got the log files, before the end of today.",
+      "expect": [
+        {
+          "type": "commitment",
+          "target": {
+            "id": "ct_051",
+            "decision": "linked"
+          },
+          "named": {
+            "quote": "Leilani",
+            "kind": "contact"
+          },
+          "fields": {
+            "text": {
+              "value": "Have a support engineer call Raaj Patel before the end of today.",
+              "quote": "somebody from support, not me, an actual support engineer, calls Raaj Patel, since he's got the log files, before the end of today"
+            },
+            "counterpart": {
+              "value": "Leilani",
+              "quote": "Leilani"
+            },
+            "dueDate": {
+              "value": "2026-12-07",
+              "quote": "today"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "pauseBeforeMs": 1600,
+      "text": "And then Idris Ito, the COO, wants it in writing, what went wrong and why it won't happen again. He was very calm about it, which is worse. I have to send him that by Thursday.",
+      "expect": [
+        {
+          "type": "task",
+          "target": {
+            "id": "ct_117",
+            "decision": "linked"
+          },
+          "named": {
+            "quote": "Idris Ito",
+            "kind": "contact"
+          },
+          "fields": {
+            "title": {
+              "value": "Send Idris Ito a written account of what went wrong and why it won't happen again",
+              "quote": "wants it in writing, what went wrong and why it won't happen again"
+            },
+            "dueDate": {
+              "value": "2026-12-10",
+              "quote": "Thursday"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "pauseBeforeMs": 1300,
+      "text": "Leave the Atmas deal alone, it's won, they've paid. I'm just, ugh. A month ago they were talking about a third site, and now nobody's talking about a third site.",
+      "expect": [
+        {
+          "type": "note",
+          "target": {
+            "id": "co_014",
+            "decision": "linked"
+          },
+          "named": {
+            "quote": "Atmas",
+            "kind": "company"
+          },
+          "fields": {
+            "body": {
+              "value": "A month ago they were talking about a third site, and now nobody is.",
+              "quote": "A month ago they were talking about a third site, and now nobody's talking about a third site"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

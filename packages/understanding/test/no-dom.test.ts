@@ -19,6 +19,7 @@ const ENTRIES = [
   "src/normalize/index.ts",
   "src/faithfulness.ts",
   "src/closing.ts",
+  "src/part-price.ts",
   "src/tiers/index.ts",
   "src/timeline/index.ts",
   "src/correct/index.ts",

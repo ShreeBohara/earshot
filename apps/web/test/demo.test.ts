@@ -8,7 +8,6 @@ const log = readFileSync(findInRepo("packages/events/fixtures/demo-session.jsonl
 describe("the replay demo", () => {
   it("replays the fixture into its transcript and proposals", () => {
     const demo = buildDemo(log);
-    expect(demo.session).toMatchObject({ status: "ended", mode: "debrief", engine: "cascaded" });
     expect(demo.utterances).toHaveLength(7);
     expect(demo.utterances[0]).toMatchObject({ at: "0:01", witness: "biased" });
     expect(demo.proposals.map((p) => [p.type, p.status])).toEqual([
@@ -26,7 +25,7 @@ describe("the replay demo", () => {
     const contact = demo.proposals[0];
     expect(contact?.fields.find((f) => f.name === "company")?.evidence).toMatchObject({
       quote: "Acme Corp",
-      at: "0:03.4",
+      at: "0:03",
     });
     expect(contact?.fields.find((f) => f.name === "name")?.evidence?.quote).toBe("Dana Lee");
     for (const proposal of demo.proposals) {
@@ -41,13 +40,22 @@ describe("the replay demo", () => {
     });
   });
 
+  // The log was written by hand. Its numbers look measured, and nobody measured them.
+  it("leaves out what the example claims to have cost, heard and run on", () => {
+    expect(log).toMatch(/"costUsd":0\.0041/);
+    const shown = JSON.stringify(buildDemo(log));
+    expect(shown).not.toMatch(/cost|0\.0041|"confidence"|deepgram|nova|groq|gpt/i);
+    expect(shown).not.toMatch(/\d:\d\d\.\d/);
+  });
+
   it("is deterministic", () => {
     expect(buildDemo(log)).toEqual(buildDemo(log));
   });
 
   it("formats offsets as m:ss", () => {
     expect(clock(0)).toBe("0:00");
+    expect(clock(3_900)).toBe("0:03");
     expect(clock(61_500)).toBe("1:01");
-    expect(clock(3_400, true)).toBe("0:03.4");
+    expect(clock(-1)).toBe("0:00");
   });
 });

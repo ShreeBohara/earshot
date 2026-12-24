@@ -1,4 +1,4 @@
-// /demo's replay over time (spec WP10). A recorded session log is played back into a
+// /demo's replay over time (spec WP10). The example session's log is played back into a
 // `SessionStore`, the store the capture screen subscribes to, so the replay renders through the
 // capture components and folds every event with the same registry and projections as the live
 // screen and Postgres. Each event lands at its offset from `session.started`, by `ts`. Utterances

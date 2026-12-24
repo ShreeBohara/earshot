@@ -6,12 +6,12 @@ Earshot is the open-source, verifiable voice layer for your CRM. Say it once, ch
 
 **Earshot v2 has a working capture, review and CRM write-back loop.** The local release gates pass. Hosted CRM acceptance, deployment verification and the invite-only release decision await the owner. [Current release evidence](STATUS.md#phase-6-gate-evidence)
 
-- **Foundations (Phases 1–2):** the monorepo, CI, per-PR environments, a design system, sign-in, workspaces under row-level security, the event store, and on-device AI key storage.
+- **Foundations (Phases 1–2):** the monorepo, CI, the workflows that would deploy it (nothing is hosted yet), a design system, sign-in, workspaces under row-level security, the event store, and on-device AI key storage.
 - **Capture (Phase 3):** push-to-talk and hands-free capture in the browser, speech-to-text streamed straight to Deepgram on your key, a Durable Object per session, and proposals extracted by Claude or Groq on your key.
 - **Understanding (Phase 4):** the model quotes the names it heard, and a deterministic, calibrated entity linker resolves them to CRM records, asking when it isn't sure. Dates and amounts are re-read from the words. An optional second witness, Groq's Whisper on your key, flags names the keyterm-biased transcript may have misheard.
 - **Trust (Phase 5):** a keyboard-first review inbox, where each card shows the words behind every field and marks only what needs a look, with "accept all" for the rest. Undo, approval policies you set per type and field, and a tamper-evident audit trail: every decision hash-chained and signed. The words behind a field can be played back from your own device for 24 hours. A recap after each debrief quotes you in every sentence, and you can correct a card by typing the right value, or by saying it while the debrief is live.
 
-- **CRM sync (Phase 6).** Preview the exact write, approve it, follow its delivery and resolve a changed field from the inbox. The adapters support Twenty, HubSpot and Attio. [Connect a CRM](docs/beta-hosting.md#verify-capture-and-crm-from-the-product) · [Sandbox checks](docs/crm-live.md)
+- **CRM sync (Phase 6).** Preview the exact write, approve it, follow its delivery and resolve a changed field from the inbox. The adapters support Twenty, HubSpot and Attio. The first two have written to a real workspace, and Attio only to a stand-in so far. [Connect a CRM](docs/beta-hosting.md#verify-capture-and-crm-from-the-product) · [Sandbox checks](docs/crm-live.md)
 
 CI exercises capture through review and delivery to a disposable Twenty workspace. A separate fault test inspects the resulting records and associations. Other offline gates cover entity linking, proposal evidence and recap quality on synthetic debriefs, keyboard-only review and automated accessibility. Hosted provider checks, the five-person review pilot and manual screen-reader passes await the owner. [Roadmap](ROADMAP.md)
 
@@ -19,10 +19,10 @@ CI exercises capture through review and delivery to a disposable Twenty workspac
 
 A rep walks out of a meeting and talks for under a minute. Earshot turns that into CRM changes a person can check quickly. The loop has five steps:
 
-1. **Capture.** Take the rep's own debrief by voice, in the browser or on a phone. By default it records the rep, never the prospect.
+1. **Capture.** Take the rep's own debrief by voice, in the browser and later in a phone app. By default it records the rep, never the prospect.
 2. **Understand.** Turn the words into typed proposals linked to real CRM records: notes, tasks, contacts, deal updates, and commitments.
 3. **Verify.** Show each field next to the words that justify it. Flag names that may be misheard, using two transcripts, one biased toward CRM names and one not.
-4. **Sync.** Write approved changes to the CRM (HubSpot, Twenty, and Attio are planned), exactly once.
+4. **Sync.** Write approved changes to the CRM (Twenty, HubSpot or Attio), exactly once.
 5. **Remember.** Keep account timelines, commitments, and pre-call briefs.
 
 ## Principles
@@ -32,9 +32,9 @@ A rep walks out of a meeting and talks for under a minute. Earshot turns that in
 - **Every field has evidence:** the words, the time, the confidence.
 - **Trust the literal words, and verify with two witnesses.**
 - **BYOK, always.** Users bring their own keys. There is never a hosted key.
-- **Open source and self-hostable**, on inexpensive infrastructure.
+- **Open source, and meant to be self-hosted** on inexpensive infrastructure. That gets its guide in Phase 10.
 - **Evals before features.** Every prompt or model change is measured.
-- **Fast and accessible:** WCAG 2.2 AA, interactions under 200 ms.
+- **Fast and accessible.** The bar is WCAG 2.2 AA and interactions under 200 ms. CI checks the part a machine can check. Nobody has measured it in daily use yet, or gone through it with a screen reader.
 
 ## Documentation
 
@@ -42,7 +42,7 @@ A rep walks out of a meeting and talks for under a minute. Earshot turns that in
 - [ROADMAP.md](ROADMAP.md): the ten phases, their gates, and the release plan
 - [docs/architecture.md](docs/architecture.md): the system, the Phase 1 deployment, the understanding pipeline, and the trust layer
 - [docs/adr/](docs/adr/README.md): architecture decision records
-- [docs/threat-model.md](docs/threat-model.md): the threat model (v1.3)
+- [docs/threat-model.md](docs/threat-model.md): the threat model (v1.5)
 - [docs/pilot/](docs/pilot/consent.md): the review pilot's consent, pre-registration, and protocol
 - [CONTRIBUTING.md](CONTRIBUTING.md): how to set up and contribute
 - [SECURITY.md](SECURITY.md): how to report a vulnerability

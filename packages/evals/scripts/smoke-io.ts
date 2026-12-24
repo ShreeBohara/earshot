@@ -6,6 +6,7 @@ import { LLM_MODELS } from "@earshot/agent";
 import { LlmProvider } from "@earshot/core";
 import { LINKER_PARAMS_V1 } from "@earshot/understanding/link";
 import { DEBRIEF_FILES } from "../src/debriefs";
+import { FRESH_DEBRIEFS } from "../src/fresh";
 import type { DebriefScript } from "../src/schema";
 import { SmokeBaseline, type SmokeIdentity, SmokeSet } from "../src/smoke";
 import { ALL_DEBRIEFS } from "../src/understanding";
@@ -43,10 +44,11 @@ export function readSmokeBaseline(provider: LlmProvider): SmokeBaseline | null {
   return SmokeBaseline.parse(JSON.parse(readFileSync(file, "utf8")));
 }
 
-/** A script's file: the 30 hand-written ones sit in debriefs/, the generated ones below it. */
+/** A script's file: the 30 hand-written ones sit in debriefs/, the generated and fresh ones below it. */
 function scriptFile(id: string): URL {
-  const generated = DEBRIEF_FILES.includes(id) ? "" : "generated/";
-  return new URL(`../debriefs/${generated}${id}.json`, import.meta.url);
+  const fresh = FRESH_DEBRIEFS.some((script) => script.id === id);
+  const folder = DEBRIEF_FILES.includes(id) ? "" : fresh ? "fresh/" : "generated/";
+  return new URL(`../debriefs/${folder}${id}.json`, import.meta.url);
 }
 
 /** SHA-256 over the scripts' files' bytes, in the order given. */
@@ -71,14 +73,14 @@ export function smokeIdentity(
   };
 }
 
-/** The scripts to run: smoke.json's, or the ids given (`--scripts`), in id order. */
+/** The scripts to run: smoke.json's, or the ids given (`--scripts`, fresh ones too), in id order. */
 export function chosenScripts(only: string | undefined): DebriefScript[] {
   const ids = (only ?? "")
     .split(",")
     .map((id) => id.trim())
     .filter(Boolean);
   const wanted = ids.length > 0 ? new Set(ids) : new Set(readSmokeSet().scripts);
-  const scripts = ALL_DEBRIEFS.filter((script) => wanted.has(script.id));
+  const scripts = [...ALL_DEBRIEFS, ...FRESH_DEBRIEFS].filter((script) => wanted.has(script.id));
   const missing = [...wanted].filter((id) => !scripts.some((script) => script.id === id));
   if (missing.length > 0) throw new Error(`no debrief script ${missing.join(", ")}`);
   if (scripts.length === 0) throw new Error("no scripts to run");
