@@ -94,8 +94,7 @@
     "status",
     "version",
     "env",
-    "edge",
-    "db"
+    "edge"
   ],
   "additionalProperties": false,
   "title": "HealthResponse",

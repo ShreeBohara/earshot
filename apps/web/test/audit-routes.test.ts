@@ -184,6 +184,38 @@ describe("GET /api/audit/keys", { timeout: 120_000 }, () => {
 });
 
 describe("GET /api/health", { timeout: 120_000 }, () => {
+  const visit = (query = "") => healthRoute.GET(new Request(`https://web.test/api/health${query}`));
+
+  it("leaves the database asleep unless it's asked about it", async () => {
+    let asked = 0;
+    scope.env = {
+      EDGE: edge,
+      DEPLOY_ENV: "production",
+      GIT_SHA: "abc1234",
+      get DATABASE_URL() {
+        asked += 1;
+        return undefined;
+      },
+    };
+    for (const query of ["", "?db", "?db=0", "?database=1"]) {
+      const response = await visit(query);
+      expect(response.status, query).toBe(200);
+      expect(await response.json(), query).toEqual({
+        status: "ok",
+        version: "abc1234",
+        env: "production",
+        edge: { status: "ok", durableObject: "ok", env: "production" },
+        audit: { signingKey: "missing" },
+      });
+    }
+    expect(asked).toBe(0);
+
+    const response = await visit("?db=1");
+    expect(response.status).toBe(503);
+    expect(await response.json()).toMatchObject({ status: "degraded", db: { status: "error" } });
+    expect(asked).toBe(1);
+  });
+
   it("says whether a signing key is configured, without the key, and without changing the status", async () => {
     const active = await testKey();
     const cases: [Record<string, unknown>, string][] = [
@@ -193,12 +225,11 @@ describe("GET /api/health", { timeout: 120_000 }, () => {
       [{ EARSHOT_AUDIT_SIGNING_KEY: `{"kty":"OKP","crv":"Ed25519","d":"${active.d}"}` }, "invalid"],
     ];
     for (const [env, signingKey] of cases) {
-      // No database: the status is degraded either way, whatever the signing key's state.
       scope.env = { ...env, EDGE: edge, DEPLOY_ENV: "production", GIT_SHA: "abc1234" };
-      const response = await healthRoute.GET();
+      const response = await visit();
       const body = (await response.clone().json()) as { status: string; audit: unknown };
       expect(body.audit, signingKey).toEqual({ signingKey });
-      expect(body.status).toBe("degraded");
+      expect(body.status).toBe("ok");
       expectNoPrivateKey(await responseText(response), active.d);
     }
     expectNoPrivateKey(scope.lines.join("\n"), active.d);

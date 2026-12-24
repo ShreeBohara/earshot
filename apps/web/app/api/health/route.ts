@@ -21,16 +21,19 @@ async function dbHealth(env: CloudflareEnv) {
 }
 
 /**
- * Proves web → edge → Durable Object and web → Postgres (with the branch read from the database),
- * and says whether this Worker can sign audit checkpoints (docs/adr/0033), never with the key.
- * The signing key is reported, not counted in `status`: until it's set, only the writes that need
- * a checkpoint fail closed.
+ * Proves web → edge → Durable Object, and says whether this Worker can sign audit checkpoints
+ * (docs/adr/0033), never with the key. The signing key is reported, not counted in `status`: until
+ * it's set, only the writes that need a checkpoint fail closed.
+ *
+ * `?db=1` also proves web → Postgres, with the branch read from the database. The deploy's smoke
+ * test asks for it. A plain visit doesn't: it would wake a sleeping database, and anybody can visit.
  */
-export async function GET() {
+export async function GET(request: Request) {
   const { env } = getCloudflareContext();
+  const withDb = new URL(request.url).searchParams.get("db") === "1";
   const [edge, db, audit] = await Promise.allSettled([
     edgeHealth(env),
-    dbHealth(env),
+    withDb ? dbHealth(env) : undefined,
     readAuditKeys(env, { log }),
   ]);
 

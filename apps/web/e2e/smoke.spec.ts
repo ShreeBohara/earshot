@@ -26,10 +26,10 @@ test("a deployed copy has no page for whoever works on Earshot, and asks not to 
 test("health chain reports web → edge → Durable Object and web → Postgres", async ({ request }) => {
   // A freshly deployed Worker can take a few seconds to answer everywhere.
   await expect
-    .poll(async () => (await request.get("/api/health")).status(), { timeout: 60_000 })
+    .poll(async () => (await request.get("/api/health?db=1")).status(), { timeout: 60_000 })
     .toBe(200);
 
-  const body = await (await request.get("/api/health")).json();
+  const body = await (await request.get("/api/health?db=1")).json();
   expect(body.status).toBe("ok");
   expect(body.edge.durableObject).toBe("ok");
   if (process.env.EXPECT_BRANCH) expect(body.db.branch).toBe(process.env.EXPECT_BRANCH);

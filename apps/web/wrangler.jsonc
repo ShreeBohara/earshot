@@ -4,6 +4,10 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "earshot-web",
   "main": ".open-next/worker.js",
+  // Next's server code is large: minified, it needs about 79 MB of the 128 MB a Worker gets, not 101.
+  "minify": true,
+  // Otherwise every version ever uploaded stays reachable at an address of its own, on the real database.
+  "preview_urls": false,
   // 2026-11-10: the newest date the test runtime (@cloudflare/vitest-plugin 1.8, workerd 1.20261110) supports; keep tests and production on the same date.
   "compatibility_date": "2026-11-10",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
