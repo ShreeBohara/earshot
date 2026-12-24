@@ -21,10 +21,13 @@ const NAMED_SEPARATE = whole(
 );
 /** Sets one apart only beside "nothing for them": alone, "Quill isn't part of the pilot" is news. */
 const NAMED_APART = whole(`${NAME} ${APART}`);
-const NOTHING = new RegExp(
-  `^(?:there is )?(?:nothing|no (?:changes?|updates?|notes?))(?: (?:changes|to (?:log|update|change|record|add|note)))?(?: (?:for|on|to|with|about))?(?: (?:there|here|them|it|that|those|that one|either|${NAME}))?$`,
-  "iu",
+const NOTHING =
+  /^(?:there is )?(?:nothing|no (?:changes?|updates?|notes?))(?: (?:changes|to (?:log|update|change|record|add|note)))?(?: (?:for|on|to|with|about))?(?: (?:there|here|them|it|that|those|that one|either))?$/iu;
+/** The same, of a name. Its case counts: ignoring it, any word would do, and matching could hang. */
+const NOTHING_FOR_NAME = whole(
+  `(?:[Tt]here is )?(?:[Nn]othing|[Nn]o (?:changes?|updates?|notes?)) (?:for|on|to|with|about) ${NAME}`,
 );
+const saysNothing = (clause: string) => NOTHING.test(clause) || NOTHING_FOR_NAME.test(clause);
 /** "Not Quill Dental", which sets it apart once "They're a separate account" follows. */
 const NOT_THEM = whole(`[Nn]ot ${NAME}`);
 const THEY_SEPARATE = new RegExp(`^${PRONOUN} ${SEPARATE}$`, "iu");
@@ -72,7 +75,7 @@ export function onlySetsApart(text: string): boolean {
   const some = (pattern: RegExp) => clauses.some((clause) => pattern.test(clause));
   const names =
     some(NAMED_SEPARATE) ||
-    (some(NAMED_APART) && some(NOTHING)) ||
+    (some(NAMED_APART) && clauses.some(saysNothing)) ||
     (some(NOT_THEM) && some(THEY_SEPARATE));
   return (
     names &&
@@ -80,7 +83,7 @@ export function onlySetsApart(text: string): boolean {
       (clause) =>
         NAMED_SEPARATE.test(clause) ||
         NAMED_APART.test(clause) ||
-        NOTHING.test(clause) ||
+        saysNothing(clause) ||
         BESIDE.some((pattern) => pattern.test(clause)),
     )
   );
