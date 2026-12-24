@@ -5,7 +5,10 @@ import { getViewer } from "@/lib/auth/viewer";
 import { developmentOnly } from "@/lib/development-only";
 import { SCRIPTED_MODEL } from "@/lib/timeline/model-reader";
 
-export const metadata: Metadata = { title: "Account timeline · Earshot" };
+export function generateMetadata(): Metadata {
+  developmentOnly();
+  return { title: "Account timeline · Earshot" };
+}
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 

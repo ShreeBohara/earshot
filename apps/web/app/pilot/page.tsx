@@ -18,10 +18,13 @@ import { consentBlocks } from "@/lib/pilot/consent";
 import { buildPilotData } from "@/lib/pilot/data";
 import consentMarkdown from "../../../../docs/pilot/consent.md";
 
-export const metadata: Metadata = {
-  title: "Review pilot · Earshot",
-  description: "Earshot's five-person review pilot: synthetic debriefs, reviewed by keyboard.",
-};
+export function generateMetadata(): Metadata {
+  developmentOnly();
+  return {
+    title: "Review pilot · Earshot",
+    description: "Earshot's five-person review pilot: synthetic debriefs, reviewed by keyboard.",
+  };
+}
 
 // Like /demo: no database, account, edge Worker, or provider. pilot.v1's logs and manifest are
 // bundled as text (the *.jsonl rule in next.config.ts) and docs/pilot/consent.md as text (the *.md

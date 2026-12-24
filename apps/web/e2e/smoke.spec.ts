@@ -16,8 +16,16 @@ test("a deployed copy has no page for whoever works on Earshot, and asks not to 
   request,
 }) => {
   test.skip(!process.env.BASE_URL, "next dev has those pages");
-  for (const path of ["/design", "/pilot?p=1", "/local/timeline"])
-    expect((await request.get(path)).status(), path).toBe(404);
+  for (const [path, title] of [
+    ["/design", "Design system"],
+    ["/pilot?p=1", "Review pilot"],
+    ["/local/timeline", "Account timeline"],
+  ] as const) {
+    const response = await request.get(path);
+    expect(response.status(), path).toBe(404);
+    // Its title would show in the browser's tab, above "Page not found".
+    expect(await response.text(), path).not.toContain(title);
+  }
   // Search engines read this on the page, so robots.txt mustn't keep them from opening it.
   expect((await request.get("/")).headers()["x-robots-tag"]).toBe("noindex");
   expect(await (await request.get("/robots.txt")).text()).not.toMatch(/^Disallow/m);

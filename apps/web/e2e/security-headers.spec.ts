@@ -5,6 +5,7 @@ import { SESSION_CLOSE_CODES, SESSION_SUBPROTOCOL } from "@earshot/core";
 import { providerEndpoints } from "@earshot/core/provider-endpoints";
 import type { Page } from "@playwright/test";
 import { OFFERED_PROVIDERS } from "../lib/keys/offered";
+import { loseScripts } from "./support/scripts";
 import { expect, test } from "./support/test";
 
 // The browser finds no such hosts, so nothing here reaches Deepgram. It asks the policy first.
@@ -94,6 +95,16 @@ async function expectStopped(page: Page, directives: readonly string[], attack: 
     )
     .toEqual([...directives].sort());
 }
+
+test("Earshot's own inline script sets the picked theme before the page shows", async ({
+  page,
+}) => {
+  await page.addInitScript(() => localStorage.setItem("theme", "dark"));
+  // Without the script files, only the inline script can have set it.
+  await loseScripts(page);
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+});
 
 const ran = (page: Page) => page.evaluate(() => "ran" in window);
 
