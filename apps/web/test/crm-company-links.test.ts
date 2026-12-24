@@ -137,7 +137,29 @@ it.each(providers)(
         expect(await pollMirror(target, options)).toBe("complete");
         tick += MIRROR_INTERVAL_MS;
       };
+      const page = () =>
+        withTenant(db, tenant, async (tx) => {
+          const rows = await tx.select().from(crmEntities);
+          const id = (name: string) => rows.find((row) => row.name === name)?.id ?? "";
+          const account = await loadAccount(tx, tenant, id("Example fixture company"), {
+            now: new Date(tick),
+          });
+          const parents = parentIds(await loadCrmEntities(tx, workspaceId, null));
+          const told = account?.timeline.items.flatMap((item) =>
+            item.kind === "change" ? [item.change.field] : [],
+          );
+          expect(told, "an id says nothing to a person").not.toContain("companyId");
+          return {
+            people: account?.people.map((p) => p.name),
+            deals: account?.account.deals.map((deal) => deal.name),
+            matched: ["Dana", "Alex", "Renewal"].filter(
+              (name) => parents.get(id(name)) === id("Example fixture company"),
+            ),
+          };
+        });
+      const linked = { people: ["Dana"], deals: ["Renewal"], matched: ["Dana", "Renewal"] };
       await poll();
+      expect(await page()).toEqual(linked);
 
       // The copy as it was before: no record says which company it belongs to.
       await db
@@ -148,41 +170,18 @@ it.each(providers)(
         .update(crmConnections)
         .set({ mirrorCursor: crm.cursor })
         .where(eq(crmConnections.id, connection.id));
-      const page = () =>
-        withTenant(db, tenant, async (tx) => {
-          const rows = await tx.select().from(crmEntities);
-          const id = (name: string) => rows.find((row) => row.name === name)?.id ?? "";
-          const account = await loadAccount(tx, tenant, id("Example fixture company"), {
-            now: new Date(tick),
-          });
-          const parents = parentIds(await loadCrmEntities(tx, workspaceId, null));
-          return {
-            people: account?.people.map((p) => p.name),
-            deals: account?.account.deals.map((deal) => deal.name),
-            matched: ["Dana", "Alex", "Renewal"].filter(
-              (name) => parents.get(id(name)) === id("Example fixture company"),
-            ),
-          };
-        });
       expect(await page()).toEqual({ people: [], deals: [], matched: [] });
 
       await poll();
-      expect(await page()).toEqual({
-        people: ["Dana"],
-        deals: ["Renewal"],
-        matched: ["Dana", "Renewal"],
-      });
-      // The link says nothing about when the record last changed in the CRM.
-      const history = await db.select().from(crmEntityChanges);
-      expect(history.map((row) => [row.field, row.changedAt])).toEqual(
-        Array.from(history, () => ["companyId", lastYear]),
-      );
+      expect(await page()).toEqual(linked);
+      // Earshot has only started to read the link: nothing changed in the CRM.
+      expect(await db.select().from(crmEntityChanges)).toEqual([]);
 
       // The next check reads only what changed since, and writes nothing.
       const before = await db.select().from(crmEntities);
       await poll();
       expect(await db.select().from(crmEntities)).toEqual(before);
-      expect(await db.select().from(crmEntityChanges)).toEqual(history);
+      expect(await db.select().from(crmEntityChanges)).toEqual([]);
     } finally {
       await db.$client.close();
     }

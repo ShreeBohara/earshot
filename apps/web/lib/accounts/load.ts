@@ -902,14 +902,17 @@ function timelineDebrief(state: AccountState, session: MemberSession): TimelineD
   };
 }
 
-/** Every change to the account's records, as the timeline shows them, oldest first. */
+/**
+ * Every change to the account's records, as the timeline shows them, oldest first. A record's link
+ * to its company is left out: it's an id in the CRM, which says nothing to a person.
+ */
 function timelineChanges(state: AccountState): TimelineChange[] {
   const views = new Map<string, FieldChangeView>();
   for (const list of state.histories.values()) for (const view of list) views.set(view.id, view);
   return state.changes.flatMap((change) => {
     const record = state.records.get(change.entityId);
     const view = views.get(change.id);
-    if (!record || !view) return [];
+    if (!record || !view || change.field === "companyId") return [];
     const kind = record.kind as TimelineChange["entityKind"];
     return [
       {

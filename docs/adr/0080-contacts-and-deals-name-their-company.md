@@ -17,7 +17,8 @@ Records from Twenty had that value. Records from HubSpot and Attio didn't. So a 
 - **One company for each record.** A HubSpot record can have many companies, and one of them can be [marked as primary](https://developers.hubspot.com/docs/api-reference/latest/crm/associations/associate-records/guide). That's the one. If none is marked, it's the lowest id, so that every read gives the same answer.
 - **A link HubSpot couldn't read is never recorded as "no company".** HubSpot answers a record without a company as an error, in a 207. Its documentation doesn't name that error. Others who read the same endpoint found `crm.associations.NO_ASSOCIATIONS_FOUND` ([forum](https://community.hubspot.com/t/why-does-batch-associations-read-throw-errors-when-no-associations-are-found/26330), [Onyx](https://github.com/onyx-dot-app/onyx/pull/16356)), and only that one counts. With any other error the page is read again.
 - **Attio: read the link with the record.** A person's `company` and a deal's `associated_company` come with the record's other values, as [record references](https://docs.attio.com/rest-api/attribute-types/attribute-types-record-reference).
-- **An account that's already connected gets its links by itself.** HubSpot's cursor has a new version. A cursor of the old one starts over, so the next check reads every record once more. Attio is read in full each time anyway. A link that arrives this way keeps the record's own date in its history, so it doesn't look like news on an account page.
+- **An account that's already connected gets its links by itself.** HubSpot's cursor has a new version. A cursor of the old one starts over, so the next check reads every record once more. Attio is read in full each time anyway.
+- **Starting to read a value isn't a change in the CRM.** When a check finds a value the copy never held for a record it already knows, the copy takes it and its history stays as it is. An account page's timeline also leaves the link out: it's an id, and says nothing to a person.
 - **The stand-ins are as strict as the documentation.** HubSpot's search answers only the properties that were asked for, never an association. It refuses more than 200 records a page, a page past 10,000 results, a request over 3,000 characters, too many filters, and a second sort. Associations come from their own endpoint, in pages, with the primary company marked. Attio's records carry their company as a reference.
 
 ## Considered
@@ -38,6 +39,6 @@ Records from Twenty had that value. Records from HubSpot and Attio didn't. So a 
 
 - The shared checks in `packages/crm/src/conformance`, for every adapter, and `packages/crm/test/conformance-mutations.test.ts`, which shows that they catch an adapter that loses the link.
 - `packages/crm/test/hubspot/links.test.ts` and `packages/crm/test/attio/links.test.ts`: the choice among several companies, links in several pages, a link that couldn't be read, and a cursor from before.
-- `apps/web/test/crm-company-links.test.ts`: from a connected account without links to its people and deals on the account page.
+- `apps/web/test/crm-company-links.test.ts`: from a connected account without links to its people and deals on the account page, with nothing made up in the history or the timeline.
 
 Nothing here has run against a real HubSpot or Attio account yet.

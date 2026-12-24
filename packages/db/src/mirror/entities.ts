@@ -92,21 +92,25 @@ export async function applyMirrorChange(
       changedAt,
     });
   const properties = { ...previous?.properties };
+  let differs = history.length > 0;
   for (const [field, value] of Object.entries(change.values)) {
     if (!/^[a-z][A-Za-z0-9]{0,63}$/.test(field) || field === "name")
       throw Error("Invalid mirror field");
     if (newer.has(field)) continue;
     const old = asFieldValue(properties[field]);
-    if (old !== value)
+    // A field this copy never held is one Earshot has only started to read. The CRM didn't change it.
+    const started = previous !== undefined && !(field in previous.properties);
+    if (old !== value && !started)
       history.push({ entityId: id, field, old, new: value, source: "sync", changedAt });
+    if (old !== value || started) differs = true;
     properties[field] = value;
   }
   if (previous) {
-    if (history.length === 0 && previous.sourceUpdatedAt?.getTime() === changedAt.getTime()) return;
+    if (!differs && previous.sourceUpdatedAt?.getTime() === changedAt.getTime()) return;
     await tx
       .update(entities)
       .set(
-        history.length
+        differs
           ? {
               name,
               properties,
