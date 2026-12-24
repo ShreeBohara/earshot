@@ -180,6 +180,21 @@ describe("the first-person lines", () => {
       "Move Acme Dynamics to Closed won?",
     ],
     [
+      "a sum that may be one part of the price",
+      proposal(
+        [{ kind: "ambiguous_value", field: "amount" }],
+        {},
+        {
+          amount: {
+            value: 40_000,
+            evidence: evidence("Dana Lee"),
+            norm: { readings: [40_000] },
+          },
+        },
+      ),
+      "Set Acme Dynamics to $40,000? It may be only a part of the price.",
+    ],
+    [
       "an email that wasn't one",
       proposal([{ kind: "unsupported", field: "email" }]),
       "I didn't catch the email address.",

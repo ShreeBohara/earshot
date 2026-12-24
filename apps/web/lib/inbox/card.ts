@@ -417,11 +417,13 @@ export function cardModel(
       reason.field !== null &&
       reason.field !== "target"
     ) {
-      // A stage nobody proposed has one reading, and a question: did the deal move there?
+      // One reading is a question of its own: did the deal move there, or is this the whole price?
       const asksOnce =
         reason.kind === "ambiguous_value" &&
         proposal.fields[reason.field]?.norm?.readings?.length === 1;
-      note(reason.field, asksOnce ? "Said, but not proposed" : LOUD_FIELD_NOTES[reason.kind]);
+      const once =
+        reason.field === "amount" ? "May be a part of the price" : "Said, but not proposed";
+      note(reason.field, asksOnce ? once : LOUD_FIELD_NOTES[reason.kind]);
     }
   }
 
