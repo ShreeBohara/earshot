@@ -44,7 +44,9 @@ async function companies(ctx: CrmContext, from: string | null = null) {
   for (let more = true; more; ) {
     const page = await adapter.changes(cursor, ctx);
     for (const change of page.changes)
-      if (change.ref.object !== "company") named[String(change.name)] = change.values.companyId;
+      if (change.ref.object !== "company")
+        named[String(change.name)] =
+          "companyId" in change.values ? change.values.companyId : "not said";
     ({ cursor, more } = page);
   }
   return { named, cursor };
@@ -118,33 +120,47 @@ describe("the company of a HubSpot contact or deal", () => {
     expect((await companies(crm.context(), cursor)).named).toEqual({ Dana: null });
   });
 
-  it("reads the page again when HubSpot couldn't read a link, instead of saying there is none", async () => {
+  it("brings every record of a page when HubSpot can't read the link of one, and doesn't say it has none", async () => {
     const crm = new FakeHubSpot();
-    await contact(crm, "Dana", await company(crm, "First"));
-    const answers = (error: Record<string, unknown>): CrmContext => ({
+    const first = await company(crm, "First");
+    await contact(crm, "Dana", first);
+    const alex = await contact(crm, "Alex", first);
+    await contact(crm, "Sam");
+    const all = { Dana: first.id, Sam: null };
+    // Alex is deleted between the search and the question about links.
+    const deleted: CrmContext = {
       ...crm.context(),
-      fetch: (req, cost) =>
-        new URL(req.url).pathname.endsWith("/batch/read")
-          ? Promise.resolve(
-              Response.json(
-                { status: "COMPLETE", results: [], numErrors: 1, errors: [error] },
-                { status: 207 },
-              ),
-            )
-          : crm.context().fetch(req, cost),
-    });
-    for (const error of [
-      { status: "error", category: "INTERNAL_ERROR" },
-      { status: "error", category: "OBJECT_NOT_FOUND" },
-    ])
-      await expect(adapter.changes(null, answers(error))).rejects.toMatchObject({
-        kind: "transient",
-      });
-    const none = {
-      category: "OBJECT_NOT_FOUND",
-      subCategory: "crm.associations.NO_ASSOCIATIONS_FOUND",
+      fetch: async (req) => {
+        if (new URL(req.url).pathname === batch("contacts")) await crm.remove(alex);
+        return crm.fetch(req);
+      },
     };
-    expect((await companies(answers(none))).named).toEqual({ Dana: null });
+    expect((await companies(deleted)).named).toEqual({ ...all, Alex: "not said" });
+
+    // HubSpot answers for the others only, with an error that names nobody, or without one.
+    const again = await contact(crm, "Alex", first);
+    for (const errors of [[{ status: "error", category: "INTERNAL_ERROR" }], []]) {
+      const partial: CrmContext = {
+        ...crm.context(),
+        fetch: async (req) => {
+          const answer = await crm.fetch(req);
+          if (new URL(req.url).pathname !== batch("contacts")) return answer;
+          const body = (await answer.json()) as {
+            results: { from: { id: string } }[];
+            errors: unknown[];
+          };
+          return Response.json(
+            {
+              ...body,
+              results: body.results.filter((row) => row.from.id !== again.id),
+              errors: [...body.errors, ...errors],
+            },
+            { status: 207 },
+          );
+        },
+      };
+      expect((await companies(partial)).named).toEqual({ ...all, Alex: "not said" });
+    }
   });
 
   it("reads everything once more for a connection copied before links were, then only what changes", async () => {
@@ -155,10 +171,12 @@ describe("the company of a HubSpot contact or deal", () => {
     const lastYear = Date.parse("2025-06-01T00:00:00Z");
     for (const row of crm.rows.values()) row.updated = lastYear;
     const until = Date.now() - 60_000;
-    // Where version 1 stopped: after a whole pass, and in the middle of one.
+    // Where version 1 stopped: after a whole pass, and in the middle of one. And a version from
+    // after this one, which is what an older release finds when a newer one is taken back.
     for (const old of [
       { v: 1, until, finished: true },
       { v: 1, until, at: lastYear, kind: 1, id: dana.id },
+      { v: 1000, until },
     ]) {
       const { named, cursor } = await companies(crm.context(), JSON.stringify(old));
       expect(named).toEqual({ Dana: first.id, Renewal: first.id });

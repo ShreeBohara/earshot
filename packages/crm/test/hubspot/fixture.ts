@@ -266,15 +266,18 @@ export class FakeHubSpot implements ConformanceHarness {
     const results: unknown[] = [],
       errors: unknown[] = [];
     for (const { id, after } of inputs) {
-      const all = (this.rows.get(`${object}-${id}`)?.links ?? []).filter(
-        (l) => l.object === "company",
-      );
+      const row = this.rows.get(`${object}-${id}`);
+      const all = (row?.links ?? []).filter((l) => l.object === "company");
       if (!all.length) {
         errors.push({
           status: "error",
           category: "OBJECT_NOT_FOUND",
-          subCategory: "crm.associations.NO_ASSOCIATIONS_FOUND",
-          message: `No company is associated with ${object} ${id}.`,
+          ...(row
+            ? {
+                subCategory: "crm.associations.NO_ASSOCIATIONS_FOUND",
+                message: `No company is associated with ${object} ${id}.`,
+              }
+            : { message: `${object} ${id} was not found.` }),
           context: { fromObjectId: [id], fromObjectType: [object], toObjectType: ["company"] },
         });
         continue;

@@ -26,8 +26,8 @@ const modified = (kind: RecordKind) =>
   kind === "contact" ? "lastmodifieddate" : "hs_lastmodifieddate";
 const overlapMs = 5 * 60_000;
 /**
- * The cursor's version. Version 1 read contacts and deals without their company, so a cursor of that
- * version starts over: every record is read once more, and gets its link (docs/adr/0080).
+ * The cursor's version. Version 1 read contacts and deals without their company (docs/adr/0080). A
+ * cursor of any other version starts over: every record is read once more.
  */
 const VERSION = 2;
 type Position = { until: number; at: number; kind: number; id: string };
@@ -42,8 +42,8 @@ function start(cursor: string | null): Position {
     return invalid();
   }
   const p = obj(raw);
-  if (p.v === 1) return beginning;
-  if (p.v !== VERSION || !Number.isSafeInteger(p.until) || Number(p.until) < 0) return invalid();
+  if (p.v !== VERSION) return beginning;
+  if (!Number.isSafeInteger(p.until) || Number(p.until) < 0) return invalid();
   if (p.finished === true)
     return {
       until: Math.max(now, Number(p.until)),
@@ -140,8 +140,9 @@ const primaryCompany = { contact: 1, deal: 5 } as const;
 const linkPages = 10;
 
 /**
- * The company each of these records belongs to; one with none is left out. Search never answers a
- * record's associations, so a page of records asks for theirs together, up to 1,000 a call:
+ * The company each of these records belongs to, or null where HubSpot says it has none. A record
+ * whose company it couldn't read is left out. Search never answers a record's associations, so a page
+ * of records asks for theirs together, up to 1,000 a call:
  * https://developers.hubspot.com/docs/api-reference/latest/crm/associations/associate-records/guide
  *
  * HubSpot marks one company of a record as its primary one, and that is the one. Where a record has
@@ -151,8 +152,8 @@ async function companiesOf(
   kind: keyof typeof primaryCompany,
   ids: readonly string[],
   ctx: CrmContext,
-): Promise<Map<string, string>> {
-  const links = new Map<string, { company: string; primary: boolean }>();
+): Promise<Map<string, string | null>> {
+  const links = new Map<string, { company: string; primary: boolean } | null>();
   const asked = new Set(ids);
   let inputs: { id: string; after?: string }[] = ids.map((id) => ({ id }));
   for (let page = 0; inputs.length > 0 && page < linkPages; page++) {
@@ -162,16 +163,13 @@ async function companiesOf(
       body: { inputs },
     });
     if (answer.status !== "COMPLETE") return invalid();
-    // A record without a company comes back as an error, in a 207. Any other error is a link
-    // HubSpot couldn't read: the page is read again, rather than recording that there is none.
-    for (const error of answer.errors == null ? [] : list(answer.errors))
-      if (error.subCategory !== "crm.associations.NO_ASSOCIATIONS_FOUND")
-        throw new CrmError("transient", "HubSpot couldn't read which company a record belongs to");
     const rest: typeof inputs = [];
     for (const row of list(answer.results)) {
       const id = numericId(obj(row.from).id);
       if (!asked.has(id)) return invalid();
-      for (const to of list(row.to)) {
+      const found = list(row.to);
+      if (found.length === 0 && !links.has(id)) links.set(id, null);
+      for (const to of found) {
         const company = numericId(to.toObjectId);
         const primary = list(to.associationTypes).some(
           (type) => type.category === "HUBSPOT_DEFINED" && type.typeId === primaryCompany[kind],
@@ -183,23 +181,31 @@ async function companiesOf(
       const next = after(row);
       if (next !== null && !links.get(id)?.primary) rest.push({ id, after: next });
     }
+    // A record without a company comes back as an error, in a 207. Any other error, such as for a
+    // record that was deleted since the search, says nothing about its company.
+    for (const error of answer.errors == null ? [] : list(answer.errors)) {
+      if (error.subCategory !== "crm.associations.NO_ASSOCIATIONS_FOUND") continue;
+      const named = error.context == null ? null : obj(error.context).fromObjectId;
+      for (const id of Array.isArray(named) ? named.map(String) : [])
+        if (asked.has(id) && !links.has(id)) links.set(id, null);
+    }
     inputs = rest;
   }
-  return new Map([...links].map(([id, link]) => [id, link.company]));
+  return new Map([...links].map(([id, link]) => [id, link?.company ?? null]));
 }
 
 /** The page's contacts and deals, each with the company it belongs to. */
 async function linked(changes: readonly CrmChange[], ctx: CrmContext): Promise<CrmChange[]> {
-  const companies = new Map<string, Map<string, string>>();
+  const companies = new Map<string, Map<string, string | null>>();
   for (const kind of ["contact", "deal"] as const) {
     const ids = changes.flatMap((c) => (c.ref.object === kind ? [c.ref.id] : []));
     if (ids.length) companies.set(kind, await companiesOf(kind, ids, ctx));
   }
   return changes.map((change) => {
-    const found = companies.get(change.ref.object);
-    return found
-      ? { ...change, values: { companyId: found.get(change.ref.id) ?? null, ...change.values } }
-      : change;
+    const companyId = companies.get(change.ref.object)?.get(change.ref.id);
+    return companyId === undefined
+      ? change
+      : { ...change, values: { companyId, ...change.values } };
   });
 }
 
