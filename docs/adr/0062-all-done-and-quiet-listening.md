@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (2026-12-21), after the second debrief on real providers. It adds to ADR-0022 (hands-free) and ADR-0024 (an idle session), and overrides neither.
+Accepted (2026-12-21), after the second debrief on real providers. It adds to ADR-0022 (hands-free) and ADR-0024 (an idle session), and overrides neither. Amended by ADR-0076 (2026-12-23): "That's all from" a company the session holds counts as saying so, and the phrases now live in `@earshot/understanding/closing`.
 
 ## Context
 
@@ -14,7 +14,7 @@ The engine already closes the speech socket after 20 s of silence, but the micro
 
 **The screen asks, and only the rep ends.** In hands-free, a prompt right under the controls asks "All done?", with End debrief as its main button. It comes:
 
-- **at once, when the rep says so.** The last clause of a finished turn must be one of a short list of phrases ("that's everything", "that's it", "I'm done"), give or take an "okay" or a "thanks". The check is code on the device (`apps/web/lib/capture/all-done.ts`), so it costs no model call. A question, or a longer sentence that starts the same way, doesn't count.
+- **at once, when the rep says so.** The last clause of a finished turn must be one of a short list of phrases ("that's everything", "that's it", "I'm done"), give or take an "okay" or a "thanks". The check is code on the device (`@earshot/understanding/closing`), so it costs no model call. A question, or a longer sentence that starts the same way, doesn't count.
 - **after 30 s with no words.** The longest break between lines in the two real debriefs was 23.6 s.
 
 **Then listening pauses:** 10 s after the rep said they were done, or after 60 s with no words. This is the pause a hidden iPhone page already uses. The microphone is released, the session stays open, and what was said is kept. Nothing after that ends the debrief but the rep, or the 30-minute limit on an idle session that was there before.

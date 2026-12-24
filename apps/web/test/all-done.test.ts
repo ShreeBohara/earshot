@@ -1,37 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { type AllDoneReason, QUIET_TIMING, QuietWatch, saysDone } from "@/lib/capture/all-done";
+import { type AllDoneReason, QUIET_TIMING, QuietWatch } from "@/lib/capture/all-done";
 import { ManualClock } from "./support/manual-clock";
-
-describe("saysDone", () => {
-  it.each([
-    "That's everything.",
-    "That’s everything",
-    "that is everything",
-    "Okay, that's it, thanks.",
-    "So I think that's all for now.",
-    "I promised them a plan by Friday. That's all I've got.",
-    "Send the plan by Friday, and that's it.",
-    "Alright, I'm done.",
-    "All done!",
-    "Nothing else, thank you.",
-    "End the debrief.",
-  ])("%s", (text) => {
-    expect(saysDone(text)).toBe(true);
-  });
-
-  it.each([
-    "",
-    "Thanks.",
-    "Is that everything?",
-    "That's everything she needed from us.",
-    "They said that's it for this quarter's budget.",
-    "The deal is all done but the signature.",
-    "That's everything. One more thing, move the close date.",
-    "I promised Allen Foster an onboarding plan by the end of the week.",
-  ])("not: %s", (text) => {
-    expect(saysDone(text)).toBe(false);
-  });
-});
 
 describe("QuietWatch", () => {
   function setup() {

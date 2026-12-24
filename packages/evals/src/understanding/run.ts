@@ -15,6 +15,7 @@ import {
   type RetryPolicy,
   runTurn,
   type ToolProposal,
+  withoutClosingNotes,
   withoutKnownContacts,
   witnessTurn,
 } from "@earshot/agent";
@@ -92,7 +93,7 @@ export interface RunOptions {
   readonly random?: () => number;
   /** Compares the witnesses' possessives as heard: the pilot set's builder only (ADR-0039). */
   readonly witnessAsHeard?: boolean;
-  /** Keeps the contact cards that only repeat the CRM: the pilot set's builder only (ADR-0071). */
+  /** Keeps the cards the product's browser drops: the pilot set's builder only (ADR-0071, ADR-0076). */
   readonly keepsKnownContacts?: boolean;
   /** Called after each turn, before the next starts: where a caller stops the run early. */
   readonly onTurn?: (turn: TurnRun, turnIndex: number) => void;
@@ -133,14 +134,15 @@ export async function runScriptWith(
   const context = sessionContext(script);
   const held = await demoHeldContacts();
   const earlier: ProposalCreatedV2[] = [];
-  // The product's browser drops a contact card that only repeats the CRM before the edge sees it.
+  // The product's browser drops a contact card that only repeats the CRM, and a note that only ends
+  // the debrief, before the edge sees them.
   const sent = async (
     drafts: readonly ToolProposal[],
     { biased }: TurnUtterances,
   ): Promise<readonly ToolProposal[]> =>
     options.keepsKnownContacts
       ? drafts
-      : withoutKnownContacts(drafts, {
+      : withoutKnownContacts(withoutClosingNotes(drafts, { utterances: [biased], session }), {
           utterances: [biased],
           session,
           callTime: context.callTime,
