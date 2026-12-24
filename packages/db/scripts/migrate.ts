@@ -6,6 +6,7 @@
 import { fileURLToPath } from "node:url";
 import { migrate } from "drizzle-orm/neon-serverless/migrator";
 import { createPoolDb } from "../src/client";
+import { migrationFailure } from "../src/migration-error";
 
 const url = process.env.DATABASE_URL_DIRECT;
 if (!url) {
@@ -18,7 +19,10 @@ try {
   await migrate(db, {
     migrationsFolder: fileURLToPath(new URL("../migrations", import.meta.url)),
   });
+  console.log("migrations applied");
+} catch (error) {
+  console.error(migrationFailure(error));
+  process.exitCode = 1;
 } finally {
   await db.$client.end();
 }
-console.log("migrations applied");

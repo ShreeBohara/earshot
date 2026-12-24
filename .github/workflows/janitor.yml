@@ -18,7 +18,8 @@ permissions:
 
 jobs:
   janitor:
-    if: vars.CLOUDFLARE_ACCOUNT_ID != ''
+    # Only once previews have been used: `true` deploys them, `false` only cleans up. By hand, any time.
+    if: vars.EARSHOT_DEPLOY_PREVIEWS != '' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: preview

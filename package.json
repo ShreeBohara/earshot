@@ -22,6 +22,7 @@
     "check:fix": "biome check --write .",
     "ci:check": "biome ci .",
     "contracts:gen": "turbo run contracts:gen",
+    "run:quietly": "pnpm --silent --filter @earshot/scripts exec node --import tsx run-quietly.ts",
     "live:start": "pnpm --filter @earshot/web live:start",
     "live:score": "pnpm --silent --filter @earshot/web live:score"
   },

@@ -4,12 +4,12 @@ Routine development and CI use local fixtures, cassettes and disposable Twenty a
 
 ## Configure an authorized environment
 
-Use protected GitHub environments named `production` and `preview` with the owner as a required reviewer. Restrict production to `main` and preview to reviewed, same-repository branches. Keep `EARSHOT_DEPLOY_PRODUCTION` and `EARSHOT_DEPLOY_PREVIEWS` unset until authorized. Set the relevant repository variable to `true` for the deployment window. Production runs on a push to `main` after its CI gates. Preview runs on an eligible pull-request event. Remove each opt-in when its window ends.
+Use protected GitHub environments named `production` and `preview` with the owner as a required reviewer. Restrict production to `main` and preview to reviewed, same-repository branches. Keep `EARSHOT_DEPLOY_PRODUCTION` and `EARSHOT_DEPLOY_PREVIEWS` unset until authorized. Set the relevant repository variable to `true` for the deployment window. Production runs on a push to `main` after its CI gates. Preview runs on an eligible pull-request event. When a window ends, remove the production opt-in, and set the preview one to `false`: that stops new previews and keeps their cleanup running.
 
 | Setting | Where to configure it |
 |---|---|
 | `CLOUDFLARE_ACCOUNT_ID`, `CF_WORKERS_SUBDOMAIN` | Repository variables for the Cloudflare account and its workers.dev subdomain. |
-| `CLOUDFLARE_API_TOKEN` | Environment secret. Give it the permissions required to deploy the Workers, their Durable Objects, Workflow and cron binding, and create the flush queues. |
+| `CLOUDFLARE_API_TOKEN` | Environment secret. Start from Cloudflare's **Edit Cloudflare Workers** token template and add the permission **Account → Queues → Edit**. The template leaves Queues out, and a deploy creates the flush queues. [Token templates](https://developers.cloudflare.com/fundamentals/api/reference/template/) |
 | `NEON_PROJECT_ID`, `NEON_API_KEY` | Preview project variable and environment secret. Use a project with a seed-only `dev` branch. The preview action uses the `neondb` database and `neondb_owner` role defaults. |
 | `DATABASE_URL_PRODUCTION`, `DATABASE_URL_PRODUCTION_DIRECT`, `DATABASE_URL_DEV_DIRECT` | Production environment secrets. Set the Worker URI and the matching direct migration URI for production, and a separate direct migration URI for seed-only `dev`. All three require PostgreSQL credentials and TLS. |
 | `BETTER_AUTH_SECRET`, `EARSHOT_SESSION_TICKET_SECRET` | Environment secrets. Generate each independently with `openssl rand -base64 32`. Provide distinct values for production and preview. The ticket secret is installed on both Workers. |
@@ -22,7 +22,7 @@ Use protected GitHub environments named `production` and `preview` with the owne
 | `AUTH_GITHUB_CLIENT_ID` and `AUTH_GITHUB_CLIENT_SECRET`, or `AUTH_GOOGLE_CLIENT_ID` and `AUTH_GOOGLE_CLIENT_SECRET` | Production sign-in variables and secrets. Set both values for each provider you use. |
 | `EARSHOT_AUDIT_RETIRED_KEYS` | Optional environment secret with the JSON array of retired **public** audit JWKs. Delivered to the web Worker for audit verification. |
 
-The offline preflight checks format and completeness before any provider write. It imports the audit and CRM keys with the application validators, uses the same staged settings for both Workers, and rejects mismatched database endpoints. It cannot verify account access, permissions or live acceptance of the credentials. Preview checks out the PR head it stamps. Its launcher reads the pinned Neon action’s input defaults and entry point from its manifest, then runs it with a private output file for the database URIs. Only the private staging directory holds the generated URIs, and cleanup removes its files on success or failure. The workflow prints status and binding names without credentials.
+The offline preflight checks format and completeness before any provider write. It imports the audit and CRM keys with the application validators, uses the same staged settings for both Workers, and rejects mismatched database endpoints. It cannot verify account access, permissions or live acceptance of the credentials. Preview checks out the PR head it stamps. Its launcher reads the pinned Neon action’s input defaults and entry point from its manifest, then runs it with a private output file for the database URIs. Only the private staging directory holds the generated URIs, and cleanup removes its files on success or failure. A command that migrates or deploys prints nothing when it works. When one fails, the log shows what it said, with the settings and any email address blanked out (`scripts/run-quietly.ts`).
 
 Run the preflight tests without credentials or network access.
 
@@ -63,4 +63,4 @@ Use an isolated account, synthetic company and short synthetic debrief. Get the 
 3. In **Capture**, record the short debrief, end it, and check the resulting transcript, proposed note and evidenced recap. Verify that provider credentials stay off Earshot requests and session messages using a local inspection that retains no credentials or transcripts. Record the provider, browser, revision and result using synthetic labels.
 4. Follow the full HubSpot G1 procedure on the intended company, or the scoped Attio check as applicable. Keep the signed checkpoints and sanitized counts from the separate hosting and CRM acceptance checks. [Sandbox procedures](crm-live.md)
 
-When the preview window ends, remove the opt-in. Closing the preview PR triggers cleanup. The janitor covers resources for closed PRs that cleanup missed.
+When the preview window ends, set `EARSHOT_DEPLOY_PREVIEWS` to `false`. Closing the preview PR then deletes its resources, and the daily janitor deletes what that missed. Once nothing is left, remove the variable: without it, neither job runs.
