@@ -143,7 +143,7 @@ What to regenerate, and in what order, when you change:
 | Lint and format | `pnpm check` or `pnpm check:fix` |
 | Typecheck | `pnpm typecheck` |
 | Test | `pnpm test` |
-| End-to-end tests (Playwright and axe), as CI's `ui` job runs them | `CI=1 pnpm --filter @earshot/web exec playwright test e2e/sign-in.spec.ts e2e/demo.spec.ts e2e/keys.spec.ts e2e/security-headers.spec.ts e2e/capture e2e/inbox e2e/pilot e2e/pilot/scripted-reviewer.spec.ts` |
+| End-to-end tests (Playwright and axe), as CI's `ui` job runs them | `CI=1 pnpm --filter @earshot/web exec playwright test e2e/sign-in.spec.ts e2e/demo.spec.ts e2e/keys.spec.ts e2e/security-headers.spec.ts e2e/error-pages.spec.ts e2e/capture e2e/inbox e2e/pilot e2e/pilot/scripted-reviewer.spec.ts` |
 | The $0 eval gates | `pnpm --filter @earshot/evals eval:linking --linker v1 --split test --check`, `eval:understanding --check`, and `eval:recap --check` |
 | The pilot's analysis | `pnpm --filter @earshot/evals pilot:analyze results/*.json > docs/pilot/results.md` |
 | Check an account export's audit chain | `pnpm --filter @earshot/db db:audit-verify export.json --keys keys.json` |

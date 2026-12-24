@@ -45,7 +45,8 @@ Phase 6 adds a second destination for a reviewed debrief. The selected AI provid
   - only invited people can create an account (ADR-0072);
   - saved AI keys belong to the person who saved them (ADR-0073);
   - security headers, and a Content Security Policy that lets a page run only Earshot's scripts and call only the services in use (ADR-0074);
-  - three pages without an account, none of them listed by search engines.
+  - three pages without an account, none of them listed by search engines;
+  - error pages that never say what went wrong inside.
 
 **Out of scope for v1.5**
 
@@ -144,6 +145,7 @@ Phase 6 adds a second destination for a reviewed debrief. The selected AI provid
 | A script that gets into a page (new in v1.5) | React escapes what it shows, and the app never turns a string into markup. If one gets in anyway, the browser won't run it: the page's Content Security Policy runs only Earshot's own files and the inline scripts that carry this response's random nonce. A browser test tries an inline script, an inline handler and a script from another site, and every browser test fails on a violation. |
 | A page sending keys or audio to an address that isn't meant to have them (new in v1.5) | The policy lets a page call Earshot, the edge Worker's socket and the exact addresses of the providers in use, from the list the provider code reads (`packages/core/src/provider-endpoints.ts`). Images, beacons and forms can't go to another site either. Leaving the page still can (see Known gaps). |
 | Another site framing a page or loading Earshot's files (new in v1.5) | `frame-ancestors 'none'`, `X-Frame-Options`, and same-origin opener and resource policies, on every response. |
+| An error page telling a visitor how Earshot works inside (new in v1.5) | Every error page says the same few words, and at most the number Next.js gave the error, which the server's log has too. The message and the stack never reach the page: unit tests give each error page an error that quotes a query. An address with nothing at it and a page that only `next dev` has get the same "Page not found". |
 | An open redirect after sign-in | `?next=` is checked after normalization. It must be a single-slash path on our own origin with no backslashes or control characters. Tests cover about 440 generated variants. |
 | Secrets or personal data in logs | Better Auth's log hook writes only the level and a redacted message. Our logger records errors by name and code, never by message, because driver errors quote query parameters. Email addresses are never logged. |
 | A deployment with a weak or missing auth secret | Outside development, auth refuses to start without a long `BETTER_AUTH_SECRET` and an https base URL. In production it refuses to send magic links without an email provider, rather than printing them. |

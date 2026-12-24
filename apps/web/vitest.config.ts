@@ -13,6 +13,8 @@ export default defineConfig({
       "server-only": here("./test/support/server-only.ts"),
     },
   },
+  // tsconfig.json says `jsx: preserve`, because Next compiles JSX itself. Vite would do as it says.
+  oxc: { jsx: { runtime: "automatic" } },
   test: {
     include: ["test/**/*.test.ts"],
     // PGlite boots Postgres in WebAssembly, which takes a few seconds per database.

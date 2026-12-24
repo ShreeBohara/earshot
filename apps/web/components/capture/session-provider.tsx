@@ -22,7 +22,13 @@ import { CaptureLinkContext } from "./link";
 import { MiniSession } from "./mini-session";
 import { useCaptureShortcuts } from "./use-capture-shortcuts";
 
-const CaptureContext = createContext<CaptureController | null>(null);
+type Capture = {
+  readonly controller: CaptureController;
+  /** The controller's state before it knew this browser, which is what the server rendered. */
+  readonly first: CaptureUiState;
+};
+
+const CaptureContext = createContext<Capture | null>(null);
 
 export const CAPTURE_PATH = "/capture";
 
@@ -39,7 +45,11 @@ export function CaptureSessionProvider({
   viewerId: string;
   children: ReactNode;
 }) {
-  const [controller] = useState(() => createBrowserCaptureController(viewerId));
+  const [capture] = useState((): Capture => {
+    const controller = createBrowserCaptureController(viewerId);
+    return { controller, first: controller.getState() };
+  });
+  const { controller } = capture;
   const pathname = usePathname();
   const mounts = useRef(0);
 
@@ -82,22 +92,28 @@ export function CaptureSessionProvider({
   }, [pathname, controller]);
 
   return (
-    <CaptureContext value={controller}>
+    <CaptureContext value={capture}>
       <CaptureLinkContext value={Link}>{children}</CaptureLinkContext>
     </CaptureContext>
   );
 }
 
+function useCapture(): Capture {
+  const capture = use(CaptureContext);
+  if (!capture) throw new Error("useCaptureController needs a <CaptureSessionProvider> above it");
+  return capture;
+}
+
 export function useCaptureController(): CaptureController {
-  const controller = use(CaptureContext);
-  if (!controller)
-    throw new Error("useCaptureController needs a <CaptureSessionProvider> above it");
-  return controller;
+  return useCapture().controller;
 }
 
 export function useCaptureUi(): CaptureUiState {
-  const controller = useCaptureController();
-  return useSyncExternalStore(controller.subscribe, controller.getState, controller.getState);
+  const { controller, first } = useCapture();
+  // The loading page (app/(app)/loading.tsx) lets the frame around a page start up before the page
+  // does, and by then the controller knows this browser. The page still starts from what the server
+  // rendered, as React asks, and catches up at once.
+  return useSyncExternalStore(controller.subscribe, controller.getState, () => first);
 }
 
 const noStore = () => () => {};
