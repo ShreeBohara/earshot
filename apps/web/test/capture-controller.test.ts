@@ -1174,9 +1174,16 @@ describe("CaptureController when a hands-free debrief goes quiet (ADR 0062)", ()
     t.controller.dispose();
   });
 
-  it("asks when the rep is done with one of the session's companies, by name", async () => {
+  it("asks when the rep is done with one of the session's companies, and listens for a minute more", async () => {
     const t = await handsFree({ ...FINISHED, turns: [{ text: "That's all from Acme." }] }, 1);
     expect(view(t)).toMatchObject({ allDone: "said", suspended: false });
+    // The longest real break between lines: the next customer's first words must still be heard.
+    await t.clock.advance(23_600);
+    await settle(100);
+    expect(view(t)).toMatchObject({ allDone: "said", suspended: false, mic: true });
+    await t.clock.advance(36_400);
+    await settle(100);
+    expect(view(t)).toMatchObject({ allDone: "said", suspended: true, mic: false });
     t.controller.dispose();
     const other = await handsFree({ ...FINISHED, turns: [{ text: "That's it for legal." }] }, 1);
     expect(view(other).allDone).toBeNull();

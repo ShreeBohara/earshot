@@ -60,16 +60,17 @@ describe("saysDone", () => {
     ...DONE,
     "I promised them a plan by Friday. That's all I've got.",
     "Send the plan by Friday, and that's it.",
+    "That's all from Beacon. And that's everything, thanks.",
   ])("%s", (text) => {
-    expect(saysDone(text)).toBe(true);
-    expect(saysDone(text, INDEX)).toBe(true);
+    expect(saysDone(text)).toBe("debrief");
+    expect(saysDone(text, INDEX)).toBe("debrief");
   });
 
   it.each([...DONE_WITH_ONE, "They liked it. That's all from Beacon."])(
     "with the session's companies: %s",
     (text) => {
-      expect(saysDone(text, INDEX)).toBe(true);
-      expect(saysDone(text)).toBe(false);
+      expect(saysDone(text, INDEX)).toBe("company");
+      expect(saysDone(text)).toBeNull();
     },
   );
 
@@ -83,7 +84,7 @@ describe("saysDone", () => {
     "Moving on to Beacon.",
     "That's everything. One more thing, move the close date.",
   ])("not: %s", (text) => {
-    expect(saysDone(text, INDEX)).toBe(false);
+    expect(saysDone(text, INDEX)).toBeNull();
   });
 });
 

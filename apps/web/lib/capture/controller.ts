@@ -1075,7 +1075,8 @@ export class CaptureController {
         const said = this.#saying?.turnId === event.turnId ? this.#saying.text : "";
         this.#saying = null;
         live.index ??= buildLinkIndex(live.begin.entities);
-        if (saysDone(said, live.index)) this.#quiet.saidDone(); // hands-free only: otherwise it isn't running
+        const done = saysDone(said, live.index);
+        if (done !== null) this.#quiet.saidDone(done); // hands-free only: otherwise it isn't running
         return;
       }
       case "level":

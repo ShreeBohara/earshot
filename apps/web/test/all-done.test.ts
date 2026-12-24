@@ -48,15 +48,26 @@ describe("QuietWatch", () => {
     const t = setup();
     t.watch.start();
     await t.clock.advance(5_000);
-    t.watch.saidDone();
+    t.watch.saidDone("debrief");
     await t.clock.advance(60_000);
     expect(t.log).toEqual(["ask said 5000", "pause said 15000"]);
+  });
+
+  it("asks at once after one customer too, but gives the usual minute to go on to the next", async () => {
+    const t = setup();
+    t.watch.start();
+    await t.clock.advance(5_000);
+    t.watch.saidDone("company");
+    await t.clock.advance(59_000);
+    expect(t.log).toEqual(["ask said 5000"]);
+    await t.clock.advance(60_000);
+    expect(t.log).toEqual(["ask said 5000", "pause said 65000"]);
   });
 
   it("goes on listening when they talk on after that", async () => {
     const t = setup();
     t.watch.start();
-    t.watch.saidDone();
+    t.watch.saidDone("debrief");
     await t.clock.advance(9_000);
     t.watch.restart();
     await t.clock.advance(29_000);
@@ -77,7 +88,7 @@ describe("QuietWatch", () => {
   it("does nothing while it's off", async () => {
     const t = setup();
     t.watch.restart();
-    t.watch.saidDone();
+    t.watch.saidDone("debrief");
     await t.clock.advance(120_000);
     t.watch.start();
     t.watch.stop();
