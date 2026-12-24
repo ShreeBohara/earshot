@@ -93,7 +93,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Searc
         </h1>
         <p className="text-pretty text-muted-foreground">
           {reauth
-            ? "Deleting your account, adding a passkey, and changing your approval policy need a recent sign-in. Sign in again to continue."
+            ? "Deleting your account, adding a passkey, and changing your approval policy or a CRM connection need a recent sign-in. Sign in again to continue."
             : inviteOnly
               ? "Earshot is invite-only for now. Use the email address you were invited at, or the one you signed in with before."
               : "No passwords. New here? The same sign-in link creates your account."}
