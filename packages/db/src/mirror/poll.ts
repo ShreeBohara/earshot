@@ -1,6 +1,6 @@
 import type { ChangePage, CrmAdapter, CrmContext } from "@earshot/crm";
 import type { SyncConnection } from "@earshot/crm/outbox";
-import { and, eq, isNull, lte, or, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNotNull, isNull, lte, or, sql } from "drizzle-orm";
 import { storedConnection } from "../crm-connections";
 import { crmConnections as c } from "../schema";
 import type { ConnectionSource } from "../sync-store";
@@ -138,6 +138,52 @@ export async function pollMirror(
 export async function pollDueMirrors(options: MirrorPollOptions) {
   const targets = await dueMirrors(options.db, options.now?.() ?? new Date());
   for (const target of targets) await pollMirror(target, options);
+}
+/** Connections with something to read: `crm_mirror_due`'s rule (migration 0024), leases aside. */
+export function mirrorDue(now: Date) {
+  return and(
+    eq(c.status, "active"),
+    inArray(c.provider, ["hubspot", "twenty", "attio"]),
+    isNull(c.grantOwnerId),
+    isNotNull(c.accountId),
+    isNotNull(c.apiBase),
+    isNotNull(c.cachedSchema),
+    isNotNull(c.fieldMapping),
+    lte(c.mirrorDueAt, now),
+  );
+}
+/**
+ * Reads the CRM changes these workspaces are due (docs/adr/0075). `crm_mirror_due` won't do here: it
+ * answers the most overdue connections anywhere, and those are the ones nobody has used for longest.
+ * Every due connection gets a page, then the ones with more get another, in turns, until it's `until`.
+ */
+export async function pollWorkspaceMirrors(
+  workspaceIds: readonly string[],
+  until: Date,
+  options: MirrorPollOptions,
+): Promise<void> {
+  const clock = options.now ?? (() => new Date());
+  let targets: MirrorTarget[] = [];
+  for (const workspaceId of workspaceIds) {
+    const due = await withTenant(
+      options.db,
+      { workspaceId, userId: "earshot:mirror" },
+      (tx) =>
+        tx
+          .select({ connectionId: c.id })
+          .from(c)
+          .where(and(eq(c.workspaceId, workspaceId), mirrorDue(clock())))
+          .orderBy(asc(c.mirrorDueAt), asc(c.id)),
+      "read only",
+    );
+    targets.push(...due.map(({ connectionId }) => ({ workspaceId, connectionId })));
+  }
+  while (targets.length > 0) {
+    const more: MirrorTarget[] = [];
+    for (const target of targets)
+      if ((await pollMirror(target, options)) === "advanced") more.push(target);
+    targets = clock() < until ? more : [];
+  }
 }
 /** Outbox receipts identify touched records but not all their fields. Bring forward the next read. */
 export async function wakeMirror(

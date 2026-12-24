@@ -13,6 +13,11 @@ export const consoleSink: LogSink = (line) => {
   else console.log(line);
 };
 
+/** An error's class name: a fixed string, never its message, which could quote input. */
+export function errorName(error: unknown): string {
+  return error instanceof Error ? error.name : typeof error;
+}
+
 /** A logger that masks `secrets` exactly, plus every key shape `@earshot/keys` knows. */
 export function createLogger(secrets: readonly string[] = [], sink: LogSink = consoleSink): Logger {
   return createRedactingLogger(sink, () => secrets);

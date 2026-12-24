@@ -3,7 +3,7 @@ import { handleE2eRequest } from "./e2e-scenario";
 import EdgeWorker from "./index";
 
 export { demoCassette, turnCassette } from "./e2e-cassette";
-export { ConnectionDO, SessionDO, SyncWorkflow } from "./index";
+export { ConnectionDO, SessionDO, SyncWorkflow, WatchDO } from "./index";
 /** The production entrypoint, plus the scenario route. */
 export default class E2eEdgeWorker extends EdgeWorker {
   override fetch(request: Request): Promise<Response> | Response {

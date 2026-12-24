@@ -1,5 +1,7 @@
 # 0045. Poll the verified CRM connection into the local mirror
 
+Amended on December 23, 2026: the minute cron no longer polls. `WatchDO`'s checks read the CRMs of the workspaces in use, page after page for up to 45 seconds. [ADR-0075](0075-let-the-database-sleep.md)
+
 ## Decision
 
 A verified Twenty connection starts with an empty cursor and is immediately due for backfill. The existing edge minute cron discovers up to five due connections and requests one page for each through its own `ConnectionDO`. A page with more results is due on the next tick. A completed pass is due five minutes later. The adapter’s overlap window captures changes around its previous watermark. An outbox receipt for a company, contact or deal also makes that connection due. The provider’s next read supplies the record’s actual fields.

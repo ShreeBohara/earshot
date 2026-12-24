@@ -1,5 +1,5 @@
-// The sweep (Phase 6 spec §4.5; docs/adr/0040), every minute (target) from the edge Worker's cron
-// trigger: whatever a job's own start missed.
+// The sweep (Phase 6 spec §4.5; docs/adr/0040): whatever a job's own start missed. The edge Worker
+// runs it every minute while somebody is using Earshot, and every hour from its cron (docs/adr/0075).
 //
 // - A `pending` job more than 2 minutes past `not_before` whose instance doesn't exist (its
 //   dispatch was lost) is started.

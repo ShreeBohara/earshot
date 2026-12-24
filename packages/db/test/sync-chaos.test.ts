@@ -9,13 +9,15 @@
 // Faults: a request failing before it reaches the CRM, after the CRM committed and before it
 // answered, and after its answer's status (MemoryCrm's, by seed); an instance restarting at every
 // step boundary and mid-step, after a step's work and before its result is kept, and a step timing
-// out after its work (the engine's); every job started twice, and some starts lost; two sweeps at
-// once, every minute; a 429 storm (windows clustered on a CRM with a low rate limit); undos racing
-// the claim; CRM values moved before the check; stages no mapping reads.
+// out after its work (the engine's); every job started twice, and some starts lost; two of the edge
+// Worker's watches (docs/adr/0075) sweeping at once, some requests never reaching either, with only
+// the hourly sweep behind them; a 429 storm (windows clustered on a CRM with a low rate limit); undos
+// racing the claim; CRM values moved before the check; stages no mapping reads.
 //
 // Asserts: zero duplicate records; zero jobs lost (each synced, conflicted, canceled, or failed with
-// a reason); every session replays, and its log agrees with its jobs; every audit export verifies;
-// no proposal text in any Workflow step's result. A failure names its seed: `CHAOS_SEED=<n> pnpm
+// a reason), and then nothing left looking, so the database can sleep; every session replays, and
+// its log agrees with its jobs; every audit export verifies; no proposal text in any Workflow step's
+// result. A failure names its seed: `CHAOS_SEED=<n> pnpm
 // --filter @earshot/db exec vitest run test/sync-chaos.test.ts` replays it.
 import { uuidv7 } from "@earshot/core";
 import type { CrmAdapter, IdempotencyMode } from "@earshot/crm";
@@ -23,11 +25,11 @@ import { demoAdapter } from "@earshot/crm/demo";
 import {
   instanceId,
   runSyncJob,
-  type SweepCandidate,
   type SyncIO,
   type SyncJob,
   type SyncParams,
   sweepSync,
+  type WatchCheck,
 } from "@earshot/crm/outbox";
 import {
   approvalPayload,
@@ -37,6 +39,7 @@ import {
   type LinkedTarget,
   MemoryCrm,
   MemorySyncWorld,
+  MemoryWatch,
   memoryAccounts,
   memoryConnection,
   parkedIO,
@@ -60,6 +63,7 @@ import { crmDemoActivities, crmEntities, syncJobs } from "../src/schema";
 import { insertSealSyncJobs, postgresSyncIO } from "../src/sync-store";
 import { syncSweepCandidates } from "../src/sync-sweep";
 import { withTenant } from "../src/tenant";
+import { settledWorkspaces } from "../src/watch";
 import { cloneDb, migratedDb } from "./db";
 import { createTenant } from "./tenants";
 
@@ -106,6 +110,32 @@ function proposalText(proposals: readonly FixtureProposal[]): string[] {
       (value): value is string => typeof value === "string" && value.length > 12,
     ),
   );
+}
+
+/**
+ * What follows jobs up: two watches where production has one, so that checks overlap, and the hourly
+ * sweep until every job has `settled`. A request puts its workspace on both, or now and then on one
+ * or neither.
+ */
+function followUp(
+  engine: WorkflowEngine<SyncParams>,
+  random: () => number,
+  check: WatchCheck,
+  settled: () => boolean,
+) {
+  const watches = [new MemoryWatch(engine, check), new MemoryWatch(engine, check)];
+  engine.spawn("hourly sweep", async () => {
+    for (let hour = 0; hour < 3 * 24 && !settled(); hour++) {
+      await engine.sleep(60 * 60_000);
+      await check([]);
+    }
+  });
+  return {
+    watches,
+    active: async (workspaceId: string) => {
+      for (const watch of watches) if (random() < 0.8) await watch.active(workspaceId);
+    },
+  };
 }
 
 /** What every run checks of its jobs and logs, naming the seed. */
@@ -204,6 +234,21 @@ async function memoryRun(mode: IdempotencyMode, seed: number) {
   const connection = await memoryConnection(crm, connectionId);
   const proposals: FixtureProposal[] = [];
   const sessionCount = JOBS / PER_SESSION;
+  const unsettled = () => world.jobs().filter((job) => !SETTLED.has(job.state));
+  const { watches, active } = followUp(
+    engine,
+    random,
+    async (workspaceIds) => {
+      await sweepSync({
+        io: world.io,
+        candidates: (now, limit) => world.sweepCandidates(now, limit),
+        instances,
+      });
+      const open = new Set(unsettled().map((job) => job.workspaceId));
+      return new Set(workspaceIds.filter((id) => !open.has(id)));
+    },
+    () => world.jobs().length > 0 && unsettled().length === 0,
+  );
   for (let s = 0; s < sessionCount; s++) {
     const workspaceId = counterUuid(0x3a0000, Math.floor(s / 4) + 1).replace(/-7000-/, "-4000-");
     const userId = `user-${Math.floor(s / 4) + 1}`;
@@ -243,7 +288,15 @@ async function memoryRun(mode: IdempotencyMode, seed: number) {
       if (random() < 0.5) await instances.start(jobs);
     };
     // The flush makes the seal's jobs, then starts them.
-    engine.spawn(`seal ${s}`, async () => start(await world.sealJobs(tenant, sessionId)), sealAt);
+    engine.spawn(
+      `seal ${s}`,
+      async () => {
+        const jobs = await world.sealJobs(tenant, sessionId);
+        await active(workspaceId);
+        await start(jobs);
+      },
+      sealAt,
+    );
     for (const proposal of sessionProposals) {
       // The inbox's approvals after the seal, each with its job, whose window then runs.
       let window = sealAt;
@@ -253,6 +306,7 @@ async function memoryRun(mode: IdempotencyMode, seed: number) {
         engine.spawn(
           `approve ${proposal.proposalId}`,
           async () => {
+            await active(workspaceId);
             const approved = await world.writeReview(
               tenant,
               sessionId,
@@ -270,6 +324,7 @@ async function memoryRun(mode: IdempotencyMode, seed: number) {
         engine.spawn(
           `undo ${proposal.proposalId}`,
           async () => {
+            await active(workspaceId);
             await world.writeReview(
               tenant,
               sessionId,
@@ -309,31 +364,14 @@ async function memoryRun(mode: IdempotencyMode, seed: number) {
       }
     }
   }
-  const settled = () =>
-    world.jobs().length > 0 &&
-    engine.now().getTime() > START.getTime() + (sessionCount / SESSIONS_PER_MINUTE + 5) * 60_000 &&
-    world.jobs().every((job) => SETTLED.has(job.state));
-  // Two sweeps at once, every minute, until every job has settled.
-  for (const name of ["sweep a", "sweep b"]) {
-    engine.spawn(name, async () => {
-      for (let minute = 0; minute < 3 * 24 * 60 && !settled(); minute++) {
-        await engine.sleep(60_000 + Math.floor(random() * 2_000));
-        await sweepSync({
-          io: world.io,
-          candidates: (now, limit) => world.sweepCandidates(now, limit),
-          instances,
-        });
-      }
-    });
-  }
   await engine.runUntilIdle();
-  return { crm, world, engine, proposals };
+  return { crm, world, engine, proposals, watches };
 }
 
 describe.each(["upsert", "client_id", "readback"] as const)("chaos on MemoryCrm, %s", (mode) => {
   it(`${JOBS} jobs: nothing lost, nothing doubled`, async () => {
     const seed = SEED + mode.length;
-    const { crm, world, engine, proposals } = await memoryRun(mode, seed);
+    const { crm, world, engine, proposals, watches } = await memoryRun(mode, seed);
     const jobs = world.jobs();
     const label = `seed ${seed} (${mode})`;
     expect(jobs.length, `${label}: jobs made`).toBeGreaterThan(JOBS * 0.9);
@@ -357,6 +395,10 @@ describe.each(["upsert", "client_id", "readback"] as const)("chaos on MemoryCrm,
       }
     }
     checkSettled(seed, jobs, world.sessions());
+    expect(
+      watches.map((watch) => watch.asleep),
+      `${label}: watches asleep`,
+    ).toEqual([true, true]);
     const verified = await verifyAuditExport(world.auditExport([signer.publicKey]), {
       allowDevelopmentKey: true,
     });
@@ -482,6 +524,24 @@ describe("chaos on Postgres with the demo adapter", () => {
         ]),
       );
     const proposals: FixtureProposal[] = [];
+    const jobsNow = () => db.select().from(syncJobs);
+    let done = false;
+    const { watches, active } = followUp(
+      engine,
+      random,
+      async (workspaceIds) => {
+        await engine.park();
+        await sweepSync({
+          io,
+          candidates: (now, limit) => syncSweepCandidates(db, now, limit),
+          instances,
+        });
+        const all = await jobsNow();
+        done = all.length > 0 && all.every((job) => SETTLED.has(job.state));
+        return settledWorkspaces(db, workspaceIds, engine.now());
+      },
+      () => done,
+    );
     for (const [s, sessionId] of sessionIds.entries()) {
       const tenant = TENANTS[s % TENANTS.length] as (typeof TENANTS)[number];
       const mine = rows.filter((row) => row.workspaceId === tenant.workspaceId);
@@ -540,6 +600,7 @@ describe("chaos on Postgres with the demo adapter", () => {
             await rebuildProjections(tx, sessionId);
             return insertSealSyncJobs(tx, tenant.workspaceId, sessionId);
           });
+          await active(tenant.workspaceId);
           await start(jobs);
         },
         sealAt,
@@ -552,6 +613,7 @@ describe("chaos on Postgres with the demo adapter", () => {
           engine.spawn(
             `approve ${proposal.proposalId}`,
             async () => {
+              await active(tenant.workspaceId);
               await engine.park();
               const now = engine.now();
               const outcome = await withTenant(db, tenant, (tx) =>
@@ -578,6 +640,7 @@ describe("chaos on Postgres with the demo adapter", () => {
           engine.spawn(
             `undo ${proposal.proposalId}`,
             async () => {
+              await active(tenant.workspaceId);
               await engine.park();
               const now = engine.now();
               await withTenant(db, tenant, (tx) =>
@@ -618,23 +681,6 @@ describe("chaos on Postgres with the demo adapter", () => {
         }
       }
     }
-    const jobsNow = () => db.select().from(syncJobs);
-    let done = false;
-    for (const name of ["sweep a", "sweep b"]) {
-      engine.spawn(name, async () => {
-        for (let minute = 0; minute < 2 * 24 * 60 && !done; minute++) {
-          await engine.sleep(60_000 + Math.floor(random() * 2_000));
-          await engine.park();
-          const candidates: SweepCandidate[] = await syncSweepCandidates(db, engine.now(), 100);
-          await sweepSync({ io, candidates: async () => candidates, instances });
-          const all = await jobsNow();
-          done =
-            all.length > 0 &&
-            all.every((job) => SETTLED.has(job.state)) &&
-            engine.now().getTime() > START.getTime() + 40 * 60_000;
-        }
-      });
-    }
     await engine.runUntilIdle();
 
     const label = `seed ${seed} (Postgres)`;
@@ -665,6 +711,10 @@ describe("chaos on Postgres with the demo adapter", () => {
       logs.push({ log: await withTenant(db, tenant, (tx) => readEvents(tx, sessionId)) });
     }
     checkSettled(seed, jobs, logs);
+    expect(
+      watches.map((watch) => watch.asleep),
+      `${label}: watches asleep`,
+    ).toEqual([true, true]);
     for (const tenant of TENANTS) {
       const chain = await withTenant(db, tenant, (tx) => exportAuditChain(tx));
       const verified = await verifyAuditExport(
