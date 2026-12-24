@@ -9,9 +9,11 @@
 //
 // It runs in the browser, on the model's answer, before that answer goes to the edge, because only
 // the browser is told what the CRM holds (./held.ts). In doubt, the card stays.
-import { type RiskFlagV2, TARGET_FIELD, type TargetV2 } from "@earshot/core";
+import { type EntityRef, type RiskFlagV2, TARGET_FIELD, type TargetV2 } from "@earshot/core";
 import { foldName, normalizeName } from "@earshot/understanding/names";
+import { locateQuote, spanText } from "./evidence";
 import { fingerprint, HELD_FIELDS, type HeldContacts } from "./held";
+import { companiesInside, companiesSaid, kindsNamed, namesSaid } from "./names-said";
 import type { ToolProposal } from "./schema";
 import { draftMention, type ProposalDraft, type UnderstandContext, understand } from "./understand";
 
@@ -104,19 +106,24 @@ function hasTitle(card: ProposalDraft, ctx: KnownContactsContext): boolean {
 /** Words heard faintly, but for the name: here they turned out to be just what the CRM says. */
 const faint = ({ kind, field }: RiskFlagV2) =>
   kind === "low_confidence" && field !== undefined && field !== "name";
+/** The words quoted for the company aren't its name alone: `saysCompany` reads them. */
+const looseCompany = ({ kind, field }: RiskFlagV2) =>
+  kind === "value_mismatch" && field === "company";
 const uncertainLink = ({ kind, field }: RiskFlagV2) =>
   kind === "link_uncertain" && field === TARGET_FIELD;
 
 /**
  * The person the CRM holds whom a card is about, by the name and company it holds, or null. Any
- * doubt raised about the card but a sound-alike's (`uncertainLink`) is a reason to say null.
+ * doubt raised about the card but a sound-alike's (`uncertainLink`) is a reason to say null, and so
+ * is a company quoted loosely, unless the words still say it's theirs (`saysCompany`).
  */
 function samePerson(card: ProposalDraft, ctx: KnownContactsContext): string | null {
   const { target, riskFlags, fields } = card;
   const id = target.decision === "linked" ? target.entityId : null;
   const record = id === null ? undefined : ctx.session.index.byId.get(id)?.entity;
   if (record?.kind !== "contact" || !Object.hasOwn(ctx.held.contacts, record.id)) return null;
-  if (!riskFlags.every((item) => faint(item) || uncertainLink(item))) return null;
+  const known = (item: RiskFlagV2) => faint(item) || uncertainLink(item) || looseCompany(item);
+  if (!riskFlags.every(known)) return null;
 
   // The full name, as the CRM spells it. Another spelling may be a correction, and "Erin" may be an
   // Erin the session wasn't sent: it holds at most 250 of the CRM's records.
@@ -125,8 +132,58 @@ function samePerson(card: ProposalDraft, ctx: KnownContactsContext): string | nu
   if (fields.company) {
     const named = ctx.session.index.byForm.get(normalizeName(String(fields.company.value))) ?? [];
     if (!named.some(({ entity }) => entity.id === record.parentId)) return null;
+    if (riskFlags.some(looseCompany) && !saysCompany(card, record, ctx)) return null;
   }
   return record.id;
+}
+
+/** Words that make a company a person's old one: "left Blue Harbor for a startup". */
+const SAYS_LEFT =
+  /\b(?:left|leaves?|leaving|former|formerly|previously|ex|quit|went|joins|joining|hired)\b/;
+/** Somewhere else a person may be, once the names the session holds are taken out: "at Quillmark". */
+const ELSEWHERE = /\b(?:at|to|for|with|from|by|join(?:s|ed|ing)?)\s+\p{Lu}/u;
+/** A quote that says "their" for the company named before it. */
+const THEIR = /^(?:their|theirs|they|them)\b/;
+
+/**
+ * Whether the words quoted for a card's company say the one the CRM has the person at, though they
+ * aren't the name on the card: its short name, "Blue Harbor in Denver, spelled…", or "Their". The
+ * turn must name that company, no other the session holds, nowhere else the person may be, and no
+ * change: a quote that fits badly may be a new employer.
+ */
+function saysCompany(
+  { target }: ProposalDraft,
+  person: Pick<EntityRef, "name" | "parentId">,
+  { session: { index }, utterances }: KnownContactsContext,
+): boolean {
+  const quote = target.company && locateQuote(target.company.quote, utterances);
+  if (!quote) return false;
+  const turn = utterances.map(({ text }) => foldName(text));
+  if (turn.some((text) => SAYS_CHANGE.test(text) || SAYS_LEFT.test(text))) return false;
+
+  const names = companiesSaid(namesSaid(utterances, index));
+  const unknown = utterances.map(({ text }) =>
+    [person.name, ...names.map((name) => name.text)].reduce(
+      (rest, name) => rest.replaceAll(name, ""),
+      text,
+    ),
+  );
+  if (unknown.some((text) => ELSEWHERE.test(text))) return false;
+  const companies = names
+    .flatMap(({ text }) => index.byForm.get(normalizeName(text)) ?? [])
+    .filter(({ entity }) => entity.kind === "company");
+  if (companies.length === 0) return false;
+  if (companies.some(({ entity }) => entity.id !== person.parentId)) return false;
+
+  const words = spanText(quote);
+  if (kindsNamed(words, index).includes("company")) {
+    const named = index.byForm.get(normalizeName(words)) ?? [];
+    return named.some(({ entity }) => entity.id === person.parentId);
+  }
+  if (companiesInside(quote, index).length > 0) return true;
+  // "Their facilities manager, Erin Vale" names nobody else: another capital may be a new employer.
+  const [, ...rest] = words.replace(person.name, "").split(/\s+/);
+  return THEIR.test(foldName(words)) && !rest.some((word) => /^\p{Lu}/u.test(word));
 }
 
 /** Whether a card is surely about a person the CRM holds, and says only what the CRM holds. */
