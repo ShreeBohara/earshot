@@ -42,7 +42,8 @@ Phase 6 adds a second destination for a reviewed debrief. The selected AI provid
 
 - **New in v1.4** — device provider calls, CRM credentials, review previews, outbox delivery and reconciliation, shared mirror polling, local flush and deploy configuration.
 - **New in v1.5** — what a stranger can reach on a hosted copy:
-  - only invited people can create an account (ADR-0072).
+  - only invited people can create an account (ADR-0072);
+  - saved AI keys belong to the person who saved them (ADR-0073).
 
 **Out of scope for v1.5**
 
@@ -57,7 +58,7 @@ Phase 6 adds a second destination for a reviewed debrief. The selected AI provid
 |---|---|
 | User identities and sign-in sessions | Better Auth tables (`user`, `session`, `account`, `passkey`, `verification`). From v1.3 each sign-in session records how it began (`session.sign_in_method`), set by the server |
 | Tenant data, including jobs, write progress, connections, mirror history, approval policies and OAuth state | Postgres tenant tables under row-level security (RLS). OAuth state also binds the owner and sign-in session. |
-| AI provider keys, on the device | IndexedDB, encrypted with a non-extractable WebCrypto key |
+| AI provider keys, on the device | IndexedDB, encrypted with a non-extractable WebCrypto key. Each is bound to the person who saved it, by user id (new in v1.5) |
 | Legacy AI vault entries | Envelope-encrypted rows in `credentials`. The signed-in user can list their workspace’s key metadata and delete a slot. Beta capture has no use for the legacy vault master key. |
 | CRM secrets | Workspace keys and personal grant tokens are envelope-encrypted in `crm_connections`. Both Workers need the environment’s independent `EARSHOT_CRM_MASTER_KEY` for their CRM operations. |
 | `BETTER_AUTH_SECRET`, the Resend API key, OAuth client secrets | Worker secrets, and GitHub environment secrets for deploys |
@@ -152,11 +153,13 @@ Phase 6 adds a second destination for a reviewed debrief. The selected AI provid
 | Rewriting history | The event log is append-only for the app role: no UPDATE or DELETE on `session_events`. The audit log is append-only too, and from v1.3 also hash-chained and signed (see "The audit chain and its signing key"). `audit_checkpoints`, `approval_policies`, and `crm_entity_changes` are append-only for the app as well. Projections can always be rebuilt from the log, and the rebuild is deterministic. |
 | Learning that another workspace's session exists | An append to a session outside the workspace fails before the insert, so no unique-key error can hint at the other workspace's events. The session lock includes the workspace, so another workspace can't contend for it. |
 | An export leaking secrets | The export leaves out tokens, password hashes, and envelope-encrypted material. Credentials appear as provider, label, last 4 characters, and timestamps. From v1.3 it carries the audit chain, its checkpoints, and public keys only. Tests seed known secrets, the audit signing key's private half among them, and scan the export for them. |
-| Incomplete deletion | Account deletion first removes every workspace where the user is the only member, which cascades all of its tenant data. Then it deletes the user, which cascades sessions, sign-in methods, and memberships. Tests check that another user's data survives. |
+| Incomplete deletion | Account deletion first removes every workspace where the user is the only member, which cascades all of its tenant data. Then it deletes the user, which cascades sessions, sign-in methods, and memberships. Tests check that another user's data survives. From v1.5 the page then removes that person's saved AI keys from the browser it ran in, and says so if it can't. |
 
 ### Device keys and provider results (v1.4)
 
 Settings validates from the browser. A provider refusal prevents saving the key. If the browser cannot establish validity, the rep may explicitly store it as unchecked. The former validation, speech-token and AI vault-write routes return HTTP 410. The UI can list metadata for historical vault entries and delete them under tenant RLS without a master key.
+
+Two people can share a browser (new in v1.5). The key store opens for one signed-in person, and never lists, opens or removes anybody else's key. The person is part of the data each key's encryption authenticates, so a record moved to somebody else doesn't open. A page asks before every use whether the browser is still that person's, so a tab left open closes its keys when another tab signs out or somebody else signs in. Signing out keeps the keys for their owner, or removes them if they choose. Keys saved before v1.5 go to the first person to open the app after the upgrade, and never to anybody else. Browser tests check each of these on the real screens. [Decision](adr/0073-saved-keys-belong-to-a-person.md)
 
 The socket accepts no credential slot. The page can resend a completed report without repeating its paid request. The raw tool arguments are limited to 48 KiB within a 64 KiB frame. The report includes bounded token counts, latency and at most six attempts. `SessionDO` binds the report to the session, turn (or recap lens), configured provider/model and ordered utterance IDs and text. It reconstructs the hash from its log. A stale turn is refused before events or usage are written. An invalid recap records failure and allows the session to seal.
 
@@ -326,6 +329,11 @@ The deploy workflow requires environment opt-in. Its offline preflight validates
 - **The audit chain is tamper-evident, not non-repudiation** (new in v1.3). An operator who holds both the database and the signing key can rewrite the chain and sign it again; only an outside witness catches that, an export the rep kept or a published head. The browser's saved head, which would have been one, was cut (spec §7, line 1). Rows written after the newest checkpoint, such as key changes and demo CRM loads between reviews, are chained but unsigned until the next review request or export, and the offline check fails on them unless told to accept an unsigned tail.
 - **Signing requires an owner-configured deployment.** The release workflow stages the same active signer on both Workers. Actual key availability and signatures from both writers still require a hosted check.
 - **Code running on the app’s origin can use device-held secrets.** Non-extractable wrapping keys protect data at rest. A compromised page can still use decrypted provider keys, play evidence clips, or act as the signed-in rep. The audit records that rep’s identity. Policy changes require a sign-in from the last five minutes. A Content Security Policy is planned for Phase 10.
+- **Earshot keeps people's saved keys apart, but the computer doesn't** (new in v1.5).
+  - **Developer tools:** anybody who can use the same browser profile can open its developer tools and use the wrapping key on every key saved there, whoever is signed in. They can't read the wrapping key itself. On a computer other people use, sign out with "Sign out and remove my keys", or use a separate browser profile.
+  - **A page left open:** somebody who walks away without signing out leaves their keys usable on that page, even after their session runs out on the server. That ends when the page is reloaded, another tab signs out, or somebody else signs in.
+  - **Other browsers:** deleting the account removes the keys only from the browser it's done in. Elsewhere they stay, encrypted and shown to nobody, until that site's data is cleared.
+  - **The upgrade:** where two people had already shared a browser, the first one to open Earshot after the upgrade gets every key saved there.
 - **Safari can delete device keys after a week away** (new in v1.3).
   - **The rule:** Safari's 7-day rule deletes a site's script-writable storage, IndexedDB included, after seven days of Safari use without a visit to the site. A rep who uses Earshot in a Safari tab and skips a week loses the keys kept on that device.
   - **What Earshot does:** on iOS Safari, outside a Home Screen app, Settings → Keys says so and suggests the Home Screen. A Home Screen app keeps its own count of days, and its own storage apart from Safari's, so the keys have to be added again there.

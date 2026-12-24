@@ -17,7 +17,7 @@ type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 /** Signed-out visitors get the landing page; signed-in ones go to their workspace. */
 export default async function LandingPage({ searchParams }: { searchParams: SearchParams }) {
   if (await getViewer()) redirect(HOME_PATH);
-  const { deleted } = await searchParams;
+  const { deleted, keys } = await searchParams;
 
   return (
     <main
@@ -27,6 +27,8 @@ export default async function LandingPage({ searchParams }: { searchParams: Sear
       {deleted === "1" && (
         <p role="status" className="rounded-lg border px-4 py-3 text-sm">
           Your account and everything in your workspace were deleted.
+          {keys === "left" &&
+            " Any AI keys you saved in this browser couldn’t be removed. To remove them, clear this site’s data in your browser’s settings."}
         </p>
       )}
 

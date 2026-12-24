@@ -15,10 +15,12 @@ async function InboxNavCount() {
 
 /** The signed-in header: the wordmark, the current workspace, the pages, and the account menu. */
 export function AppHeader({
+  viewerId,
   workspaceName,
   name,
   email,
 }: {
+  viewerId: string;
   workspaceName: string;
   name: string;
   email: string;
@@ -69,7 +71,7 @@ export function AppHeader({
             Replay demo
           </Link>
         </nav>
-        <UserMenu name={name} email={email} />
+        <UserMenu viewerId={viewerId} name={name} email={email} />
       </div>
     </header>
   );

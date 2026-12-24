@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { SavedKeysProvider } from "@/components/keys/saved-keys-provider";
 import { AccountTimeline } from "@/components/timeline/account-timeline";
+import { getViewer } from "@/lib/auth/viewer";
 import { SCRIPTED_MODEL } from "@/lib/timeline/model-reader";
 
 export const metadata: Metadata = { title: "Account timeline · Earshot" };
@@ -8,9 +10,9 @@ export const metadata: Metadata = { title: "Account timeline · Earshot" };
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 /**
- * Development only. Asks the rule-based reader (no key) or, on a key saved on this device, the
- * model reader (Phase 7 WP1; ADR 0057). `?model=scripted` adds an offline test double that needs
- * no key, for the e2e test.
+ * Development only. Asks the rule-based reader (no key) or, on a key the signed-in person saved on
+ * this device, the model reader (Phase 7 WP1; ADR 0057). `?model=scripted` adds an offline test
+ * double that needs no key, for the e2e test.
  */
 export default async function LocalTimelinePage({ searchParams }: { searchParams: SearchParams }) {
   if (process.env.NODE_ENV !== "development") notFound();
@@ -26,5 +28,11 @@ export default async function LocalTimelinePage({ searchParams }: { searchParams
       text,
     }),
   );
-  return <AccountTimeline seed={sources} scripted={model === SCRIPTED_MODEL} />;
+  const timeline = <AccountTimeline seed={sources} scripted={model === SCRIPTED_MODEL} />;
+  const viewer = await getViewer();
+  return viewer ? (
+    <SavedKeysProvider viewerId={viewer.user.id}>{timeline}</SavedKeysProvider>
+  ) : (
+    timeline
+  );
 }

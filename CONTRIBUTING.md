@@ -27,7 +27,7 @@ Don't install wrangler globally. It is a dev dependency, so the lockfile pins it
 
 `pnpm dev` works on a fresh clone with no accounts and no secrets. In this zero-setup mode the web app:
 
-- **Uses an in-process database.** Without `DATABASE_URL`, `next dev` runs PGlite (Postgres in WebAssembly, with pgvector and pg_trgm). It's stored in `apps/web/.data/pglite/`, which is gitignored, and every migration is applied at startup. To start over, stop the server and delete `apps/web/.data/`. Only one `next dev` process may use that directory at a time.
+- **Uses an in-process database.** Without `DATABASE_URL`, `next dev` runs PGlite (Postgres in WebAssembly, with pgvector and pg_trgm). It's stored in `apps/web/.data/pglite/`, which is gitignored, and every migration is applied at startup. To start over, stop the server and delete `apps/web/.data/`. That makes you a new person to Earshot, so add your AI keys again ([ADR-0073](docs/adr/0073-saved-keys-belong-to-a-person.md)). Only one `next dev` process may use that directory at a time.
 - **Prints magic links instead of emailing them.** Sign in at `http://localhost:3000/sign-in`, and the link appears in the terminal running `pnpm dev`, marked development-only. Anyone holding a link can sign in with it, so don't paste it anywhere.
 - **Uses a fixed development-only auth secret.** Built bundles refuse it.
 

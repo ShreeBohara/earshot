@@ -11,7 +11,7 @@ import { Badge } from "@earshot/ui/components/badge";
 import { Button } from "@earshot/ui/components/button";
 import type { TimelineSource } from "@earshot/understanding/timeline";
 import { LoaderCircleIcon } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { browserDeviceKeys } from "@/lib/capture/keys";
 import {
   type ModelAnswerView,
@@ -20,6 +20,7 @@ import {
   modelChoices,
   SCRIPTED_MODEL,
 } from "@/lib/timeline/model-reader";
+import { useKeysPerson } from "../keys/saved-keys-provider";
 
 export interface ModelQuestion {
   readonly sources: readonly TimelineSource[];
@@ -47,7 +48,8 @@ type Asked =
 const SCRIPTED_KEY = "scripted.placeholder-model-key";
 
 export function useModelReader(scripted: boolean) {
-  const [device] = useState(browserDeviceKeys);
+  const person = useKeysPerson();
+  const device = useMemo(() => browserDeviceKeys(person), [person]);
   const [keys, setKeys] = useState<Keys>({ status: "loading" });
   const [selected, setSelected] = useState("");
   const [asked, setAsked] = useState<Asked | null>(null);
