@@ -193,10 +193,10 @@ export function ApprovalPolicySettings({
       {steppedUp ? null : (
         <section
           aria-labelledby={headingId}
-          className="grid gap-3 rounded-lg border border-state-conflict-border bg-state-conflict-bg px-4 py-3 text-sm text-state-conflict-text"
+          className="grid gap-3 rounded-lg border border-state-conflict-border bg-state-conflict-bg px-5 py-4 text-sm"
           data-slot="step-up"
         >
-          <h3 id={headingId} className="font-medium">
+          <h3 id={headingId} className="font-medium text-state-conflict-text">
             Confirm it’s you to change your policy
           </h3>
           <p className="text-pretty">
@@ -233,7 +233,7 @@ export function ApprovalPolicySettings({
         </section>
       )}
 
-      <fieldset className="grid gap-3" disabled={!steppedUp || pending === "save"}>
+      <fieldset className="plate divide-y" disabled={!steppedUp || pending === "save"}>
         <legend className="sr-only">Auto-approve, by proposal type</legend>
         {POLICY_TYPES.map((type) => {
           const copy = POLICY_TYPE_COPY[type];
@@ -242,11 +242,7 @@ export function ApprovalPolicySettings({
           const labelId = `${idBase}-${type}-label`;
           const exampleId = `${idBase}-${type}-example`;
           return (
-            <div
-              key={type}
-              className="grid gap-3 rounded-lg border px-4 py-3"
-              data-policy-type={type}
-            >
+            <div key={type} className="grid gap-3 px-5 py-4" data-policy-type={type}>
               <div className="flex items-start justify-between gap-4">
                 <div className="grid gap-1">
                   <p id={labelId} className="font-medium text-sm">

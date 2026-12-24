@@ -100,9 +100,9 @@ export function PushToTalkButton({
           size === "lg" ? "size-24" : "size-11",
           inactive
             ? "cursor-not-allowed border-border bg-muted text-muted-foreground"
-            : "cursor-pointer border-foreground/20 bg-card text-foreground hover:border-foreground/40 active:scale-95 active:border-state-proposed active:bg-state-proposed-bg",
+            : "cursor-pointer border-foreground bg-card text-foreground hover:bg-muted active:scale-95 active:bg-primary active:text-primary-foreground",
           pressed &&
-            "scale-95 border-state-proposed bg-state-proposed-bg text-state-proposed-text motion-reduce:scale-100",
+            "scale-95 bg-primary text-primary-foreground hover:bg-primary motion-reduce:scale-100",
         )}
       >
         {stopped || listening === "off" ? (

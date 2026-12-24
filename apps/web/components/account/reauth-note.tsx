@@ -18,7 +18,7 @@ export function ReauthNote({
   next?: string;
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-3 rounded-lg border border-state-conflict-border bg-state-conflict-bg px-3 py-2 text-sm text-state-conflict-text">
+    <div className="flex flex-wrap items-center gap-3 rounded-lg border border-state-conflict-border bg-state-conflict-bg px-4 py-2.5 text-sm">
       <p className="flex-1">{children}</p>
       <Link href={reauthHref(next)} className={linkButton({ variant: "outline", size: "sm" })}>
         Sign in again

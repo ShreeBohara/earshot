@@ -24,7 +24,8 @@ export async function openFakeCapture(page: Page, query = ""): Promise<Locator> 
   await signInAsNewUser(page);
   await page.goto(`/capture?voice=fake${query}`);
   await expect(page.getByRole("heading", { level: 1, name: "Debrief" })).toBeVisible();
-  await expect(page.getByText("Fake voice (development)")).toBeVisible();
+  // In <main> only: for a moment, the streamed page is also there a second time, hidden, outside it.
+  await expect(page.getByRole("main").getByText("Fake voice (development)")).toBeVisible();
   const start = page.getByRole("button", { name: "Start debrief" });
   await expect(start).toBeEnabled({ timeout: 30_000 });
   return start;

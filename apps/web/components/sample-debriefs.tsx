@@ -30,8 +30,8 @@ export function SampleDebriefs({ development = false }: { development?: boolean 
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-3 rounded-lg border px-4 py-3">
-        <p className="min-w-0 flex-1 text-muted-foreground text-sm">
+      <div className="plate flex flex-wrap items-center gap-3 px-5 py-4">
+        <p className="min-w-0 flex-1 basis-60 text-muted-foreground text-sm">
           Ten finished debriefs from the review pilot, with 40 proposals waiting for your review. A
           few are matched to a sound-alike record on purpose. Load the demo CRM first, so their
           records link to it.
@@ -60,8 +60,8 @@ export function SampleDebriefs({ development = false }: { development?: boolean 
           </>
         ) : null}
       </div>
-      <div className="flex flex-wrap items-center gap-3 rounded-lg border px-4 py-3">
-        <p className="min-w-0 flex-1 text-muted-foreground text-sm">
+      <div className="plate flex flex-wrap items-center gap-3 px-5 py-4">
+        <p className="min-w-0 flex-1 basis-60 text-muted-foreground text-sm">
           Three months of debriefs on four of the demo CRM’s companies, for the account pages: 21
           calls, each recorded on its account, with recaps and proposals. Loads the demo CRM too, if
           it isn’t loaded.

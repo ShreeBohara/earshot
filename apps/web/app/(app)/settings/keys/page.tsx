@@ -18,7 +18,7 @@ export default async function KeysSettingsPage() {
   return (
     <div className="flex flex-col gap-10">
       <header className="flex flex-col gap-2">
-        <h1 className="font-serif text-4xl tracking-tight">Keys</h1>
+        <h1 className="headline text-4xl sm:text-5xl">Keys</h1>
         <p className="max-w-prose text-pretty text-muted-foreground">
           Earshot runs on your own keys: one that turns speech into text, and one for the model that
           suggests CRM changes. This browser checks each key directly with its provider. Only its

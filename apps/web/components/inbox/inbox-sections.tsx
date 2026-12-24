@@ -90,14 +90,14 @@ export function FinishingSection({
   if (groups.length === 0) return null;
   return (
     <section aria-labelledby={headingId} className="flex flex-col gap-3">
-      <h2 id={headingId} className="font-medium text-base">
+      <h2 id={headingId} className="headline text-2xl">
         {SECTION_TITLES.finishing}
       </h2>
       <ul className="flex flex-col gap-2">
         {groups.map((group) => (
           <li
             key={group.sessionId}
-            className="flex items-start gap-3 rounded-xl border border-dashed p-4"
+            className="recess flex items-start gap-3 p-4"
             data-slot="finishing"
           >
             <LoaderCircleIcon
@@ -177,11 +177,11 @@ export function ReviewedSection({
     <section aria-labelledby={headingId} className="flex flex-col gap-3">
       <Heading
         id={headingId}
-        className={headingLevel === 2 ? "font-medium text-base" : "font-medium text-sm"}
+        className={headingLevel === 2 ? "headline text-2xl" : "font-medium text-base"}
       >
         {SECTION_TITLES.reviewed}
       </Heading>
-      <ul className="flex flex-col divide-y rounded-xl border">
+      <ul className="plate flex flex-col divide-y">
         {reviewedRows(items).map((row) => {
           if (row.kind === "batch") {
             const [first] = row.items;
@@ -297,11 +297,11 @@ export function SnoozedSection({
     <section aria-labelledby={headingId} className="flex flex-col gap-3">
       <Heading
         id={headingId}
-        className={headingLevel === 2 ? "font-medium text-base" : "font-medium text-sm"}
+        className={headingLevel === 2 ? "headline text-2xl" : "font-medium text-base"}
       >
         {SECTION_TITLES.snoozed}
       </Heading>
-      <ul className="flex flex-col divide-y rounded-xl border">
+      <ul className="plate flex flex-col divide-y">
         {items.map((item) => {
           const { proposal } = item;
           const what = cardWords(proposal, nameOf);

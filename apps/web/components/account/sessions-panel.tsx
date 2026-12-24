@@ -45,7 +45,7 @@ export function SessionsPanel({ sessions }: { sessions: SessionRow[] }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <ul className="flex flex-col divide-y rounded-lg border">
+      <ul className="plate flex flex-col divide-y">
         {sessions.map((session) => {
           const Icon = session.mobile ? SmartphoneIcon : LaptopIcon;
           return (
@@ -61,7 +61,7 @@ export function SessionsPanel({ sessions }: { sessions: SessionRow[] }) {
                   {session.ipAddress && (
                     <>
                       {" · "}
-                      <span className="font-mono">{session.ipAddress}</span>
+                      <span className="tabular-nums">{session.ipAddress}</span>
                     </>
                   )}
                 </p>

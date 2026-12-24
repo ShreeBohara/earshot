@@ -11,8 +11,17 @@ export {
   type ContrastPair,
   type ContrastResult,
   checkContrast,
+  SURFACES,
 } from "./contrast";
-export { buildCss, buildJson, cssName, cssValue, flatten, type TokenEntry } from "./css";
+export {
+  buildCss,
+  buildJson,
+  cssName,
+  cssValue,
+  describeInputs,
+  flatten,
+  type TokenEntry,
+} from "./css";
 export {
   type DtcgColor,
   type DtcgCubicBezier,
@@ -45,12 +54,16 @@ export {
 } from "./dtcg";
 export {
   type AliasTarget,
+  COLORED_STATES,
+  CORD,
+  type ColoredState,
   DEFAULT_INPUTS,
   generateTheme,
   LIGHTNESS,
   lightnessCurve,
   MODES,
   type Mode,
+  PAGE_RANGE,
   RAMP_NAMES,
   type Ramp,
   type RampName,
@@ -68,6 +81,7 @@ export {
   type StateName,
   type StateRole,
   type Step,
+  SURFACE_STEPS,
   stepOf,
   type Theme,
   type ThemeInputs,

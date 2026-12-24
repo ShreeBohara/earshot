@@ -71,7 +71,7 @@ test("when the frame around every page breaks, there is still a page to read", a
   await expect(page).toHaveTitle("Something went wrong · Earshot", cold);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Something went wrong");
   await expect(page.getByRole("main")).not.toContainText("made-up detail");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveCSS("font-family", /Instrument/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCSS("font-family", /instrumentSans/);
   await expectReadable(page);
   await page.getByRole("link", { name: "Try again" }).click();
   await expect(page.getByRole("button", { name: "Play" })).toBeEnabled(cold);

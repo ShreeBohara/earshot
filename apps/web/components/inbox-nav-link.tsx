@@ -32,7 +32,7 @@ export function InboxNavLink({
       {waiting ? (
         <span
           aria-hidden="true"
-          className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 font-medium font-mono text-primary-foreground text-xs tabular-nums"
+          className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 font-bold text-primary-foreground text-xs tabular-nums"
           data-slot="inbox-count"
         >
           {shown}

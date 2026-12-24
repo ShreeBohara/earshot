@@ -2,7 +2,7 @@
   "name": "@earshot/tokens",
   "version": "0.0.0",
   "private": true,
-  "description": "Earshot's design tokens: a three-input OKLCH theme generator, DTCG 2025.10 token files, and the CSS build.",
+  "description": "Earshot's design tokens: a four-input OKLCH theme generator, DTCG 2025.10 token files, and the CSS build.",
   "type": "module",
   "exports": {
     ".": "./src/index.ts",

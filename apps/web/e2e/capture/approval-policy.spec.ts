@@ -56,7 +56,7 @@ test("a policy saved in Settings → Review approves the next debrief's note as 
 
   // The next debrief: d003's first line.
   await page.goto("/capture?voice=fake&script=d003");
-  await expect(page.getByText("Fake voice (development)")).toBeVisible();
+  await expect(page.getByRole("main").getByText("Fake voice (development)")).toBeVisible();
   const start = page.getByRole("button", { name: "Start debrief" });
   await expect(start).toBeEnabled({ timeout: 30_000 });
   await start.click();

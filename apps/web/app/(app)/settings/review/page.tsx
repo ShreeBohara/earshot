@@ -47,7 +47,7 @@ export default async function ReviewSettingsPage() {
   return (
     <div className="flex flex-col gap-10">
       <header className="flex flex-col gap-2">
-        <h1 className="font-serif text-4xl tracking-tight">Review</h1>
+        <h1 className="headline text-4xl sm:text-5xl">Review</h1>
         <p className="max-w-prose text-pretty text-muted-foreground">
           How proposals get reviewed: your workspace’s approval policy, and the keyboard shortcuts
           this browser uses in the inbox.

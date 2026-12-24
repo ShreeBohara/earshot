@@ -54,7 +54,7 @@ const BUTTON_VARIANTS = [
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
     <section aria-labelledby={id} className="flex flex-col gap-4">
-      <h2 id={id} className="font-medium text-sm">
+      <h2 id={id} className="headline text-2xl">
         {title}
       </h2>
       <div className="flex flex-wrap items-start gap-4">{children}</div>
@@ -69,12 +69,10 @@ export default function DesignPage() {
   return (
     <main className="mx-auto flex min-h-svh max-w-3xl flex-col gap-12 px-6 py-16">
       <header className="flex flex-col gap-3">
-        <p className="font-mono text-muted-foreground text-xs uppercase tracking-wider">
-          @earshot/ui
-        </p>
-        <h1 className="font-serif text-5xl tracking-tight">Components</h1>
+        <h1 className="headline text-5xl">Components</h1>
         <p className="text-muted-foreground">
-          The first ten, rendered by Next. Press <Kbd>D</Kbd> to switch between light and dark.
+          The first ten from @earshot/ui, rendered by Next. Press <Kbd>D</Kbd> to switch between
+          light and dark.
         </p>
       </header>
 

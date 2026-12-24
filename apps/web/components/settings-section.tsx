@@ -18,10 +18,7 @@ export function SettingsSection({
   return (
     <section aria-labelledby={id} className="grid gap-4 border-t pt-8">
       <div className="flex flex-col gap-1">
-        <h2
-          id={id}
-          className={cn("font-medium text-base", tone === "danger" && "text-destructive")}
-        >
+        <h2 id={id} className={cn("headline text-2xl", tone === "danger" && "text-destructive")}>
           {title}
         </h2>
         {description && (

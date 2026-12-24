@@ -55,14 +55,14 @@ export function AccountPicker({
   return (
     <div ref={root} className="grid gap-2 sm:max-w-md" data-slot="account-picker">
       <div className="flex items-baseline justify-between gap-3">
-        <span id={`${id}-label`} className="font-medium text-sm leading-none">
+        <span id={`${id}-label`} className="font-medium text-sm leading-tight">
           Which account was this call with?
         </span>
         <span className="text-muted-foreground text-xs">Optional</span>
       </div>
       {value ? (
         <div
-          className="flex min-h-10 items-center gap-2.5 rounded-lg border bg-muted/50 ps-3 pe-1"
+          className="flex min-h-10 items-center gap-2.5 rounded-lg bg-muted ps-3 pe-1"
           data-slot="chosen-account"
         >
           <Building2Icon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />

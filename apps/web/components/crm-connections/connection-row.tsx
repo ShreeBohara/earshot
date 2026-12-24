@@ -65,9 +65,7 @@ export function ConnectionRow({
           <h3 id={`crm-account-${connection.id}`} className="wrap-anywhere font-medium">
             {name}
           </h3>
-          <p className="mt-1 wrap-anywhere font-mono text-muted-foreground text-xs">
-            {connection.apiBase}
-          </p>
+          <p className="mt-1 wrap-anywhere text-muted-foreground text-sm">{connection.apiBase}</p>
         </div>
         <Badge variant={active ? "synced" : "conflict"}>
           {active ? "Connected" : "Needs a new key"}

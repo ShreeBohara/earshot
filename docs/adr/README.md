@@ -81,3 +81,4 @@ Earshot records architectural decisions as short MADR files, one per decision. S
 | [0075](0075-let-the-database-sleep.md) | Look for lost sync jobs and CRM changes only while somebody is using Earshot, and once an hour otherwise, so the database can sleep | Accepted |
 | [0076](0076-no-note-for-the-end-of-a-debrief.md) | Make no note for words that only end the debrief or move on from a company, and ask "All done?" after them too | Accepted |
 | [0077](0077-a-part-is-not-the-price.md) | Never set a deal's amount to one part of its price, or its stage to one nobody said | Accepted |
+| [0081](0081-red-means-these-words-caused-this.md) | Keep red for the rep's words and the change they caused, make failures violet, and set the interface on a green ground in one typeface | Accepted |

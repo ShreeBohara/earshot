@@ -79,7 +79,7 @@ export function KeyList({
       <p
         ref={emptyRef}
         tabIndex={-1}
-        className="rounded-lg border border-dashed px-4 py-3 text-muted-foreground text-sm outline-none focus-visible:focus-ring"
+        className="recess px-4 py-3 text-muted-foreground text-sm outline-none focus-visible:focus-ring"
       >
         {empty}
       </p>
@@ -91,7 +91,7 @@ export function KeyList({
       ref={listRef}
       aria-label={label}
       tabIndex={-1}
-      className="flex flex-col divide-y rounded-lg border outline-none focus-visible:focus-ring"
+      className="plate flex flex-col divide-y outline-none focus-visible:focus-ring"
     >
       {items.map((item) => {
         const busy = busyId === item.id;

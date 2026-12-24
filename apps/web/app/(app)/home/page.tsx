@@ -32,10 +32,7 @@ export default async function HomePage() {
   return (
     <div className="flex flex-col gap-10">
       <header className="flex flex-col gap-2">
-        <p className="font-mono text-muted-foreground text-xs uppercase tracking-wider">
-          {viewer.workspaceName}
-        </p>
-        <h1 className="font-serif text-4xl tracking-tight">Hello, {displayName(viewer.user)}</h1>
+        <h1 className="headline text-4xl sm:text-5xl">Hello, {displayName(viewer.user)}</h1>
         <p className="max-w-prose text-pretty text-muted-foreground">
           Debrief a call while it&apos;s fresh, then review what Earshot proposed. Nothing reaches
           your CRM until you accept it.
@@ -44,12 +41,12 @@ export default async function HomePage() {
 
       <section
         aria-labelledby="to-review"
-        className="flex flex-wrap items-center justify-between gap-4 rounded-xl border bg-card p-5 text-card-foreground"
+        className="flex flex-wrap items-center justify-between gap-4 plate p-5"
       >
         <div className="flex items-start gap-3">
           <InboxIcon aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-muted-foreground" />
           <div className="flex flex-col gap-1">
-            <h2 id="to-review" className="font-medium text-base">
+            <h2 id="to-review" className="headline text-2xl">
               To review
             </h2>
             <p className="text-pretty text-muted-foreground text-sm" data-slot="review-count">
@@ -67,7 +64,7 @@ export default async function HomePage() {
       </section>
 
       <section aria-labelledby="get-started" className="flex flex-col gap-4">
-        <h2 id="get-started" className="font-medium text-sm">
+        <h2 id="get-started" className="headline text-2xl">
           Get started
         </h2>
         <div className="grid gap-4 sm:grid-cols-2">

@@ -110,6 +110,8 @@ export function isToken(node: DtcgToken | DtcgGroup): node is DtcgToken {
 // ─── Hand-written tokens ────────────────────────────────────────────────────────────────
 
 const px = (value: number): DtcgDimension => ({ value, unit: "px" });
+/** A pixel size in rem, so that text follows the size people set in their browser. */
+const rem = (pixels: number): DtcgDimension => ({ value: round(pixels / 16, 4), unit: "rem" });
 
 function token<Type extends DtcgTokenType>(
   $type: Type,
@@ -128,74 +130,68 @@ function keyed<const Key extends string | number, Value>(
   return Object.fromEntries(keys.map((key) => [key, make(key)])) as Record<Key, Value>;
 }
 
-/** Font size and line height in px. 14/20 is body text; 30 and up is display. */
+/** Font size and line height in px. 15/21 and 17/26 are body text; 30 and up is for headings. */
 export const TYPE_SCALE = [
-  [12, 16],
   [13, 18],
-  [14, 20],
-  [16, 24],
-  [18, 26],
-  [20, 28],
-  [24, 32],
-  [30, 36],
-  [36, 40],
-  [48, 52],
-  [60, 64],
+  [15, 21],
+  [17, 26],
+  [19, 28],
+  [21, 30],
+  [24, 31],
+  [30, 30],
+  [36, 35],
+  [48, 46],
+  [60, 56],
+  [72, 67],
+  [96, 89],
 ] as const;
 type TypeSize = (typeof TYPE_SCALE)[number][0];
-type DisplaySize = Extract<TypeSize, 30 | 36 | 48 | 60>;
+type HeadingSize = Extract<TypeSize, 30 | 36 | 48 | 60 | 72 | 96>;
 
-const DISPLAY_FROM = 30;
+const HEADINGS_FROM = 30;
+const HEADING_TRACKING = -0.018; // em
 const TYPE_SIZES = TYPE_SCALE.map(([size]) => size);
-const DISPLAY_SIZES = TYPE_SIZES.filter((size): size is DisplaySize => size >= DISPLAY_FROM);
+const HEADING_SIZES = TYPE_SIZES.filter((size): size is HeadingSize => size >= HEADINGS_FROM);
 const lineHeightOf = (size: TypeSize) => TYPE_SCALE.find(([s]) => s === size)?.[1] ?? size;
-
-/**
- * Display tracking runs from −0.01em at 30px to −0.02em at 60px. It's stored in px because a
- * DTCG dimension is px or rem.
- */
-function displayTracking(size: number): number {
-  return round(size * (-0.01 - (0.01 * (size - DISPLAY_FROM)) / (60 - DISPLAY_FROM)), 2);
-}
 
 export const typographyTokens = {
   font: {
-    serif: token(
-      "fontFamily",
-      ["Instrument Serif", "ui-serif", "Georgia", "serif"],
-      "Display sizes, 30px and up, with −0.01 to −0.02em tracking.",
-    ),
     sans: token(
       "fontFamily",
-      ["Geist", "ui-sans-serif", "system-ui", "sans-serif"],
-      "The interface.",
+      ["Instrument Sans", "ui-sans-serif", "system-ui", "sans-serif"],
+      "Everything people read. One variable font, with a weight and a width axis.",
     ),
-    mono: {
-      ...token(
-        "fontFamily",
-        ["Geist Mono", "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
-        "Data and evidence, with tabular numbers.",
-      ),
-      $extensions: { earshot: { fontVariantNumeric: "tabular-nums" } },
-    },
+    mono: token(
+      "fontFamily",
+      ["ui-monospace", "SFMono-Regular", "Menlo", "Consolas", "monospace"],
+      "Codes only, such as an API key or a request ID, in the device's own typewriter face.",
+    ),
     weight: {
-      regular: token("fontWeight", 400),
-      medium: token("fontWeight", 500),
-      semibold: token("fontWeight", 600),
+      regular: token("fontWeight", 450),
+      medium: token("fontWeight", 600, "Labels, names, and buttons."),
+      bold: token("fontWeight", 700, "Headings."),
     },
-    size: keyed(TYPE_SIZES, (size) => token("dimension", px(size))),
-    "line-height": keyed(TYPE_SIZES, (size) => token("dimension", px(lineHeightOf(size)))),
-    tracking: keyed(DISPLAY_SIZES, (size) => token("dimension", px(displayTracking(size)))),
+    width: {
+      regular: token("number", 100, "Percent of the normal width, for font-stretch."),
+      heading: token("number", 75, "Headings are bold and narrow."),
+    },
+    size: keyed(TYPE_SIZES, (size) => token("dimension", rem(size))),
+    "line-height": keyed(TYPE_SIZES, (size) => token("dimension", rem(lineHeightOf(size)))),
+    tracking: keyed(HEADING_SIZES, (size) => token("dimension", rem(size * HEADING_TRACKING))),
   },
   type: keyed(TYPE_SIZES, (size) => {
-    const display = size >= DISPLAY_FROM;
-    return token("typography", {
-      fontFamily: display ? "{font.serif}" : "{font.sans}",
-      fontSize: `{font.size.${size}}`,
-      fontWeight: "{font.weight.regular}",
-      letterSpacing: display ? `{font.tracking.${size}}` : px(0),
-      lineHeight: round(lineHeightOf(size) / size, 4),
-    });
+    const heading = size >= HEADINGS_FROM;
+    return {
+      ...token("typography", {
+        fontFamily: "{font.sans}",
+        fontSize: `{font.size.${size}}`,
+        fontWeight: heading ? "{font.weight.bold}" : "{font.weight.regular}",
+        letterSpacing: heading ? `{font.tracking.${size}}` : px(0),
+        lineHeight: round(lineHeightOf(size) / size, 4),
+      }),
+      // DTCG's typography type has no width.
+      $extensions: { earshot: { fontWidth: `{font.width.${heading ? "heading" : "regular"}}` } },
+    };
   }),
 } satisfies DtcgGroup;
 
@@ -208,9 +204,10 @@ export const spaceTokens = {
 export const radiusTokens = {
   radius: {
     sm: token("dimension", px(4)),
-    md: token("dimension", px(6)),
-    lg: token("dimension", px(10)),
-    xl: token("dimension", px(14)),
+    md: token("dimension", px(5)),
+    lg: token("dimension", px(7), "Buttons and fields."),
+    xl: token("dimension", px(10), "Plates: cards, panels, dialogs."),
+    "2xl": token("dimension", px(14)),
     full: token("dimension", px(9999)),
   },
 } satisfies DtcgGroup;
@@ -237,8 +234,8 @@ export const sizeTokens = {
   size: {
     control: {
       sm: token("dimension", px(32)),
-      md: token("dimension", px(36)),
-      lg: token("dimension", px(44), "Touch."),
+      md: token("dimension", px(40)),
+      lg: token("dimension", px(46), "The main action of a screen."),
     },
     target: {
       min: token("dimension", px(24), "The smallest hit target (WCAG 2.5.8)."),
@@ -256,36 +253,37 @@ function colorValue(color: Swatch, alpha?: number): DtcgColor {
 }
 
 const rampPath = (ref: RampRef): DtcgReference => `{color.${ref.ramp}.${ref.step}}`;
-const aliasPath = (target: AliasTarget): DtcgReference =>
-  "semantic" in target ? `{semantic.${target.semantic}}` : rampPath(target);
+const aliasPath = (target: AliasTarget): DtcgReference => `{semantic.${target.semantic}}`;
 
 const SEMANTIC_DESCRIPTIONS: Readonly<Record<string, string>> = {
-  bg: "Page background.",
-  "bg-subtle": "Subtle background: sidebars, table stripes, code blocks.",
-  surface: "Cards and panels.",
+  bg: "The page.",
+  surface: "Plates: cards, panels, fields. Lighter than the page in both themes.",
   "surface-raised": "Popovers, menus, dialogs, and toasts.",
-  border: "Hairlines: card edges and dividers.",
-  "border-strong": "Input borders and other component edges. At least 3:1 on bg.",
+  quiet: "Quiet buttons, chips, and hovered rows. Darker than the page and the plates.",
+  well: "What is sunk into a plate or the page: sockets and tracks.",
+  border: "Hairlines and dividers.",
+  "border-strong": "Input borders and other component edges. At least 3:1 on every surface.",
   text: "Body text.",
-  "text-muted": "Secondary text. At least 4.5:1 on bg, surface, and surface-raised.",
-  accent: "Primary actions: ink on paper in light, paper on ink in dark.",
+  "text-muted": "Secondary text. At least 4.5:1 on every surface.",
+  accent: "Primary actions: ink in light, the light text color in dark.",
   "accent-hover": "Hover state of accent.",
-  "on-accent": "Text and icons on accent. At least 4.5:1.",
-  "focus-ring": "Focus rings. At least 3:1 on bg.",
+  "on-accent": "Text and icons on accent, as if cut out of it. At least 4.5:1.",
+  "focus-ring": "Focus rings, in ink. At least 3:1 on every surface.",
+  cord: "The red cord: these words caused this. Never anything else. At least 3:1 on every surface.",
 };
 
 const STATE_LABELS: Readonly<Record<StateName, string>> = {
-  proposed: "Proposed (blue)",
+  proposed: "Proposed (quiet ink)",
   conflict: "Conflict (amber)",
   synced: "Synced (green)",
-  failed: "Failed (red)",
+  failed: "Failed (violet)",
 };
 
 const STATE_ROLE_LABELS: Readonly<Record<StateRole, string>> = {
   bg: "soft background",
   border: "border",
-  text: "text on its soft background, at least 4.5:1",
-  solid: "solid fill for dots, icons, and strong pills, at least 3:1 on bg",
+  text: "text, at least 4.5:1 on its soft background and on every surface",
+  solid: "solid fill for dots, icons, and strong pills, at least 3:1 on every surface",
 };
 
 function semanticDescription(name: SemanticName): string {
@@ -300,50 +298,31 @@ function semanticDescription(name: SemanticName): string {
 
 const SHADCN_DESCRIPTIONS: Partial<Record<ShadcnName, string>> = {
   primary: "Earshot's accent.",
-  accent: "shadcn's subtle hover fill (neutral step 4), not the brand color. That's --primary.",
+  accent: "shadcn's subtle hover fill, not the brand color. That's --primary.",
 };
 
 function shadow(
-  color: DtcgColor | DtcgReference,
+  color: DtcgColor,
   [x, y, blur, spread]: readonly [number, number, number, number],
-  inset = false,
 ): DtcgShadow {
-  const geometry = { offsetX: px(x), offsetY: px(y), blur: px(blur), spread: px(spread) };
-  return inset ? { color, ...geometry, inset } : { color, ...geometry };
+  return { color, offsetX: px(x), offsetY: px(y), blur: px(blur), spread: px(spread) };
 }
 
-/** Two shadows in light. Dark uses a hairline border and a faint inner highlight instead. */
+/**
+ * A plate has thickness, not a glow: a hard edge below it, with no blur. What floats over the page
+ * also casts a soft shadow, so it reads as lifted off.
+ */
 function elevationTokens(theme: ThemeMode): DtcgGroup {
-  if (theme.mode === "light") {
-    const shade = (alpha: number) => colorValue(stepOf(theme.ramps.neutral, 12), alpha);
-    return {
-      "1": token(
-        "shadow",
-        [shadow(shade(0.06), [0, 1, 2, 0]), shadow(shade(0.08), [0, 1, 3, 0])],
-        "Cards and other resting surfaces.",
-      ),
-      "2": token(
-        "shadow",
-        [shadow(shade(0.08), [0, 4, 8, -2]), shadow(shade(0.12), [0, 12, 24, -4])],
-        "Popovers, menus, dialogs, and toasts.",
-      ),
-    };
-  }
-  const highlight = (alpha: number): DtcgColor => ({
-    colorSpace: "oklch",
-    components: [1, 0, 0],
-    alpha,
-    hex: "#ffffff",
-  });
+  const light = theme.mode === "light";
+  const black: Swatch = { oklch: [0, 0, 0], hex: "#000000" };
+  const shade = (alpha: number) =>
+    colorValue(light ? stepOf(theme.ramps.neutral, 12) : black, alpha);
+  const edge = shadow(shade(light ? 0.17 : 0.34), [0, 6, 0, 0]);
   return {
-    "1": token(
-      "shadow",
-      [shadow("{color.neutral.6}", [0, 0, 0, 1]), shadow(highlight(0.04), [0, 1, 0, 0], true)],
-      "Cards and other resting surfaces.",
-    ),
+    "1": token("shadow", edge, "Plates: cards and panels."),
     "2": token(
       "shadow",
-      [shadow("{color.neutral.7}", [0, 0, 0, 1]), shadow(highlight(0.06), [0, 1, 0, 0], true)],
+      [edge, shadow(shade(light ? 0.3 : 0.5), [0, 16, 32, -4])],
       "Popovers, menus, dialogs, and toasts.",
     ),
   };
@@ -385,7 +364,7 @@ export function tokenFiles(theme: Theme): TokenFiles {
     light: themeFile(theme.light, theme.inputs),
     dark: themeFile(theme.dark, theme.inputs),
     typography: sharedFile(
-      "type: families, weights, the type scale, and display tracking",
+      "type: families, weights, widths, the type scale, and heading tracking",
       typographyTokens,
     ),
     space: sharedFile("spacing, on a 4px grid", spaceTokens),
@@ -399,14 +378,20 @@ export function tokenFiles(theme: Theme): TokenFiles {
 export function themeInputsOf(file: DtcgFile): ThemeInputs {
   const earshot = file.extensions?.earshot;
   const inputs = isObject(earshot) ? earshot.inputs : undefined;
-  if (!isObject(inputs) || !isObject(inputs.base) || !isObject(inputs.accent)) {
+  if (
+    !isObject(inputs) ||
+    !isObject(inputs.base) ||
+    !isObject(inputs.accent) ||
+    !isObject(inputs.page)
+  ) {
     throw new Error("token file has no $extensions.earshot.inputs");
   }
-  const { base, accent } = inputs;
+  const { base, accent, page } = inputs;
   return validateInputs({
     base: { hue: Number(base.hue), chroma: Number(base.chroma) },
     accent: { l: Number(accent.l), c: Number(accent.c), h: Number(accent.h) },
     contrast: Number(inputs.contrast),
+    page: { light: Number(page.light), dark: Number(page.dark) },
   });
 }
 

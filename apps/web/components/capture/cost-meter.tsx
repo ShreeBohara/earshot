@@ -17,15 +17,13 @@ export function CostMeter({
   if (final) {
     return (
       <p data-slot="cost" data-final="" className={cn("text-sm", className)}>
-        This debrief cost{" "}
-        <span className="font-medium font-mono tabular-nums">{formatUsd(costUsd)}</span>
+        This debrief cost <span className="font-medium tabular-nums">{formatUsd(costUsd)}</span>
       </p>
     );
   }
   return (
     <p data-slot="cost" className={cn("text-muted-foreground text-sm", className)}>
-      Cost so far{" "}
-      <span className="font-mono text-foreground tabular-nums">{formatUsd(costUsd)}</span>
+      Cost so far <span className="text-foreground tabular-nums">{formatUsd(costUsd)}</span>
     </p>
   );
 }

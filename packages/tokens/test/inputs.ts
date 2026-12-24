@@ -1,17 +1,19 @@
 import { DEFAULT_INPUTS, generateTheme, type Theme, type ThemeInputs } from "../src";
 
-/** The default inputs plus the spec's two extremes. */
+/** The default inputs plus two extremes, which also cover both ends of the page's range. */
 export const INPUT_SETS = {
   default: DEFAULT_INPUTS,
-  "orange accent, contrast 0": {
+  "orange accent, contrast 0, darkest pages": {
     base: DEFAULT_INPUTS.base,
     accent: { l: 0.68, c: 0.21, h: 45 },
     contrast: 0,
+    page: { light: 0.86, dark: 0.22 },
   },
-  "cool base, contrast 100": {
+  "cool base, contrast 100, lightest pages": {
     base: { hue: 250, chroma: 0.03 },
     accent: DEFAULT_INPUTS.accent,
     contrast: 100,
+    page: { light: 0.92, dark: 0.31 },
   },
 } as const satisfies Record<string, ThemeInputs>;
 

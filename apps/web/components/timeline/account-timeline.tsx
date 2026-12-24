@@ -11,9 +11,9 @@ import { useRef, useState } from "react";
 import { AskModelButton, ModelAnswer, ModelPicker, useModelReader } from "./model-reader";
 
 const control =
-  "mt-1 block min-h-10 w-full rounded-lg border bg-background px-3 py-2 text-base focus-visible:focus-ring";
-const panel = "grid content-start gap-4 rounded-xl border bg-card p-5 sm:p-6";
-const title = "font-semibold text-lg";
+  "mt-1 block min-h-10 w-full rounded-lg border-2 border-input bg-transparent px-3 py-2 text-base focus-visible:focus-ring";
+const panel = "plate grid content-start gap-4 p-5 sm:p-6";
+const title = "headline text-2xl";
 
 function readSources(raw: unknown): TimelineSource[] {
   const rows = Array.isArray(raw)
@@ -176,7 +176,7 @@ function Explorer({ sources, scripted }: { sources: TimelineSource[]; scripted: 
                   key={row.id}
                   id={`source-${i + 1}`}
                   tabIndex={-1}
-                  className="grid scroll-mt-4 gap-2 rounded-md border-l-2 border-state-proposed-border p-3 target:bg-state-proposed-bg focus-visible:focus-ring"
+                  className="grid scroll-mt-4 gap-2 border-cord border-s-4 px-3 py-1 target:bg-muted focus-visible:focus-ring"
                 >
                   <div className="text-sm font-medium">
                     Source {i + 1} ·{" "}
@@ -259,7 +259,7 @@ export function AccountTimeline({
   return (
     <main className="mx-auto grid max-w-6xl gap-7 px-4 py-10 sm:px-8">
       <header className="grid gap-2">
-        <h1 className="font-serif text-4xl tracking-tight">Account timeline</h1>
+        <h1 className="headline text-4xl sm:text-5xl">Account timeline</h1>
         <p className="text-muted-foreground">
           Explore what an account’s transcripts supported at a point in time.
         </p>

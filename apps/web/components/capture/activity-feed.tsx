@@ -34,7 +34,7 @@ export function ActivityFeed({
   const headingId = useId();
   return (
     <section aria-labelledby={headingId} className={cn("flex flex-col gap-3", className)}>
-      <h2 id={headingId} className="font-medium text-sm">
+      <h2 id={headingId} className="headline text-2xl">
         Activity
       </h2>
       {rows.length === 0 ? (

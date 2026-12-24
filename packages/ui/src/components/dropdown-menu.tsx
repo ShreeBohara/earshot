@@ -37,7 +37,7 @@ function DropdownMenuContent({
         <MenuPrimitive.Popup
           data-slot="dropdown-menu-content"
           className={cn(
-            "z-50 flex min-w-56 origin-(--transform-origin) flex-col rounded-lg bg-popover p-1 text-sm text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-none duration-100 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
+            "z-50 flex min-w-56 origin-(--transform-origin) flex-col rounded-lg border border-foreground/15 bg-popover p-1 text-sm text-popover-foreground shadow-md outline-none duration-100 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
             // Movement only when the user hasn't asked for reduced motion; otherwise just the fade.
             "motion-safe:data-open:zoom-in-95 motion-safe:data-closed:zoom-out-95 motion-safe:data-[side=bottom]:slide-in-from-top-2 motion-safe:data-[side=top]:slide-in-from-bottom-2",
             className,
@@ -78,7 +78,7 @@ function DropdownMenuItem({
       data-variant={variant}
       className={cn(
         itemClassName,
-        "data-[variant=destructive]:text-destructive data-[variant=destructive]:data-highlighted:bg-destructive/10 data-[variant=destructive]:[&_svg]:text-destructive",
+        "data-[variant=destructive]:text-destructive data-[variant=destructive]:data-highlighted:bg-state-failed-bg data-[variant=destructive]:[&_svg]:text-destructive",
         className,
       )}
       {...props}

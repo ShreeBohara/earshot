@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { linkButton } from "./link-button";
+import { Wordmark } from "./wordmark";
 
 type Message = {
   title: string;
@@ -18,7 +19,7 @@ export function PageMessage({ title, children, actions, note, alert }: Message) 
   return (
     <div className="flex flex-col items-start gap-4">
       <div role={alert ? "alert" : undefined} className="flex flex-col gap-4">
-        <h1 className="font-serif text-4xl tracking-tight">{title}</h1>
+        <h1 className="headline text-4xl sm:text-5xl">{title}</h1>
         <p className="max-w-prose text-pretty text-muted-foreground">{children}</p>
       </div>
       <div className="flex flex-wrap gap-2">{actions}</div>
@@ -38,14 +39,11 @@ export function StandaloneMessage({ title, children, actions, note, alert }: Mes
       className="mx-auto flex min-h-svh w-full max-w-sm flex-col justify-center gap-8 px-6 py-16"
     >
       <div className="flex flex-col gap-3">
-        <a
-          href="/"
-          className="w-fit rounded-sm font-mono text-muted-foreground text-xs uppercase tracking-wider outline-none hover:text-foreground focus-visible:focus-ring"
-        >
-          Earshot
+        <a href="/" className="mb-3 w-fit rounded-sm outline-none focus-visible:focus-ring">
+          <Wordmark />
         </a>
         <div role={alert ? "alert" : undefined} className="flex flex-col gap-3">
-          <h1 className="text-balance font-serif text-5xl tracking-tight">{title}</h1>
+          <h1 className="headline text-5xl">{title}</h1>
           <p className="text-pretty text-muted-foreground">{children}</p>
         </div>
       </div>

@@ -38,7 +38,7 @@ export function FollowupCard({ binding }: { binding: FollowupBinding }) {
       onFocus={binding.focused}
       data-inbox-followup=""
       data-followup-id={binding.question.questionId}
-      className="ms-6 flex scroll-mt-24 scroll-mb-36 flex-col gap-2 rounded-xl border border-dashed bg-card p-3 text-card-foreground outline-none focus-visible:focus-ring"
+      className="ms-6 flex scroll-mt-24 scroll-mb-36 flex-col gap-2 plate p-3 outline-none focus-visible:focus-ring"
     >
       <p id={titleId} className="flex items-start gap-2 font-medium text-sm">
         <MessageCircleQuestionIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
@@ -74,7 +74,7 @@ export function FollowupCard({ binding }: { binding: FollowupBinding }) {
                   binding.close();
                 }
               }}
-              className="h-8 w-full min-w-0 rounded-md border border-input bg-transparent px-2 text-sm outline-none focus-visible:focus-ring disabled:opacity-50 aria-invalid:border-destructive"
+              className="h-8 w-full min-w-0 rounded-md border-2 border-input bg-transparent px-2 text-sm outline-none focus-visible:focus-ring disabled:opacity-50 aria-invalid:border-destructive"
               data-slot="followup-text"
             />
             {binding.canSpeak ? (

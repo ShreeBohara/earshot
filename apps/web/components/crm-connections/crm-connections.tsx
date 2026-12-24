@@ -100,18 +100,18 @@ export function CrmConnections() {
     <section
       ref={panel}
       aria-labelledby="crm-connections-heading"
-      className="grid gap-5 rounded-xl border bg-card px-5 py-5 text-card-foreground sm:px-6 sm:py-6"
+      className="grid gap-5 plate px-5 py-5 sm:px-6 sm:py-6"
     >
       <div className="flex flex-wrap items-center justify-between gap-3 border-b pb-4">
         <div className="flex items-center gap-3">
-          <span className="grid size-9 place-items-center rounded-lg border bg-muted">
+          <span className="grid size-9 place-items-center rounded-lg bg-muted">
             <CableIcon className="size-5" aria-hidden="true" />
           </span>
           <h2
             ref={heading}
             tabIndex={-1}
             id="crm-connections-heading"
-            className="rounded-sm font-medium text-xl tracking-tight outline-none focus-visible:focus-ring"
+            className="headline rounded-sm text-2xl outline-none focus-visible:focus-ring"
           >
             CRM connections
           </h2>

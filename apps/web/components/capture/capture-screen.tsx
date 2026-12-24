@@ -74,7 +74,7 @@ function WitnessStatus({ witness, conflicts }: { witness: WitnessView; conflicts
       {witness.status === "on" && conflicts > 0 ? (
         <>
           {" "}
-          · <span className="font-mono tabular-nums">{conflicts}</span>{" "}
+          · <span className="tabular-nums">{conflicts}</span>{" "}
           {conflicts === 1 ? "name heard two ways" : "names heard two ways"}
         </>
       ) : null}
@@ -217,10 +217,7 @@ export function CaptureScreen({
     <div className="flex flex-col gap-8">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-col gap-2">
-          <p className="font-mono text-muted-foreground text-xs uppercase tracking-wider">
-            Capture
-          </p>
-          <h1 className="font-serif text-4xl tracking-tight">Debrief</h1>
+          <h1 className="headline text-4xl sm:text-5xl">Debrief</h1>
         </div>
         {state ? <CostMeter costUsd={state.meter.costUsd} final={ui.phase === "ended"} /> : null}
       </header>
@@ -231,7 +228,7 @@ export function CaptureScreen({
           and the edge Worker&apos;s cassettes answer. Hold for about {Math.ceil(holdMs / 100) / 10}{" "}
           s per line.
           {nextLine ? (
-            <span className="mt-1 block font-serif" data-slot="fake-next-line">
+            <span className="mt-1 block font-medium" data-slot="fake-next-line">
               Next line: “{nextLine}”
             </span>
           ) : (
@@ -241,12 +238,9 @@ export function CaptureScreen({
       ) : null}
 
       {ui.phase === "setup" || ui.phase === "starting" ? (
-        <section
-          aria-labelledby="capture-setup"
-          className="flex flex-col gap-6 rounded-xl border bg-card p-6 text-card-foreground"
-        >
+        <section aria-labelledby="capture-setup" className="flex flex-col gap-6 plate p-6">
           <div className="flex flex-col gap-2">
-            <h2 id="capture-setup" className="font-medium text-lg">
+            <h2 id="capture-setup" className="headline text-2xl">
               Start a debrief
             </h2>
             <p className="max-w-prose text-pretty text-muted-foreground text-sm">
@@ -321,7 +315,7 @@ export function CaptureScreen({
           <section
             ref={controls}
             aria-label="Capture controls"
-            className="flex flex-col items-center gap-6 rounded-xl border bg-card p-6 text-card-foreground sm:flex-row sm:items-center"
+            className="flex flex-col items-center gap-6 plate p-6 sm:flex-row sm:items-center"
           >
             <Orb levels={controller.levels} size={128} label="Microphone level" />
             <PushToTalkButton
@@ -377,7 +371,7 @@ export function CaptureScreen({
                 </Button>
                 {ui.phase === "ended" ? null : (
                   <Button
-                    variant="destructive"
+                    variant="outline"
                     size="sm"
                     disabled={ui.phase !== "live"}
                     onClick={() => void controller.end()}
@@ -455,11 +449,8 @@ export function CaptureScreen({
           />
 
           {ui.phase === "ended" ? (
-            <section
-              aria-labelledby="capture-ended"
-              className="flex flex-col gap-4 rounded-xl border bg-card p-6"
-            >
-              <h2 id="capture-ended" className="font-medium text-lg">
+            <section aria-labelledby="capture-ended" className="flex flex-col gap-4 plate p-6">
+              <h2 id="capture-ended" className="headline text-2xl">
                 Debrief ended
               </h2>
               {state ? <CostMeter costUsd={state.meter.costUsd} final /> : null}

@@ -58,11 +58,7 @@ function Line({
           );
         }
         if (segment.highlight) {
-          content = (
-            <mark className="rounded-sm bg-state-proposed-bg text-state-proposed-text">
-              {content}
-            </mark>
-          );
+          content = <mark className="evidence bg-transparent text-inherit">{content}</mark>;
         }
         return <span key={segment.start}>{content}</span>;
       })}
@@ -101,7 +97,7 @@ export function LiveTranscript({
   return (
     <section aria-labelledby={headingId} className={cn("flex min-h-0 flex-col gap-3", className)}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 id={headingId} className="font-medium text-sm">
+        <h2 id={headingId} className="headline text-2xl">
           Transcript
         </h2>
         <p className="text-muted-foreground text-xs">
@@ -120,7 +116,7 @@ export function LiveTranscript({
         // Focusable, so keyboard users can scroll back through a long debrief (WCAG 2.1.1).
         // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrolling region must take focus
         tabIndex={0}
-        className="flex max-h-[28rem] min-h-40 flex-col gap-3 overflow-y-auto rounded-xl border bg-card p-4 font-serif text-lg outline-none focus-visible:focus-ring"
+        className="flex max-h-[28rem] min-h-40 flex-col gap-3 overflow-y-auto plate p-4 text-lg outline-none focus-visible:focus-ring"
       >
         <div
           role="log"
@@ -139,12 +135,12 @@ export function LiveTranscript({
           ))}
         </div>
         {partial ? (
-          <p aria-hidden="true" data-slot="partial" className="text-muted-foreground italic">
+          <p aria-hidden="true" data-slot="partial" className="text-muted-foreground">
             {partial}
           </p>
         ) : null}
         {count === 0 && !partial ? (
-          <p className="font-sans text-muted-foreground text-sm">{emptyText}</p>
+          <p className="text-muted-foreground text-sm">{emptyText}</p>
         ) : null}
       </div>
     </section>

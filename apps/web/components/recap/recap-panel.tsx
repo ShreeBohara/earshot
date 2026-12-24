@@ -114,10 +114,11 @@ function Sentence({
               return (
                 <li
                   key={`${heard.evidence.utteranceId}:${heard.evidence.span.join("-")}`}
-                  className="font-mono text-muted-foreground text-xs"
+                  className="pb-1 text-sm"
                   data-slot="recap-heard"
                 >
-                  <span className="sr-only">{RECAP_COPY.heard} </span>“{heard.words}”
+                  <span className="sr-only">{RECAP_COPY.heard} </span>
+                  <span className="evidence">“{heard.words}”</span>
                   {play ? <PlayEvidenceButton span={play} /> : null}
                 </li>
               );
@@ -151,7 +152,7 @@ export function RecapPanel({ recap, wordsOf, headingLevel, session }: RecapPanel
   return (
     <section
       aria-labelledby={headingId}
-      className="flex flex-col gap-3 rounded-xl border bg-card p-4 text-card-foreground"
+      className="flex flex-col gap-3 plate p-4"
       data-slot="recap"
     >
       <Heading id={headingId} className="font-medium text-sm">
@@ -210,12 +211,11 @@ export function RecapPanel({ recap, wordsOf, headingLevel, session }: RecapPanel
                   {view.lens.fields.map((field) => (
                     <div key={field.id} className="contents" data-slot="recap-lens-field">
                       <dt className="font-medium">{field.label}</dt>
-                      <dd
-                        className={cn(field.words ? "font-mono text-xs" : "text-muted-foreground")}
-                      >
+                      <dd className={cn(!field.words && "text-muted-foreground")}>
                         {field.words ? (
                           <>
-                            <span className="sr-only">{RECAP_COPY.heard} </span>“{field.words}”
+                            <span className="sr-only">{RECAP_COPY.heard} </span>
+                            <span className="evidence">“{field.words}”</span>
                           </>
                         ) : (
                           RECAP_COPY.notMentioned

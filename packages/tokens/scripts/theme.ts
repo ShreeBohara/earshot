@@ -1,15 +1,17 @@
-// Regenerates tokens/*.tokens.json from the three theme inputs and prints a short summary:
-//   pnpm --filter @earshot/tokens theme --base 85,0.01 --accent 0.30,0.03,265 --contrast 50
+// Regenerates tokens/*.tokens.json from the four theme inputs and prints a short summary:
+//   pnpm --filter @earshot/tokens theme --base 164,0.062 --accent 0.258,0.042,166 --contrast 50 --page 0.89,0.28
 import { parseArgs } from "node:util";
 import {
   type ContrastResult,
   checkContrast,
   DEFAULT_INPUTS,
+  describeInputs,
   generateTheme,
   isWideGamut,
   MODES,
   RAMP_NAMES,
   STATE_NAMES,
+  SURFACES,
   type ThemeInputs,
   type ThemeMode,
   TOKEN_FILE_NAMES,
@@ -17,11 +19,12 @@ import {
 } from "../src";
 import { writeTokenFiles } from "./files";
 
-const USAGE = `Usage: pnpm --filter @earshot/tokens theme [--base H,C] [--accent L,C,H] [--contrast N]
+const USAGE = `Usage: pnpm --filter @earshot/tokens theme [--base H,C] [--accent L,C,H] [--contrast N] [--page L,D]
 
-  --base      hue and peak chroma of the neutrals          default 85,0.01 (warm paper)
-  --accent    the brand color, in OKLCH                     default 0.30,0.03,265 (blue-black ink)
-  --contrast  0-100: how far text and borders sit from bg   default 50`;
+  --base      hue and peak chroma of the neutrals          default 164,0.062 (green)
+  --accent    the brand color, in OKLCH                     default 0.258,0.042,166 (green-black ink)
+  --contrast  0-100: how far text and borders sit from bg   default 50
+  --page      how light the page is, light and dark theme   default 0.89,0.28 (0.86-0.92, 0.22-0.31)`;
 
 function parseNumbers<const Names extends readonly string[]>(
   flag: string,
@@ -50,6 +53,7 @@ function readInputs(args: string[]): ThemeInputs | undefined {
       base: { type: "string" },
       accent: { type: "string" },
       contrast: { type: "string" },
+      page: { type: "string" },
       help: { type: "boolean", short: "h" },
     },
   });
@@ -62,6 +66,7 @@ function readInputs(args: string[]): ThemeInputs | undefined {
     contrast: values.contrast
       ? parseNumbers("contrast", values.contrast, ["value"]).value
       : DEFAULT_INPUTS.contrast,
+    page: values.page ? parseNumbers("page", values.page, ["light", "dark"]) : DEFAULT_INPUTS.page,
   };
 }
 
@@ -69,7 +74,8 @@ const GROUPS: readonly { label: string; test: (result: ContrastResult) => boolea
   { label: "text", test: (r) => r.fg === "text" || r.fg === "text-muted" },
   { label: "on-accent", test: (r) => r.fg === "on-accent" },
   { label: "state text", test: (r) => r.min === 4.5 && r.fg.startsWith("state-") },
-  { label: "non-text", test: (r) => r.min === 3 },
+  { label: "cord", test: (r) => r.fg === "cord" },
+  { label: "other non-text", test: (r) => r.min === 3 && r.fg !== "cord" },
 ];
 
 function contrastLine(results: readonly ContrastResult[]): string {
@@ -97,25 +103,27 @@ function main(): void {
   const theme = generateTheme(inputs);
   writeTokenFiles(tokenFiles(theme));
 
-  const { base, accent, contrast } = theme.inputs;
-  const columns = ["bg", "text", "accent", "on-accent", ...STATE_NAMES] as const;
-  const swatches = (mode: ThemeMode) =>
-    columns.map((column) =>
-      (column === "bg" || column === "text" || column === "accent" || column === "on-accent"
-        ? mode.semantic[column]
-        : mode.semantic[`state-${column}-solid`]
-      ).hex.padEnd(10),
-    );
+  const columns = [
+    ...SURFACES,
+    "text",
+    "text-muted",
+    "accent",
+    "cord",
+    ...STATE_NAMES.map((state) => `state-${state}-solid` as const),
+  ] as const;
   const results = { light: checkContrast(theme.light), dark: checkContrast(theme.dark) };
   const failures = MODES.flatMap((mode) =>
     results[mode].filter((r) => !r.pass).map((r) => ({ mode, ...r })),
   );
 
   console.log(
-    `Wrote ${TOKEN_FILE_NAMES.length} files to packages/tokens/tokens from base ${base.hue},${base.chroma} · accent ${accent.l},${accent.c},${accent.h} · contrast ${contrast}\n`,
+    `Wrote ${TOKEN_FILE_NAMES.length} files to packages/tokens/tokens from ${describeInputs(theme.inputs)}\n`,
   );
-  console.log(`         ${columns.map((c) => c.padEnd(10)).join("")}`);
-  for (const mode of MODES) console.log(`  ${mode.padEnd(7)}${swatches(theme[mode]).join("")}`);
+  console.log(`  ${"".padEnd(24)}${MODES.map((mode) => mode.padEnd(10)).join("")}`);
+  for (const column of columns) {
+    const colors = MODES.map((mode) => theme[mode].semantic[column].hex.padEnd(10));
+    console.log(`  ${column.padEnd(24)}${colors.join("")}`);
+  }
   console.log("\nLowest WCAG 2.1 contrast per group, sRGB or P3 (APCA Lc for information):");
   for (const mode of MODES) console.log(`  ${mode.padEnd(7)}${contrastLine(results[mode])}`);
   console.log(

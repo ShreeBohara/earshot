@@ -22,10 +22,10 @@ export function StartCard({
   return (
     <Link
       href={href}
-      className="group flex flex-col gap-3 rounded-xl border bg-card p-5 text-card-foreground outline-none transition-colors duration-200 hover:border-foreground/25 focus-visible:focus-ring motion-reduce:transition-none"
+      className="group flex flex-col gap-3 plate p-5 outline-none transition-colors duration-200 hover:border-foreground focus-visible:focus-ring motion-reduce:transition-none"
     >
       <Icon aria-hidden="true" className="size-5 text-muted-foreground" />
-      <Heading className="font-medium text-base">{title}</Heading>
+      <Heading className="headline text-2xl">{title}</Heading>
       <p className="text-pretty text-muted-foreground text-sm">{children}</p>
       <span className="mt-auto inline-flex items-center gap-1 pt-2 font-medium text-sm">
         {action}

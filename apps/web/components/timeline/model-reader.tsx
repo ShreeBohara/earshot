@@ -128,7 +128,7 @@ export function useModelReader(scripted: boolean) {
 export type ModelReader = ReturnType<typeof useModelReader>;
 
 const control =
-  "mt-1 block min-h-10 w-full rounded-lg border bg-background px-3 py-2 text-base focus-visible:focus-ring";
+  "mt-1 block min-h-10 w-full rounded-lg border-2 border-input bg-transparent px-3 py-2 text-base focus-visible:focus-ring";
 
 /** The model picker, or why there's none. */
 export function ModelPicker({ reader }: { reader: ModelReader }) {
@@ -234,10 +234,7 @@ function AnswerView({ view }: { view: ModelAnswerView }) {
       {view.kind === "answered" && view.citations.length > 0 && (
         <ol className="grid gap-3" aria-label="Quoted evidence">
           {view.citations.map((citation) => (
-            <li
-              key={citation.sourceId}
-              className="grid gap-1 rounded-md border-l-2 border-state-proposed-border p-3"
-            >
+            <li key={citation.sourceId} className="grid gap-1 border-cord border-s-4 ps-3">
               <p className="break-words leading-relaxed">“{citation.quote}”</p>
               <p className="flex flex-wrap items-center gap-x-2 text-muted-foreground text-sm">
                 <time dateTime={citation.recordedAt}>{citation.when}</time>

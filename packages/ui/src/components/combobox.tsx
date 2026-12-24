@@ -16,11 +16,11 @@ function ComboboxInput({ className, ...props }: ComboboxPrimitive.Input.Props) {
     <div className="relative" data-slot="combobox-field">
       <SearchIcon
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 start-2.5 my-auto size-4 text-muted-foreground"
+        className="pointer-events-none absolute inset-y-0 start-3 my-auto size-4 text-muted-foreground"
       />
       <ComboboxPrimitive.Input
         data-slot="combobox-input"
-        className={cn(inputClassName, "ps-8.5", className)}
+        className={cn(inputClassName, "ps-9", className)}
         {...props}
       />
     </div>
@@ -44,7 +44,7 @@ function ComboboxContent({
         <ComboboxPrimitive.Popup
           data-slot="combobox-content"
           className={cn(
-            "flex max-h-[min(20rem,var(--available-height))] w-(--anchor-width) max-w-(--available-width) origin-(--transform-origin) flex-col overflow-hidden rounded-lg bg-popover text-sm text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-none duration-100 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
+            "flex max-h-[min(20rem,var(--available-height))] w-(--anchor-width) max-w-(--available-width) origin-(--transform-origin) flex-col overflow-hidden rounded-lg border border-foreground/15 bg-popover text-sm text-popover-foreground shadow-md outline-none duration-100 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
             // Movement only when the user hasn't asked for reduced motion; otherwise just the fade.
             "motion-safe:data-open:zoom-in-95 motion-safe:data-closed:zoom-out-95",
             className,

@@ -2,6 +2,7 @@ import { getCloudflareContext } from "@opennextjs/cloudflare";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { Wordmark } from "@/components/wordmark";
 import { type AuthConfig, MODE, readAuthConfig, socialProviderIds } from "@/lib/auth/config";
 import { NOT_INVITED } from "@/lib/auth/invites";
 import { safeNextPath } from "@/lib/auth/redirects";
@@ -76,15 +77,10 @@ export default async function SignInPage({ searchParams }: { searchParams: Searc
       className="mx-auto flex min-h-svh w-full max-w-sm flex-col justify-center gap-8 px-6 py-16"
     >
       <header className="flex flex-col gap-3">
-        <Link
-          href="/"
-          className="w-fit rounded-sm font-mono text-muted-foreground text-xs uppercase tracking-wider outline-none hover:text-foreground focus-visible:focus-ring"
-        >
-          Earshot
+        <Link href="/" className="mb-3 w-fit rounded-sm outline-none focus-visible:focus-ring">
+          <Wordmark />
         </Link>
-        <h1 className="font-serif text-5xl tracking-tight">
-          {reauth ? "Confirm it’s you" : "Sign in"}
-        </h1>
+        <h1 className="headline text-5xl">{reauth ? "Confirm it’s you" : "Sign in"}</h1>
         <p className="text-pretty text-muted-foreground">
           {reauth
             ? "Deleting your account, adding a passkey, and changing your approval policy need a recent sign-in. Sign in again to continue."

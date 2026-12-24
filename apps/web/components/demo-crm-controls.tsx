@@ -28,14 +28,14 @@ export function DemoCrmStartCard({ counts, loaded }: { counts: DemoCrmCounts; lo
   return (
     <section
       aria-labelledby="demo-crm-start"
-      className="flex flex-col gap-4 rounded-xl border bg-card p-5 text-card-foreground sm:flex-row sm:items-center"
+      className="flex flex-col gap-4 plate p-5 sm:flex-row sm:items-center"
     >
       <DatabaseIcon
         aria-hidden="true"
         className="size-5 shrink-0 text-muted-foreground sm:mt-0.5 sm:self-start"
       />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <h2 id="demo-crm-start" className="font-medium text-base">
+        <h2 id="demo-crm-start" className="headline text-2xl">
           Load the demo CRM
         </h2>
         <p className="text-pretty text-muted-foreground text-sm">
@@ -104,9 +104,9 @@ export function DemoCrmSettings({ loaded, total }: { loaded: number; total: numb
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-3 rounded-lg border px-4 py-3">
+      <div className="plate flex flex-wrap items-center gap-3 px-5 py-4">
         {state.pill}
-        <p className="min-w-0 flex-1 text-muted-foreground text-sm">{state.text}</p>
+        <p className="min-w-0 flex-1 basis-60 text-muted-foreground text-sm">{state.text}</p>
         <div className="flex flex-wrap items-center gap-2">
           {loaded < total && (
             <Button

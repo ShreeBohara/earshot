@@ -192,17 +192,17 @@ export function AccountsList({
   return (
     <div className="flex flex-col gap-8">
       <header className="flex flex-col gap-2">
-        <h1 className="font-serif text-4xl tracking-tight">{ACCOUNTS_COPY.title}</h1>
+        <h1 className="headline text-4xl sm:text-5xl">{ACCOUNTS_COPY.title}</h1>
         <p className="max-w-prose text-pretty text-muted-foreground">{ACCOUNTS_COPY.description}</p>
       </header>
 
       {list.accounts.length === 0 ? (
         <section
           aria-labelledby={`${id}-empty`}
-          className="flex flex-col gap-3 rounded-xl border border-dashed p-6"
+          className="flex flex-col gap-3 recess p-6"
           data-slot="accounts-empty"
         >
-          <h2 id={`${id}-empty`} className="font-medium text-base">
+          <h2 id={`${id}-empty`} className="headline text-2xl">
             {ACCOUNTS_COPY.emptyTitle}
           </h2>
           <p className="max-w-prose text-pretty text-muted-foreground text-sm">
@@ -216,10 +216,7 @@ export function AccountsList({
             Companies
           </h2>
           {!anyDebriefs ? (
-            <div
-              className="flex flex-col gap-3 rounded-xl border border-dashed p-4"
-              data-slot="accounts-start"
-            >
+            <div className="flex flex-col gap-3 recess p-4" data-slot="accounts-start">
               <p className="max-w-prose text-pretty text-muted-foreground text-sm">
                 None of your debriefs is about these accounts yet. Load months of sample debriefs on
                 four of them, or debrief a call.
@@ -264,7 +261,7 @@ export function AccountsList({
           </p>
           {none ? (
             <p
-              className="rounded-xl border border-dashed p-6 text-center text-muted-foreground text-sm"
+              className="recess p-6 text-center text-muted-foreground text-sm"
               data-slot="accounts-none"
             >
               {noMatches(query)}
@@ -280,10 +277,7 @@ export function AccountsList({
                 <span>Last debrief</span>
                 <span className="text-end">Debriefs</span>
               </div>
-              <ul
-                aria-labelledby={`${id}-heading`}
-                className="flex flex-col gap-1 rounded-xl border bg-card p-1 text-card-foreground"
-              >
+              <ul aria-labelledby={`${id}-heading`} className="flex flex-col gap-1 plate p-1">
                 {shown.map((row) => (
                   <AccountRowLink key={row.id} row={row} />
                 ))}
@@ -299,10 +293,7 @@ export function AccountsList({
               <h3 id={`${id}-more`} className="px-4 font-medium text-sm">
                 {ACCOUNTS_COPY.moreMatches}
               </h3>
-              <ul
-                aria-labelledby={`${id}-more`}
-                className="flex flex-col gap-1 rounded-xl border bg-card p-1 text-card-foreground"
-              >
+              <ul aria-labelledby={`${id}-more`} className="flex flex-col gap-1 plate p-1">
                 {extras.map((match) => (
                   <MatchRowLink key={match.id} match={match} />
                 ))}

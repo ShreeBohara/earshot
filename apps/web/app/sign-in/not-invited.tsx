@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { linkButton } from "@/components/link-button";
+import { Wordmark } from "@/components/wordmark";
 import { signInPath } from "@/lib/auth/redirects";
 
 /**
@@ -13,13 +14,10 @@ export function NotInvited({ next }: { next: string }) {
       className="mx-auto flex min-h-svh w-full max-w-sm flex-col justify-center gap-8 px-6 py-16"
     >
       <header className="flex flex-col gap-3">
-        <Link
-          href="/"
-          className="w-fit rounded-sm font-mono text-muted-foreground text-xs uppercase tracking-wider outline-none hover:text-foreground focus-visible:focus-ring"
-        >
-          Earshot
+        <Link href="/" className="mb-3 w-fit rounded-sm outline-none focus-visible:focus-ring">
+          <Wordmark />
         </Link>
-        <h1 className="text-balance font-serif text-5xl tracking-tight">Invite-only for now</h1>
+        <h1 className="headline text-5xl">Invite-only for now</h1>
         <p className="text-pretty text-muted-foreground">
           That email address isn’t on the invite list, so we didn’t create an account. If you have
           an invitation or an account at another address, sign in with that one.

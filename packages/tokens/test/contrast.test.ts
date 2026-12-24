@@ -1,20 +1,34 @@
 import Color from "colorjs.io";
 import { describe, expect, it } from "vitest";
-import { isWideGamut, MODES, type SemanticName, STATE_NAMES, type Swatch } from "../src";
+import {
+  CONTRAST_PAIRS,
+  isWideGamut,
+  MODES,
+  type SemanticName,
+  STATE_NAMES,
+  type Swatch,
+} from "../src";
 import { p3Css } from "../src/color";
 import { INPUT_SET_NAMES, themeFor } from "./inputs";
 
-// The spec's table: 4.5:1 for text (WCAG 1.4.3), 3:1 for non-text UI (WCAG 1.4.11).
-const PAIRS: readonly (readonly [fg: SemanticName, bg: SemanticName, min: number])[] = [
-  ...(["text", "text-muted"] as const).flatMap((fg) =>
-    (["bg", "surface", "surface-raised"] as const).map((bg) => [fg, bg, 4.5] as const),
-  ),
+// Spelled out again rather than read from CONTRAST_PAIRS: 4.5:1 for text (WCAG 1.4.3), 3:1 for
+// non-text UI (WCAG 1.4.11), each on everything it can sit on.
+type Pair = readonly [fg: SemanticName, bg: SemanticName, min: number];
+const everywhere = (fg: SemanticName, min: number): Pair[] =>
+  (["bg", "surface", "surface-raised", "quiet", "well"] as const).map((bg) => [fg, bg, min]);
+const PAIRS: readonly Pair[] = [
+  ...everywhere("text", 4.5),
+  ...everywhere("text-muted", 4.5),
   ["on-accent", "accent", 4.5],
-  ...STATE_NAMES.map((state) => [`state-${state}-text`, `state-${state}-bg`, 4.5] as const),
-  ...STATE_NAMES.map((state) => [`state-${state}-text`, "bg", 4.5] as const),
-  ["border-strong", "bg", 3],
-  ["focus-ring", "bg", 3],
-  ...STATE_NAMES.map((state) => [`state-${state}-solid`, "bg", 3] as const),
+  ["on-accent", "accent-hover", 4.5],
+  ...everywhere("border-strong", 3),
+  ...everywhere("focus-ring", 3),
+  ...everywhere("cord", 3),
+  ...STATE_NAMES.flatMap((state): Pair[] => [
+    [`state-${state}-text`, `state-${state}-bg`, 4.5],
+    ...everywhere(`state-${state}-text`, 4.5),
+    ...everywhere(`state-${state}-solid`, 3),
+  ]),
 ];
 
 const cases = INPUT_SET_NAMES.flatMap((set) =>
@@ -47,14 +61,22 @@ describe("WCAG 2.1 contrast, computed with colorjs.io", () => {
 
 describe("how shadcn uses the aliases", () => {
   // shadcn's destructive variants put `text-destructive` on `bg-destructive/10`: the text color
-  // at 10% opacity over the page, which Tailwind composites in sRGB.
+  // at 10% opacity over what's behind it, which Tailwind composites in sRGB.
   it.for(INPUT_SET_NAMES.flatMap((set) => MODES.map((mode) => ({ set, mode }))))(
     "$set · $mode · destructive text on its own 10% tint ≥ 4.5:1",
     ({ set, mode }) => {
-      const theme = themeFor(set)[mode];
-      const text = onSrgb(theme.semantic["state-failed-text"]);
-      const tint = onSrgb(theme.semantic.bg).mix(text, 0.1, { space: "srgb", outputSpace: "srgb" });
-      expect(text.contrast(tint, "WCAG21")).toBeGreaterThanOrEqual(4.5);
+      const { semantic } = themeFor(set)[mode];
+      const text = onSrgb(semantic["state-failed-text"]);
+      for (const surface of ["bg", "surface"] as const) {
+        const mix = { space: "srgb", outputSpace: "srgb" } as const;
+        const tint = onSrgb(semantic[surface]).mix(text, 0.1, mix);
+        expect(text.contrast(tint, "WCAG21"), surface).toBeGreaterThanOrEqual(4.5);
+      }
     },
   );
+});
+
+it("the `theme` command checks the same pairs", () => {
+  const listed = CONTRAST_PAIRS.map(({ fg, bg, min }) => `${fg} on ${bg} ${min}`);
+  expect(listed.sort()).toEqual(PAIRS.map(([fg, bg, min]) => `${fg} on ${bg} ${min}`).sort());
 });

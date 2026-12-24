@@ -9,6 +9,33 @@
  */
 @import "@earshot/tokens/tokens.css";
 
+/*
+ * The letters most pages never show. A browser fetches a file only when the page has one of its
+ * characters. The basic letters come from the host: app/fonts.ts in the web app, preview.css in
+ * Storybook. How the files are made: ../fonts/README.md.
+ */
+@font-face {
+  font-family: "Instrument Sans Accents";
+  src: url("../fonts/instrument-sans-accents.woff2") format("woff2");
+  font-weight: 400 700;
+  font-stretch: 75% 100%;
+  font-display: swap;
+  unicode-range:
+    U+00A1-00A2, U+00A4-00A8, U+00AA-00AC, U+00AE-00B6, U+00B8-00D6, U+00D8-00FF, U+0131,
+    U+0152-0153;
+}
+@font-face {
+  font-family: "Instrument Sans Accents";
+  src: url("../fonts/instrument-sans-extended.woff2") format("woff2");
+  font-weight: 400 700;
+  font-stretch: 75% 100%;
+  font-display: swap;
+  unicode-range:
+    U+0100-0130, U+0132-0151, U+0154-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
+    U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C0,
+    U+2C60-2C7F, U+A720-A7FF;
+}
+
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 /* The web app's components, for Storybook (the app's own build finds them by itself). From
  * src/styles/, the repository's apps/ is four levels up; three pointed at packages/apps, which
@@ -17,7 +44,43 @@
 @source "../**/*.{ts,tsx}";
 
 @theme inline {
-  --font-heading: var(--font-sans);
+  /* The accents come first: their unicode-range hands every other character to the next font. */
+  --font-sans: "Instrument Sans Accents", var(--font-basic);
+  --font-mono: var(--es-font-mono);
+  --font-weight-normal: var(--es-font-weight-regular);
+  --font-weight-medium: var(--es-font-weight-medium);
+  --font-weight-semibold: var(--es-font-weight-medium);
+  --font-weight-bold: var(--es-font-weight-bold);
+  --text-xs: var(--es-font-size-13);
+  --text-xs--line-height: var(--es-font-line-height-13);
+  --text-sm: var(--es-font-size-15);
+  --text-sm--line-height: var(--es-font-line-height-15);
+  --text-base: var(--es-font-size-17);
+  --text-base--line-height: var(--es-font-line-height-17);
+  --text-lg: var(--es-font-size-19);
+  --text-lg--line-height: var(--es-font-line-height-19);
+  --text-xl: var(--es-font-size-21);
+  --text-xl--line-height: var(--es-font-line-height-21);
+  --text-2xl: var(--es-font-size-24);
+  --text-2xl--line-height: var(--es-font-line-height-24);
+  --text-3xl: var(--es-font-size-30);
+  --text-3xl--line-height: var(--es-font-line-height-30);
+  --text-3xl--letter-spacing: var(--es-font-tracking-30);
+  --text-4xl: var(--es-font-size-36);
+  --text-4xl--line-height: var(--es-font-line-height-36);
+  --text-4xl--letter-spacing: var(--es-font-tracking-36);
+  --text-5xl: var(--es-font-size-48);
+  --text-5xl--line-height: var(--es-font-line-height-48);
+  --text-5xl--letter-spacing: var(--es-font-tracking-48);
+  --text-6xl: var(--es-font-size-60);
+  --text-6xl--line-height: var(--es-font-line-height-60);
+  --text-6xl--letter-spacing: var(--es-font-tracking-60);
+  --text-7xl: var(--es-font-size-72);
+  --text-7xl--line-height: var(--es-font-line-height-72);
+  --text-7xl--letter-spacing: var(--es-font-tracking-72);
+  --text-8xl: var(--es-font-size-96);
+  --text-8xl--line-height: var(--es-font-line-height-96);
+  --text-8xl--letter-spacing: var(--es-font-tracking-96);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -36,9 +99,13 @@
   --color-card: var(--card);
   --color-foreground: var(--foreground);
   --color-background: var(--background);
+  /* Sunk into the page or a plate: sockets and tracks. */
+  --color-well: var(--es-well);
+  /* The cord's red. It says "these words caused this" and nothing else (docs/adr/0081). */
+  --color-cord: var(--es-cord);
   /*
-   * Earshot's four states. The token tests guarantee `text` is at least 4.5:1 on `bg`, and
-   * `solid` and `border` at least 3:1 on the page background.
+   * Earshot's four states. The token tests guarantee `text` is at least 4.5:1 and `solid` at least
+   * 3:1 on every surface.
    */
   --color-state-proposed: var(--es-state-proposed-solid);
   --color-state-proposed-bg: var(--es-state-proposed-bg);
@@ -56,37 +123,75 @@
   --color-state-failed-bg: var(--es-state-failed-bg);
   --color-state-failed-border: var(--es-state-failed-border);
   --color-state-failed-text: var(--es-state-failed-text);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
-  --font-sans: var(--font-sans);
-  --font-mono: var(--font-mono);
-  --font-serif: var(--font-serif);
-}
-
-:root {
-  /* shadcn's radius scale, anchored on the token radius (10px). */
-  --radius: var(--es-radius-lg);
+  --radius-sm: var(--es-radius-sm);
+  --radius-md: var(--es-radius-md);
+  --radius-lg: var(--es-radius-lg);
+  --radius-xl: var(--es-radius-xl);
+  --radius-2xl: var(--es-radius-2xl);
+  --radius-4xl: var(--es-radius-full);
+  /* What floats over the page. A plate that lies on it is the `plate` utility below. */
+  --shadow-md: var(--es-elevation-2);
+  --shadow-lg: var(--es-elevation-2);
 }
 
 /*
- * The focus indicator every interactive component uses (`focus-visible:focus-ring`): a 2px ring
- * in --ring (the token focus ring, at least 3:1 on the page in both themes), offset 2px so it
- * sits on the page background. An outline rather than a box-shadow, so it survives forced colors.
+ * A plate: what you read and work on, lying on the page, with a hard edge below it instead of an
+ * outline. The border is there for forced colors, which drop shadows and fills.
+ */
+@utility plate {
+  border-width: 1px;
+  border-color: transparent;
+  border-radius: var(--radius-xl);
+  background-color: var(--card);
+  color: var(--card-foreground);
+  box-shadow: var(--es-elevation-1);
+}
+
+/*
+ * A recess: sunk into the page or a plate, for what is empty, waiting, or aside. It is the color of
+ * a quiet button, so the quiet things inside it take the page's color instead.
+ */
+@utility recess {
+  --secondary: var(--background);
+  --muted: var(--background);
+  --accent: var(--background);
+  border-width: 1px;
+  border-color: transparent;
+  border-radius: var(--radius-lg);
+  background-color: var(--es-quiet);
+}
+
+/* A heading: bold, narrow, and tight. The text size brings its own tracking and line height. */
+@utility headline {
+  font-weight: var(--es-font-weight-bold);
+  font-stretch: calc(var(--es-font-width-heading) * 1%);
+  text-wrap: balance;
+}
+
+/*
+ * The words a change came from, underlined in the cord's red. A text decoration rather than a
+ * background, so it survives forced colors and follows the words across lines.
+ */
+@utility evidence {
+  text-decoration: underline 0.18em var(--es-cord);
+  text-underline-offset: 0.26em;
+  text-decoration-skip-ink: none;
+}
+
+/*
+ * The focus indicator every interactive component uses (`focus-visible:focus-ring`): a 3px ring
+ * in ink, which the token tests hold to at least 3:1 on every surface, offset 2px so it doesn't
+ * merge with an ink button. An outline rather than a box-shadow, so it survives forced colors.
  */
 @utility focus-ring {
-  outline: 2px solid var(--ring);
+  outline: 3px solid var(--ring);
   outline-offset: 2px;
 }
 
 /*
- * The highlighted row of a menu or a list (`data-highlighted:row-highlight`): the same ring, drawn
- * inside the row so its neighbours and the popup's edge can't cover it, over the subtle fill. The
- * ring is what shows it (3:1 on the popup and the fill); the fill alone is near the popup's colour.
+ * The highlighted row of a menu or a list (`data-highlighted:row-highlight`): a ring drawn inside
+ * the row, so its neighbours and the popup's edge can't cover it, over the quiet fill. The ring is
+ * what shows it (3:1 on the popup and the fill); the fill alone is near the popup's color.
  */
 @utility row-highlight {
   background-color: var(--accent);
@@ -99,6 +204,6 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background font-normal text-foreground;
   }
 }

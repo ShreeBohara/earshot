@@ -87,7 +87,7 @@ function FieldHistory({
 function DealFieldCard({ field, currency }: { field: DealFieldView; currency: string | null }) {
   return (
     <div
-      className="flex min-w-0 flex-col gap-1 rounded-xl border bg-card p-4 text-card-foreground"
+      className="flex min-w-0 flex-col gap-1 plate p-4"
       data-slot="deal-field"
       data-field={field.field}
     >
@@ -160,7 +160,7 @@ export function AccountHeader({ account }: { account: AccountHeaderData }) {
           Accounts
         </Link>
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-          <h1 className="min-w-0 break-words font-serif text-4xl tracking-tight">{account.name}</h1>
+          <h1 className="headline min-w-0 break-words text-4xl sm:text-5xl">{account.name}</h1>
           <Link href={captureWithAccount(account.id)} className={linkButton()}>
             <MicIcon aria-hidden="true" data-icon="inline-start" />
             Start a debrief
@@ -193,7 +193,7 @@ export function AccountHeader({ account }: { account: AccountHeaderData }) {
         data-slot="account-deal"
       >
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <h2 id={`${id}-deal`} className="font-medium text-base">
+          <h2 id={`${id}-deal`} className="headline text-2xl">
             {ACCOUNT_COPY.deal}
             {deal ? (
               <span className="font-normal text-muted-foreground"> · {deal.name}</span>

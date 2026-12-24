@@ -40,10 +40,7 @@ export function Requests({ preview }: { preview: WritePreview }) {
       </p>
       <ol className="grid min-w-0 gap-2">
         {preview.requests.map((r, index) => (
-          <li
-            key={`${index}-${r.method}-${r.url}`}
-            className="min-w-0 rounded-lg border bg-muted/40 p-3"
-          >
+          <li key={`${index}-${r.method}-${r.url}`} className="recess min-w-0 p-3">
             <p className="wrap-anywhere font-mono text-xs">
               <strong>{r.method}</strong> {r.url}
             </p>
@@ -75,7 +72,7 @@ export function PreviewControl({ draft, toggle }: PreviewBinding) {
         {draft ? "Close preview" : "Preview the write"}
       </Button>
       {draft && (
-        <div className="grid w-full gap-3 rounded-lg border p-3">
+        <div className="grid w-full gap-3 pt-1">
           <p role="status" className="text-sm">
             {draft.status === "pending"
               ? "Preparing the write preview…"

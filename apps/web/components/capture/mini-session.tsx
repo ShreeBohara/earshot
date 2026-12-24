@@ -62,8 +62,8 @@ export function MiniSession({
       aria-label="Debrief in progress"
       data-slot="mini-session"
       className={cn(
-        "border-t bg-background",
-        fixed && "fixed inset-x-0 bottom-0 z-40 shadow-[0_-1px_12px_rgb(0_0_0/0.06)]",
+        "border-t bg-card text-card-foreground",
+        fixed && "fixed inset-x-0 bottom-0 z-40",
       )}
     >
       <div className="mx-auto flex w-full max-w-5xl items-center gap-3 px-4 py-2 sm:px-6">
@@ -73,10 +73,10 @@ export function MiniSession({
             {allDone ? `All done? · ${status}` : status}
             {account ? ` · ${account}` : null}
           </p>
-          <p className="truncate font-serif text-base">{lastLine ?? "Nothing said yet"}</p>
+          <p className="truncate text-base">{lastLine ?? "Nothing said yet"}</p>
         </div>
         <p className="hidden shrink-0 text-sm sm:block">
-          <span className="font-mono tabular-nums">{proposalCount}</span>{" "}
+          <span className="tabular-nums">{proposalCount}</span>{" "}
           {proposalCount === 1 ? "proposal" : "proposals"}
         </p>
         {suspended ? (

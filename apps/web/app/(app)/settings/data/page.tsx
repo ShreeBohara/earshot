@@ -18,7 +18,7 @@ export default async function DataSettingsPage() {
   return (
     <div className="flex flex-col gap-10">
       <header className="flex flex-col gap-2">
-        <h1 className="font-serif text-4xl tracking-tight">Data</h1>
+        <h1 className="headline text-4xl sm:text-5xl">Data</h1>
         <p className="max-w-prose text-pretty text-muted-foreground">
           Sample data for your workspace. To download everything Earshot stores about you, go to{" "}
           <Link

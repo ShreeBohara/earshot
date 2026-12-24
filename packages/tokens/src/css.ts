@@ -165,8 +165,9 @@ function media(query: string, inner: string | null): string | null {
   return inner === null ? null : `@media ${query} {\n${inner}\n}`;
 }
 
-function describeInputs({ base, accent, contrast }: ThemeInputs): string {
-  return `base ${base.hue},${base.chroma} · accent ${accent.l},${accent.c},${accent.h} · contrast ${contrast}`;
+/** The inputs in one line, for the stylesheet's header and the `theme` command. */
+export function describeInputs({ base, accent, contrast, page }: ThemeInputs): string {
+  return `base ${base.hue},${base.chroma} · accent ${accent.l},${accent.c},${accent.h} · contrast ${contrast} · page ${page.light},${page.dark}`;
 }
 
 /** Reads the inputs both theme files were generated from, and checks that they agree. */
