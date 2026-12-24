@@ -12,10 +12,12 @@ import { DATA_POLICY } from "./policy";
 
 export const POLICY_HEADER = "Content-Security-Policy";
 
-/** What a page could ask the person for. Only Earshot's own pages may, and only the microphone. */
+/**
+ * What a page could ask the person for. Only Earshot's own pages may, and only the microphone.
+ * Bluetooth isn't here: Chrome on Linux doesn't know the name, and logs an error on every page.
+ */
 const PERMISSIONS = [
   "microphone=(self)",
-  "bluetooth=()",
   "camera=()",
   "display-capture=()",
   "geolocation=()",
