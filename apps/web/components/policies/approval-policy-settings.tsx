@@ -41,8 +41,8 @@ function usePassed(deadline: number): boolean {
  * "Auto-approve" switch and the fields that always need review, each with an example; the current
  * version, and who changed it when. Saving needs a sign-in from the last 5 minutes: when the
  * viewer's is older, the page offers "Confirm with your passkey", which signs in again with the
- * account's passkey right here, or an email link (and the other sign-in methods) for an account
- * without one. A change applies from the next debrief.
+ * account's passkey right here, or an email link for an account without one, where the server can
+ * send it. The other sign-in methods are one page away. A change applies from the next debrief.
  */
 export function ApprovalPolicySettings({
   policy,
@@ -56,8 +56,8 @@ export function ApprovalPolicySettings({
   /** Who changed it, in words ("you"); null without a policy. */
   changedBy: string | null;
   stepUp: StepUpState;
-  /** The viewer's address, for the email link that signs them in again. */
-  email: string;
+  /** The viewer's address, for an email link that signs them in again. Null: none can be sent. */
+  email: string | null;
   /** When the server read this, ISO 8601. */
   loadedAt: string;
 }) {
@@ -75,6 +75,7 @@ export function ApprovalPolicySettings({
   const [linkSent, setLinkSent] = useState(false);
   const expired = usePassed(Date.parse(stepUp.endsAt));
   const steppedUp = stepUp.steppedUp && !expired && !needsStepUp;
+  const confirmsHere = stepUp.hasPasskey || email !== null;
   const headingId = useId();
   const idBase = useId();
 
@@ -153,7 +154,7 @@ export function ApprovalPolicySettings({
     const result = await authClient.signIn.passkey();
     setPending(null);
     if (result?.error) {
-      setError(describeAuthError(result.error, "Passkey sign-in didn’t work. Try the email link."));
+      setError(describeAuthError(result.error, "Passkey sign-in didn’t work. Try another way."));
       return;
     }
     setNeedsStepUp(false);
@@ -161,7 +162,7 @@ export function ApprovalPolicySettings({
     router.refresh();
   }
 
-  async function sendLink() {
+  async function sendLink(email: string) {
     setError(null);
     setPending("email");
     const { error: failure } = await authClient.signIn.magicLink({
@@ -214,14 +215,22 @@ export function ApprovalPolicySettings({
                 <KeyRoundIcon aria-hidden="true" />
                 {pending === "passkey" ? "Waiting for your passkey…" : "Confirm with your passkey"}
               </Button>
-            ) : (
-              <Button variant="outline" size="sm" disabled={pending !== null} onClick={sendLink}>
+            ) : email !== null ? (
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={pending !== null}
+                onClick={() => sendLink(email)}
+              >
                 <MailIcon aria-hidden="true" />
                 {pending === "email" ? "Sending…" : "Email me a sign-in link"}
               </Button>
-            )}
-            <Link href={reauthHref(HERE)} className={linkButton({ variant: "ghost", size: "sm" })}>
-              Other ways to sign in
+            ) : null}
+            <Link
+              href={reauthHref(HERE)}
+              className={linkButton({ variant: confirmsHere ? "ghost" : "outline", size: "sm" })}
+            >
+              {confirmsHere ? "Other ways to sign in" : "Sign in again"}
             </Link>
           </div>
           {linkSent ? (

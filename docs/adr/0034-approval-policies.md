@@ -54,7 +54,7 @@ What a policy has to work within:
 - **The rule** (`lib/auth/fresh.ts`): `STEP_UP_SECONDS` is 300 (target), and `isSteppedUp` asks for a sign-in session that began less than 5 minutes ago, by a method other than `unknown`, so the change's audit entry can say how its author signed in. Better Auth sets a session's `createdAt` at sign-in and never moves it (a refresh extends `expiresAt` on the same row), the same field its own fresh check reads.
 - **The page:** while the sign-in is older, Settings → Review's switches are off and it offers:
   - **"Confirm with your passkey"** when the account has one: `authClient.signIn.passkey()` signs in again right there (signed in, Better Auth's options name only this account's passkeys), and the page refreshes with the new sign-in;
-  - **"Email me a sign-in link"** for an account without one: a magic link to the account's own address, back to the page;
+  - **"Email me a sign-in link"** for an account without one, where the server can send email: a magic link to the account's own address, back to the page;
   - **"Other ways to sign in"**: the sign-in-again page (`/sign-in?reauth=1`), with every method the deployment offers.
 - **Accounts that sign in only with GitHub or Google** sign in again there, with that provider, or by an email link to the address the provider gave, whichever the deployment offers (an email link needs Resend outside development). Any recorded method counts.
 

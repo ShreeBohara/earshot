@@ -183,8 +183,7 @@ export function CrmConnections() {
           {needsSignIn && (
             <div className="grid justify-items-start gap-3">
               <p className="text-pretty text-sm">
-                Changing a CRM connection requires a sign-in from the last five minutes. Confirm
-                with your passkey or an email link.
+                Changing a CRM connection requires a sign-in from the last five minutes.
               </p>
               <Link
                 href={reauthHref("/settings/crm")}

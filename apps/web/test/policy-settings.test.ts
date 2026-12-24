@@ -4,7 +4,10 @@ import {
   PROPOSAL_TYPE_FIELDS,
   ProposalTypeV2,
 } from "@earshot/core";
-import { describe, expect, it } from "vitest";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it, vi } from "vitest";
+import { ApprovalPolicySettings } from "@/components/policies/approval-policy-settings";
 import { decisionWords } from "@/lib/inbox/copy";
 import type { InboxProposal } from "@/lib/inbox/types";
 import {
@@ -19,6 +22,47 @@ import {
 
 // Settings → Review's approval policy (Phase 5 WP11 step 4): the switches become rules the writer
 // accepts, and back; and Reviewed's line for an auto-approval names its rule (step 5).
+
+// The router only exists inside a Next.js page.
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh() {} }) }));
+
+describe("confirming it's you before a change", () => {
+  const offered = (hasPasskey: boolean, email: string | null) => {
+    const markup = renderToStaticMarkup(
+      createElement(ApprovalPolicySettings, {
+        policy: null,
+        changedBy: null,
+        stepUp: {
+          steppedUp: false,
+          endsAt: "2026-12-01T10:05:00.000Z",
+          method: "google",
+          hasPasskey,
+        },
+        email,
+        loadedAt: "2026-12-01T11:00:00.000Z",
+      }),
+    );
+    const [, section = ""] = markup.split('data-slot="step-up"');
+    const [box = ""] = section.split("</section>");
+    return [...box.matchAll(/<(button|a) .*?<\/\1>/g)].map(([tag]) =>
+      tag.replace(/<[^>]*>/g, "").trim(),
+    );
+  };
+
+  it("offers only what this server and this account can do", () => {
+    expect(offered(true, "rep@example.com")).toEqual([
+      "Confirm with your passkey",
+      "Other ways to sign in",
+    ]);
+    expect(offered(false, "rep@example.com")).toEqual([
+      "Email me a sign-in link",
+      "Other ways to sign in",
+    ]);
+    // A server that signs people in with Google and sends no email.
+    expect(offered(true, null)).toEqual(["Confirm with your passkey", "Other ways to sign in"]);
+    expect(offered(false, null)).toEqual(["Sign in again"]);
+  });
+});
 
 describe("the policy's switches", () => {
   it("list every proposal type once, and offer only fields a proposal of the type can lack", () => {

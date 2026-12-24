@@ -2,7 +2,13 @@ import { getCloudflareContext } from "@opennextjs/cloudflare";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { type AuthConfig, MODE, readAuthConfig, socialProviderIds } from "@/lib/auth/config";
+import {
+  type AuthConfig,
+  MODE,
+  readAuthConfig,
+  sendsSignInLinks,
+  socialProviderIds,
+} from "@/lib/auth/config";
 import { NOT_INVITED } from "@/lib/auth/invites";
 import { safeNextPath } from "@/lib/auth/redirects";
 import { getViewer } from "@/lib/auth/viewer";
@@ -97,8 +103,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Searc
       <SignInForm
         next={next}
         providers={socialProviderIds(env)}
-        // `next dev` prints links to its terminal; a built bundle needs a provider to send them.
-        emailLinks={Boolean(config?.email) || MODE === "development"}
+        emailLinks={config !== null && sendsSignInLinks(config)}
         initialError={errorMessage(error)}
         devMailHint={config?.email === null && MODE === "development"}
       />

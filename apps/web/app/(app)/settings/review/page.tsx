@@ -1,10 +1,12 @@
 import { readApprovalPolicy, schema } from "@earshot/db";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { eq } from "drizzle-orm";
 import type { Metadata } from "next";
 import { ReviewShortcutsSetting } from "@/components/inbox/review-settings";
 import { ApprovalPolicySettings } from "@/components/policies/approval-policy-settings";
 import { SettingsSection } from "@/components/settings-section";
 import { listPasskeys } from "@/lib/account/queries";
+import { readAuthConfig, sendsSignInLinks } from "@/lib/auth/config";
 import { isSteppedUp, stepUpEndsAt } from "@/lib/auth/fresh";
 import { requireViewer, withViewerTenant } from "@/lib/auth/viewer";
 import { getDb } from "@/lib/db";
@@ -37,6 +39,7 @@ export default async function ReviewSettingsPage() {
       .where(eq(user.id, policy.createdBy));
     author = row?.name.trim() || null;
   }
+  const emailLinks = sendsSignInLinks(readAuthConfig(getCloudflareContext().env));
   const stepUp: StepUpState = {
     steppedUp: isSteppedUp(viewer.session, now),
     endsAt: stepUpEndsAt(viewer.session).toISOString(),
@@ -63,7 +66,7 @@ export default async function ReviewSettingsPage() {
           policy={policy}
           changedBy={policy ? changedBy(policy.createdBy, viewer.user.id, author) : null}
           stepUp={stepUp}
-          email={viewer.user.email}
+          email={emailLinks ? viewer.user.email : null}
           loadedAt={now.toISOString()}
         />
       </SettingsSection>
