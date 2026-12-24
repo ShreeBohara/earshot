@@ -42,7 +42,7 @@ export default async function OnboardingPage() {
           title="Try the replay demo"
           action="Watch the replay"
         >
-          See a recorded debrief become proposals, each field linked to its evidence. No key needed.
+          See a made-up debrief become proposals, each field linked to its evidence. No key needed.
         </StartCard>
       </div>
 

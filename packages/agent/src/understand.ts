@@ -35,7 +35,8 @@
 //
 // A deal stage said in the turn that no deal update carries becomes a question of its own
 // (`withSpokenStage`, ADR-0063), after the model's answer and whatever it was. Before it, a card whose own
-// words say it's another kind is put right (`settleKinds`, ADR-0067).
+// words say it's another kind is put right (`settleKinds`, ADR-0067), and a deal update is held to
+// what its words say of the deal (`settleDeals`, ADR-0077).
 //
 // `unsupported` means one thing everywhere (ADR-0027): the words the model cited don't support
 // what it wrote. A field whose quote isn't in the turn is dropped, and the flag names it; a date,
@@ -77,6 +78,7 @@ import {
 import { foldName, normalizeName } from "@earshot/understanding/names";
 import { DEAL_STAGE_LABELS, type SpokenStage, spokenStages } from "@earshot/understanding/stages";
 import { withNamesAlone } from "./contact-quotes";
+import { settleDeals } from "./deal-changes";
 import { evidenceFor, locateQuote, type QuoteLocation, spanText } from "./evidence";
 import { settleKinds } from "./kinds";
 import { linkedMention, linkerMention, TARGET_KINDS, withRecentLinks } from "./link-context";
@@ -808,6 +810,26 @@ function asStageQuestion(proposal: ProposalDraft, readings: string[]): ProposalD
   };
 }
 
+/** The proposal as a question about its amount, which may be one part of a bigger price. */
+function asPartQuestion(proposal: ProposalDraft): ProposalDraft {
+  const { amount } = proposal.fields;
+  if (amount === undefined || amount.norm?.readings !== undefined) return proposal;
+  return {
+    ...proposal,
+    fields: {
+      ...proposal.fields,
+      amount: { ...amount, norm: { ...amount.norm, readings: [amount.value] } },
+    },
+    riskFlags: [flag("ambiguous_value", "amount"), ...proposal.riskFlags],
+  };
+}
+
+/** The CRM's names for the records a deal update may be about. */
+function dealNames(draft: ToolProposal, ctx: UnderstandContext): string[] {
+  const { target } = resolveTarget(draft, ctx);
+  return recordsOf(target).flatMap((id) => ctx.session.index.byId.get(id)?.entity.name ?? []);
+}
+
 /**
  * Understands a turn's drafts in order, once their kinds are settled, with a question for a stage nobody proposed
  * and a note of a pilot's terms nobody noted. Each proposal sees the others' named records as said in
@@ -817,9 +839,12 @@ export function understandTurn(
   modelDrafts: readonly ToolProposal[],
   ctx: Omit<UnderstandContext, "turnMentions">,
 ): TurnUnderstanding {
-  const settled = settleKinds(modelDrafts, ctx.utterances).map((draft) =>
-    asHeld(withNamesAlone(draft, ctx.utterances), ctx),
+  const { drafts: held, partAmounts } = settleDeals(
+    settleKinds(modelDrafts, ctx.utterances),
+    ctx.utterances,
+    (draft) => dealNames(draft, ctx),
   );
+  const settled = held.map((draft) => asHeld(withNamesAlone(draft, ctx.utterances), ctx));
   const staged = withSpokenStage(settled, ctx);
   const { question } = staged;
   const terms = staged.drafts.length === 0 && pilotNote(ctx.utterances, ctx.session.index);
@@ -833,8 +858,9 @@ export function understandTurn(
       (mention, other): mention is MentionInput => mention !== null && other !== index,
     );
     const seen = { ...ctx, session: { ...ctx.session, recent }, turnMentions };
-    const proposal = understand(draft, seen);
-    if (proposal === null) return;
+    const understood = understand(draft, seen);
+    if (understood === null) return;
+    const proposal = partAmounts.has(draft) ? asPartQuestion(understood) : understood;
     proposals.push(
       question?.draft === draft ? asStageQuestion(proposal, question.readings) : proposal,
     );

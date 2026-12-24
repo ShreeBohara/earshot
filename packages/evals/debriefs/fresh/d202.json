@@ -1,0 +1,90 @@
+{
+  "version": 2,
+  "id": "d202",
+  "title": "Kestral Aero signed this morning; kickoff call booked and a welcome packet to send first",
+  "voice": "am_adam",
+  "callTime": "2026-12-03T14:50:00.000Z",
+  "timeZone": "America/Chicago",
+  "focusEntityId": "co_008",
+  "turns": [
+    {
+      "pauseBeforeMs": 1500,
+      "text": "Kestral signed! Imani sent it back at like seven this morning, so that's closed won, twenty thousand five hundred, done.",
+      "expect": [
+        {
+          "type": "deal_update",
+          "target": {
+            "id": "deal_022",
+            "decision": "linked"
+          },
+          "named": {
+            "quote": "Kestral",
+            "kind": "company"
+          },
+          "fields": {
+            "stage": {
+              "value": "closed won",
+              "quote": "closed won"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "pauseBeforeMs": 1400,
+      "text": "Kickoff call with Imani is Wednesday at ten. I have to get the welcome packet over to her by Tuesday.",
+      "expect": [
+        {
+          "type": "meeting",
+          "target": {
+            "id": "ct_011",
+            "decision": "linked"
+          },
+          "named": {
+            "quote": "Imani",
+            "kind": "contact"
+          },
+          "fields": {
+            "title": {
+              "value": "Kickoff call with Imani",
+              "quote": "Kickoff call with Imani"
+            },
+            "date": {
+              "value": "2026-12-09",
+              "quote": "Wednesday"
+            },
+            "time": {
+              "value": "10:00",
+              "quote": "ten"
+            },
+            "attendees": {
+              "value": "Imani",
+              "quote": "Imani"
+            }
+          }
+        },
+        {
+          "type": "task",
+          "target": {
+            "id": "ct_011",
+            "decision": "linked"
+          },
+          "named": {
+            "quote": "Imani",
+            "kind": "contact"
+          },
+          "fields": {
+            "title": {
+              "value": "Get the welcome packet to Imani",
+              "quote": "get the welcome packet over to her"
+            },
+            "dueDate": {
+              "value": "2026-12-08",
+              "quote": "Tuesday"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

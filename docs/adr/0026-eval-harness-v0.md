@@ -6,7 +6,7 @@ Accepted (2026-11-19). The first half of WP11 built the scripts, the renderer, t
 
 ## Context and problem
 
-Phase 3's gate needs the fake-microphone end-to-end test running in CI (G3), and a latency baseline (G1a in CI, G1b in one live run). ADR-0014 commits to evals first: CI replays recorded model responses, and only an opt-in run uses live keys. The harness has to:
+Phase 3's gate needs the fake-microphone end-to-end test running in CI (G3), and a latency baseline (G1a in CI, G1b in one live run). ADR-0014 commits to evals first: CI replays model answers made in advance, and only an opt-in run uses live keys. The harness has to:
 
 - exercise the real pipeline, from audio in the browser to proposal cards, on fixtures whose correct answer is known;
 - cost $0 in CI, and never touch a real person or company;
@@ -243,6 +243,17 @@ Harness v1 (ADR-0031) builds on this harness rather than replacing it:
 ## Amendment: a job title's capitals don't count (2026-12-22)
 
 Haiku often writes "Head of operations" where the label says "head of operations". A CRM takes either, but it scored as a wrong card, up to 2 in a round, and made some prompt rules look worse than they are. `sameKeyField` now ignores a contact title's capitals, and nothing else about it, for the quick check, the live eval and the 200 debriefs. A stage is still compared as the CRM's mapping reads it, and every other key field exactly. Run B's saved scores and the 200 debriefs' metrics don't change.
+
+## Amendment: 16 debriefs nobody tunes on (2026-12-23)
+
+`next` had been tuned on and `holdout` was about to be, so neither could still show how good the cards are on debriefs Earshot wasn't fitted to. `d201` to `d216` are two sets of eight, `fresh-a` and `fresh-b`, for one final check each.
+
+- **Nobody who wrote or labelled them had seen Earshot's prompt, rules or results.** One subagent wrote the texts from the format, two old scripts, the demo CRM and a paragraph on what Earshot is for. Two others each labelled them alone, by [the same written rules](../../packages/evals/debriefs/fresh/LABELS.md). Where they differed, or both saw two fair readings, the sentence was changed and both labelled it again.
+- **All three were the same model,** so where the two agree they may share a habit. The rules are what a person can check them by. They were written before any text, and three points were made clearer after the first reading.
+- **The split is by place,** odd and even ids, fixed before the texts were written.
+- **Text only.** They have no recorded answers and no audio, so they're outside `DEBRIEFS` and the 200, CI's evals don't change, and the spoken run's budget guard refuses them.
+- **Ids start at `d201`,** since the generated debriefs hold `d031` to `d200`.
+- **The report warns,** as for `holdout`. After a set's check, whatever is changed because of it puts its ids in `TUNED_SCRIPTS`.
 
 ## More information
 

@@ -17,7 +17,7 @@ Voice models and prices change every few months, and word error rate does not pr
 
 Measure every prompt or model change, and gate merges on the result.
 
-- **Phase 3:** eval harness v0, with 30 synthetic debriefs fed to Chrome's fake microphone. CI replays recorded model responses, and only a nightly job uses a live key.
+- **Phase 3:** eval harness v0, with 30 synthetic debriefs fed to Chrome's fake microphone. CI replays model answers made in advance, and only a nightly job uses a live key. (This said "recorded" until December 23, 2026. No model gave these answers: they're built from what each debrief should lead to, so they test everything around the model, and not the model. See [ADR-0026](0026-eval-harness-v0.md) and [ADR-0031](0031-eval-harness-v1.md).)
 - **Phase 4:** harness v1, with 200 synthetic debriefs. A 30-sample smoke eval runs in CI on any PR that touches prompts or agent code, with a budget guard. A regression of more than 3 points blocks the merge.
 - **Phase 8:** CRM-Capture-Bench, with a real, consented split reported next to the synthetic one.
 

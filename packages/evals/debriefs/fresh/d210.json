@@ -1,0 +1,67 @@
+{
+  "version": 2,
+  "id": "d210",
+  "title": "Northwind Labs has a real problem but no budget until January; the next step is reaching the head of finance",
+  "voice": "am_adam",
+  "callTime": "2026-12-15T22:10:00.000Z",
+  "timeZone": "America/New_York",
+  "focusEntityId": "co_021",
+  "turns": [
+    {
+      "pauseBeforeMs": 1500,
+      "text": "This is for Northwind Labs, the biotech, not Northwind Logistics, and yes, I know there's a Whitaker at both. This was Jon, J-O-N, the office manager. I get that wrong every single time.",
+      "expect": []
+    },
+    {
+      "pauseBeforeMs": 1400,
+      "text": "So Jon and Zoey Park have a freezer inventory audit in, what did he say, March, and last year it took them nine days. Nine days, with clipboards. Zoey said she'd happily pay for something that gets it down to two. There's no budget line for it yet, though. Ayesha Khan does the budget in January.",
+      "expect": [
+        {
+          "type": "note",
+          "target": {
+            "id": "co_021",
+            "decision": "linked"
+          },
+          "fields": {
+            "body": {
+              "value": "They have a freezer inventory audit in March that took nine days last year; Zoey would pay for something that gets it to two. No budget line yet; Ayesha Khan does the budget in January.",
+              "quote": "Jon and Zoey Park have a freezer inventory audit in, what did he say, March, and last year it took them nine days. Nine days, with clipboards. Zoey said she'd happily pay for something that gets it down to two. There's no budget line for it yet, though. Ayesha Khan does the budget in January"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "pauseBeforeMs": 1600,
+      "text": "What I'd like is to get in front of Ayesha the week of January 11th. Haven't booked anything. So that's a job for me, email Ayesha Khan by Friday and ask for half an hour.",
+      "expect": [
+        {
+          "type": "task",
+          "target": {
+            "id": "ct_042",
+            "decision": "linked"
+          },
+          "named": {
+            "quote": "Ayesha Khan",
+            "kind": "contact"
+          },
+          "fields": {
+            "title": {
+              "value": "Email Ayesha Khan and ask for half an hour the week of January 11th",
+              "quote": "email Ayesha Khan by Friday and ask for half an hour"
+            },
+            "dueDate": {
+              "value": "2026-12-18",
+              "quote": "Friday"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "pauseBeforeMs": 1300,
+      "text": "They gave me the lab tour as well. I had to wear the little booties. I looked ridiculous.",
+      "expect": []
+    }
+  ]
+}

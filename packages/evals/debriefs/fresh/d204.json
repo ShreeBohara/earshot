@@ -1,0 +1,21 @@
+{
+  "version": 2,
+  "id": "d204",
+  "title": "A wasted trip to Harborview Health: the contact was out sick and there is nothing to record",
+  "voice": "bm_george",
+  "callTime": "2026-12-11T20:10:00.000Z",
+  "timeZone": "America/Chicago",
+  "focusEntityId": "co_001",
+  "turns": [
+    {
+      "pauseBeforeMs": 1500,
+      "text": "Yeah, so, Harborview Health. I drove all the way out there without calling ahead, which is on me, and Odette was out. I sat in the lobby for twenty-five minutes next to a fish tank.",
+      "expect": []
+    },
+    {
+      "pauseBeforeMs": 1400,
+      "text": "Nothing to write up, really. I left a box of those caramel things at the front desk. Traffic's a mess, by the way, there's a truck on its side and everybody has to slow down and have a look.",
+      "expect": []
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "version": 2,
+  "id": "d211",
+  "title": "Summit Peak Capital moves a meeting, and the person who cares about price is joining",
+  "voice": "bf_emma",
+  "callTime": "2027-01-29T15:25:00.000Z",
+  "timeZone": "America/Chicago",
+  "focusEntityId": "co_024",
+  "turns": [
+    {
+      "pauseBeforeMs": 1500,
+      "text": "Tomas Berg at Summit Peak can't do Monday. We've moved it to Wednesday the, hang on, the third, at three thirty, same place, their conference room up on eleven.",
+      "expect": [
+        {
+          "type": "meeting",
+          "target": {
+            "id": "ct_030",
+            "decision": "linked"
+          },
+          "named": {
+            "quote": "Tomas Berg",
+            "kind": "contact",
+            "company": "Summit Peak"
+          },
+          "fields": {
+            "title": {
+              "value": "Meeting with Tomas Berg in their conference room on eleven",
+              "quote": "Tomas Berg at Summit Peak can't do Monday. We've moved it"
+            },
+            "date": {
+              "value": "2027-02-03",
+              "quote": "the third"
+            },
+            "time": {
+              "value": "15:30",
+              "quote": "three thirty"
+            },
+            "attendees": {
+              "value": "Tomas Berg",
+              "quote": "Tomas Berg"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "pauseBeforeMs": 1400,
+      "text": "Owen Petrov's coming to that one too, and he's all about price. So I should have the three-year numbers ready for him when I walk in there.",
+      "expect": [
+        {
+          "type": "note",
+          "target": {
+            "id": "ct_034",
+            "decision": "linked"
+          },
+          "named": {
+            "quote": "Owen Petrov",
+            "kind": "contact"
+          },
+          "fields": {
+            "body": {
+              "value": "Owen Petrov is coming to the meeting too, and he's all about price.",
+              "quote": "Owen Petrov's coming to that one too, and he's all about price"
+            }
+          }
+        },
+        {
+          "type": "task",
+          "target": {
+            "id": "ct_034",
+            "decision": "linked"
+          },
+          "named": {
+            "quote": "Owen Petrov",
+            "kind": "contact"
+          },
+          "fields": {
+            "title": {
+              "value": "Have the three-year numbers ready for Owen Petrov at the meeting",
+              "quote": "have the three-year numbers ready for him"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

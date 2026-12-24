@@ -25,6 +25,15 @@ const usd = (amount: number) => `$${amount.toFixed(4)}`;
 
 run(() => {
   const args = parseArgs(process.argv.slice(2));
+  // Empty means LIVE_SCRIPTS, as EARSHOT_EVAL_SCRIPTS does in a live run.
+  const only = parseLiveScripts(flag(args, "scripts"));
+  // The run would stop at a script with no audio anyway, but only after everything is installed.
+  const silent = only.filter((id) => !DEBRIEFS.some((script) => script.id === id));
+  if (silent.length > 0) {
+    throw new Error(
+      `only the quick check can play ${silent.join(", ")}: no audio is rendered for it`,
+    );
+  }
   const manifestFile = flag(args, "manifest");
   if (!manifestFile) throw new Error("--manifest is required");
   const budget = parseBudget(flag(args, "budget"));
@@ -33,8 +42,6 @@ run(() => {
   if (isStubRender(manifest)) {
     throw new Error("the manifest is --stub tones; a live run needs speech");
   }
-  // Empty means LIVE_SCRIPTS, as EARSHOT_EVAL_SCRIPTS does in a live run.
-  const only = parseLiveScripts(flag(args, "scripts"));
   const fixtures = DEBRIEFS.filter((script) => only.includes(script.id)).map((script) => {
     const entry = manifest.scripts[script.id];
     if (!entry) throw new Error(`the manifest has no WAV for ${script.id}`);

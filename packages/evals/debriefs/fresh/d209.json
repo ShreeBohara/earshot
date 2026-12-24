@@ -1,0 +1,150 @@
+{
+  "version": 2,
+  "id": "d209",
+  "title": "Acmi Dynamics is in legal review with a bigger order and a new phone number; Wright Fabrication wants training",
+  "voice": "af_bella",
+  "callTime": "2027-02-10T17:45:00.000Z",
+  "timeZone": "America/New_York",
+  "focusEntityId": "co_040",
+  "turns": [
+    {
+      "pauseBeforeMs": 1500,
+      "text": "Acmi Dynamics. Donna Lee has the contract, their legal has two redlines, both on liability. Not a big deal. She expects it back from them Friday.",
+      "expect": [
+        {
+          "type": "note",
+          "target": {
+            "id": "co_040",
+            "decision": "linked"
+          },
+          "named": {
+            "quote": "Acmi Dynamics",
+            "kind": "company"
+          },
+          "fields": {
+            "body": {
+              "value": "Donna Lee has the contract; their legal has two redlines, both on liability, and she expects it back from them Friday, February 12.",
+              "quote": "Donna Lee has the contract, their legal has two redlines, both on liability. Not a big deal. She expects it back from them Friday"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "pauseBeforeMs": 1400,
+      "text": "Acmi analytics add-on, change that to sixty-five hundred. They added the second warehouse. Close date stays on the seventeenth.",
+      "expect": [
+        {
+          "type": "deal_update",
+          "target": {
+            "id": "deal_030",
+            "decision": "linked"
+          },
+          "named": {
+            "quote": "Acmi analytics add-on",
+            "kind": "deal",
+            "company": "Acmi"
+          },
+          "fields": {
+            "amount": {
+              "value": 6500,
+              "quote": "sixty-five hundred"
+            }
+          }
+        },
+        {
+          "type": "note",
+          "target": {
+            "id": "co_040",
+            "decision": "linked"
+          },
+          "named": {
+            "quote": "Acmi",
+            "kind": "company"
+          },
+          "fields": {
+            "body": {
+              "value": "They added the second warehouse.",
+              "quote": "They added the second warehouse"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "pauseBeforeMs": 1600,
+      "text": "Hana Underhill has a new number, 555-0163. The old one goes to some guy named Curtis.",
+      "expect": [
+        {
+          "type": "contact",
+          "target": {
+            "id": "ct_061",
+            "decision": "linked"
+          },
+          "fields": {
+            "name": {
+              "value": "Hana Underhill",
+              "quote": "Hana Underhill"
+            },
+            "phone": {
+              "value": "555-0163",
+              "quote": "555-0163"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "pauseBeforeMs": 1300,
+      "text": "Wright Fabrication, practically the same parking lot. Popped in on Nadia Abara. Rollout's finished at both plants, no complaints. We've booked the training session for the new hires, Thursday the twenty-fifth, two to four. Elena Moreau's sitting in. Or was it Odette? One of the two engineering heads, I'd have to check.",
+      "expect": [
+        {
+          "type": "note",
+          "target": {
+            "id": "co_018",
+            "decision": "linked"
+          },
+          "named": {
+            "quote": "Wright Fabrication",
+            "kind": "company"
+          },
+          "fields": {
+            "body": {
+              "value": "The rollout is finished at both plants, with no complaints.",
+              "quote": "Rollout's finished at both plants, no complaints"
+            }
+          }
+        },
+        {
+          "type": "meeting",
+          "target": {
+            "id": "co_018",
+            "decision": "linked"
+          },
+          "named": {
+            "quote": "Wright Fabrication",
+            "kind": "company"
+          },
+          "fields": {
+            "title": {
+              "value": "Training session for the new hires",
+              "quote": "the training session for the new hires"
+            },
+            "date": {
+              "value": "2027-02-25",
+              "quote": "Thursday the twenty-fifth"
+            },
+            "time": {
+              "value": "14:00",
+              "quote": "two to four"
+            },
+            "attendees": {
+              "value": "Elena Moreau or Odette",
+              "quote": "Elena Moreau's sitting in. Or was it Odette"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

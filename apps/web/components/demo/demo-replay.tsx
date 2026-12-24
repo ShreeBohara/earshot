@@ -13,7 +13,6 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { CostMeter } from "@/components/capture/cost-meter";
 import { SessionPanels } from "@/components/capture/session-panels";
 import { clock } from "@/lib/demo";
 import {
@@ -66,11 +65,13 @@ function playLabel(view: ReplayView): string {
 }
 
 /**
- * The recorded session, played over time (spec WP10) through the capture screen's own panels:
- * the transcript fills in as the rep spoke, proposals arrive when they did, then the review
- * marks each one. Play, pause, restart, speed, and skip to the end are buttons; with focus in the
- * controls, `K`, `Home`, `End`, and the speed's digit do the same. "Show the whole session" swaps
- * in the static summary (`wholeSession`, rendered on the server) for readers who'd rather read.
+ * The example session, played over time (spec WP10) through the capture screen's own panels: the
+ * transcript fills in, proposals arrive, then the review marks each one. What the example says it
+ * cost isn't shown, because nobody measured it (lib/demo.ts).
+ *
+ * Play, pause, restart, speed, and skip to the end are buttons; with focus in the controls, `K`,
+ * `Home`, `End`, and the speed's digit do the same. "Show the whole session" swaps in the static
+ * summary (`wholeSession`, rendered on the server) for readers who'd rather read.
  */
 export function DemoReplay({
   log,
@@ -93,8 +94,7 @@ export function DemoReplay({
   useEffect(() => () => driver.dispose(), [driver]);
 
   const activity = useMemo(() => replayActivity(state), [state]);
-  const session = state.projections.session;
-  const sessionEnded = session?.status === "ended";
+  const sessionEnded = state.projections.session?.status === "ended";
   const speeds: readonly ReplaySpeed[] = testSpeed ? [...REPLAY_SPEEDS, TEST_SPEED] : REPLAY_SPEEDS;
   const progress = view.durationMs > 0 ? Math.min(1, view.positionMs / view.durationMs) : 0;
   const PlayPauseIcon = view.status === "playing" ? PauseIcon : PlayIcon;
@@ -140,18 +140,11 @@ export function DemoReplay({
             onKeyDown={onKeyDown}
             className="flex flex-col items-center gap-6 rounded-xl border bg-card p-6 text-card-foreground sm:flex-row sm:items-center"
           >
-            <Orb levels={driver.levels} size={128} label="Microphone level" />
+            <Orb levels={driver.levels} size={128} label="Voice level" />
             <div className="flex w-full min-w-0 flex-1 flex-col gap-3">
-              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                <p role="status" className="font-medium" data-slot="replay-status">
-                  {statusText(view, sessionEnded)}
-                </p>
-                {sessionEnded ? (
-                  <CostMeter costUsd={session?.costUsd ?? state.meter.costUsd} final />
-                ) : state.meter.records > 0 ? (
-                  <CostMeter costUsd={state.meter.costUsd} final={false} />
-                ) : null}
-              </div>
+              <p role="status" className="font-medium" data-slot="replay-status">
+                {statusText(view, sessionEnded)}
+              </p>
               <div
                 data-slot="replay-clock"
                 className="flex items-center gap-3 font-mono text-muted-foreground text-xs tabular-nums"
@@ -224,7 +217,7 @@ export function DemoReplay({
             partial={view.partial}
             activity={activity}
             showReview
-            transcriptEmptyText="Press Play, and the rep’s words appear here as they said them."
+            transcriptEmptyText="Press Play, and the rep’s words appear here."
           />
         </>
       )}
