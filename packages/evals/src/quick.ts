@@ -31,7 +31,7 @@ import type {
 } from "@earshot/core";
 import { type ActualTurn, actualProposal, turnProblems } from "./check";
 import { evalResponse, toolProposal } from "./generate";
-import { GROQ_FREE_PLAN, LIVE_ESTIMATE, SCRIPT_SETS } from "./live";
+import { FINAL_SETS, GROQ_FREE_PLAN, LIVE_ESTIMATE, SCRIPT_SETS } from "./live";
 import {
   insteadOfCall,
   onlyFinishedCalls,
@@ -762,8 +762,6 @@ function repeatCells(repeats: Repeats): string {
     .join(" | ");
 }
 
-const HOLDOUT: ReadonlySet<string> = new Set(SCRIPT_SETS.holdout);
-
 export function quickMarkdown(report: QuickReport, beforeName: string): string {
   const provider: LlmProvider = report.model.startsWith("claude-") ? "anthropic" : "groq";
   const name = provider === "groq" ? "Groq" : "Claude";
@@ -780,6 +778,9 @@ export function quickMarkdown(report: QuickReport, beforeName: string): string {
   const own = scripts.filter(([{ words }]) => words === "script").length;
   const many = counted.length > 1;
   const last = report.runs.at(-1);
+  const kept = FINAL_SETS.filter((set) =>
+    scripts.some(([{ script }]) => SCRIPT_SETS[set].includes(script)),
+  );
   const how = [
     report.effort === null ? "asked as Earshot asks it" : `${report.effort} effort`,
     ...(report.rules === null ? [] : [`with the rules in \`${report.rules}\``]),
@@ -810,12 +811,10 @@ export function quickMarkdown(report: QuickReport, beforeName: string): string {
           "",
           ...(report.stoppedBy ? [`Anthropic said: ${code(report.stoppedBy, 600)}`, ""] : []),
         ]),
-    ...(scripts.some(([{ script }]) => HOLDOUT.has(script))
-      ? [
-          "**Some of these are `holdout` scripts, kept for the final check.** Don't change a prompt or a rule because of what you see here.",
-          "",
-        ]
-      : []),
+    ...kept.flatMap((set) => [
+      `**Some of these are \`${set}\` scripts, kept for the final check.** Don't change a prompt or a rule because of what you see here.`,
+      "",
+    ]),
     "Text only: no speech, no second witness, no recap. Each script's account was open.",
     "",
     ...(own === 0

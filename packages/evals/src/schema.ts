@@ -358,7 +358,7 @@ const DebriefTurnFile = z.strictObject({
 });
 
 const scriptBase = {
-  /** `d001` to `d200`, matching the file name. */
+  /** `d001` to `d216`, matching the file name. */
   id: z.string().regex(/^d\d{3}$/),
   /** A line for people: the account and what happens. */
   title: z.string().min(1).max(120),
@@ -403,7 +403,7 @@ export const DebriefScriptV1 = z
   .superRefine(leadIn);
 export type DebriefScriptV1 = z.infer<typeof DebriefScriptV1>;
 
-/** A script in format v2, as the generator writes d031–d200. */
+/** A script in format v2, as the generator writes d031–d200. The fresh ones (d201–d216) use it too. */
 export const DebriefScriptFile = z
   .strictObject({
     version: z.literal(DEBRIEF_FORMAT_VERSION),

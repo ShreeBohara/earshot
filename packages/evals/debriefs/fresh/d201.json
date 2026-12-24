@@ -1,0 +1,128 @@
+{
+  "version": 2,
+  "id": "d201",
+  "title": "Zenyth Packaging needs more seats, so the deal goes up but its stage stays put; contract promised for after Thanksgiving",
+  "voice": "af_bella",
+  "callTime": "2026-11-24T21:35:00.000Z",
+  "timeZone": "America/New_York",
+  "focusEntityId": "co_002",
+  "turns": [
+    {
+      "pauseBeforeMs": 1500,
+      "text": "Alright, Zenyth. That went better than I thought it would, honestly. Mireille walked me through the new line, the one they put in over the summer, and they're running three shifts on it now, so the starter plan the way we quoted it isn't going to cover them. They want ten more seats.",
+      "expect": [
+        {
+          "type": "note",
+          "target": {
+            "id": "co_002",
+            "decision": "linked"
+          },
+          "named": {
+            "quote": "Zenyth",
+            "kind": "company"
+          },
+          "fields": {
+            "body": {
+              "value": "Zenyth runs three shifts on the new line it put in over the summer, so the starter plan as quoted won't cover them; they want ten more seats.",
+              "quote": "the new line, the one they put in over the summer, and they're running three shifts on it now, so the starter plan the way we quoted it isn't going to cover them. They want ten more seats"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "pauseBeforeMs": 1400,
+      "text": "So the deal goes up. It was forty-one five, it's going to be forty-eight. Forty-eight even, I'm not messing with the pennies. And Tobias in finance has already said yes to that number, so that's, I mean, I'd still leave the stage where it is until the paper goes out.",
+      "expect": [
+        {
+          "type": "deal_update",
+          "target": {
+            "id": "deal_039",
+            "decision": "linked"
+          },
+          "named": {
+            "quote": "the deal",
+            "kind": "deal"
+          },
+          "fields": {
+            "amount": {
+              "value": 48000,
+              "quote": "forty-eight"
+            }
+          }
+        },
+        {
+          "type": "note",
+          "target": {
+            "id": "co_002",
+            "decision": "linked"
+          },
+          "fields": {
+            "body": {
+              "value": "Tobias in finance has already agreed to the $48,000.",
+              "quote": "Tobias in finance has already said yes to that number"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "pauseBeforeMs": 1600,
+      "text": "Paper, right. I told Mateo Quintero he'd have the contract Monday. With the holiday nobody's reading anything before then anyway.",
+      "expect": [
+        {
+          "type": "commitment",
+          "target": {
+            "id": "ct_006",
+            "decision": "linked"
+          },
+          "named": {
+            "quote": "Mateo Quintero",
+            "kind": "contact"
+          },
+          "fields": {
+            "text": {
+              "value": "Get Mateo Quintero the contract by Monday.",
+              "quote": "he'd have the contract Monday"
+            },
+            "counterpart": {
+              "value": "Mateo Quintero",
+              "quote": "Mateo Quintero"
+            },
+            "dueDate": {
+              "value": "2026-11-30",
+              "quote": "Monday"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "pauseBeforeMs": 1300,
+      "text": "Oh, and Mireille asked whether we do anything for the recycling side, you know, tracking the bales. I said I'd find out. No date on it, she's curious, she's not waiting on me.",
+      "expect": [
+        {
+          "type": "commitment",
+          "target": {
+            "id": "ct_013",
+            "decision": "linked"
+          },
+          "named": {
+            "quote": "Mireille",
+            "kind": "contact"
+          },
+          "fields": {
+            "text": {
+              "value": "Find out for Mireille whether we do anything for recycling, such as tracking the bales.",
+              "quote": "whether we do anything for the recycling side, you know, tracking the bales. I said I'd find out"
+            },
+            "counterpart": {
+              "value": "Mireille",
+              "quote": "Mireille"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
