@@ -38,6 +38,41 @@ export function stageReadings(value: string, quote: string): [string, string] | 
 
 const likeness = (a: string, b: string) => Math.max(similarity(a, b), wordSimilarity(a, b));
 
+/** Plain words for a stage, beside its own: enough for a question, never for the stage itself. */
+const PLAIN_WORDS: Readonly<Record<(typeof DEAL_STAGE_LABELS)[number], string>> = {
+  "Appointment scheduled": "meeting booked call",
+  "Qualified to buy": "qualify qualifies budget",
+  "Presentation scheduled": "present presenting demo booked",
+  "Decision maker bought in": "decided approved approves approval backs signed board buy",
+  "Contract sent": "contracts agreement paperwork docusign send sending",
+  "Closed won":
+    "close closing win wins winning sign signs signed signing signature countersigned inked",
+  "Closed lost":
+    "close closing lose loses losing loss dead died declined cancelled canceled passed passing out off no not never cannot isnt arent wont dont didnt",
+};
+/** Words of the stages' names that say nothing of the stage: "agreed to". */
+const SAYS_NOTHING: ReadonlySet<string> = new Set(["to", "in"]);
+/** How alike two words are when one may be the other, misheard: "contact" and "contract". */
+const HEARD_AS = 0.75;
+
+/**
+ * Whether a quote that doesn't say a listed stage still has a word that may mean it: one of the
+ * stage's own, perhaps misheard, or a plain word for it ("they signed"). "It's a go" has none for
+ * "Closed won". True for a stage that isn't listed: there's nothing to hold it to.
+ */
+export function hintsAtStage(value: string, quote: string): boolean {
+  const label = DEAL_STAGE_LABELS.find((stage) => foldName(stage) === foldName(value));
+  if (label === undefined) return true;
+  const words = foldName(quote).split(" ");
+  const plain = new Set(PLAIN_WORDS[label].split(" "));
+  const own = foldName(label)
+    .split(" ")
+    .filter((word) => !SAYS_NOTHING.has(word));
+  return words.some(
+    (word) => plain.has(word) || own.some((name) => similarity(name, word) >= HEARD_AS),
+  );
+}
+
 // ─── Stages the rep said ─────────────────────────────────────────────────────────────────────
 
 /** A listed stage the rep said, as somewhere a deal may have moved to. */

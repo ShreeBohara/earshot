@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { carryingSpans, checkField, type FieldKind } from "../src/faithfulness";
-import { DEAL_STAGE_LABELS, spokenStages, stageReadings } from "../src/stages";
+import { DEAL_STAGE_LABELS, hintsAtStage, spokenStages, stageReadings } from "../src/stages";
 
 const context = {
   turnText: "",
@@ -40,6 +40,29 @@ describe("a deal stage against its quote", () => {
     expect(check("Legal review", "with the lawyers").flags).toEqual([
       { kind: "value_mismatch", field: "stage" },
     ]);
+  });
+});
+
+describe("hintsAtStage", () => {
+  it.each([
+    ["Closed won", "they signed this morning"],
+    ["Closed won", "market closed one"],
+    ["Closed lost", "they aren't going ahead"],
+    ["Contract sent", "the paperwork went out"],
+    ["Contract sent", "contact sent over"],
+    ["Decision maker bought in", "their CFO approved it"],
+    ["Legal review", "with the lawyers"],
+  ])("%s may be what “%s” means", (stage, quote) => {
+    expect(hintsAtStage(stage, quote)).toBe(true);
+  });
+
+  it.each([
+    ["Closed won", "is a go"],
+    ["Closed won", "agreed to it on the phone"],
+    ["Contract sent", "they're happy with the plan"],
+    ["Qualified to buy", "wants to talk again"],
+  ])("%s isn't in “%s”", (stage, quote) => {
+    expect(hintsAtStage(stage, quote)).toBe(false);
   });
 });
 
