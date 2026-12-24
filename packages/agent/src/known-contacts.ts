@@ -140,14 +140,16 @@ function samePerson(card: ProposalDraft, ctx: KnownContactsContext): string | nu
 /** Words that make a company a person's old one: "left Blue Harbor for a startup". */
 const SAYS_LEFT =
   /\b(?:left|leaves?|leaving|former|formerly|previously|ex|quit|went|joins|joining|hired)\b/;
+/** Somewhere else a person may be, once the names the session holds are taken out: "at Quillmark". */
+const ELSEWHERE = /\b(?:at|to|for|with|from|by|join(?:s|ed|ing)?)\s+\p{Lu}/u;
 /** A quote that says "their" for the company named before it. */
 const THEIR = /^(?:their|theirs|they|them)\b/;
 
 /**
  * Whether the words quoted for a card's company say the one the CRM has the person at, though they
  * aren't the name on the card: its short name, "Blue Harbor in Denver, spelled…", or "Their". The
- * turn must name that company, no other the session holds, and no change: a quote that fits badly
- * may be a new employer.
+ * turn must name that company, no other the session holds, nowhere else the person may be, and no
+ * change: a quote that fits badly may be a new employer.
  */
 function saysCompany(
   { target }: ProposalDraft,
@@ -159,7 +161,15 @@ function saysCompany(
   const turn = utterances.map(({ text }) => foldName(text));
   if (turn.some((text) => SAYS_CHANGE.test(text) || SAYS_LEFT.test(text))) return false;
 
-  const companies = companiesSaid(namesSaid(utterances, index))
+  const names = companiesSaid(namesSaid(utterances, index));
+  const unknown = utterances.map(({ text }) =>
+    [person.name, ...names.map((name) => name.text)].reduce(
+      (rest, name) => rest.replaceAll(name, ""),
+      text,
+    ),
+  );
+  if (unknown.some((text) => ELSEWHERE.test(text))) return false;
+  const companies = names
     .flatMap(({ text }) => index.byForm.get(normalizeName(text)) ?? [])
     .filter(({ entity }) => entity.kind === "company");
   if (companies.length === 0) return false;

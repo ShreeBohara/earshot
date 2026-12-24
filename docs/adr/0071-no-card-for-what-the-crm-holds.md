@@ -77,6 +77,7 @@ In one round of a live check, a card that only repeated the CRM got through. Its
 - **The card's company is the one the CRM has the person at.** This was already required.
 - **The quote says that company:** its short name, its name with more words around it, or "their", "they" or "them" with no other name beside it.
 - **The turn names that company, and no other company the session holds.**
+- **Nothing says the person is somewhere else:** no other name after "at", "to", "for", "with", "from", "by" or "joins", even one the CRM doesn't hold.
 - **Nothing in the turn says it's news:** the words for change above, or "left", "former", "joins", "hired" and the like.
 
 Otherwise the card stays, since a quote that doesn't fit may name a new employer. The title, email and phone are compared as before, so a card with anything new on it always stays.

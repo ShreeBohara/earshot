@@ -216,6 +216,15 @@ describe("a company quoted loosely", () => {
       ["Blue Harbor and Tidewater met. Their facilities manager, Erin Vale, came.", "Their"],
       ["Erin Vale, facilities manager, is with Tidewater in Reno.", "Tidewater in Reno"],
       ["Blue Harbor called. Their Quillmark facilities manager is Erin Vale.", "Their Quillmark"],
+      // A new employer the session doesn't hold, outside the quote and with no word for a change.
+      [
+        "Blue Harbor renewed. Their facilities manager, Erin Vale, accepted a role at Quillmark.",
+        "Their",
+      ],
+      [
+        "Blue Harbor in Denver. Erin Vale, facilities manager, goes to Quillmark.",
+        "Blue Harbor in Denver",
+      ],
       // The person's own company isn't named at all.
       ["Quillmark called. Their facilities manager, Erin Vale, came.", "Their"],
       // Words for a change, anywhere in the turn.
