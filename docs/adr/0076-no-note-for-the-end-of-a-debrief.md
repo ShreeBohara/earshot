@@ -35,7 +35,8 @@ Hands-free already knew the phrases that end a debrief ("That's everything"), bu
 
 ## Consequences
 
-- A rep who sums up one customer and goes on to the next sees "All done?" in between. Talking takes it away, as before, but listening now pauses after 10 s of quiet there instead of 60 s.
+- A rep who sums up one customer and goes on to the next sees "All done?" in between. Talking takes it away, as before.
+- Listening still pauses only after 60 s of quiet there. The 10 s are for the whole debrief ("That's everything"): a rep between two customers may think for longer than that, and the next one's first words would be lost.
 - "That's it for Blue Harbor", said alone to mean the customer is lost, makes no note.
 - A customer the CRM doesn't hold, or whose name was misheard, keeps the note.
 - A session started before ADR-0071's `held` field existed keeps every card, these included.

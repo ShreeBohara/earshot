@@ -108,23 +108,28 @@ function isCompany(name: string | undefined, index: LinkIndex | null): boolean {
   );
 }
 
-function ends(clause: string, index: LinkIndex | null): boolean {
+/** What the rep says they're done with: the whole debrief, or one company's part of it. */
+export type DoneWith = "debrief" | "company";
+
+function ends(clause: string, index: LinkIndex | null): DoneWith | null {
   const text = strip(clause);
-  return DONE.has(text.toLowerCase()) || isCompany(DONE_WITH.exec(text)?.[1], index);
+  if (DONE.has(text.toLowerCase())) return "debrief";
+  return isCompany(DONE_WITH.exec(text)?.[1], index) ? "company" : null;
 }
 
 const isQuestion = (text: string) => text.trimEnd().endsWith("?");
 
 /**
- * Whether what was said ends with the rep saying they're done: its last clause is one of the
- * phrases above, give or take an "okay" or a "thanks". A question ("Is that everything?") and a
- * longer sentence ("That's everything she needed") aren't. With the session's records, being done
- * with one of its companies counts too: "That's all from Blue Harbor".
+ * What the rep says they're done with at the end of what was said, or null: its last clause is one
+ * of the phrases above, give or take an "okay" or a "thanks". A question ("Is that everything?")
+ * and a longer sentence ("That's everything she needed") aren't. With the session's records, being
+ * done with one of its companies counts too, though the rep may go on to the next: "That's all from
+ * Blue Harbor".
  */
-export function saysDone(text: string, index: LinkIndex | null = null): boolean {
-  if (isQuestion(text)) return false;
+export function saysDone(text: string, index: LinkIndex | null = null): DoneWith | null {
+  if (isQuestion(text)) return null;
   const last = clausesOf(text).findLast((clause) => !isPolite(clause));
-  return last !== undefined && ends(last, index);
+  return last === undefined ? null : ends(last, index);
 }
 
 /** Whether the words do nothing but end the debrief or a company's part of it, or start the next. */
@@ -134,7 +139,7 @@ export function onlyCloses(text: string, index: LinkIndex): boolean {
   return (
     clauses.length > 0 &&
     clauses.every((clause) => {
-      if (ends(clause, index)) return true;
+      if (ends(clause, index) !== null) return true;
       const next = strip(clause);
       return /^(?:lets )?mov(?:e|ing) on$/i.test(next) || isCompany(ON_TO.exec(next)?.[1], index);
     })

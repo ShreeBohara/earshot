@@ -3,6 +3,8 @@
 // a little more quiet, so an open microphone doesn't pick up the next conversation. Nothing here
 // ends a debrief: only the rep does.
 
+import type { DoneWith } from "@earshot/understanding/closing";
+
 /** Why the screen asks "All done?": the rep said so, or it has been quiet. */
 export type AllDoneReason = "said" | "quiet";
 
@@ -11,7 +13,10 @@ export interface QuietTiming {
   readonly promptMs: number;
   /** Quiet before listening pauses. */
   readonly pauseMs: number;
-  /** The same, after the rep said they were done. */
+  /**
+   * The same, after the rep said the debrief was over. Not after one customer's part of it: they may
+   * be thinking about the next, and its first words would be lost.
+   */
   readonly saidPauseMs: number;
   /**
    * How much longer to wait when the voice detector hears speech at that moment: its words may be
@@ -49,6 +54,7 @@ export class QuietWatch {
   /** When the last word was heard; undefined while the watch is off. */
   #since: number | undefined;
   #reason: AllDoneReason = "quiet";
+  #pauseMs = 0;
   #asked = false;
   #timer: unknown;
 
@@ -72,25 +78,27 @@ export class QuietWatch {
     if (this.#since !== undefined) this.#begin("quiet", false);
   }
 
-  /** The rep said they're done: ask at once, and pause sooner. */
-  saidDone(): void {
+  /** The rep said they're done: ask at once, and pause sooner if it's with the whole debrief. */
+  saidDone(done: DoneWith): void {
     if (this.#since === undefined) return;
-    this.#begin("said", true);
+    const { pauseMs, saidPauseMs } = this.#timing;
+    this.#begin("said", true, done === "debrief" ? saidPauseMs : pauseMs);
     this.#options.onAsk("said");
   }
 
-  #begin(reason: AllDoneReason, asked: boolean): void {
+  #begin(reason: AllDoneReason, asked: boolean, pauseMs = this.#timing.pauseMs): void {
     this.#since = this.#options.now();
     this.#reason = reason;
+    this.#pauseMs = pauseMs;
     this.#asked = asked;
     this.#check();
   }
 
   #check(): void {
     if (this.#since === undefined) return;
-    const { promptMs, pauseMs, saidPauseMs, speechGraceMs } = this.#timing;
+    const { promptMs, speechGraceMs } = this.#timing;
     const quietMs = this.#options.now() - this.#since;
-    const pauseAt = this.#reason === "said" ? saidPauseMs : pauseMs;
+    const pauseAt = this.#pauseMs;
     if (quietMs >= pauseAt) {
       if (this.#options.speaking() && quietMs < pauseAt + speechGraceMs) {
         this.#wait(500);
