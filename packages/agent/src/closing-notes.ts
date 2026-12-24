@@ -1,9 +1,12 @@
-// No note for words that only end the debrief (ADR-0076). "That's all from Blue Harbor" makes some
-// models draft a note that says just that. It's dropped here, in code, for every model, in the
+// No note for words that only end the debrief, or only say that a company isn't the one meant
+// (ADR-0076). "That's all from Blue Harbor" makes some models draft a note that says just that, and
+// "Quill Dental is a different company" one on the wrong customer. It's dropped here, in code, for
+// every model, in the
 // browser before the answer goes to the edge, as ./known-contacts.ts does for contacts. In doubt,
 // the note stays.
 import type { UtteranceFinalV2 } from "@earshot/core";
 import { onlyCloses } from "@earshot/understanding/closing";
+import { onlySetsApart } from "@earshot/understanding/set-apart";
 import { locateQuote, type QuoteLocation } from "./evidence";
 import type { ToolProposal } from "./schema";
 import type { LinkSession } from "./understand";
@@ -15,7 +18,10 @@ interface ClosingContext {
   readonly session: Pick<LinkSession, "index">;
 }
 
-/** The drafts, less each note whose words only end the debrief, or move on from one customer. */
+/**
+ * The drafts, less each note whose words only end the debrief, move on from one customer, or set
+ * another company apart.
+ */
 export function withoutClosingNotes(
   drafts: readonly ToolProposal[],
   ctx: ClosingContext,
@@ -32,9 +38,12 @@ function saysNothingElse(
   { utterances, session: { index } }: ClosingContext,
 ): boolean {
   const quote = locateQuote(body.quote, utterances);
-  if (quote === null || !onlyCloses(sentencesAround(quote), index)) return false;
-  return (
-    onlyCloses(String(body.value), index) || utterances.every(({ text }) => onlyCloses(text, index))
+  if (quote === null) return false;
+  const empty = [(text: string) => onlyCloses(text, index), onlySetsApart];
+  return empty.some(
+    (says) =>
+      utterances.every(({ text }) => says(text)) ||
+      (says(sentencesAround(quote)) && says(String(body.value))),
   );
 }
 

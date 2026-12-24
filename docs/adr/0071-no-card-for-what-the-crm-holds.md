@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (2026-12-22), amended twice on 2026-12-23: a described job isn't a job title, and a company may be quoted loosely (both below). It runs before ADR-0060's and ADR-0070's reading of a turn's targets, and changes neither. It adds a field to `POST /api/sessions` (ADR-0023).
+Accepted (2026-12-22), amended three times on 2026-12-23: a described job isn't a job title, a company may be quoted loosely, and a name may be quoted with more around it (all below). It runs before ADR-0060's and ADR-0070's reading of a turn's targets, and changes neither. It adds a field to `POST /api/sessions` (ADR-0023).
 
 ## Context
 
@@ -81,3 +81,16 @@ In one round of a live check, a card that only repeated the CRM got through. Its
 - **Nothing in the turn says it's news:** the words for change above, or "left", "former", "joins", "hired" and the like.
 
 Otherwise the card stays, since a quote that doesn't fit may name a new employer. The title, email and phone are compared as before, so a card with anything new on it always stays.
+
+## Amendment: a name quoted with more around it, and a title said the other way round (2026-12-23)
+
+In the check on the held-back scripts, Claude Haiku quoted a person's name together with what they do ("Erin Vale runs the floor"). The linker compared all of it with the CRM's names, found none like it, and the card offered a **new** contact for a person the CRM holds. Accepting it would have made a duplicate.
+
+**A contact's name and company are linked by their own words.** `withNamesAlone` finds the card's value inside the words quoted for it and keeps only those. It runs in the browser before this ADR's check, and on the edge before linking.
+
+- **The quote stays whole when the value may be part of a longer name:** "Erin Vale Brandt", "Rose Erin Vale". "Their CFO Erin Vale" is fine.
+- **A company's quote also stays whole when the person may have moved:** "from Blue Harbor to Quillmark", "left Blue Harbor".
+- **A narrowed company still has to pass the second amendment's checks** before a card is dropped.
+- If two people share the name and no company is quoted, the card asks which one, and offers no new one.
+
+**"Director of Procurement" equals "procurement director".** The same goes for a head, lead or vice president of something, with or without "senior". Other titles keep their order, because it can change the meaning: a manager of products isn't a product manager, and the "assistant to the director" isn't one.

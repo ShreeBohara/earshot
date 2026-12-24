@@ -1,4 +1,4 @@
-// No note for words that only end the debrief (ADR-0076). Invented names only.
+// No note for words that only end the debrief, or only set a company apart (ADR-0076). Invented names only.
 import type { UtteranceFinalV2 } from "@earshot/core";
 import { buildLinkIndex } from "@earshot/understanding/link";
 import { describe, expect, it, vi } from "vitest";
@@ -50,6 +50,25 @@ describe("a note that only ends the debrief", () => {
     const news = note("They want a second site.");
     const drafts = [news, note("That's all from Blue Harbor.")];
     expect(withoutClosingNotes(drafts, { utterances: [said(text)], session })).toEqual([news]);
+  });
+});
+
+describe("a note that only sets a company apart", () => {
+  const apart = "Quill Dental in Denver is a different company, so nothing changes there.";
+
+  it("isn't made, in the rep's words or the model's", () => {
+    expect(kept(apart, note(apart))).toBe(false);
+    expect(kept(apart, note("Quill Dental isn't part of the pilot.", "Quill Dental"))).toBe(false);
+  });
+
+  it("goes alone, and stays when it says more or the quoted sentence does", () => {
+    const news = "They want a second site.";
+    const text = `${news} ${apart}`;
+    expect(kept(text, note(apart))).toBe(false);
+    expect(kept(text, note(news))).toBe(true);
+    expect(kept(text, note("They want a second site, not Quill Dental.", apart))).toBe(true);
+    const lost = "Quill Dental is a different company, and they took the deal.";
+    expect(kept(lost, note(lost))).toBe(true);
   });
 });
 

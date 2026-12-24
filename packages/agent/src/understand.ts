@@ -76,6 +76,7 @@ import {
 } from "@earshot/understanding/link";
 import { foldName, normalizeName } from "@earshot/understanding/names";
 import { DEAL_STAGE_LABELS, type SpokenStage, spokenStages } from "@earshot/understanding/stages";
+import { withNamesAlone } from "./contact-quotes";
 import { evidenceFor, locateQuote, type QuoteLocation, spanText } from "./evidence";
 import { settleKinds } from "./kinds";
 import { linkedMention, linkerMention, TARGET_KINDS, withRecentLinks } from "./link-context";
@@ -88,6 +89,7 @@ import {
   namesSaid,
   within,
 } from "./names-said";
+import { pilotNote } from "./pilot-note";
 import { type ToolField, type ToolProposal, toolTarget } from "./schema";
 
 export { linkerMention, MAX_RECENT_LINKS, withRecentLinks } from "./link-context";
@@ -807,15 +809,21 @@ function asStageQuestion(proposal: ProposalDraft, readings: string[]): ProposalD
 }
 
 /**
- * Understands a turn's drafts in order, once their kinds are settled, with a question for a stage nobody proposed. Each proposal sees the others' named records as said in
+ * Understands a turn's drafts in order, once their kinds are settled, with a question for a stage nobody proposed
+ * and a note of a pilot's terms nobody noted. Each proposal sees the others' named records as said in
  * the turn, and the records the turn's earlier proposals linked as earlier links.
  */
 export function understandTurn(
   modelDrafts: readonly ToolProposal[],
   ctx: Omit<UnderstandContext, "turnMentions">,
 ): TurnUnderstanding {
-  const settled = settleKinds(modelDrafts, ctx.utterances).map((draft) => asHeld(draft, ctx));
-  const { drafts, question } = withSpokenStage(settled, ctx);
+  const settled = settleKinds(modelDrafts, ctx.utterances).map((draft) =>
+    asHeld(withNamesAlone(draft, ctx.utterances), ctx),
+  );
+  const staged = withSpokenStage(settled, ctx);
+  const { question } = staged;
+  const terms = staged.drafts.length === 0 && pilotNote(ctx.utterances, ctx.session.index);
+  const drafts = terms ? [terms] : staged.drafts;
   const mentions = drafts.map((draft) => draftMention(draft, ctx.utterances));
   let recent = [...ctx.session.recent];
   const proposals: ProposalDraft[] = [];

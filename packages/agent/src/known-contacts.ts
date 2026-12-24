@@ -11,6 +11,7 @@
 // the browser is told what the CRM holds (./held.ts). In doubt, the card stays.
 import { type EntityRef, type RiskFlagV2, TARGET_FIELD, type TargetV2 } from "@earshot/core";
 import { foldName, normalizeName } from "@earshot/understanding/names";
+import { withNamesAlone } from "./contact-quotes";
 import { locateQuote, spanText } from "./evidence";
 import { fingerprint, HELD_FIELDS, type HeldContacts } from "./held";
 import { companiesInside, companiesSaid, kindsNamed, namesSaid } from "./names-said";
@@ -40,11 +41,14 @@ export async function withoutKnownContacts(
   );
   const mentions = drafts.map((draft) => draftMention(draft, ctx.utterances));
   const kept: ToolProposal[] = [];
-  for (const [index, draft] of drafts.entries()) {
-    if (draft.type !== "contact") {
-      kept.push(draft);
+  for (const [index, drafted] of drafts.entries()) {
+    if (drafted.type !== "contact") {
+      kept.push(drafted);
       continue;
     }
+    const draft = withNamesAlone(drafted, ctx.utterances);
+    // A company quoted with more around it still has to pass `saysCompany`.
+    const loose = draft.fields.company?.quote !== drafted.fields.company?.quote;
     const turnMentions = mentions.flatMap((mention, other) =>
       mention !== null && other !== index ? [mention] : [],
     );
@@ -55,9 +59,9 @@ export async function withoutKnownContacts(
     };
     const plain = withoutDescribedJob(draft, ctx);
     const plainCard = plain && read(plain);
-    const titled = plainCard && hasTitle(plainCard, ctx);
+    const titled = plainCard && hasTitle(plainCard, loose, ctx);
     const card = titled ? plainCard : read(draft);
-    if (card && (await repeats(card, ctx))) continue;
+    if (card && (await repeats(card, loose, ctx))) continue;
     kept.push(titled ? plain : draft);
   }
   return kept;
@@ -96,8 +100,8 @@ function withoutDescribedJob(
 }
 
 /** Whether a card is surely about a person the CRM holds with a title. */
-function hasTitle(card: ProposalDraft, ctx: KnownContactsContext): boolean {
-  const id = samePerson(card, ctx);
+function hasTitle(card: ProposalDraft, loose: boolean, ctx: KnownContactsContext): boolean {
+  const id = samePerson(card, loose, ctx);
   return (
     id !== null && !card.riskFlags.some(uncertainLink) && ctx.held.contacts[id]?.title !== undefined
   );
@@ -117,7 +121,7 @@ const uncertainLink = ({ kind, field }: RiskFlagV2) =>
  * doubt raised about the card but a sound-alike's (`uncertainLink`) is a reason to say null, and so
  * is a company quoted loosely, unless the words still say it's theirs (`saysCompany`).
  */
-function samePerson(card: ProposalDraft, ctx: KnownContactsContext): string | null {
+function samePerson(card: ProposalDraft, loose: boolean, ctx: KnownContactsContext): string | null {
   const { target, riskFlags, fields } = card;
   const id = target.decision === "linked" ? target.entityId : null;
   const record = id === null ? undefined : ctx.session.index.byId.get(id)?.entity;
@@ -132,7 +136,7 @@ function samePerson(card: ProposalDraft, ctx: KnownContactsContext): string | nu
   if (fields.company) {
     const named = ctx.session.index.byForm.get(normalizeName(String(fields.company.value))) ?? [];
     if (!named.some(({ entity }) => entity.id === record.parentId)) return null;
-    if (riskFlags.some(looseCompany) && !saysCompany(card, record, ctx)) return null;
+    if ((loose || riskFlags.some(looseCompany)) && !saysCompany(card, record, ctx)) return null;
   }
   return record.id;
 }
@@ -187,9 +191,13 @@ function saysCompany(
 }
 
 /** Whether a card is surely about a person the CRM holds, and says only what the CRM holds. */
-async function repeats(card: ProposalDraft, ctx: KnownContactsContext): Promise<boolean> {
+async function repeats(
+  card: ProposalDraft,
+  loose: boolean,
+  ctx: KnownContactsContext,
+): Promise<boolean> {
   const { target, riskFlags, fields } = card;
-  const id = samePerson(card, ctx);
+  const id = samePerson(card, loose, ctx);
   if (id === null) return false;
   const values = Object.entries(fields).map(([name, { value }]) => [name, String(value)] as const);
   const said = values.filter(([field]) => field !== "name" && field !== "company");

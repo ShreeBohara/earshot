@@ -12,6 +12,7 @@
     "./faithfulness": "./src/faithfulness.ts",
     "./stages": "./src/stages.ts",
     "./closing": "./src/closing.ts",
+    "./set-apart": "./src/set-apart.ts",
     "./tiers": "./src/tiers/index.ts",
     "./timeline": "./src/timeline/index.ts",
     "./correct": "./src/correct/index.ts",
