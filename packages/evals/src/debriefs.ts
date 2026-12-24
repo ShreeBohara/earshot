@@ -35,17 +35,18 @@ import d029 from "../debriefs/d029.json" with { type: "json" };
 import d030 from "../debriefs/d030.json" with { type: "json" };
 import { DebriefScript } from "./schema";
 
-function parse(raw: unknown, file: string): DebriefScript {
+/** One script file of `folder`, read and checked: throws with its name if it isn't a valid script. */
+export function parseDebrief(raw: unknown, file: string, folder = "debriefs"): DebriefScript {
   const result = DebriefScript.safeParse(raw);
   if (!result.success) {
     const problems = result.error.issues
       .map((issue) => `${issue.path.join(".") || "(root)"}: ${issue.message}`)
       .join("; ");
-    throw new Error(`debriefs/${file}.json is not a valid debrief script: ${problems}`);
+    throw new Error(`${folder}/${file}.json is not a valid debrief script: ${problems}`);
   }
   if (result.data.id !== file) {
     throw new Error(
-      `debriefs/${file}.json has id ${result.data.id}; the id must match the file name`,
+      `${folder}/${file}.json has id ${result.data.id}; the id must match the file name`,
     );
   }
   return result.data;
@@ -86,7 +87,7 @@ const RAW: Readonly<Record<string, unknown>> = {
 
 /** Every script, in id order. */
 export const DEBRIEFS: readonly DebriefScript[] = Object.entries(RAW).map(([file, raw]) =>
-  parse(raw, file),
+  parseDebrief(raw, file),
 );
 
 /** The ids of the files `DEBRIEFS` holds, for the test that compares them with the directory. */

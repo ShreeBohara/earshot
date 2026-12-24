@@ -1,0 +1,114 @@
+{
+  "version": 2,
+  "id": "d216",
+  "title": "Marshal Medical wants a bid through its portal and holds a site walk; nothing to do for Redwood Analytics",
+  "voice": "bm_lewis",
+  "callTime": "2027-02-22T22:30:00.000Z",
+  "timeZone": "America/New_York",
+  "focusEntityId": "co_058",
+  "turns": [
+    {
+      "pauseBeforeMs": 1500,
+      "text": "So at Marshal Medical I met Ximena Okafor and, um, Santiago. Santiago Whitfield. Emeka Petrov was meant to be there and wasn't. They're opening two clinics this summer, one in Brandon in June and the other one in, I want to say Lakeland, July or August.",
+      "expect": [
+        {
+          "type": "note",
+          "target": {
+            "id": "co_058",
+            "decision": "linked"
+          },
+          "named": {
+            "quote": "Marshal Medical",
+            "kind": "company"
+          },
+          "fields": {
+            "body": {
+              "value": "They're opening two clinics this summer: Brandon in June, and another, probably in Lakeland, in July or August.",
+              "quote": "They're opening two clinics this summer, one in Brandon in June and the other one in, I want to say Lakeland, July or August"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "pauseBeforeMs": 1400,
+      "text": "Ximena needs three bids. It's a rule they have, anything over twenty-five thousand, she has to get three. Ours is due March 12th by five o'clock, and it has to go in through their portal, not by email. She was very firm about the email.",
+      "expect": [
+        {
+          "type": "note",
+          "target": {
+            "id": "co_058",
+            "decision": "linked"
+          },
+          "fields": {
+            "body": {
+              "value": "Anything over $25,000 needs three bids; it's a company rule.",
+              "quote": "It's a rule they have, anything over twenty-five thousand, she has to get three"
+            }
+          }
+        },
+        {
+          "type": "task",
+          "target": {
+            "id": "ct_032",
+            "decision": "linked"
+          },
+          "named": {
+            "quote": "Ximena",
+            "kind": "contact"
+          },
+          "fields": {
+            "title": {
+              "value": "Submit our bid to Ximena through their portal, not by email, by five o'clock",
+              "quote": "Ours is due March 12th by five o'clock, and it has to go in through their portal, not by email"
+            },
+            "dueDate": {
+              "value": "2027-03-12",
+              "quote": "March 12th"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "pauseBeforeMs": 1600,
+      "text": "Santiago's doing a site walk for all the vendors at the Brandon clinic on the second, ten thirty in the morning. I'm going. Hard hat, closed shoes, the whole bit.",
+      "expect": [
+        {
+          "type": "meeting",
+          "target": {
+            "id": "ct_002",
+            "decision": "linked"
+          },
+          "named": {
+            "quote": "Santiago",
+            "kind": "contact"
+          },
+          "fields": {
+            "title": {
+              "value": "Vendor site walk at the Brandon clinic",
+              "quote": "a site walk for all the vendors at the Brandon clinic"
+            },
+            "date": {
+              "value": "2027-03-02",
+              "quote": "the second"
+            },
+            "time": {
+              "value": "10:30",
+              "quote": "ten thirty in the morning"
+            },
+            "attendees": {
+              "value": "Santiago",
+              "quote": "Santiago"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "pauseBeforeMs": 1300,
+      "text": "What else. Rafael Garza at Redwood Analytics emailed while I was in there, he couldn't find his login. I've already sent it to him, so there's nothing to do. They have a dog in the office now, a huge one, called Biscuit.",
+      "expect": []
+    }
+  ]
+}

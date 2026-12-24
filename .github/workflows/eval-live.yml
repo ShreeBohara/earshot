@@ -31,7 +31,7 @@ on:
   workflow_dispatch:
     inputs:
       scripts:
-        description: Script ids, comma-separated, or "next" or "holdout" (empty for the usual 8)
+        description: Script ids, comma-separated, or a set - next, holdout, or (quick check only) fresh-a or fresh-b (empty for the usual 8)
         type: string
         default: ""
       pairs:

@@ -1,0 +1,204 @@
+{
+  "version": 2,
+  "id": "d203",
+  "title": "Rite Fabrication: a demo, the budget and a handover, then a short stop at Consolidated Parts & Supply",
+  "voice": "bf_emma",
+  "callTime": "2027-01-06T23:45:00.000Z",
+  "timeZone": "America/Chicago",
+  "focusEntityId": "co_035",
+  "turns": [
+    {
+      "pauseBeforeMs": 1500,
+      "text": "Long one today, bear with me. Started at Rite Fabrication, out by the rail yard. I was supposed to get twenty minutes with Marie Allen and I ended up with an hour and a half, because she brought in Sunita Yilmaz and two site managers whose names I did not catch. Big picture, they've got eleven job sites and every one of them is doing time sheets on paper, and the payroll people spend, she said, two full days a week just typing it all in.",
+      "expect": [
+        {
+          "type": "note",
+          "target": {
+            "id": "co_035",
+            "decision": "linked"
+          },
+          "named": {
+            "quote": "Rite Fabrication",
+            "kind": "company"
+          },
+          "fields": {
+            "body": {
+              "value": "Rite has eleven job sites, all doing time sheets on paper, and payroll spends two full days a week typing them in.",
+              "quote": "they've got eleven job sites and every one of them is doing time sheets on paper, and the payroll people spend, she said, two full days a week just typing it all in"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "pauseBeforeMs": 1400,
+      "text": "What Rite wants is to see it working. So we're doing a proper demo on the nineteenth, that's a Tuesday, one thirty in the afternoon, at their office, and they want the site managers in the room. You can move that deal to presentation scheduled. It had a close of January tenth, which was never going to happen, so let's say end of February for that.",
+      "expect": [
+        {
+          "type": "meeting",
+          "target": {
+            "id": "co_035",
+            "decision": "linked"
+          },
+          "named": {
+            "quote": "Rite",
+            "kind": "company"
+          },
+          "fields": {
+            "title": {
+              "value": "Demo at Rite's office",
+              "quote": "a proper demo"
+            },
+            "date": {
+              "value": "2027-01-19",
+              "quote": "the nineteenth"
+            },
+            "time": {
+              "value": "13:30",
+              "quote": "one thirty in the afternoon"
+            },
+            "attendees": {
+              "value": "the site managers",
+              "quote": "the site managers"
+            }
+          }
+        },
+        {
+          "type": "deal_update",
+          "target": {
+            "id": "deal_025",
+            "decision": "linked"
+          },
+          "named": {
+            "quote": "that deal",
+            "kind": "deal",
+            "company": "Rite"
+          },
+          "fields": {
+            "stage": {
+              "value": "presentation scheduled",
+              "quote": "presentation scheduled"
+            },
+            "closeDate": {
+              "value": "2027-02-28",
+              "quote": "end of February"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "pauseBeforeMs": 1600,
+      "text": "The money. Rite's deal is sitting at two twenty-one. Marie was pretty open that they've got two hundred in this year's budget and that's the ceiling until July. I'm not changing the amount yet, I want to see if we can phase it, but write down that she said two hundred. And I promised her references, two construction customers about their size, by next Wednesday. No, sorry, Wednesday I'm flying. Tuesday. By Tuesday the twelfth.",
+      "expect": [
+        {
+          "type": "note",
+          "target": {
+            "id": "co_035",
+            "decision": "linked"
+          },
+          "named": {
+            "quote": "Rite",
+            "kind": "company"
+          },
+          "fields": {
+            "body": {
+              "value": "Marie said Rite has $200,000 in this year's budget, and that's the ceiling until July.",
+              "quote": "they've got two hundred in this year's budget and that's the ceiling until July"
+            }
+          }
+        },
+        {
+          "type": "commitment",
+          "target": {
+            "id": "ct_004",
+            "decision": "linked"
+          },
+          "named": {
+            "quote": "Marie",
+            "kind": "contact",
+            "company": "Rite"
+          },
+          "fields": {
+            "text": {
+              "value": "Send Marie two references from construction customers about their size.",
+              "quote": "I promised her references, two construction customers about their size"
+            },
+            "counterpart": {
+              "value": "Marie",
+              "quote": "Marie"
+            },
+            "dueDate": {
+              "value": "2027-01-12",
+              "quote": "Tuesday the twelfth"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "pauseBeforeMs": 1300,
+      "text": "Also, this is a people thing, Marie's moving over to run the holding company in March, and Sunita takes on the whole finance job by herself. So from then on Sunita's the one who signs. Marie said it's not public, so maybe keep that between us. Well, put it on the account, but, you know, nobody go congratulating her.",
+      "expect": [
+        {
+          "type": "note",
+          "target": {
+            "id": "co_035",
+            "decision": "linked"
+          },
+          "fields": {
+            "body": {
+              "value": "Marie leaves in March to run the holding company; Sunita then has the whole finance job and is the one who signs. Not public yet.",
+              "quote": "Marie's moving over to run the holding company in March, and Sunita takes on the whole finance job by herself. So from then on Sunita's the one who signs. Marie said it's not public"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "pauseBeforeMs": 1500,
+      "text": "Then on the way back I stopped at Consolidated Parts & Supply for ten minutes, just to see Stephen Clarke. They've read the proposal, they like it, and the onboarding package is still seventy-six as far as they're concerned. Stephen needs our answers on the security questionnaire, though, by the twentieth, the board meets the day after. My knee is killing me. That's it, I'm getting a burger.",
+      "expect": [
+        {
+          "type": "note",
+          "target": {
+            "id": "co_032",
+            "decision": "linked"
+          },
+          "named": {
+            "quote": "Consolidated Parts & Supply",
+            "kind": "company"
+          },
+          "fields": {
+            "body": {
+              "value": "They've read the proposal and like it, and still see the onboarding package at $76,000.",
+              "quote": "They've read the proposal, they like it, and the onboarding package is still seventy-six as far as they're concerned"
+            }
+          }
+        },
+        {
+          "type": "task",
+          "target": {
+            "id": "ct_124",
+            "decision": "linked"
+          },
+          "named": {
+            "quote": "Stephen Clarke",
+            "kind": "contact",
+            "company": "Consolidated Parts & Supply"
+          },
+          "fields": {
+            "title": {
+              "value": "Get Stephen Clarke our answers on the security questionnaire; their board meets the day after",
+              "quote": "Stephen needs our answers on the security questionnaire"
+            },
+            "dueDate": {
+              "value": "2027-01-20",
+              "quote": "the twentieth"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -4,7 +4,7 @@
 // line is what it cost. The eval-live workflow runs it when "quick" is ticked.
 //
 //   pnpm --filter @earshot/evals eval:quick --budget 1.00 [--model claude-sonnet-5-6] [--effort medium]
-//     [--scripts d001,d002 | next | holdout] [--repeat 3] [--rules <name>] [--words heard|script]
+//     [--scripts d001,d002 | next | holdout | fresh-a | fresh-b] [--repeat 3] [--rules <name>] [--words heard|script]
 //     [--estimate] [--offline] [--out <dir>] [--summary "$GITHUB_STEP_SUMMARY"]
 //
 // - `--repeat` plays every script up to three times, on the one budget, and reports the average.

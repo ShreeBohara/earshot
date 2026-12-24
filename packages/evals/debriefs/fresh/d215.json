@@ -1,0 +1,78 @@
+{
+  "version": 2,
+  "id": "d215",
+  "title": "Delta Crossing Rail isn't interested, but the waiting room produced a new lead at a company the CRM doesn't hold",
+  "voice": "bf_alice",
+  "callTime": "2027-02-16T16:40:00.000Z",
+  "timeZone": "America/Phoenix",
+  "focusEntityId": "co_038",
+  "turns": [
+    {
+      "pauseBeforeMs": 1500,
+      "text": "Hugo Fontaine at Delta Crossing Rail was very polite and he doesn't need a thing from us. They have a system, it works, they've had it since 2019. I wouldn't bother him again this year.",
+      "expect": [
+        {
+          "type": "note",
+          "target": {
+            "id": "co_038",
+            "decision": "linked"
+          },
+          "named": {
+            "quote": "Delta Crossing Rail",
+            "kind": "company"
+          },
+          "fields": {
+            "body": {
+              "value": "They don't need anything from us: they've had a system that works since 2019. Not worth contacting again this year.",
+              "quote": "he doesn't need a thing from us. They have a system, it works, they've had it since 2019. I wouldn't bother him again this year"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "pauseBeforeMs": 1400,
+      "text": "Funny thing, though, in the waiting room I got chatting with a woman from Saltbrush Cold Storage, they're over in Tempe. Renata Quill, she runs their warehouse. She said, send me something. It's renata.quill@saltbrush-cold.example. So that's a new company and a new person, and I need to send her a brochure.",
+      "expect": [
+        {
+          "type": "contact",
+          "target": {
+            "id": null,
+            "decision": "new"
+          },
+          "fields": {
+            "name": {
+              "value": "Renata Quill",
+              "quote": "Renata Quill"
+            },
+            "company": {
+              "value": "Saltbrush Cold Storage",
+              "quote": "Saltbrush Cold Storage"
+            },
+            "email": {
+              "value": "renata.quill@saltbrush-cold.example",
+              "quote": "renata.quill@saltbrush-cold.example"
+            }
+          }
+        },
+        {
+          "type": "task",
+          "target": {
+            "id": null,
+            "decision": "new"
+          },
+          "named": {
+            "quote": "Saltbrush Cold Storage",
+            "kind": "company"
+          },
+          "fields": {
+            "title": {
+              "value": "Send Renata Quill a brochure",
+              "quote": "I need to send her a brochure"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

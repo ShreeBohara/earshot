@@ -1,0 +1,147 @@
+{
+  "version": 2,
+  "id": "d214",
+  "title": "Pacific Crest Energy grows its deal, Midland Steel might meet again, and an errand for Redwood Robotics",
+  "voice": "am_eric",
+  "callTime": "2026-11-18T23:50:00.000Z",
+  "timeZone": "America/New_York",
+  "focusEntityId": "co_048",
+  "turns": [
+    {
+      "pauseBeforeMs": 1500,
+      "text": "Pacific Crest Energy, Yara Zielinski. We had the appointment, finally, third time lucky. They've got forty-one wells reporting into one spreadsheet, and the guy who built the spreadsheet has retired.",
+      "expect": [
+        {
+          "type": "note",
+          "target": {
+            "id": "co_048",
+            "decision": "linked"
+          },
+          "named": {
+            "quote": "Pacific Crest Energy",
+            "kind": "company"
+          },
+          "fields": {
+            "body": {
+              "value": "They have forty-one wells reporting into one spreadsheet, and the man who built it has retired.",
+              "quote": "They've got forty-one wells reporting into one spreadsheet, and the guy who built the spreadsheet has retired"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "pauseBeforeMs": 1400,
+      "text": "She wants the analytics add-on for the whole lot, not only the north field. So it isn't fifty-five hundred, that was one field, it's three fields, so sixteen five. Qualified to buy. And the close date on there says this Sunday, which makes no sense, make it December 18th.",
+      "expect": [
+        {
+          "type": "note",
+          "target": {
+            "id": "co_048",
+            "decision": "linked"
+          },
+          "fields": {
+            "body": {
+              "value": "She wants the analytics add-on for all three fields, not only the north field.",
+              "quote": "She wants the analytics add-on for the whole lot, not only the north field. So it isn't fifty-five hundred, that was one field, it's three fields"
+            }
+          }
+        },
+        {
+          "type": "deal_update",
+          "target": {
+            "id": "deal_038",
+            "decision": "linked"
+          },
+          "named": {
+            "quote": "analytics add-on",
+            "kind": "deal"
+          },
+          "fields": {
+            "stage": {
+              "value": "Qualified to buy",
+              "quote": "Qualified to buy"
+            },
+            "amount": {
+              "value": 16500,
+              "quote": "sixteen five"
+            },
+            "closeDate": {
+              "value": "2026-12-18",
+              "quote": "December 18th"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "pauseBeforeMs": 1600,
+      "text": "Midland Steel, I called Santiago Costa from the car. They're still sore about how the pilot went, and fair enough. But Santiago would take a meeting if I bring something on cost savings, so I need to get that set up. Early December, maybe, nothing's fixed.",
+      "expect": [
+        {
+          "type": "note",
+          "target": {
+            "id": "co_006",
+            "decision": "linked"
+          },
+          "named": {
+            "quote": "Midland Steel",
+            "kind": "company"
+          },
+          "fields": {
+            "body": {
+              "value": "They're still sore about how the pilot went.",
+              "quote": "They're still sore about how the pilot went"
+            }
+          }
+        },
+        {
+          "type": "task",
+          "target": {
+            "id": "ct_026",
+            "decision": "linked"
+          },
+          "named": {
+            "quote": "Santiago Costa",
+            "kind": "contact",
+            "company": "Midland Steel"
+          },
+          "fields": {
+            "title": {
+              "value": "Set up a meeting with Santiago Costa, maybe in early December, and bring something on cost savings",
+              "quote": "Santiago would take a meeting if I bring something on cost savings, so I need to get that set up"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "pauseBeforeMs": 1300,
+      "text": "And I owe Yara, sorry, a different Yara, Yara Underhill at Redwood Robotics, I owe her the invoice copies she asked for last week. I've got to do that tonight before I forget again.",
+      "expect": [
+        {
+          "type": "task",
+          "target": {
+            "id": "ct_127",
+            "decision": "linked"
+          },
+          "named": {
+            "quote": "Yara Underhill",
+            "kind": "contact",
+            "company": "Redwood Robotics"
+          },
+          "fields": {
+            "title": {
+              "value": "Send Yara Underhill the invoice copies she asked for",
+              "quote": "I owe her the invoice copies"
+            },
+            "dueDate": {
+              "value": "2026-11-18",
+              "quote": "tonight"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
