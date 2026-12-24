@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (2026-12-22), amended 2026-12-23: a described job isn't a job title (below). It runs before ADR-0060's and ADR-0070's reading of a turn's targets, and changes neither. It adds a field to `POST /api/sessions` (ADR-0023).
+Accepted (2026-12-22), amended twice on 2026-12-23: a described job isn't a job title, and a company may be quoted loosely (both below). It runs before ADR-0060's and ADR-0070's reading of a turn's targets, and changes neither. It adds a field to `POST /api/sessions` (ADR-0023).
 
 ## Context
 
@@ -29,7 +29,7 @@ Nothing that reads the model's answer knew the CRM's titles, emails or phones. `
 - only part of a name ("Erin"): a session is sent at most 250 records, so the CRM may hold another Erin
 - a field that's new, different, or empty in the CRM
 - a value the quoted words don't say ("the new head of finance", written as "COO")
-- any other warning on the card, except a title, email or phone that was only heard faintly
+- any other warning on the card, except a title, email or phone that was only heard faintly, or a company quoted loosely (second amendment)
 - a person an earlier card of the session changes, because this one may put them back
 
 **Names that sound alike** (Katherine and Catherine Moore) are marked uncertain by the linker. The card is dropped only if its title, email or phone is that person's and none of the others'.
@@ -67,3 +67,16 @@ Both word lists are short because each fails safely. A verb that isn't listed ke
 **What it gives up:** a change said with none of those words. "Erik Nilsson runs procurement", when the CRM says Supply Chain Lead, makes no card. The browser can't compare the two, since it holds fingerprints and not the title.
 
 **Measured:** the 200 debriefs score as before, and none of their titles starts with a verb.
+
+## Amendment: a company may be quoted loosely (2026-12-23)
+
+In one round of a live check, a card that only repeated the CRM got through. Its name, title and company were all what the CRM holds. The one check that could have kept it was the company's: the words the model quoted for a company had to be its name exactly. "Blue Harbor in Denver, spelled B L U E" isn't, and neither is "Their". The run's log doesn't record the quote, so which words it was isn't known.
+
+**A company quoted loosely no longer keeps a card when all of these hold:**
+
+- **The card's company is the one the CRM has the person at.** This was already required.
+- **The quote says that company:** its short name, its name with more words around it, or "their", "they" or "them" with no other name beside it.
+- **The turn names that company, and no other company the session holds.**
+- **Nothing in the turn says it's news:** the words for change above, or "left", "former", "joins", "hired" and the like.
+
+Otherwise the card stays, since a quote that doesn't fit may name a new employer. The title, email and phone are compared as before, so a card with anything new on it always stays.
