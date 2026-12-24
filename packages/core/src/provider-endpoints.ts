@@ -6,7 +6,8 @@
 // provider people can add a key for (apps/web/lib/keys/offered.ts), the policy opens it by itself.
 //
 // An address is the whole path a call goes to, without its query. No imports: `proxy.ts` loads this
-// for every page.
+// for every page. A module that the edge Worker loads too reads this list inside functions only, or
+// the addresses end up in its bundle, and its build refuses them.
 export const PROVIDER_ENDPOINTS = {
   openai: {
     models: "https://api.openai.com/v1/models",

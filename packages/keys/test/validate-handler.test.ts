@@ -143,7 +143,7 @@ describe("handleValidateKey: what the provider says", () => {
       await handle(validationRequest({ body: { provider } }), fetchImpl);
 
       const { url, headers, method = "GET" } = PROVIDERS[provider].validate;
-      expect(fetchImpl).toHaveBeenCalledWith(url, {
+      expect(fetchImpl).toHaveBeenCalledWith(url(), {
         method,
         headers: headers(KEY),
         signal: expect.any(AbortSignal),

@@ -21,7 +21,8 @@ export interface Provider {
   readonly use: "llm" | "stt" | "llm+speech";
   /** A cheap authenticated request that only a valid key gets past. */
   readonly validate: {
-    readonly url: string;
+    /** A function, so the edge Worker, which never checks a key, leaves this table out of its bundle. */
+    readonly url: () => string;
     readonly headers: (key: string) => Readonly<Record<string, string>>;
     /** GET when absent. */
     readonly method?: "POST";
@@ -39,7 +40,7 @@ export const PROVIDERS: Readonly<Record<ProviderId, Provider>> = {
     name: "OpenAI",
     use: "llm+speech",
     validate: {
-      url: PROVIDER_ENDPOINTS.openai.models,
+      url: () => PROVIDER_ENDPOINTS.openai.models,
       headers: (key) => ({ authorization: `Bearer ${key}` }),
     },
   },
@@ -48,7 +49,7 @@ export const PROVIDERS: Readonly<Record<ProviderId, Provider>> = {
     name: "Anthropic",
     use: "llm",
     validate: {
-      url: PROVIDER_ENDPOINTS.anthropic.models,
+      url: () => PROVIDER_ENDPOINTS.anthropic.models,
       headers: (key) => ({ "x-api-key": key, "anthropic-version": "2023-06-01" }),
     },
   },
@@ -57,7 +58,7 @@ export const PROVIDERS: Readonly<Record<ProviderId, Provider>> = {
     name: "Google Gemini",
     use: "llm+speech",
     validate: {
-      url: PROVIDER_ENDPOINTS.gemini.models,
+      url: () => PROVIDER_ENDPOINTS.gemini.models,
       headers: (key) => ({ "x-goog-api-key": key }),
     },
   },
@@ -66,7 +67,7 @@ export const PROVIDERS: Readonly<Record<ProviderId, Provider>> = {
     name: "Groq",
     use: "llm",
     validate: {
-      url: PROVIDER_ENDPOINTS.groq.models,
+      url: () => PROVIDER_ENDPOINTS.groq.models,
       headers: (key) => ({ authorization: `Bearer ${key}` }),
     },
   },
@@ -78,7 +79,7 @@ export const PROVIDERS: Readonly<Record<ProviderId, Provider>> = {
       // Deepgram's management API refuses browsers (no CORS, checked 2026-12-21), so this asks its
       // transcription endpoint, which allows them, to transcribe nothing: a refused key is a
       // readable 401, and an accepted one a complaint about the missing audio, which costs nothing.
-      url: `${PROVIDER_ENDPOINTS.deepgram.listen}?model=nova-3`,
+      url: () => `${PROVIDER_ENDPOINTS.deepgram.listen}?model=nova-3`,
       method: "POST",
       incomplete: true,
       headers: (key) => ({ authorization: `Token ${key}`, "content-type": "audio/wav" }),
@@ -89,7 +90,7 @@ export const PROVIDERS: Readonly<Record<ProviderId, Provider>> = {
     name: "AssemblyAI",
     use: "stt",
     validate: {
-      url: `${PROVIDER_ENDPOINTS.assemblyai.transcripts}?limit=1`,
+      url: () => `${PROVIDER_ENDPOINTS.assemblyai.transcripts}?limit=1`,
       headers: (key) => ({ authorization: key }),
     },
   },
@@ -98,7 +99,7 @@ export const PROVIDERS: Readonly<Record<ProviderId, Provider>> = {
     name: "Speechmatics",
     use: "stt",
     validate: {
-      url: `${PROVIDER_ENDPOINTS.speechmatics.jobs}?limit=1`,
+      url: () => `${PROVIDER_ENDPOINTS.speechmatics.jobs}?limit=1`,
       headers: (key) => ({ authorization: `Bearer ${key}` }),
     },
   },
@@ -144,7 +145,7 @@ export async function validateKey(
   const { url, headers, method = "GET", incomplete = false } = PROVIDERS[provider].validate;
   let response: Response;
   try {
-    response = await fetchImpl(url, { method, headers: headers(secret.trim()) });
+    response = await fetchImpl(url(), { method, headers: headers(secret.trim()) });
   } catch {
     return {
       ok: false,
