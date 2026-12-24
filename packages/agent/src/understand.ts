@@ -77,6 +77,7 @@ import {
 } from "@earshot/understanding/link";
 import { foldName, normalizeName } from "@earshot/understanding/names";
 import { DEAL_STAGE_LABELS, type SpokenStage, spokenStages } from "@earshot/understanding/stages";
+import { withNamesAlone } from "./contact-quotes";
 import { settleDeals } from "./deal-changes";
 import { evidenceFor, locateQuote, type QuoteLocation, spanText } from "./evidence";
 import { settleKinds } from "./kinds";
@@ -90,6 +91,7 @@ import {
   namesSaid,
   within,
 } from "./names-said";
+import { pilotNote } from "./pilot-note";
 import { type ToolField, type ToolProposal, toolTarget } from "./schema";
 
 export { linkerMention, MAX_RECENT_LINKS, withRecentLinks } from "./link-context";
@@ -829,7 +831,8 @@ function dealNames(draft: ToolProposal, ctx: UnderstandContext): string[] {
 }
 
 /**
- * Understands a turn's drafts in order, once their kinds are settled, with a question for a stage nobody proposed. Each proposal sees the others' named records as said in
+ * Understands a turn's drafts in order, once their kinds are settled, with a question for a stage nobody proposed
+ * and a note of a pilot's terms nobody noted. Each proposal sees the others' named records as said in
  * the turn, and the records the turn's earlier proposals linked as earlier links.
  */
 export function understandTurn(
@@ -841,8 +844,11 @@ export function understandTurn(
     ctx.utterances,
     (draft) => dealNames(draft, ctx),
   );
-  const settled = held.map((draft) => asHeld(draft, ctx));
-  const { drafts, question } = withSpokenStage(settled, ctx);
+  const settled = held.map((draft) => asHeld(withNamesAlone(draft, ctx.utterances), ctx));
+  const staged = withSpokenStage(settled, ctx);
+  const { question } = staged;
+  const terms = staged.drafts.length === 0 && pilotNote(ctx.utterances, ctx.session.index);
+  const drafts = terms ? [terms] : staged.drafts;
   const mentions = drafts.map((draft) => draftMention(draft, ctx.utterances));
   let recent = [...ctx.session.recent];
   const proposals: ProposalDraft[] = [];

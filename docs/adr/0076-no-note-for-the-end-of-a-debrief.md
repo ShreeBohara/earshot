@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted (2026-12-23). It adds to ADR-0062 ("All done?") and runs beside ADR-0071 (no contact card for what the CRM holds).
+Accepted (2026-12-23), amended the same day: nor for words that only set another company apart (below). It adds to ADR-0062 ("All done?") and runs beside ADR-0071 (no contact card for what the CRM holds).
 
 ## Context
 
@@ -41,3 +41,18 @@ Hands-free already knew the phrases that end a debrief ("That's everything"), bu
 - A customer the CRM doesn't hold, or whose name was misheard, keeps the note.
 - A session started before ADR-0071's `held` field existed keeps every card, these included.
 - The pilot's committed set was built before this rule, so its builder leaves the rule off, as for ADR-0071.
+
+## Amendment: nor for words that only set another company apart (2026-12-23)
+
+"Quill Dental in Denver is a different company, and they're not part of this pilot" has nothing to record. Both models made a note of a line like it, on the customer whose name sounds the same.
+
+**A note is also dropped when its words only say that a company isn't the one meant.** `onlySetsApart` (`@earshot/understanding/set-apart`) reads every clause, as above. One of them must name the company set apart:
+
+- "Quill Dental is a different company", or separate account, customer and so on
+- "not to be confused with Quill Dental"
+- "Not Quill Dental", then "they're a separate account"
+- "Quill Dental isn't part of this" or "isn't involved", but only beside "nothing for them": alone, it may be the news
+
+The other clauses may only add "no changes there", "don't touch that one" and the like. "Quill Dental is a separate company now" keeps its note, and so does "a different company, and they want a quote".
+
+Of the 200 debriefs' turns, the rule matches 22, and none of those should make a card.

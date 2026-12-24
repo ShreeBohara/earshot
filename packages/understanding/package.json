@@ -13,6 +13,7 @@
     "./stages": "./src/stages.ts",
     "./closing": "./src/closing.ts",
     "./part-price": "./src/part-price.ts",
+    "./set-apart": "./src/set-apart.ts",
     "./tiers": "./src/tiers/index.ts",
     "./timeline": "./src/timeline/index.ts",
     "./correct": "./src/correct/index.ts",

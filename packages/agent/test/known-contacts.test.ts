@@ -120,6 +120,26 @@ describe("a contact card that repeats the CRM", () => {
     }
   });
 
+  it("is dropped when the title is said the other way round", async () => {
+    for (const [name, title] of [
+      ["Ines Duarte", "sales vice president"],
+      ["Ines Duarte", "sales VP"],
+    ] as const) {
+      expect(await dropped(`${name}, their ${title}, called.`, { name, title }), title).toBe(true);
+    }
+  });
+
+  it("is dropped when more than the name is quoted", async () => {
+    const text = "Blue Harbor in Denver. Erin Vale runs their facilities and wants a second site.";
+    const fields = { name: "Erin Vale", title: "facilities manager", company: "Blue Harbor" };
+    const quotes = {
+      name: "Erin Vale runs their facilities",
+      title: "runs their facilities",
+      company: "Blue Harbor in Denver",
+    };
+    expect(await left(text, [contact(fields, quotes)], { focus: null })).toEqual([]);
+  });
+
   it("is dropped with a company, an email, or a phone the CRM holds too", async () => {
     const name = "Erin Vale";
     for (const fields of [

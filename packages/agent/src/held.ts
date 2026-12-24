@@ -28,9 +28,17 @@ const SHORT_TITLES: Readonly<Record<string, string>> = {
 };
 
 /**
+ * "Director of Procurement", said the other way round: "procurement director". Only for a role that
+ * means the same both ways. A manager of products isn't a product manager, nor a chief of staff a
+ * staff chief, and "assistant to the director" says nothing about a director's own title.
+ */
+const ROLE_OF =
+  /^(senior )?(director|head|lead|leader|vice president|senior vice president) of (?!the )(?!.*\b(?:of|to|for|at)\b)(.+)$/;
+
+/**
  * A value in the form two spellings of it share, or null when there's nothing to compare. Capitals,
- * spacing, and punctuation never count. A title's common short forms are read in full; a phone is
- * its digits, less a leading 1 for North America.
+ * spacing, and punctuation never count. A title's common short forms are read in full, and
+ * "Director of Procurement" as "procurement director"; a phone is its digits, less a leading 1 for North America.
  */
 export function canonicalValue(field: HeldField, value: unknown): string | null {
   if (typeof value !== "string") return null;
@@ -44,7 +52,8 @@ function canonicalText(field: HeldField, value: string): string {
       return foldName(value)
         .split(" ")
         .map((word) => (Object.hasOwn(SHORT_TITLES, word) ? SHORT_TITLES[word] : word))
-        .join(" ");
+        .join(" ")
+        .replace(ROLE_OF, (_, senior = "", role, area) => `${senior}${area} ${role}`);
     case "email":
       return value.trim().toLowerCase();
     case "phone": {
